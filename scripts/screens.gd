@@ -119,7 +119,7 @@ func _draw() -> void:
 			if on:
 				draw_rect(Rect2(c.x - 70, y - 13, 140, 18), Color(0.29, 0.88, 0.82, 0.16))
 			draw_string(font, Vector2(0, y), options[i][1], HORIZONTAL_ALIGNMENT_CENTER, size.x, 12, Color.WHITE if on else Color(0.6, 0.66, 0.74))
-		draw_string(font, Vector2(0, size.y - 10), "wersja 0.2", HORIZONTAL_ALIGNMENT_RIGHT, size.x - 10, 7, Color(1, 1, 1, 0.3))
+		draw_string(font, Vector2(0, size.y - 10), "wersja 0.3", HORIZONTAL_ALIGNMENT_RIGHT, size.x - 10, 7, Color(1, 1, 1, 0.3))
 	else:
 		var e: Dictionary = Game.ENDINGS[ending_id]
 		var a := clampf(t * 0.6, 0.0, 1.0)

@@ -2,7 +2,7 @@
 
 Dokument projektowy. Opisuje, co jest prawdą w świecie gry, w jakiej kolejności
 gracz się tego dowiaduje, jakie ma wybory i czym go zachęcamy do dalszej gry.
-Oznaczenia: **[JEST]** — działa w grze (wersja 0.2), **[PLAN]** — do zrobienia.
+Oznaczenia: **[JEST]** — działa w grze (wersja 0.3), **[PLAN]** — do zrobienia.
 Wizja trybu sieciowego jest w osobnym pliku: [WIZJA_SIECIOWA.md](WIZJA_SIECIOWA.md).
 
 Uwaga: cały dokument to spoilery.
@@ -236,7 +236,45 @@ Zamiast głodu i pragnienia są dwie wartości: **energia** i **integralność**
 - **Udawanie martwego** przed cierniakiem: drapieżnik traci zainteresowanie
   czymś, co nie pachnie mięsem.
 
-## 5a. Badania i preparaty [PLAN — następny krok po wersji 0.2]
+## 4a. Większa mapa i kartografia [JEST od wersji 0.3]
+
+- Akt pierwszy dzieje się w **kotlinie** otoczonej granią. To jedna trzecia
+  świata.
+- Pierwsze nadanie sygnału otwiera akt drugi dosłownie: impuls nadajnika
+  kruszy zwietrzałą skałę w **czterech przełęczach**. Za granią jest więcej
+  surowców, więcej drapieżników i trzy wzgórza pod maszty.
+- W tej samej chwili budzi się umiejętność **Kartografia**: echo własnego
+  sygnału rysuje mapę. Klawisz M pokazuje cały świat z mgłą na terenie,
+  którego bohater jeszcze nie widział, jego pozycję, kapsułę, wzgórza, maszty,
+  kamienie i źródła ciepła. W rogu ekranu jest minimapa; cele poza nią widać
+  jako znaczniki na krawędzi, więc wskazuje kierunek.
+- Fragment pamięci „Echo”: ktoś, kto wybierał miejsce lądowania, wybrał
+  najspokojniejszy zakątek planety. Kolejna poszlaka, że to nie był wypadek.
+
+## 5a. Badania i preparaty [JEST od wersji 0.3]
+
+**Co działa w grze:** umiejętność Metoda (budzi się, gdy bohater ma przy sobie
+wodę, ziele i kamień naraz), pracownia jako piąta konstrukcja (kamień 4,
+złom 2), jedno badanie naraz z upływem czasu oraz dziesięć tematów:
+
+| Ścieżka | Temat | Koszt | Efekt |
+|---|---|---|---|
+| Ciało | **Oliwa** | ziele 2 | Przepis; porcja (ziele 2) smaruje stawy na 3 min: szybszy ruch, brak spowolnienia w błocie i wodzie, darmowy zryw |
+| Ciało | **Powłoka liściowa** | ziele 3, woda 2 | Ładowanie za dnia także w ruchu |
+| Ciało | **Liść-parasol** | ziele 4, nić 3 | Liść unosi się nad bohaterem, spięty pajęczą nicią w obwód; ładuje stale, także nocą od światła trzech księżyców |
+| Ciało | **Panele słoneczne** | ziele 4, kryształy 3, złom 3 | Panele przy pracowni; w osadzie ładują za dnia i gromadzą energię w banku na noc |
+| Ciało | **Żywica uszczelniająca** | ziele 2, woda 2, kamień 1 | Odporność na kwas |
+| Osłona | **Pancerz kryształowy** | kryształy 3, kamień 2 | Połowa obrażeń |
+| Osłona | **Kadzidło** | ziele 4 | Cierniaki wyczuwają z połowy odległości |
+| Osłona | **Tarcza iskrowa** | kryształy 3, złom 2 | Co 6 s atak kończy się iskrą, która odrzuca i ogłusza, nie raniąc |
+| Ostrze | **Ostrze krzemienne** | kamień 3, złom 2 | Cios +1 |
+| Ostrze | **Ostrze kwasowe** | kamień 2, woda 2, kryształ 1 | Cios +1 |
+
+Nowy surowiec: **pajęcza nić** (sieci w ruinach i na bagnach; przewodzi prąd).
+
+Poniżej pierwotny projekt; pozycje, których nie ma w tabeli wyżej, to nadal
+[PLAN] (wabik, fiolka do rzucania, próbki przynoszone przez Pestkę, notatki
+Gałązki-4, surowce z innych planet).
 
 Dotąd umiejętności budziły się same. Badania to pierwsza rzecz, którą bohater
 robi **świadomie**: nie odruch, tylko ciekawość. Fabularnie to moment, w którym
@@ -298,7 +336,7 @@ bohatera**. Stąd pomysł na wszczepy i powłoki poniżej.
 - **Puste sloty.** Gracz zawsze widzi, ile umiejętności jeszcze śpi, i nigdy
   nie wie, jaka sytuacja obudzi następną. Zachęca to do próbowania dziwnych
   rzeczy: wejść w kwas, postać przy zwierzęciu, dotknąć kamienia.
-- **Fragmenty pamięci jako kolekcja** (24 w wersji 0.2) z licznikiem
+- **Fragmenty pamięci jako kolekcja** (27 w wersji 0.3) z licznikiem
   w dzienniku i na ekranie zakończenia.
 - **Zagadka poprzednika.** Trzy kamienie w trzech różnych krainach.
 - **Widoczne, zamknięte zakończenie.**

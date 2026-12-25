@@ -72,7 +72,9 @@ func tick(delta: float) -> void:
 		if trail.size() > 0:
 			trail.pop_front()
 		var sp := 72.0
-		if world.tile_at(position) == world.T.MUD or world.tile_at(position) == world.T.ACID or world.tile_at(position) == world.T.WATER:
+		if Game.oil_t > 0.0:
+			sp = 80.0
+		elif world.tile_at(position) == world.T.MUD or world.tile_at(position) == world.T.ACID or world.tile_at(position) == world.T.WATER:
 			sp = 48.0
 		if dir.length() > 0.1:
 			dir = dir.limit_length(1.0)
@@ -101,7 +103,10 @@ func start_dash(dir: Vector2) -> void:
 	dash_t = 0.18
 	dash_cd = 0.8
 	invuln = maxf(invuln, 0.35)
-	Game.energy = maxf(0.0, Game.energy - 0.5)
+	if Game.oil_t > 0.0:
+		dash_cd = 0.45
+	else:
+		Game.energy = maxf(0.0, Game.energy - 0.5)
 	Sfx.play("dash")
 
 
@@ -124,6 +129,17 @@ func _draw() -> void:
 	elif invuln > 0.0 and dash_t <= 0.0 and int(invuln * 20.0) % 2 == 0:
 		tint = Color(1, 1, 1, 0.6)
 	_sprite(Vector2.ZERO, tint)
+	if Game.knows("parasol"):
+		var bob := roundf(sin(Time.get_ticks_msec() * 0.003) * 1.5)
+		var top := Vector2(0, -27 + bob)
+		draw_line(Vector2(-3, -8), top + Vector2(-7, 2), Color(0.9, 0.95, 1.0, 0.55), 1.0)
+		draw_line(Vector2(3, -8), top + Vector2(7, 2), Color(0.9, 0.95, 1.0, 0.55), 1.0)
+		draw_line(Vector2(0, -13), top + Vector2(0, 2), Color(0.9, 0.95, 1.0, 0.4), 1.0)
+		draw_colored_polygon(PackedVector2Array([top + Vector2(-11, 2), top + Vector2(-6, -2), top + Vector2(0, -4), top + Vector2(6, -2), top + Vector2(11, 2), top + Vector2(0, 0)]), Color("#c03a3a"))
+		draw_line(top + Vector2(-10, 2), top + Vector2(10, 2), Color("#e0504a"), 1.0)
+		draw_line(top + Vector2(0, -4), top + Vector2(0, 1), Color("#7dffd0"), 1.0)
+		if Game.darkness() > 0.3:
+			draw_circle(top, 13.0, Color(0.8, 0.85, 1.0, 0.07))
 	if charging:
 		# otwarte panele na barkach
 		var pulse := 0.6 + 0.4 * sin(Time.get_ticks_msec() * 0.006)

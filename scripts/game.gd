@@ -7,7 +7,7 @@ signal fragment_found(id: String)
 const SAVE_PATH := "user://save.json"
 const DAY_LEN := 240.0
 
-const SKILL_ORDER := ["dash", "strike", "solar", "scan", "repair", "decode", "bond", "filter", "herbal", "build", "relay", "purge"]
+const SKILL_ORDER := ["dash", "strike", "solar", "scan", "repair", "decode", "bond", "filter", "herbal", "build", "relay", "map", "method", "purge"]
 const SKILLS := {
 	"dash": {
 		"name": "ZRYW", "hint": "SPACJA  zryw", "frag": "f_dash",
@@ -64,6 +64,16 @@ const SKILLS := {
 		"desc": "Stawiasz maszty przekaźnikowe, które przebijają sygnał przez pole kryształów.",
 		"noa": "Zapisuję: TRIANGULACJA. Trzy maszty i sygnał przejdzie. Każdy: 2 złomu, 2 kryształy.",
 	},
+	"map": {
+		"name": "KARTOGRAFIA", "hint": "M  mapa", "frag": "f_map",
+		"desc": "Echo twojego sygnału rysuje teren. Widzisz, gdzie jesteś i dokąd iść.",
+		"noa": "Zapisuję: KARTOGRAFIA. Sygnał odbił się od gór i wrócił. Umiesz z tego złożyć mapę.",
+	},
+	"method": {
+		"name": "METODA", "hint": "E w pracowni  badania", "frag": "f_method",
+		"desc": "Badasz tutejsze surowce. Przy kapsule pojawił się piąty znacznik: pracownia.",
+		"noa": "Zapisuję: METODA... nie. Tego nie ma w twoich zapisach. To robisz ty sam.",
+	},
 	"purge": {
 		"name": "OCZYSZCZANIE", "hint": "cios x2", "frag": "f_purge",
 		"desc": "Twój cios zabija szybciej. Stworzenia się ciebie boją.",
@@ -74,7 +84,7 @@ const SKILLS := {
 const FRAGMENT_ORDER := [
 	"f_wake", "f_solar", "f_dash", "f_strike", "f_scan", "f_repair", "f_bond", "f_decode",
 	"f_part1", "f_part2", "f_part3", "f_mono1", "f_mono2", "f_mono3", "f_index",
-	"f_static", "f_filter", "f_herbal", "f_build", "f_cargo", "f_relay", "f_neighbors", "f_ready", "f_purge",
+	"f_static", "f_map", "f_filter", "f_herbal", "f_build", "f_cargo", "f_relay", "f_neighbors", "f_ready", "f_method", "f_oil", "f_purge",
 ]
 const FRAGMENTS := {
 	"f_wake": {"title": "PRZEBUDZENIE", "text": "Znam nazwę każdej kości w tej dłoni. Nie wiem, czyja to dłoń.\n\nGłos w głowie mówi, że nazywa się NOA i że mam się odezwać."},
@@ -92,12 +102,15 @@ const FRAGMENTS := {
 	"f_mono2": {"title": "KAMIEŃ DRUGI", "text": "»Małe, które świecą, uczą się szybko. Pokazałem im otwartą dłoń. Zapamiętały.\n\nJeśli przyleci Arka, zostanie im rok. Może dwa.\n\nZiele o czerwonych liściach: cierniaki go nie znoszą. Ludzie nazwaliby je przyprawą.«"},
 	"f_mono3": {"title": "KAMIEŃ TRZECI", "text": "»Jest trzecie wyjście. Wielki ląd za morzem jest pusty. Nadaj jego współrzędne i warunki.\n\nAle sygnał ginie w kryształach. Trzeba trzech masztów na trzech wzgórzach: północ, zachód, południe. Mnie zabrakło ogniwa.«\n\nPod spodem wyryto współrzędne."},
 	"f_static": {"title": "BRAK POTWIERDZENIA", "text": "Nadałem. Nic nie wróciło.\n\nNOA mówi, że pole kryształów rozprasza sygnał i na orbitę dociera dziesiąta część mocy. Nie wiem, czy ktokolwiek mnie usłyszał. Mogę zmienić wiadomość, dopóki się nie przebije."},
+	"f_map": {"title": "ECHO", "text": "Arka nie odpowiedziała, ale odpowiedziały góry. Z echa własnego sygnału składam mapę.\n\nKotlina, w której się obudziłem, to mały kawałek. Ktoś, kto wybierał miejsce lądowania, wybrał najspokojniejszy."},
 	"f_filter": {"title": "WODA", "text": "Dłonie złożyły się w czerpak, a między palcami coś zaczęło filtrować.\n\nNie piję. Nigdy nie będę pił. Ten zapis nie jest dla mnie."},
 	"f_herbal": {"title": "SMAK", "text": "Roztarłem liść i wiedziałem: ostre, suszyć w cieniu, dobre do mięsa.\n\nNie mam języka, który by to sprawdził. Ktoś wgrał mi cudzy smak."},
 	"f_build": {"title": "PLAN", "text": "Znaczniki wokół kapsuły to nie przypadek. To plan osady: woda, ogród, schronienie, spiżarnia.\n\nNie wiem, po co to robię. Ręce wiedzą. Na razie im nie przeszkadzam."},
 	"f_cargo": {"title": "ŁADUNEK", "text": "Kiedy klęknąłem przy grządce, otworzyła mi się klatka piersiowa.\n\nW środku: tysiąc nasion z Ziemi, każde w osobnej komorze. »Obrona ładunku«. To ja jestem skrzynią. Jeszcze ich nie posiałem. Tutejsze ziele rośnie dobrze i bez nich."},
 	"f_relay": {"title": "WZGÓRZE", "text": "Z masztu widać dalej. Sygnał wzrósł.\n\nKażdy maszt to krok bliżej odpowiedzi. Nie jestem pewien, czy chcę ją usłyszeć."},
 	"f_neighbors": {"title": "SĄSIEDZI", "text": "Arka milczy, ale ktoś odpowiedział. Inna gałązka, z księżyca obok.\n\n»Utracone« nie znaczy martwe. Siedzimy rozrzuceni po jednym układzie i każde z nas myślało, że jest samo."},
+	"f_method": {"title": "WŁASNE", "text": "Woda, liść i kamień w jednej dłoni. Roztarłem, powąchałem, zważyłem. Żaden zapis się nie odezwał.\n\nTo pierwsza rzecz, której nikt mi nie wgrał. Jestem ciekaw. To moje."},
+	"f_oil": {"title": "OLIWA", "text": "Czerwone ziele po wytłoczeniu daje gęsty, złoty olej. Stawy przestały zgrzytać.\n\nNazwali mnie O-LIVE dla żartu o gołębiu. A ja właśnie zrobiłem oliwę. Ten żart jest teraz mój."},
 	"f_ready": {"title": "DOM", "text": "Woda kapie. Ziele schnie. Pod dachem jest sucho.\n\nPrzygotowałem dom dla kogoś, kogo nie znam, na rozkaz, którego nie pamiętam. Pestka śpi na progu. Może to dla niej."},
 	"f_index": {"title": "SPIS TREŚCI", "text": "NOA przyznała: indeks, który straciłem, zawierał też rozkazy.\n\nBez spisu treści nie mam poleceń. Mam tylko umiejętności. I wybór."},
 	"f_purge": {"title": "ZAPIS BEZ TYTUŁU", "text": "Najwyższy priorytet: »Przed przybyciem Arki usuń zagrożenia biologiczne«.\n\nNie szukałem tego zapisu. Sam mnie znalazł, kiedy zabiłem dość razy."},
@@ -137,9 +150,36 @@ const STRUCTS := {
 	"garden": {"name": "Ogród", "cost": {"herbs": 3, "water": 3}, "info": "sam rodzi ziele"},
 	"shelter": {"name": "Schronienie", "cost": {"stone": 8, "scrap": 2}, "info": "bezpieczna noc, odpoczynek do świtu"},
 	"dryer": {"name": "Suszarnia", "cost": {"herbs": 4, "stone": 4}, "info": "zapas przypraw, cierniaki omijają osadę"},
+	"lab": {"name": "Pracownia", "cost": {"stone": 4, "scrap": 2}, "info": "tu prowadzisz badania i wytwarzasz preparaty"},
 }
 const STRUCT_ORDER := ["still", "garden", "shelter", "dryer"]
-const RES_NAMES := {"scrap": "złom", "crystals": "kryształy", "water": "woda", "herbs": "ziele", "stone": "kamień"}
+
+# Badania: jedyna wiedza, którą bohater zdobywa świadomie. Trzy ścieżki.
+const RESEARCH_ORDER := ["oil", "leaf", "parasol", "panels", "resin", "armor", "incense", "spark", "blade", "acidblade"]
+const RESEARCH := {
+	"oil": {"name": "Oliwa", "path": "CIAŁO", "cost": {"herbs": 2}, "time": 60.0, "req": "",
+		"info": "Przepis na oliwę z ziela. Klawisz G: smarujesz stawy na 3 minuty. Błoto i woda nie spowalniają, zryw nic nie kosztuje, ruch zużywa mniej energii."},
+	"leaf": {"name": "Powłoka liściowa", "path": "CIAŁO", "cost": {"herbs": 3, "water": 2}, "time": 90.0, "req": "oil",
+		"info": "Liście ziela fotosyntetyzują lepiej niż twoja skóra. Na stałe: ładujesz się za dnia także w ruchu, a stojąc szybciej."},
+	"parasol": {"name": "Liść-parasol", "path": "CIAŁO", "cost": {"herbs": 4, "silk": 3}, "time": 120.0, "req": "leaf",
+		"info": "Wielki liść unosi się nad tobą, spięty pajęczą nicią w obwód. Na stałe: ładuje bez przerwy, także w ruchu. Nocą łapie światło odbite od trzech księżyców, więc noc prawie nic nie kosztuje."},
+	"panels": {"name": "Panele słoneczne", "path": "CIAŁO", "cost": {"herbs": 4, "crystals": 3, "scrap": 3}, "time": 150.0, "req": "leaf",
+		"info": "Własne panele z liści i kryształu stają przy pracowni. W osadzie ładują cię za dnia, a nadwyżkę gromadzą w banku energii na noc."},
+	"resin": {"name": "Żywica uszczelniająca", "path": "CIAŁO", "cost": {"herbs": 2, "water": 2, "stone": 1}, "time": 90.0, "req": "oil",
+		"info": "Na stałe: kwas z bagien nie niszczy poszycia."},
+	"armor": {"name": "Pancerz kryształowy", "path": "OSŁONA", "cost": {"crystals": 3, "stone": 2}, "time": 90.0, "req": "",
+		"info": "Łuski z kryształu na poszyciu. Na stałe: połowa obrażeń."},
+	"incense": {"name": "Kadzidło", "path": "OSŁONA", "cost": {"herbs": 4}, "time": 75.0, "req": "",
+		"info": "Dym z suszonego ziela wsiąka w poszycie. Na stałe: cierniaki wyczuwają cię z połowy odległości."},
+	"spark": {"name": "Tarcza iskrowa", "path": "OSŁONA", "cost": {"crystals": 3, "scrap": 2}, "time": 120.0, "req": "armor",
+		"info": "Na stałe: co kilka sekund atak stworzenia kończy się iskrą, która je odrzuca i ogłusza. Nikogo nie rani."},
+	"blade": {"name": "Ostrze krzemienne", "path": "OSTRZE", "cost": {"stone": 3, "scrap": 2}, "time": 75.0, "req": "",
+		"info": "Na stałe: cios jest o jeden silniejszy. Zabijanie staje się łatwe."},
+	"acidblade": {"name": "Ostrze kwasowe", "path": "OSTRZE", "cost": {"stone": 2, "water": 2, "crystals": 1}, "time": 120.0, "req": "blade",
+		"info": "Na stałe: cios jest jeszcze o jeden silniejszy. Prawie nic nie przeżywa drugiego uderzenia."},
+}
+const OIL_TIME := 180.0
+const RES_NAMES := {"scrap": "złom", "crystals": "kryształy", "water": "woda", "herbs": "ziele", "stone": "kamień", "silk": "nić"}
 const WATER_CAP := 6
 
 # --- stan rozgrywki ---
@@ -169,6 +209,13 @@ var built: Array = []
 var relays: Array = []
 var message := ""
 var stock: Dictionary = {"still": 0.0, "garden": 0.0}
+var known: Array = []
+var research_id := ""
+var research_t := 0.0
+var oil := 0
+var oil_t := 0.0
+var bank := 0.0
+var silk := 0
 
 # --- stan interfejsu (niezapisywany) ---
 var world: Node = null
@@ -177,6 +224,9 @@ var prompt := ""
 var journal_open := false
 var choice_open := false
 var paused := false
+var lab_open := false
+var map_open := false
+var explored_b64 := ""
 var touch_vec := Vector2.ZERO
 var no_save := false
 
@@ -213,6 +263,16 @@ func reset() -> void:
 	relays = []
 	message = ""
 	stock = {"still": 0.0, "garden": 0.0}
+	known = []
+	research_id = ""
+	research_t = 0.0
+	oil = 0
+	oil_t = 0.0
+	bank = 0.0
+	silk = 0
+	lab_open = false
+	map_open = false
+	explored_b64 = ""
 	msg_queue = []
 	prompt = ""
 	journal_open = false
@@ -301,7 +361,41 @@ func signal_pct() -> int:
 
 
 func readiness() -> int:
-	return built.size() * 25
+	var n := 0
+	for sid in STRUCT_ORDER:
+		if built.has(sid):
+			n += 1
+	return n * 25
+
+
+func knows(id: String) -> bool:
+	return known.has(id)
+
+
+func lab_options() -> Array:
+	var out: Array = []
+	if knows("oil"):
+		out.append({"id": "craft_oil", "tag": "PREPARAT", "label": "Wytłocz oliwę  (ziele %d/2)   masz: %d" % [herbs, oil], "ok": herbs >= 2,
+			"info": "Jedna porcja oliwy. Użycie: klawisz G."})
+	for id in RESEARCH_ORDER:
+		var r: Dictionary = RESEARCH[id]
+		var label := ""
+		var ok := false
+		var req: String = r["req"]
+		if knows(id):
+			label = "%s   -   zbadane" % r["name"]
+		elif research_id == id:
+			label = "%s   -   badanie trwa, jeszcze %d s" % [r["name"], int(ceil(research_t))]
+		elif req != "" and not knows(req):
+			label = "%s   -   najpierw: %s" % [r["name"], RESEARCH[req]["name"]]
+		elif research_id != "":
+			label = "%s   -   pracownia zajęta" % r["name"]
+		else:
+			label = "%s   (%s, %d s)" % [r["name"], cost_text(r["cost"]), int(r["time"])]
+			ok = can_pay(r["cost"])
+		out.append({"id": id, "tag": r["path"], "label": label, "ok": ok, "info": r["info"]})
+	out.append({"id": "close", "tag": "", "label": "Zamknij", "ok": true, "info": ""})
+	return out
 
 
 func res_get(id: String) -> int:
@@ -311,6 +405,7 @@ func res_get(id: String) -> int:
 		"water": return water
 		"herbs": return herbs
 		"stone": return stone
+		"silk": return silk
 	return 0
 
 
@@ -321,6 +416,7 @@ func res_add(id: String, n: int) -> void:
 		"water": water += n
 		"herbs": herbs += n
 		"stone": stone += n
+		"silk": silk += n
 
 
 func cost_text(cost: Dictionary) -> String:
@@ -344,7 +440,7 @@ func pay(cost: Dictionary) -> void:
 
 func epilogue(id: String) -> String:
 	## Dopisek do zakończenia: zależy od tego, co gracz zbudował i jak się zachowywał.
-	var n := built.size()
+	var n: int = readiness() / 25
 	var s := ""
 	match id:
 		"land":
@@ -380,6 +476,7 @@ func save_game() -> void:
 		return
 	if world != null and is_instance_valid(world) and world.player != null:
 		player_pos = world.player.position
+		explored_b64 = world.explored_b64()
 	var d := {
 		"v": 1, "skills": skills.keys(), "fragments": fragments, "energy": energy, "integrity": integrity,
 		"scrap": scrap, "crystals": crystals, "parts": parts, "monoliths": monoliths, "taken": taken,
@@ -387,6 +484,7 @@ func save_game() -> void:
 		"play_time": play_time, "px": player_pos.x, "py": player_pos.y, "flags": flags.keys(),
 		"water": water, "herbs": herbs, "stone": stone, "built": built, "relays": relays,
 		"message": message, "stock_still": stock["still"], "stock_garden": stock["garden"],
+		"known": known, "research_id": research_id, "research_t": research_t, "oil": oil, "oil_t": oil_t, "bank": bank, "silk": silk, "explored": explored_b64,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f != null:
@@ -443,6 +541,18 @@ func load_game() -> bool:
 	message = str(d.get("message", ""))
 	stock["still"] = float(d.get("stock_still", 0.0))
 	stock["garden"] = float(d.get("stock_garden", 0.0))
+	for k in d.get("known", []):
+		if RESEARCH.has(k):
+			known.append(str(k))
+	research_id = str(d.get("research_id", ""))
+	if not RESEARCH.has(research_id):
+		research_id = ""
+	research_t = float(d.get("research_t", 0.0))
+	oil = int(d.get("oil", 0))
+	oil_t = float(d.get("oil_t", 0.0))
+	explored_b64 = str(d.get("explored", ""))
+	bank = float(d.get("bank", 0.0))
+	silk = int(d.get("silk", 0))
 	loaded = true
 	return true
 
@@ -464,6 +574,8 @@ func _setup_input() -> void:
 	_act("crystal", [KEY_F], [JOY_BUTTON_Y])
 	_act("scan", [KEY_Q], [JOY_BUTTON_LEFT_SHOULDER])
 	_act("repair", [KEY_R], [JOY_BUTTON_RIGHT_SHOULDER])
+	_act("map", [KEY_M], [JOY_BUTTON_RIGHT_STICK])
+	_act("oil", [KEY_G], [JOY_BUTTON_LEFT_STICK])
 	_act("journal", [KEY_TAB], [JOY_BUTTON_BACK])
 	_act("pause", [KEY_ESCAPE], [JOY_BUTTON_START])
 	_act("accept", [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_E], [JOY_BUTTON_A])

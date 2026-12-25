@@ -75,6 +75,13 @@ slightly bitcrushed, warm analog synth, no voice, no music* (dla efektów).
 | `build.mp3` | Postawienie konstrukcji albo masztu | 1,5 s | Quick construction montage sound: stones stacking, metal clanks, final solid lock-in thump, satisfying, no voice |
 | `signal_in.mp3` | Przychodzi sygnał od sąsiada | 1,5 s | Incoming distant radio transmission: static crackle resolving into a clear soft tone, mysterious, hopeful, retro sci-fi, no voice |
 
+## Priorytet 6 — badania (2 pliki)
+
+| Plik | Kiedy gra | Czas | Prompt |
+|---|---|---|---|
+| `oil.mp3` | Wytłoczenie albo użycie oliwy | 0,8 s | Thick oil being poured and rubbed into a mechanical joint, smooth squelch then a quiet satisfied servo hum |
+| `spark.mp3` | Tarcza iskrowa odrzuca napastnika | 0,5 s | Sharp electric spark discharge with a short crackling zap and a soft thump, non-lethal stun |
+
 ## Muzyka i tła — folder `audio/music/` (5 plików, zapętlane)
 
 Generuj jako dłuższe, zapętlalne utwory (ElevenLabs Music albo Sound Effects
@@ -98,4 +105,4 @@ syntetyczny, bez emocjonalnej przesady; polski.
 
 ---
 
-Razem: 34 efekty i 5 utworów. Pierwsze 10 pozycji daje największą różnicę.
+Razem: 36 efektów i 5 utworów. Pierwsze 10 pozycji daje największą różnicę.

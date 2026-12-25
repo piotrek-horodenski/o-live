@@ -23,6 +23,8 @@ Androida, iOS, przeglądarkę; konsole przez zewnętrzne porty Godota.
 | Kryształ: doładuj energię | F | Y |
 | Skan (po odkryciu) | Q | LB |
 | Naprawa złomem (po odkryciu) | R | RB |
+| Oliwa: nasmaruj stawy (po odkryciu) | G | wciśnięcie lewego drążka |
+| Mapa (po odkryciu) | M | wciśnięcie prawego drążka |
 | Dziennik | TAB | Back |
 | Pauza | ESC | Start |
 

@@ -43,6 +43,7 @@ var face_left := true
 var anim := 0.0
 var growl_cd := 0.0
 var aggro := false
+var stun := 0.0
 
 
 func setup(k: String, at: Vector2) -> void:
@@ -69,6 +70,8 @@ func tick(delta: float) -> void:
 		var nose := 95.0
 		if Game.has("herbal") and Game.herbs > 0:
 			nose = 55.0
+		if Game.knows("incense"):
+			nose *= 0.5
 		aggro = d < nose and position.distance_to(home) < 230.0
 	else:
 		aggro = (provoked or Game.is_night()) and d < 60.0
@@ -78,6 +81,9 @@ func tick(delta: float) -> void:
 			aggro = false
 			fear = true
 	if aggro and world.safe_zone():
+		aggro = false
+	if stun > 0.0:
+		stun -= delta
 		aggro = false
 	if kb.length() > 6.0:
 		position = world.move(position, kb * delta)

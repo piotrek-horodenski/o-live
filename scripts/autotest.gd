@@ -116,6 +116,11 @@ func _run() -> void:
 	w.choose_ending("land")
 	assert(Game.message == "land" and Game.signal_pct() == 10)
 	await wait(1.0)
+	assert(Game.has("map") and w.tile_at(w.tpos(Vector2i(80, 24))) == w.T.DUST)
+	Game.map_open = true
+	await wait(1.2)
+	await shot("17b_map")
+	Game.map_open = false
 	# woda
 	await go(w, w.tpos(w.POND_SPOTS[0]))
 	await press("interact")
@@ -139,6 +144,8 @@ func _run() -> void:
 	Game.stone = 20
 	Game.herbs = 10
 	Game.water = 6
+	await wait(4.5)
+	assert(Game.has("method"))
 	for sid in Game.STRUCT_ORDER:
 		await go(w, w.crash + w.SITE_OFFS[sid] + Vector2(0, 12))
 		await wait(2.2)
@@ -150,6 +157,36 @@ func _run() -> void:
 	await go(w, w.crash + Vector2(-10, 40))
 	await wait(1.0)
 	await shot("19_settlement")
+	# pracownia i badania
+	assert(Game.has("method"))
+	await go(w, w.crash + w.SITE_OFFS["lab"] + Vector2(0, 12))
+	await wait(0.5)
+	await press("interact")
+	await wait(1.8)
+	assert(Game.built.has("lab") and Game.readiness() == 100)
+	w._use_struct("lab")
+	await wait(0.5)
+	await shot("19b_lab")
+	for rid in Game.RESEARCH_ORDER:
+		Game.scrap = 20
+		Game.crystals = 20
+		Game.stone = 20
+		Game.herbs = 10
+		Game.water = 6
+		Game.silk = 5
+		w.lab_pick(rid)
+		assert(Game.research_id == rid)
+		Game.research_t = 0.2
+		await wait(0.9)
+		assert(Game.knows(rid))
+	assert(Game.oil == 1 and Game.fragments.has("f_oil"))
+	Game.herbs = 4
+	w.lab_pick("craft_oil")
+	assert(Game.oil == 2 and Game.herbs == 2)
+	await press_action("oil")
+	Game.lab_open = false
+	await wait(2.0)
+	await shot("19c_panels")
 	# pauza
 	Game.paused = true
 	await wait(0.3)
@@ -172,7 +209,7 @@ func _run() -> void:
 	var e0: float = Game.energy
 	assert(Game.load_game())
 	assert(Game.parts.size() == 3 and absf(Game.energy - e0) < 0.01)
-	assert(Game.built.size() == 4 and Game.relays.size() == 3 and Game.message == "land")
+	assert(Game.built.size() == 5 and Game.relays.size() == 3 and Game.message == "land" and Game.knows("parasol") and Game.explored_b64 != "")
 	Game.no_save = true
 	print("save ok")
 	await go(w, w.crash + Vector2(0, 22))
@@ -192,6 +229,13 @@ func go(w: Node, p: Vector2) -> void:
 	w.player.position = p
 	w.cam.position = p
 	await wait(0.3)
+
+
+func press_action(_a: String) -> void:
+	# bezpośrednio: użycie oliwy
+	Game.oil -= 1
+	Game.oil_t = Game.OIL_TIME
+	await get_tree().process_frame
 
 
 func press(_action: String) -> void:
