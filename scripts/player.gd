@@ -1,0 +1,148 @@
+extends Node2D
+## Android O-LIVE. Pozycja węzła to punkt pod stopami.
+
+const Pix = preload("res://scripts/pix.gd")
+
+const PAL := {
+	"h": Color("#2a2233"), "s": Color("#e8c9a8"), "e": Color("#1b1b26"),
+	"w": Color("#d9e4ea"), "c": Color("#49e0d0"), "d": Color("#3d5a73"), "b": Color("#22303f"),
+	"y": Color("#ffd35a"),
+}
+const BODY := [
+	"...hhhh...",
+	"..hhhhhh..",
+	"..hsssss..",
+	"..sesses..",
+	"..ssssss..",
+	"...ssss...",
+	".wwwccwww.",
+	"wwwwccwwww",
+	"swwwwwwwws",
+	"s.wwwwww.s",
+	"..dddddd..",
+]
+const LEGS_A := ["..dd..dd..", "..dd..dd..", "..bb..bb.."]
+const LEGS_B := ["..dd..dd..", ".dd....dd.", ".bb....bb."]
+const LEGS_C := ["..dd..dd..", "...dddd...", "...bbbb..."]
+
+var world: Node
+var facing := Vector2.DOWN
+var face_left := false
+var moving := false
+var walk_t := 0.0
+var still_t := 0.0
+var dash_t := 0.0
+var dash_cd := 0.0
+var dash_dir := Vector2.ZERO
+var atk_t := 0.0
+var atk_cd := 0.0
+var frozen := 0.0
+var invuln := 0.0
+var hurt_flash := 0.0
+var charging := false
+var hand_out := 0.0
+var auto_dir := Vector2.ZERO
+var trail: Array = []
+
+
+func tick(delta: float) -> void:
+	dash_cd = maxf(0.0, dash_cd - delta)
+	atk_cd = maxf(0.0, atk_cd - delta)
+	atk_t = maxf(0.0, atk_t - delta)
+	invuln = maxf(0.0, invuln - delta)
+	hurt_flash = maxf(0.0, hurt_flash - delta)
+	hand_out = maxf(0.0, hand_out - delta)
+	var dir := Vector2.ZERO
+	if frozen > 0.0:
+		frozen -= delta
+	else:
+		dir = Input.get_vector("mv_l", "mv_r", "mv_u", "mv_d")
+		if Game.touch_vec.length() > 0.15:
+			dir = Game.touch_vec
+		if auto_dir != Vector2.ZERO:
+			dir = auto_dir
+	if dash_t > 0.0:
+		dash_t -= delta
+		position = world.move(position, dash_dir * 260.0 * delta)
+		trail.append(position)
+		if trail.size() > 5:
+			trail.pop_front()
+		moving = true
+	else:
+		if trail.size() > 0:
+			trail.pop_front()
+		var sp := 72.0
+		if world.tile_at(position) == world.T.MUD or world.tile_at(position) == world.T.ACID:
+			sp = 48.0
+		if dir.length() > 0.1:
+			dir = dir.limit_length(1.0)
+			position = world.move(position, dir * sp * delta)
+			facing = dir.normalized()
+			if absf(dir.x) > 0.1:
+				face_left = dir.x < 0.0
+			moving = true
+			still_t = 0.0
+			walk_t += delta
+		else:
+			moving = false
+			still_t += delta
+		if frozen <= 0.0:
+			if Input.is_action_just_pressed("dash") and Game.has("dash") and dash_cd <= 0.0:
+				start_dash(facing)
+			if Input.is_action_just_pressed("attack") and Game.has("strike") and atk_cd <= 0.0:
+				start_attack()
+	queue_redraw()
+
+
+func start_dash(dir: Vector2) -> void:
+	if dir == Vector2.ZERO:
+		dir = Vector2.DOWN
+	dash_dir = dir.normalized()
+	dash_t = 0.18
+	dash_cd = 0.8
+	invuln = maxf(invuln, 0.35)
+	Game.energy = maxf(0.0, Game.energy - 0.5)
+	Sfx.play("dash")
+
+
+func start_attack() -> void:
+	atk_t = 0.22
+	atk_cd = 0.45
+	Sfx.play("strike")
+	world.player_strike(position + Vector2(0, -6) + facing * 13.0, 19.0)
+
+
+func _draw() -> void:
+	# cień
+	draw_rect(Rect2(-5, -1, 10, 3), Color(0, 0, 0, 0.3))
+	for i in trail.size():
+		var tp: Vector2 = trail[i]
+		_sprite(tp - position, Color(0.4, 1.0, 0.95, 0.12 + 0.08 * i))
+	var tint := Color.WHITE
+	if hurt_flash > 0.0:
+		tint = Color(1.0, 0.45, 0.45)
+	elif invuln > 0.0 and dash_t <= 0.0 and int(invuln * 20.0) % 2 == 0:
+		tint = Color(1, 1, 1, 0.6)
+	_sprite(Vector2.ZERO, tint)
+	if charging:
+		# otwarte panele na barkach
+		var pulse := 0.6 + 0.4 * sin(Time.get_ticks_msec() * 0.006)
+		draw_rect(Rect2(-8, -9, 3, 2), PAL["y"])
+		draw_rect(Rect2(5, -9, 3, 2), PAL["y"])
+		draw_circle(Vector2(0, -8), 12.0, Color(1.0, 0.85, 0.35, 0.10 * pulse))
+	if hand_out > 0.0:
+		var hx := -9.0 if face_left else 6.0
+		draw_rect(Rect2(hx, -6, 3, 2), PAL["s"])
+	if atk_t > 0.0:
+		var a := facing.angle()
+		var k := 1.0 - atk_t / 0.22
+		draw_arc(Vector2(0, -6), 15.0, a - 1.1 + k * 0.6, a + 0.2 + k * 0.9, 8, Color(1, 1, 1, 0.9 - k * 0.6), 2.5)
+
+
+func _sprite(off: Vector2, tint: Color) -> void:
+	var at := off + Vector2(-5, -14)
+	Pix.draw(self, BODY, PAL, at, 1.0, face_left, tint)
+	var legs: Array = LEGS_A
+	if moving and dash_t <= 0.0:
+		legs = LEGS_B if int(walk_t * 8.0) % 2 == 0 else LEGS_C
+	Pix.draw(self, legs, PAL, at + Vector2(0, 11), 1.0, face_left, tint)

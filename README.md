@@ -1,0 +1,51 @@
+# O-LIVE
+
+Retro gra 2D o androidzie-zwiadowcy, który po katastrofie sondy budzi się na
+obcej planecie bez „spisu treści” własnej pamięci. Umiejętności ma, ale
+odkrywa je dopiero wtedy, gdy ciało samo zareaguje na sytuację.
+
+Silnik: **Godot 4.8** (GDScript). Jeden projekt, eksport na Windows / Steam,
+Androida, iOS, przeglądarkę; konsole przez zewnętrzne porty Godota.
+
+## Jak uruchomić
+
+1. Otwórz Godota, wybierz **Importuj** i wskaż plik `project.godot`.
+2. Naciśnij **F5**.
+
+## Sterowanie
+
+| Akcja | Klawiatura | Pad |
+|---|---|---|
+| Ruch | WASD / strzałki | lewy drążek / krzyżak |
+| Interakcja | E | A |
+| Zryw (po odkryciu) | SPACJA | B |
+| Cios (po odkryciu) | J albo lewy przycisk myszy | X |
+| Kryształ: doładuj energię | F | Y |
+| Skan (po odkryciu) | Q | LB |
+| Naprawa złomem (po odkryciu) | R | RB |
+| Dziennik | TAB | Back |
+
+Na urządzeniach z ekranem dotykowym pojawia się drążek i przyciski.
+
+## Struktura
+
+| Ścieżka | Zawartość |
+|---|---|
+| `scripts/game.gd` | Stan gry, teksty fabularne, umiejętności, zapis, sterowanie |
+| `scripts/world.gd` | Mapa, przedmioty, zasady przetrwania, wyzwalacze umiejętności |
+| `scripts/player.gd`, `creature.gd`, `companion.gd` | Android, fauna, Pestka |
+| `scripts/hud.gd`, `touch.gd` | Interfejs, dziennik, sterowanie dotykowe |
+| `scripts/intro.gd`, `screens.gd` | Intro, ekran tytułowy, zakończenia |
+| `scripts/sfx.gd` | Dźwięk: pliki z `audio/` albo zastępcze bipy |
+| `scripts/pix.gd` | Rysowanie sprite'ów z tablic tekstu (gra nie ma plików graficznych) |
+| `docs/FABULA.md` | Fabuła, plan jej odkrywania, zakończenia, pomysły (spoilery) |
+| `docs/DZWIEKI.md` | Lista dźwięków z opisami do wygenerowania w ElevenLabs |
+
+## Test automatyczny
+
+```
+godot --path . -- --autotest --out=C:/folder/na/zrzuty
+```
+
+Przechodzi grę od ekranu tytułowego do zakończenia, zapisuje zrzuty ekranu
+i wypisuje `AUTOTEST OK`.

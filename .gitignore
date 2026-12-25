@@ -1,0 +1,7 @@
+.godot/
+*.translation
+export_presets.cfg
+/build/
+/android/
+.DS_Store
+Thumbs.db

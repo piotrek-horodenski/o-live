@@ -1,0 +1,100 @@
+extends Node
+## Korzeń gry: przełącza ekran tytułowy, intro, rozgrywkę i zakończenia.
+
+const WorldS = preload("res://scripts/world.gd")
+const HudS = preload("res://scripts/hud.gd")
+const TouchS = preload("res://scripts/touch.gd")
+const IntroS = preload("res://scripts/intro.gd")
+const ScreensS = preload("res://scripts/screens.gd")
+
+var ui: CanvasLayer
+var world: Node = null
+var current: Node = null
+
+
+func _ready() -> void:
+	ui = CanvasLayer.new()
+	ui.layer = 10
+	add_child(ui)
+	var args := OS.get_cmdline_user_args()
+	for a in args:
+		if a.begins_with("--autotest"):
+			Game.no_save = true
+			Sfx.muted = true
+			var at: Node = load("res://scripts/autotest.gd").new()
+			at.main = self
+			at.args = args
+			add_child(at)
+			return
+	show_title()
+
+
+func _clear() -> void:
+	Engine.time_scale = 1.0
+	for ch in ui.get_children():
+		ch.queue_free()
+	if world != null and is_instance_valid(world):
+		world.queue_free()
+	world = null
+	Game.world = null
+
+
+func show_title() -> void:
+	_clear()
+	var s := ScreensS.new()
+	s.mode = "title"
+	s.picked.connect(_on_title_pick)
+	ui.add_child(s)
+	current = s
+
+
+func _on_title_pick(id: String) -> void:
+	match id:
+		"new":
+			Game.reset()
+			Game.delete_save()
+			show_intro()
+		"continue":
+			if Game.load_game():
+				start_game()
+			else:
+				Game.reset()
+				show_intro()
+		"quit":
+			get_tree().quit()
+
+
+func show_intro() -> void:
+	_clear()
+	var i := IntroS.new()
+	i.finished.connect(start_game)
+	ui.add_child(i)
+	current = i
+
+
+func start_game() -> void:
+	_clear()
+	Sfx.music("")
+	world = WorldS.new()
+	world.ending_chosen.connect(show_ending)
+	add_child(world)
+	ui.add_child(HudS.new())
+	ui.add_child(TouchS.new())
+	current = world
+
+
+func show_ending(id: String) -> void:
+	Game.delete_save()
+	_clear()
+	var s := ScreensS.new()
+	s.mode = "ending"
+	s.ending_id = id
+	s.picked.connect(func(_x: String) -> void: show_title())
+	ui.add_child(s)
+	current = s
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED:
+		if world != null and is_instance_valid(world):
+			Game.save_game()
