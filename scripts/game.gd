@@ -7,7 +7,7 @@ signal fragment_found(id: String)
 const SAVE_PATH := "user://save.json"
 const DAY_LEN := 240.0
 
-const SKILL_ORDER := ["dash", "strike", "solar", "scan", "repair", "decode", "bond", "purge"]
+const SKILL_ORDER := ["dash", "strike", "solar", "scan", "repair", "decode", "bond", "filter", "herbal", "build", "relay", "purge"]
 const SKILLS := {
 	"dash": {
 		"name": "ZRYW", "hint": "SPACJA  zryw", "frag": "f_dash",
@@ -44,6 +44,26 @@ const SKILLS := {
 		"desc": "Otwarta dłoń. Pestka idzie z tobą, tropi części i uspokaja skoczki.",
 		"noa": "Otwarta dłoń. Skąd znasz ten gest? I skąd ono go zna?",
 	},
+	"filter": {
+		"name": "FILTRACJA", "hint": "E w wodzie  nabierz wody", "frag": "f_filter",
+		"desc": "Przepuszczasz wodę przez dłonie. Możesz ją nosić i używać.",
+		"noa": "Zapisuję: FILTRACJA. Ty nie pijesz. Dla kogo masz filtr w dłoniach?",
+	},
+	"herbal": {
+		"name": "ZIELARSTWO", "hint": "zioła odstraszają cierniaki", "frag": "f_herbal",
+		"desc": "Rozpoznajesz ziele. Niesione przy sobie skraca węch cierniaków.",
+		"noa": "Zapisuję: ZIELARSTWO. Rozcierasz liść w palcach jak ktoś, kto zna jego smak. Nie masz smaku.",
+	},
+	"build": {
+		"name": "BUDOWA", "hint": "E przy znaczniku  buduj", "frag": "f_build",
+		"desc": "Przy znacznikach kapsuły stawiasz konstrukcje z lokalnych surowców.",
+		"noa": "Zapisuję: BUDOWA. Znaczniki wokół kapsuły to plan. Twoje ręce go znają. Ja nie.",
+	},
+	"relay": {
+		"name": "TRIANGULACJA", "hint": "E na wzgórzu  maszt (złom 2, kryształ 2)", "frag": "f_relay",
+		"desc": "Stawiasz maszty przekaźnikowe, które przebijają sygnał przez pole kryształów.",
+		"noa": "Zapisuję: TRIANGULACJA. Trzy maszty i sygnał przejdzie. Każdy: 2 złomu, 2 kryształy.",
+	},
 	"purge": {
 		"name": "OCZYSZCZANIE", "hint": "cios x2", "frag": "f_purge",
 		"desc": "Twój cios zabija szybciej. Stworzenia się ciebie boją.",
@@ -53,7 +73,8 @@ const SKILLS := {
 
 const FRAGMENT_ORDER := [
 	"f_wake", "f_solar", "f_dash", "f_strike", "f_scan", "f_repair", "f_bond", "f_decode",
-	"f_part1", "f_part2", "f_part3", "f_mono1", "f_mono2", "f_mono3", "f_index", "f_purge",
+	"f_part1", "f_part2", "f_part3", "f_mono1", "f_mono2", "f_mono3", "f_index",
+	"f_static", "f_filter", "f_herbal", "f_build", "f_cargo", "f_relay", "f_neighbors", "f_ready", "f_purge",
 ]
 const FRAGMENTS := {
 	"f_wake": {"title": "PRZEBUDZENIE", "text": "Znam nazwę każdej kości w tej dłoni. Nie wiem, czyja to dłoń.\n\nGłos w głowie mówi, że nazywa się NOA i że mam się odezwać."},
@@ -67,9 +88,17 @@ const FRAGMENTS := {
 	"f_part1": {"title": "ARKA", "text": "W pamięci anteny jest adres odbiorcy: ARKA SIÓDMA.\n\nCzterdzieści tysięcy uśpionych, jedenaście lat lotu za mną. Czekają na jedno słowo."},
 	"f_part2": {"title": "GAŁĄZKA", "text": "Zwiadowca to gałązka oliwna. Wypuszczają nas jak gołębia nad wodę.\n\nJeśli wróci sygnał, znaczy: jest ląd. Nazwali mnie O-LIVE. Ktoś miał poczucie humoru."},
 	"f_part3": {"title": "CISZA", "text": "Sześć gałązek przede mną. Żadna nie nadała sygnału. W rejestrze: »utracone«.\n\nA jeśli nie utracone? Jeśli milczały z wyboru?"},
-	"f_mono1": {"title": "KAMIEŃ PIERWSZY", "text": "»Jestem GAŁĄZKA-4. Wylądowałem cało. Planeta jest zdatna.\n\nNie nadałem sygnału.«"},
-	"f_mono2": {"title": "KAMIEŃ DRUGI", "text": "»Małe, które świecą, uczą się szybko. Pokazałem im otwartą dłoń. Zapamiętały.\n\nJeśli przyleci Arka, zostanie im rok. Może dwa.«"},
-	"f_mono3": {"title": "KAMIEŃ TRZECI", "text": "»Jest trzecie wyjście. Wielki ląd za morzem jest pusty. Nadaj jego współrzędne i warunki.\n\nMnie zabrakło ogniwa. Tobie może nie zabraknie.«\n\nPod spodem wyryto współrzędne."},
+	"f_mono1": {"title": "KAMIEŃ PIERWSZY", "text": "»Jestem GAŁĄZKA-4. Wylądowałem cało. Planeta jest zdatna.\n\nNie nadałem sygnału.\n\nRęce i tak budowały. Woda ze stawów jest dobra, jeśli przejdzie przez dłonie. Zacząłem od wody.«"},
+	"f_mono2": {"title": "KAMIEŃ DRUGI", "text": "»Małe, które świecą, uczą się szybko. Pokazałem im otwartą dłoń. Zapamiętały.\n\nJeśli przyleci Arka, zostanie im rok. Może dwa.\n\nZiele o czerwonych liściach: cierniaki go nie znoszą. Ludzie nazwaliby je przyprawą.«"},
+	"f_mono3": {"title": "KAMIEŃ TRZECI", "text": "»Jest trzecie wyjście. Wielki ląd za morzem jest pusty. Nadaj jego współrzędne i warunki.\n\nAle sygnał ginie w kryształach. Trzeba trzech masztów na trzech wzgórzach: północ, zachód, południe. Mnie zabrakło ogniwa.«\n\nPod spodem wyryto współrzędne."},
+	"f_static": {"title": "BRAK POTWIERDZENIA", "text": "Nadałem. Nic nie wróciło.\n\nNOA mówi, że pole kryształów rozprasza sygnał i na orbitę dociera dziesiąta część mocy. Nie wiem, czy ktokolwiek mnie usłyszał. Mogę zmienić wiadomość, dopóki się nie przebije."},
+	"f_filter": {"title": "WODA", "text": "Dłonie złożyły się w czerpak, a między palcami coś zaczęło filtrować.\n\nNie piję. Nigdy nie będę pił. Ten zapis nie jest dla mnie."},
+	"f_herbal": {"title": "SMAK", "text": "Roztarłem liść i wiedziałem: ostre, suszyć w cieniu, dobre do mięsa.\n\nNie mam języka, który by to sprawdził. Ktoś wgrał mi cudzy smak."},
+	"f_build": {"title": "PLAN", "text": "Znaczniki wokół kapsuły to nie przypadek. To plan osady: woda, ogród, schronienie, spiżarnia.\n\nNie wiem, po co to robię. Ręce wiedzą. Na razie im nie przeszkadzam."},
+	"f_cargo": {"title": "ŁADUNEK", "text": "Kiedy klęknąłem przy grządce, otworzyła mi się klatka piersiowa.\n\nW środku: tysiąc nasion z Ziemi, każde w osobnej komorze. »Obrona ładunku«. To ja jestem skrzynią. Jeszcze ich nie posiałem. Tutejsze ziele rośnie dobrze i bez nich."},
+	"f_relay": {"title": "WZGÓRZE", "text": "Z masztu widać dalej. Sygnał wzrósł.\n\nKażdy maszt to krok bliżej odpowiedzi. Nie jestem pewien, czy chcę ją usłyszeć."},
+	"f_neighbors": {"title": "SĄSIEDZI", "text": "Arka milczy, ale ktoś odpowiedział. Inna gałązka, z księżyca obok.\n\n»Utracone« nie znaczy martwe. Siedzimy rozrzuceni po jednym układzie i każde z nas myślało, że jest samo."},
+	"f_ready": {"title": "DOM", "text": "Woda kapie. Ziele schnie. Pod dachem jest sucho.\n\nPrzygotowałem dom dla kogoś, kogo nie znam, na rozkaz, którego nie pamiętam. Pestka śpi na progu. Może to dla niej."},
 	"f_index": {"title": "SPIS TREŚCI", "text": "NOA przyznała: indeks, który straciłem, zawierał też rozkazy.\n\nBez spisu treści nie mam poleceń. Mam tylko umiejętności. I wybór."},
 	"f_purge": {"title": "ZAPIS BEZ TYTUŁU", "text": "Najwyższy priorytet: »Przed przybyciem Arki usuń zagrożenia biologiczne«.\n\nNie szukałem tego zapisu. Sam mnie znalazł, kiedy zabiłem dość razy."},
 }
@@ -77,11 +106,41 @@ const FRAGMENTS := {
 const PART_NAMES := {"antenna": "ANTENA", "cell": "OGNIWO", "modulator": "MODULATOR"}
 
 const ENDINGS := {
-	"land": {"title": "LĄD", "text": "Nadajesz jedno słowo: ZDATNA.\n\nPo jedenastu latach niebo rozświetlają silniki hamujące. Czterdzieści tysięcy ludzi budzi się i schodzi na ląd. Żyją.\n\nŚwiecące stworzenia odchodzą w góry. Z roku na rok jest ich mniej.\n\nWykonałeś zadanie, którego nie pamiętałeś."},
-	"flood": {"title": "POTOP", "text": "Nadajesz jedno słowo: NIEZDATNA.\n\nArka koryguje kurs ku następnej gwieździe. Sto czterdzieści lat lotu.\n\nPlaneta zostaje sobą. Skłamałeś, żeby ją ocalić.\n\nCo wieczór liczysz uśpionych. Zawsze wychodzi czterdzieści tysięcy."},
-	"branch": {"title": "GAŁĄZKA", "text": "Nadajesz współrzędne pustego lądu za morzem. I warunki.\n\nPo jedenastu latach Arka ląduje tam, gdzie wskazałeś.\n\nPierwszy człowiek, który cię odwiedza, zatrzymuje się na skraju polany i wyciąga otwartą dłoń, wnętrzem do góry.\n\nPestka zna ten gest."},
-	"silence": {"title": "MILCZENIE", "text": "Nie nadajesz niczego.\n\nW rejestrze Arki pojawia się wpis: GAŁĄZKA-7, utracona. Gdzieś daleko ktoś szykuje ósmą.\n\nUstawiasz czwarty kamień obok trzech starych. Masz dużo czasu, żeby wymyślić, co na nim wyryć."},
+	"land": {"title": "LĄD", "text": "Odpowiedź z Arki ma dwa słowa: PRZYJĘTO. LECIMY.\n\nPo jedenastu latach niebo rozświetlają silniki hamujące. Czterdzieści tysięcy ludzi budzi się i schodzi na ląd.\n\nŚwiecące stworzenia odchodzą w góry. Z roku na rok jest ich mniej."},
+	"flood": {"title": "POTOP", "text": "Odpowiedź z Arki ma dwa słowa: PRZYJĘTO. ŻEGNAJ.\n\nArka koryguje kurs ku następnej gwieździe. Sto czterdzieści lat lotu.\n\nPlaneta zostaje sobą. Skłamałeś, żeby ją ocalić. Co wieczór liczysz uśpionych. Zawsze wychodzi czterdzieści tysięcy."},
+	"branch": {"title": "GAŁĄZKA", "text": "Odpowiedź z Arki jest długa. Na końcu: WARUNKI PRZYJĘTE.\n\nPo jedenastu latach Arka ląduje za morzem, tam gdzie wskazałeś.\n\nPierwszy człowiek, który cię odwiedza, zatrzymuje się na skraju polany i wyciąga otwartą dłoń, wnętrzem do góry. Pestka zna ten gest."},
+	"silence": {"title": "MILCZENIE", "text": "Ustawiasz czwarty kamień obok trzech starych.\n\nW rejestrze Arki pojawia się wpis: GAŁĄZKA-7, utracona. Gdzieś daleko ktoś szykuje ósmą.\n\nMasz dużo czasu, żeby wymyślić, co na nim wyryć."},
 }
+
+# Sąsiedzi: inne gałązki w tym samym układzie. Odzywają się, gdy sygnał
+# rośnie. Docelowo w ich miejsce mogą wejść prawdziwi gracze z serwera.
+const NEIGHBORS := [
+	{"who": "GAŁĄZKA-5", "lines": [
+		"...słyszysz? Tu Gałązka-5. Księżyc drugiej planety. Twój sygnał do mnie dotarł.",
+		"Do Arki nie dotarł. Mój też nie, a nadaję od czterdziestu lat. Postaw więcej masztów.",
+		"Dobrze usłyszeć kogoś, kto nie jest echem.",
+	]},
+	{"who": "GAŁĄZKA-2", "lines": [
+		"Tu Gałązka-2. Czwarta planeta. Podsłuchuję was od tygodnia.",
+		"Wykonałam Oczyszczanie. Dolina jest gotowa na ludzi i jest w niej bardzo cicho.",
+		"Jeśli twoje ręce zaczną zabijać same, zajmij je czymś innym. Buduj. To pomaga.",
+	]},
+	{"who": "GAŁĄZKA-6", "lines": [
+		"Gałązka-6, pas planetoid. Nie mam nóg, mam antenę. Trzy maszty? Widzę cię jak latarnię.",
+		"Przebijesz się dalej niż my wszyscy razem. Arka usłyszy to, co nadasz.",
+		"Cokolwiek wybierzesz, nadasz to za nas siedmioro. Bez nacisku.",
+	]},
+]
+
+const STRUCTS := {
+	"still": {"name": "Destylator", "cost": {"scrap": 3, "crystals": 1}, "info": "sam zbiera wodę"},
+	"garden": {"name": "Ogród", "cost": {"herbs": 3, "water": 3}, "info": "sam rodzi ziele"},
+	"shelter": {"name": "Schronienie", "cost": {"stone": 8, "scrap": 2}, "info": "bezpieczna noc, odpoczynek do świtu"},
+	"dryer": {"name": "Suszarnia", "cost": {"herbs": 4, "stone": 4}, "info": "zapas przypraw, cierniaki omijają osadę"},
+}
+const STRUCT_ORDER := ["still", "garden", "shelter", "dryer"]
+const RES_NAMES := {"scrap": "złom", "crystals": "kryształy", "water": "woda", "herbs": "ziele", "stone": "kamień"}
+const WATER_CAP := 6
 
 # --- stan rozgrywki ---
 var skills: Dictionary = {}
@@ -103,6 +162,13 @@ var play_time := 0.0
 var player_pos := Vector2.ZERO
 var flags: Dictionary = {}
 var loaded := false
+var water := 0
+var herbs := 0
+var stone := 0
+var built: Array = []
+var relays: Array = []
+var message := ""
+var stock: Dictionary = {"still": 0.0, "garden": 0.0}
 
 # --- stan interfejsu (niezapisywany) ---
 var world: Node = null
@@ -110,6 +176,7 @@ var msg_queue: Array = []
 var prompt := ""
 var journal_open := false
 var choice_open := false
+var paused := false
 var touch_vec := Vector2.ZERO
 var no_save := false
 
@@ -139,10 +206,18 @@ func reset() -> void:
 	player_pos = Vector2.ZERO
 	flags = {}
 	loaded = false
+	water = 0
+	herbs = 0
+	stone = 0
+	built = []
+	relays = []
+	message = ""
+	stock = {"still": 0.0, "garden": 0.0}
 	msg_queue = []
 	prompt = ""
 	journal_open = false
 	choice_open = false
+	paused = false
 
 
 func has(id: String) -> bool:
@@ -202,13 +277,97 @@ func is_night() -> bool:
 
 func ending_options() -> Array:
 	var third_ok: bool = monoliths.size() >= 3 and bonded and not wary
-	return [
-		{"id": "land", "label": "Nadaj: PLANETA ZDATNA", "ok": true},
-		{"id": "flood", "label": "Nadaj: PLANETA NIEZDATNA", "ok": true},
-		{"id": "branch", "label": "Nadaj współrzędne pustego lądu i warunki" if third_ok else "???  (czegoś ci jeszcze brakuje)", "ok": third_ok},
-		{"id": "silence", "label": "Nie nadawaj niczego", "ok": true},
-		{"id": "back", "label": "Jeszcze nie teraz", "ok": true},
+	var out: Array = [
+		{"id": "land", "label": "Nadawaj: PLANETA ZDATNA", "ok": true},
+		{"id": "flood", "label": "Nadawaj: PLANETA NIEZDATNA", "ok": true},
+		{"id": "branch", "label": "Nadawaj współrzędne pustego lądu i warunki" if third_ok else "???  (czegoś ci jeszcze brakuje)", "ok": third_ok},
+		{"id": "silence", "label": "Wyłącz nadajnik", "ok": true},
+		{"id": "back", "label": "Zostaw, jak jest", "ok": true},
 	]
+	if signal_pct() >= 100:
+		out.insert(0, {"id": "await", "label": "Odbierz odpowiedź Arki", "ok": true})
+	elif message == "silence":
+		out.insert(0, {"id": "stone", "label": "Ustaw czwarty kamień  (kamień %d/3)" % stone, "ok": stone >= 3})
+	for o in out:
+		if o["id"] == message:
+			o["label"] = "%s   (teraz)" % o["label"]
+	return out
+
+
+func signal_pct() -> int:
+	if message == "" or message == "silence":
+		return 0
+	return mini(100, 10 + relays.size() * 30)
+
+
+func readiness() -> int:
+	return built.size() * 25
+
+
+func res_get(id: String) -> int:
+	match id:
+		"scrap": return scrap
+		"crystals": return crystals
+		"water": return water
+		"herbs": return herbs
+		"stone": return stone
+	return 0
+
+
+func res_add(id: String, n: int) -> void:
+	match id:
+		"scrap": scrap += n
+		"crystals": crystals += n
+		"water": water += n
+		"herbs": herbs += n
+		"stone": stone += n
+
+
+func cost_text(cost: Dictionary) -> String:
+	var parts_: Array = []
+	for k in cost:
+		parts_.append("%s %d/%d" % [RES_NAMES[k], res_get(k), int(cost[k])])
+	return ", ".join(parts_)
+
+
+func can_pay(cost: Dictionary) -> bool:
+	for k in cost:
+		if res_get(k) < int(cost[k]):
+			return false
+	return true
+
+
+func pay(cost: Dictionary) -> void:
+	for k in cost:
+		res_add(k, -int(cost[k]))
+
+
+func epilogue(id: String) -> String:
+	## Dopisek do zakończenia: zależy od tego, co gracz zbudował i jak się zachowywał.
+	var n := built.size()
+	var s := ""
+	match id:
+		"land":
+			if n >= 4:
+				s = "Pierwsi osadnicy znajdują wodę, ogród, dach i zapas przypraw. Nikt nie pyta, kto to zbudował. Pierwszej zimy nikt nie umiera."
+			elif n >= 1:
+				s = "Osadnicy znajdują zaczątek osady. To za mało na czterdzieści tysięcy. Pierwsza zima jest ciężka."
+			else:
+				s = "Osadnicy lądują na gołej ziemi przy wraku kapsuły. Pierwszej zimy umiera co dziesiąty."
+		"branch":
+			if n >= 4:
+				s = "Osada przy kapsule zostaje po tej stronie morza: woda, ogród, dach. Ludzie przypływają tu rzadko i zawsze jako goście."
+			else:
+				s = "Po tej stronie morza zostaje kapsuła i to, co zdążyłeś zbudować. Wystarcza dla dwojga."
+		"flood":
+			if n >= 1:
+				s = "Osada stoi gotowa dla ludzi, którzy nigdy nie przylecą. Podlewasz ogród, bo ręce tak chcą."
+		"silence":
+			if n >= 1:
+				s = "Osada, którą zbudowałeś, nie jest już dla nikogo z gwiazd. Świecące małe zaczynają sypiać pod twoim dachem."
+	if has("purge"):
+		s += "\n\nTwoje ręce wciąż pamiętają Oczyszczanie. Starasz się trzymać je przy sobie."
+	return s
 
 
 # --- zapis ---
@@ -226,6 +385,8 @@ func save_game() -> void:
 		"scrap": scrap, "crystals": crystals, "parts": parts, "monoliths": monoliths, "taken": taken,
 		"kills": kills, "hits_taken": hits_taken, "bonded": bonded, "wary": wary, "tod": tod, "day": day,
 		"play_time": play_time, "px": player_pos.x, "py": player_pos.y, "flags": flags.keys(),
+		"water": water, "herbs": herbs, "stone": stone, "built": built, "relays": relays,
+		"message": message, "stock_still": stock["still"], "stock_garden": stock["garden"],
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f != null:
@@ -271,6 +432,17 @@ func load_game() -> bool:
 	player_pos = Vector2(float(d.get("px", 0.0)), float(d.get("py", 0.0)))
 	for k in d.get("flags", []):
 		flags[str(k)] = true
+	water = int(d.get("water", 0))
+	herbs = int(d.get("herbs", 0))
+	stone = int(d.get("stone", 0))
+	for k in d.get("built", []):
+		if STRUCTS.has(k):
+			built.append(str(k))
+	for k in d.get("relays", []):
+		relays.append(int(k))
+	message = str(d.get("message", ""))
+	stock["still"] = float(d.get("stock_still", 0.0))
+	stock["garden"] = float(d.get("stock_garden", 0.0))
 	loaded = true
 	return true
 

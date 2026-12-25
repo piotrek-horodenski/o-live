@@ -17,13 +17,14 @@ Androida, iOS, przeglądarkę; konsole przez zewnętrzne porty Godota.
 | Akcja | Klawiatura | Pad |
 |---|---|---|
 | Ruch | WASD / strzałki | lewy drążek / krzyżak |
-| Interakcja | E | A |
+| Interakcja (kapsuła, kamienie, woda, znaczniki, wzgórza) | E | A |
 | Zryw (po odkryciu) | SPACJA | B |
 | Cios (po odkryciu) | J albo lewy przycisk myszy | X |
 | Kryształ: doładuj energię | F | Y |
 | Skan (po odkryciu) | Q | LB |
 | Naprawa złomem (po odkryciu) | R | RB |
 | Dziennik | TAB | Back |
+| Pauza | ESC | Start |
 
 Na urządzeniach z ekranem dotykowym pojawia się drążek i przyciski.
 
@@ -39,6 +40,7 @@ Na urządzeniach z ekranem dotykowym pojawia się drążek i przyciski.
 | `scripts/sfx.gd` | Dźwięk: pliki z `audio/` albo zastępcze bipy |
 | `scripts/pix.gd` | Rysowanie sprite'ów z tablic tekstu (gra nie ma plików graficznych) |
 | `docs/FABULA.md` | Fabuła, plan jej odkrywania, zakończenia, pomysły (spoilery) |
+| `docs/WIZJA_SIECIOWA.md` | Docelowa wizja: galaktyka, układy, handel paczkami, sojusze (jeszcze nie zaprogramowane) |
 | `docs/DZWIEKI.md` | Lista dźwięków z opisami do wygenerowania w ElevenLabs |
 
 ## Test automatyczny

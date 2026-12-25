@@ -65,6 +65,16 @@ slightly bitcrushed, warm analog synth, no voice, no music* (dla efektów).
 | `intro_alarm.mp3` | Alarm w kapsule (gra 3 razy) | 1,5 s | Spaceship warning alarm, two-tone descending klaxon, muffled interior, retro sci-fi |
 | `crash.mp3` | Twarde lądowanie | 4 s | Atmospheric reentry roar building into a violent crash landing, debris settling, then silence |
 
+## Priorytet 5 — akt drugi: surowce, budowa, sygnał (5 plików)
+
+| Plik | Kiedy gra | Czas | Prompt |
+|---|---|---|---|
+| `water.mp3` | Nabranie wody | 0,5 s | Scooping water with cupped hands, short gentle splash and trickle, clean |
+| `pickup_herb.mp3` | Zerwanie ziela | 0,3 s | Plucking a small crisp plant, short leafy snap and rustle |
+| `pickup_stone.mp3` | Podniesienie kamienia | 0,3 s | Picking up a fist-sized rock, short gritty stone scrape and thud |
+| `build.mp3` | Postawienie konstrukcji albo masztu | 1,5 s | Quick construction montage sound: stones stacking, metal clanks, final solid lock-in thump, satisfying, no voice |
+| `signal_in.mp3` | Przychodzi sygnał od sąsiada | 1,5 s | Incoming distant radio transmission: static crackle resolving into a clear soft tone, mysterious, hopeful, retro sci-fi, no voice |
+
 ## Muzyka i tła — folder `audio/music/` (5 plików, zapętlane)
 
 Generuj jako dłuższe, zapętlalne utwory (ElevenLabs Music albo Sound Effects
@@ -88,4 +98,4 @@ syntetyczny, bez emocjonalnej przesady; polski.
 
 ---
 
-Razem: 29 efektów i 5 utworów. Pierwsze 10 pozycji daje największą różnicę.
+Razem: 34 efekty i 5 utworów. Pierwsze 10 pozycji daje największą różnicę.

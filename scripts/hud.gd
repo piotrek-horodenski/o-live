@@ -45,7 +45,7 @@ func _process(delta: float) -> void:
 	banner_t = maxf(0.0, banner_t - rd)
 	frag_t = maxf(0.0, frag_t - rd)
 	if cur.is_empty():
-		if Game.msg_queue.size() > 0 and not Game.journal_open:
+		if Game.msg_queue.size() > 0 and not Game.journal_open and not Game.paused:
 			cur = Game.msg_queue.pop_front()
 			msg_t = 0.0
 			blip_n = 0
@@ -141,6 +141,8 @@ func _draw() -> void:
 	bar(Vector2(10, 22), 90, Game.integrity, Color("#49e0d0"), "INTEGRALNOŚĆ")
 	var inv := "złom %d    kryształy %d    części %d/3" % [Game.scrap, Game.crystals, Game.parts.size()]
 	txt(Vector2(10, 44), inv, 8, Color(0.8, 0.85, 0.9))
+	if Game.water + Game.herbs + Game.stone > 0 or Game.built.size() > 0:
+		txt(Vector2(10, 70), "woda %d    ziele %d    kamień %d" % [Game.water, Game.herbs, Game.stone], 8, Color(0.8, 0.85, 0.9))
 	# pora dnia
 	var night := Game.is_night()
 	var cx := vs.x - 22.0
@@ -152,18 +154,26 @@ func _draw() -> void:
 	txt(Vector2(vs.x - 130, 19), "DZIEŃ %d" % Game.day, 8, Color(0.85, 0.9, 0.95), HORIZONTAL_ALIGNMENT_RIGHT, 96)
 	# cel
 	var goal := "Znajdź części nadajnika"
-	if Game.parts.size() >= 3:
+	if Game.message == "silence":
+		goal = "Nadajnik milczy. Co dalej, zależy od ciebie"
+	elif Game.signal_pct() >= 100:
+		goal = "Arka odpowiada. Kapsuła czeka"
+	elif Game.message != "":
+		goal = "Przebij sygnał: maszty na wzgórzach %d/3" % Game.relays.size()
+	elif Game.parts.size() >= 3:
 		goal = "Wróć do kapsuły"
+	if Game.message != "" or Game.built.size() > 0:
+		txt(Vector2(vs.x - 230, 45), "sygnał %d%%     osada %d%%" % [Game.signal_pct(), Game.readiness()], 8, Color(0.44, 0.88, 1.0), HORIZONTAL_ALIGNMENT_RIGHT, 220)
 	txt(Vector2(vs.x - 230, 32), goal, 8, Color(0.7, 0.78, 0.85), HORIZONTAL_ALIGNMENT_RIGHT, 220)
 	# podpowiedzi klawiszy dla odkrytych umiejętności
 	var hy := vs.y - 12.0
 	var hints: Array = []
 	for id in Game.SKILL_ORDER:
-		if Game.has(id) and id != "solar" and id != "bond" and id != "decode" and id != "purge":
+		if Game.has(id) and (id == "dash" or id == "strike" or id == "scan" or id == "repair"):
 			hints.append(Game.SKILLS[id]["hint"])
 	if Game.crystals > 0:
 		hints.append("F  kryształ")
-	hints.append("TAB  dziennik")
+	hints.append("TAB  dziennik    ESC  pauza")
 	for i in hints.size():
 		var hs: String = hints[hints.size() - 1 - i]
 		txt(Vector2(vs.x - 170, hy - i * 11), hs, 8, Color(0.75, 0.82, 0.9, 0.85), HORIZONTAL_ALIGNMENT_RIGHT, 160)
@@ -171,9 +181,9 @@ func _draw() -> void:
 	var known := Game.skills.size()
 	for i in Game.SKILL_ORDER.size() - 1:
 		var filled := i < known
-		draw_rect(Rect2(10 + i * 9, 50, 7, 7), Color("#49e0d0") if filled else Color(0.2, 0.24, 0.3, 0.8))
+		draw_rect(Rect2(10 + i * 9, 52, 7, 7), Color("#49e0d0") if filled else Color(0.2, 0.24, 0.3, 0.8))
 		if not filled:
-			draw_rect(Rect2(12 + i * 9, 52, 3, 3), Color(0.05, 0.06, 0.1))
+			draw_rect(Rect2(12 + i * 9, 54, 3, 3), Color(0.05, 0.06, 0.1))
 	# prompt
 	if Game.prompt != "" and not Game.journal_open and not Game.choice_open:
 		txt(Vector2(0, vs.y * 0.5 + 34), Game.prompt, 9, Color("#fff0c0"), HORIZONTAL_ALIGNMENT_CENTER, vs.x)
@@ -190,6 +200,10 @@ func _draw() -> void:
 		_draw_journal(vs)
 	if Game.choice_open:
 		_draw_choice(vs)
+	if Game.paused and not Game.journal_open:
+		draw_rect(Rect2(Vector2.ZERO, vs), Color(0.02, 0.03, 0.07, 0.8))
+		txt(Vector2(0, vs.y * 0.5 - 6), "PAUZA", 26, Color("#49e0d0"), HORIZONTAL_ALIGNMENT_CENTER, vs.x)
+		txt(Vector2(0, vs.y * 0.5 + 16), "ESC: wróć do gry      TAB: dziennik", 9, Color(0.75, 0.82, 0.9), HORIZONTAL_ALIGNMENT_CENTER, vs.x)
 
 
 func _draw_message(vs: Vector2) -> void:
@@ -281,27 +295,27 @@ func _draw_journal(vs: Vector2) -> void:
 	txt(o + Vector2(24, 54), "PAMIĘĆ MIĘŚNIOWA", 8, Color(0.6, 0.66, 0.74))
 	for i in Game.SKILL_ORDER.size():
 		var id: String = Game.SKILL_ORDER[i]
-		var y := 70.0 + i * 34.0
+		var y := 70.0 + i * 22.0
 		if id == "purge" and not Game.has(id):
 			continue
 		if Game.has(id):
 			var s: Dictionary = Game.SKILLS[id]
 			txt(o + Vector2(24, y), s["name"], 9, Color("#ff7a6a") if id == "purge" else Color.WHITE)
-			para(o + Vector2(24, y + 10), s["desc"], 180, 7, Color(0.7, 0.76, 0.84))
+			txt(o + Vector2(24, y + 9), s["hint"], 7, Color(0.7, 0.76, 0.84))
 		else:
 			var noise := ""
 			for c in 9:
 				noise += "#%&?$"[(c * 3 + i + int(t * 6.0)) % 5]
 			txt(o + Vector2(24, y), noise, 9, Color(0.3, 0.34, 0.42))
-			txt(o + Vector2(24, y + 10), "zapis istnieje, brak indeksu", 7, Color(0.3, 0.34, 0.42))
+			txt(o + Vector2(24, y + 9), "zapis istnieje, brak indeksu", 7, Color(0.3, 0.34, 0.42))
 	# fragmenty
 	txt(o + Vector2(226, 54), "FRAGMENTY PAMIĘCI  %d/%d" % [Game.fragments.size(), Game.FRAGMENT_ORDER.size()], 8, Color(0.6, 0.66, 0.74))
 	for i in Game.FRAGMENT_ORDER.size():
 		var fid: String = Game.FRAGMENT_ORDER[i]
-		var fy := 72.0 + i * 15.0
+		var fy := 70.0 + i * 11.5
 		var found: bool = Game.fragments.has(fid)
 		if i == jsel and found:
-			draw_rect(Rect2(o.x + 222, o.y + fy - 9, 150, 12), Color(0.69, 0.54, 1.0, 0.22))
+			draw_rect(Rect2(o.x + 222, o.y + fy - 8, 150, 11), Color(0.69, 0.54, 1.0, 0.22))
 		var title: String = Game.FRAGMENTS[fid]["title"] if found else "- - -"
 		txt(o + Vector2(226, fy), title, 8, Color(0.9, 0.86, 1.0) if found else Color(0.3, 0.34, 0.42))
 	var sid: String = Game.FRAGMENT_ORDER[clampi(jsel, 0, Game.FRAGMENT_ORDER.size() - 1)]
@@ -315,12 +329,17 @@ func _draw_journal(vs: Vector2) -> void:
 func _draw_choice(vs: Vector2) -> void:
 	draw_rect(Rect2(Vector2.ZERO, vs), Color(0.02, 0.03, 0.07, 0.88))
 	var o := Vector2((vs.x - 640.0) * 0.5, (vs.y - 360.0) * 0.5)
-	txt(o + Vector2(0, 70), "NADAJNIK GOTOWY", 16, Color("#49e0d0"), HORIZONTAL_ALIGNMENT_CENTER, 640)
-	txt(o + Vector2(0, 92), "Arka Siódma usłyszy jedno nadanie. Czterdzieści tysięcy ludzi czeka.", 9, Color(0.8, 0.85, 0.92), HORIZONTAL_ALIGNMENT_CENTER, 640)
+	txt(o + Vector2(0, 62), "NADAJNIK", 16, Color("#49e0d0"), HORIZONTAL_ALIGNMENT_CENTER, 640)
+	var sub := "Co ma usłyszeć Arka Siódma? Czterdzieści tysięcy ludzi czeka na jedno słowo."
+	if Game.signal_pct() >= 100:
+		sub = "Sygnał się przebił. Arka odpowiada. Wiadomość możesz jeszcze zmienić."
+	elif Game.message != "" and Game.message != "silence":
+		sub = "Moc sygnału: %d%%. Nikt nie potwierdził odbioru. Wiadomość możesz zmienić." % Game.signal_pct()
+	txt(o + Vector2(0, 84), sub, 9, Color(0.8, 0.85, 0.92), HORIZONTAL_ALIGNMENT_CENTER, 640)
 	var opts: Array = Game.ending_options()
 	for i in opts.size():
 		var op: Dictionary = opts[i]
-		var y := 136.0 + i * 30.0
+		var y := 122.0 + i * 30.0
 		var ok: bool = op["ok"]
 		if i == csel:
 			draw_rect(Rect2(o.x + 150, o.y + y - 15, 340, 22), Color(0.29, 0.88, 0.82, 0.18))

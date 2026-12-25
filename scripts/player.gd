@@ -72,7 +72,7 @@ func tick(delta: float) -> void:
 		if trail.size() > 0:
 			trail.pop_front()
 		var sp := 72.0
-		if world.tile_at(position) == world.T.MUD or world.tile_at(position) == world.T.ACID:
+		if world.tile_at(position) == world.T.MUD or world.tile_at(position) == world.T.ACID or world.tile_at(position) == world.T.WATER:
 			sp = 48.0
 		if dir.length() > 0.1:
 			dir = dir.limit_length(1.0)

@@ -119,15 +119,18 @@ func _draw() -> void:
 			if on:
 				draw_rect(Rect2(c.x - 70, y - 13, 140, 18), Color(0.29, 0.88, 0.82, 0.16))
 			draw_string(font, Vector2(0, y), options[i][1], HORIZONTAL_ALIGNMENT_CENTER, size.x, 12, Color.WHITE if on else Color(0.6, 0.66, 0.74))
-		draw_string(font, Vector2(0, size.y - 10), "wersja 0.1", HORIZONTAL_ALIGNMENT_RIGHT, size.x - 10, 7, Color(1, 1, 1, 0.3))
+		draw_string(font, Vector2(0, size.y - 10), "wersja 0.2", HORIZONTAL_ALIGNMENT_RIGHT, size.x - 10, 7, Color(1, 1, 1, 0.3))
 	else:
 		var e: Dictionary = Game.ENDINGS[ending_id]
 		var a := clampf(t * 0.6, 0.0, 1.0)
-		draw_string(font, Vector2(0, c.y - 120), "ZAKOŃCZENIE", HORIZONTAL_ALIGNMENT_CENTER, size.x, 8, Color(0.6, 0.66, 0.74, a))
-		draw_string(font, Vector2(0, c.y - 92), e["title"], HORIZONTAL_ALIGNMENT_CENTER, size.x, 26, Color(0.29, 0.88, 0.82, a))
+		draw_string(font, Vector2(0, c.y - 150), "ZAKOŃCZENIE", HORIZONTAL_ALIGNMENT_CENTER, size.x, 8, Color(0.6, 0.66, 0.74, a))
+		draw_string(font, Vector2(0, c.y - 122), e["title"], HORIZONTAL_ALIGNMENT_CENTER, size.x, 26, Color(0.29, 0.88, 0.82, a))
 		var full: String = e["text"]
+		var epi: String = Game.epilogue(ending_id)
+		if epi != "":
+			full += "\n\n" + epi
 		var shown := full.substr(0, int(maxf(0.0, t - 1.0) * 38.0))
-		draw_multiline_string(font, Vector2(c.x - 210, c.y - 56), shown, HORIZONTAL_ALIGNMENT_LEFT, 420, 10, -1, Color(0.92, 0.95, 1.0))
+		draw_multiline_string(font, Vector2(c.x - 210, c.y - 92), shown, HORIZONTAL_ALIGNMENT_LEFT, 420, 10, -1, Color(0.92, 0.95, 1.0))
 		var stats := "dni: %d    fragmenty pamięci: %d/%d    zabite stworzenia: %d    zakończenie %d z 4" % [
 			Game.day, Game.fragments.size(), Game.FRAGMENT_ORDER.size(), Game.kills, Game.ENDINGS.keys().find(ending_id) + 1]
 		draw_string(font, Vector2(0, size.y - 30), stats, HORIZONTAL_ALIGNMENT_CENTER, size.x, 8, Color(0.6, 0.66, 0.74, a))

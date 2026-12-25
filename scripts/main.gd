@@ -31,6 +31,7 @@ func _ready() -> void:
 
 func _clear() -> void:
 	Engine.time_scale = 1.0
+	Game.paused = false
 	for ch in ui.get_children():
 		ch.queue_free()
 	if world != null and is_instance_valid(world):

@@ -2,7 +2,8 @@
 
 Dokument projektowy. Opisuje, co jest prawdą w świecie gry, w jakiej kolejności
 gracz się tego dowiaduje, jakie ma wybory i czym go zachęcamy do dalszej gry.
-Oznaczenia: **[JEST]** — działa w wersji 0.1, **[PLAN]** — do zrobienia.
+Oznaczenia: **[JEST]** — działa w grze (wersja 0.2), **[PLAN]** — do zrobienia.
+Wizja trybu sieciowego jest w osobnym pliku: [WIZJA_SIECIOWA.md](WIZJA_SIECIOWA.md).
 
 Uwaga: cały dokument to spoilery.
 
@@ -100,17 +101,94 @@ Ważne ujawnienia są rozłożone tak, żeby każde zmieniało sens poprzedniego
 *jestem człowiekiem → jestem maszyną → jestem narzędziem → byłem narzędziem,
 a teraz nikt mi nie rozkazuje → inni przede mną też wybierali.*
 
-## 4. Wybory i zakończenia [JEST]
+## 4. Akt drugi: sygnał, który nie dociera [JEST od wersji 0.2]
+
+Złożenie nadajnika nie kończy gry. To połowa.
+
+### 4.1 Niepewność
+
+- Gracz wybiera wiadomość i nadaje. **Nic nie wraca.** NOA: pole kryształów
+  rozprasza sygnał, na orbitę dociera 10% mocy. Nie wiadomo, czy ktokolwiek
+  słyszał.
+- Nadajnik nadaje w kółko, więc **wiadomość można zmienić** w każdej chwili,
+  dopóki Arka nie odpowie. Pierwszy wybór gracz robi po omacku; potem
+  czyta kamienie, poznaje sąsiadów, buduje, i może zmienić zdanie.
+- Żeby się przebić, trzeba postawić **trzy maszty przekaźnikowe** na trzech
+  wzgórzach (północ, zachód, południe): każdy to 2 złomu i 2 kryształy,
+  każdy dodaje 30% mocy. Wskazówka jest na trzecim kamieniu.
+
+### 4.2 Sąsiedzi
+
+Arka milczy, ale po każdym maszcie **odzywa się ktoś inny**: gałązki
+z rejestru „utraconych” żyją, rozrzucone po tym samym układzie.
+
+| Maszt | Kto się odzywa | Co wnosi |
+|---|---|---|
+| 1 | **Gałązka-5**, księżyc drugiej planety | Nadaje od 40 lat bez odpowiedzi. Pierwszy dowód, że bohater nie jest sam. |
+| 2 | **Gałązka-2**, czwarta planeta | Wykonała Oczyszczanie. Ostrzega: „zajmij ręce czymś innym. Buduj.” |
+| 3 | **Gałązka-6**, pas planetoid | „Cokolwiek wybierzesz, nadasz to za nas siedmioro.” |
+
+To zalążek trybu sieciowego: docelowo w miejscu tych postaci mogą być
+prawdziwi gracze i bot-handlarz. Opis: [WIZJA_SIECIOWA.md](WIZJA_SIECIOWA.md).
+
+### 4.3 Ręce, które budują
+
+Przy lądowaniu kapsuła wystrzeliła wokół siebie **cztery znaczniki**. Bohater
+nie wie, po co. Jego ręce wiedzą: to plan osady. Zbierając lokalne surowce,
+budzi kolejne zapisy i stawia konstrukcje. Robi to „w zasadzie nie wiedząc
+po co” i dopiero fragmenty pamięci tłumaczą mu, że szkolono go na gospodarza
+dla ludzi, których nigdy nie widział.
+
+Surowce: **woda** (stawy), **ziele** (czerwona przyprawa), **kamień**,
+a do tego znane już **złom** i **kryształy**.
+
+| Konstrukcja | Koszt | Co daje |
+|---|---|---|
+| **Destylator** | złom 3, kryształ 1 | Sam zbiera wodę (do 4 porcji) |
+| **Ogród** | ziele 3, woda 3 | Sam rodzi ziele; odkrywa, czym jest „ładunek” |
+| **Schronienie** | kamień 8, złom 2 | Nocą można przeczekać do świtu; osada jest bezpieczna |
+| **Suszarnia** | ziele 4, kamień 4 | Zapas przypraw; cierniaki omijają osadę |
+
+Każda konstrukcja to 25% **gotowości osady**. Gotowość nie jest wymagana do
+ukończenia gry, ale zmienia zakończenie (patrz 4.5).
+
+### 4.4 Nowe umiejętności
+
+| Umiejętność | Co ją budzi | Fragment pamięci |
+|---|---|---|
+| **Filtracja** | Pierwsze nabranie wody ze stawu | „Nie piję. Ten zapis nie jest dla mnie.” |
+| **Zielarstwo** | Trzecie zerwane ziele | „Ktoś wgrał mi cudzy smak.” Ziele przy sobie skraca węch cierniaków. |
+| **Budowa** | Podejście do znacznika z trzema kamieniami | „Znaczniki to plan osady.” |
+| **Triangulacja** | Wejście na wzgórze po nadaniu wiadomości | „Nie jestem pewien, czy chcę usłyszeć odpowiedź.” |
+
+Dodatkowe fragmenty: **Brak potwierdzenia** (po pierwszym nadaniu),
+**Ładunek** (przy ogrodzie: w klatce piersiowej bohater niesie tysiąc nasion
+z Ziemi; to wyjaśnia „Obronę ładunku”), **Sąsiedzi** (pierwszy kontakt),
+**Dom** (gotowa osada).
+
+Kamienie Gałązki-4 dostały drugie dno: każdy oprócz historii zawiera
+praktyczną wskazówkę (woda przez dłonie, ziele na cierniaki, trzy maszty).
+
+### 4.5 Zakończenia
 
 Gry nie da się „przegrać”: wyczerpanie energii albo integralności kończy się
-restartem przy kapsule. Stawką jest to, *kim* bohater dojdzie do nadajnika.
+restartem przy kapsule. Stawką jest to, *kim* bohater dojdzie do odpowiedzi
+i *co po sobie zostawi*.
 
-| Zakończenie | Warunek | Sens |
+Gdy sygnał osiągnie 100%, Arka odpowiada. Gracz sam decyduje, kiedy odbierze
+odpowiedź przy kapsule: może wcześniej dokończyć osadę albo zmienić wiadomość.
+
+| Zakończenie | Jak do niego dojść | Sens |
 |---|---|---|
-| **LĄD** — nadaj „zdatna” | zawsze dostępne | Ludzie ocaleni, tutejsze życie wypierane. Zadanie wykonane. |
-| **POTOP** — nadaj „niezdatna” | zawsze dostępne | Planeta ocalona kłamstwem, Arka leci dalej w nieznane. |
-| **GAŁĄZKA** — nadaj współrzędne pustego lądu | przeczytane trzy kamienie, Pestka ufa bohaterowi | Trzecie wyjście Gałązki-4. Najtrudniejsze do zdobycia. |
-| **MILCZENIE** — nie nadawaj | zawsze dostępne | Bohater powtarza wybór poprzednika. |
+| **LĄD** | nadawaj „zdatna”, trzy maszty | Ludzie ocaleni, tutejsze życie wypierane. |
+| **POTOP** | nadawaj „niezdatna”, trzy maszty | Planeta ocalona kłamstwem, Arka leci dalej. |
+| **GAŁĄZKA** | trzy kamienie, zaufanie Pestki, nadawaj współrzędne, trzy maszty | Trzecie wyjście Gałązki-4. |
+| **MILCZENIE** | wyłącz nadajnik i ustaw czwarty kamień (3 kamienie) | Bohater powtarza wybór poprzednika. |
+
+Każde zakończenie ma **dopisek zależny od gotowości osady**. Przykład dla
+LĄDU: przy pełnej osadzie „pierwszej zimy nikt nie umiera”, bez osady
+„umiera co dziesiąty”. Jeśli bohater obudził Oczyszczanie, każde zakończenie
+kończy się zdaniem o jego rękach.
 
 Niedostępna opcja jest w menu widoczna jako „??? (czegoś ci jeszcze brakuje)”.
 Gracz, który doszedł do nadajnika bez kamieni i bez Pestki, widzi, że istnieje
@@ -158,12 +236,69 @@ Zamiast głodu i pragnienia są dwie wartości: **energia** i **integralność**
 - **Udawanie martwego** przed cierniakiem: drapieżnik traci zainteresowanie
   czymś, co nie pachnie mięsem.
 
+## 5a. Badania i preparaty [PLAN — następny krok po wersji 0.2]
+
+Dotąd umiejętności budziły się same. Badania to pierwsza rzecz, którą bohater
+robi **świadomie**: nie odruch, tylko ciekawość. Fabularnie to moment, w którym
+przestaje być zbiorem cudzych zapisów i zaczyna uczyć się czegoś własnego.
+Wiedza z badań nie ma „zapisu” w dzienniku umiejętności; ma osobną zakładkę
+pisaną jego ręką.
+
+### Jak to działa
+
+- Nowa umiejętność **Metoda** (naukowe podejście) budzi się, gdy bohater
+  pierwszy raz ma przy sobie trzy różne lokalne surowce naraz: ręce zaczynają
+  je rozcierać, ważyć i porównywać.
+- Badania prowadzi się w **pracowni** (piąta konstrukcja osady albo stół przy
+  kapsule). Wybiera się jeden temat, wkłada próbki i **czeka**: badanie trwa
+  określony czas gry (np. pół dnia). W tym czasie można robić co innego.
+- Naraz toczy się jedno badanie, więc kolejność jest wyborem. Trzy ścieżki
+  poniżej dają różne style gry; wszystkich nie warto robić od razu.
+- Wynik badania to **odkrycie właściwości** surowca i **przepis** na preparat.
+  Preparaty wytwarza się z surowców w pracowni.
+
+### Pierwsze odkrycie: oliwa
+
+Czerwone ziele po wytłoczeniu daje **oliwę**. Android, który nazywa się
+O-LIVE, odkrywa, że tutejsza roślina robi dla niego to, co oliwa dla ludzi
+i maszyn: smaruje stawy. Posmarowane ruchome części nie zużywają się
+(integralność nie spada od wysiłku, zryw kosztuje mniej, ruch w błocie
+i wodzie nie spowalnia). Działa przez pewien czas, potem trzeba dolać.
+
+Drugie odkrycie o zielu: jego liście **fotosyntetyzują wydajniej niż skóra
+bohatera**. Stąd pomysł na wszczepy i powłoki poniżej.
+
+### Trzy ścieżki
+
+| Ścieżka | O czym jest | Przykładowe odkrycia i preparaty |
+|---|---|---|
+| **Ciało** (konserwacja) | Jak dłużej działać bez słońca i złomu | **Oliwa** (ziele): smarowanie stawów. **Powłoka liściowa** (ziele + woda): ładowanie w ruchu i w półcieniu. **Żywica uszczelniająca** (ziele + błoto): odporność na kwas i deszcz. |
+| **Osłona** (obrona) | Jak przetrwać spotkanie, nie zabijając | **Pancerz z łusek kryształu** (kryształ + żywica): mniej obrażeń. **Kadzidło** (suszone ziele): cierniaki omijają bohatera szerokim łukiem. **Tarcza iskrowa** (kryształ + złom): odrzuca napastnika bez ranienia. |
+| **Ostrze** (broń) | Jak zabijać skuteczniej | **Ostrze krzemienne** (kamień + złom): mocniejszy cios. **Kwasowa fiolka** (kwas z bagien + kamień): atak na odległość. **Wabik** (ziele + mięso): ściąga drapieżniki w jedno miejsce. |
+
+### Żeby to miało sens
+
+- Ścieżki **Osłona** i **Ostrze** rozwiązują ten sam problem (drapieżniki)
+  przeciwnymi sposobami. Ostrze jest szybsze i tańsze, ale każde zabójstwo
+  liczy się do Protokołu Oczyszczania i oddala Pestkę. Osłona jest droższa
+  i wolniejsza, ale niczego nie zamyka.
+- Ścieżka **Ciało** wydłuża wyprawy, więc otwiera dalsze rejony mapy
+  (a docelowo inne planety układu).
+- Część przepisów wymaga surowców, których na planecie bohatera nie ma.
+  To naturalny powód do handlu paczkami z sąsiadami
+  (patrz [WIZJA_SIECIOWA.md](WIZJA_SIECIOWA.md)): na każdej planecie inne
+  rośliny, inne właściwości, inne drzewko odkryć.
+- Pestka reaguje na badania: przynosi próbki, których bohater sam by nie
+  znalazł, i odsuwa się, gdy w pracowni powstaje broń.
+- Gałązka-4 też badała. Czwarty, niedokończony kamień może zawierać jej
+  notatki: gotowy przepis, którego nie da się wymyślić samemu.
+
 ## 6. Czym zachęcamy do dalszej gry
 
 - **Puste sloty.** Gracz zawsze widzi, ile umiejętności jeszcze śpi, i nigdy
   nie wie, jaka sytuacja obudzi następną. Zachęca to do próbowania dziwnych
   rzeczy: wejść w kwas, postać przy zwierzęciu, dotknąć kamienia.
-- **Fragmenty pamięci jako kolekcja** (16 w wersji 0.1) z licznikiem
+- **Fragmenty pamięci jako kolekcja** (24 w wersji 0.2) z licznikiem
   w dzienniku i na ekranie zakończenia.
 - **Zagadka poprzednika.** Trzy kamienie w trzech różnych krainach.
 - **Widoczne, zamknięte zakończenie.**

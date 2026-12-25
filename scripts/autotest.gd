@@ -103,31 +103,99 @@ func _run() -> void:
 	await wait(0.4)
 	await shot("16_journal")
 	Game.journal_open = false
-	# części i wybór
+	# części i nadajnik
 	for it in w.items:
 		if it["kind"] == "part":
 			w.player.position = it["pos"]
 			await wait(0.3)
 	assert(Game.parts.size() == 3)
-	w.player.position = w.crash + Vector2(0, 22)
-	w.cam.position = w.player.position
-	await wait(0.5)
+	await go(w, w.crash + Vector2(0, 22))
 	w._use_capsule()
 	await wait(0.6)
 	await shot("17_choice")
+	w.choose_ending("land")
+	assert(Game.message == "land" and Game.signal_pct() == 10)
+	await wait(1.0)
+	# woda
+	await go(w, w.tpos(w.POND_SPOTS[0]))
+	await press("interact")
+	await wait(2.0)
+	assert(Game.has("filter") and Game.water == 1)
+	for i in 3:
+		await press("interact")
+	assert(Game.water == 4)
+	await shot("18_water")
+	# ziele
+	Game.herbs = 2
+	for it in w.items:
+		if it["kind"] == "herb" and not it["taken"]:
+			await go(w, it["pos"])
+			break
+	await wait(2.0)
+	assert(Game.has("herbal"))
+	# budowa osady
+	Game.scrap = 20
+	Game.crystals = 20
+	Game.stone = 20
+	Game.herbs = 10
+	Game.water = 6
+	for sid in Game.STRUCT_ORDER:
+		await go(w, w.crash + w.SITE_OFFS[sid] + Vector2(0, 12))
+		await wait(2.2)
+		assert(Game.has("build"))
+		await press("interact")
+		await wait(1.8)
+		assert(Game.built.has(sid))
+	assert(Game.readiness() == 100 and Game.fragments.has("f_ready"))
+	await go(w, w.crash + Vector2(-10, 40))
+	await wait(1.0)
+	await shot("19_settlement")
+	# pauza
+	Game.paused = true
+	await wait(0.3)
+	await shot("20_pause")
+	Game.paused = false
+	# maszty
+	for i in w.RELAY_SPOTS.size():
+		await go(w, w.tpos(w.RELAY_SPOTS[i]) + Vector2(0, 10))
+		await wait(2.2)
+		assert(Game.has("relay"))
+		await press("interact")
+		await wait(1.8)
+		assert(Game.relays.has(i))
+	assert(Game.signal_pct() == 100 and Game.fragments.has("f_neighbors"))
+	await wait(1.5)
+	await shot("21_relay")
 	# zapis i odczyt
 	Game.no_save = false
-	var real_path := Game.SAVE_PATH
 	Game.save_game()
 	var e0: float = Game.energy
 	assert(Game.load_game())
 	assert(Game.parts.size() == 3 and absf(Game.energy - e0) < 0.01)
+	assert(Game.built.size() == 4 and Game.relays.size() == 3 and Game.message == "land")
 	Game.no_save = true
-	print("save ok ", real_path)
-	Game.choice_open = false
-	w.choose_ending("branch")
-	await wait(4.0)
-	await shot("18_ending")
+	print("save ok")
+	await go(w, w.crash + Vector2(0, 22))
+	w._use_capsule()
+	await wait(0.6)
+	await shot("22_answer_menu")
+	assert(Game.ending_options()[0]["id"] == "await")
+	w.choose_ending("await")
+	await wait(9.0)
+	await shot("23_ending")
 	Game.delete_save()
 	print("AUTOTEST OK")
 	get_tree().quit()
+
+
+func go(w: Node, p: Vector2) -> void:
+	w.player.position = p
+	w.cam.position = p
+	await wait(0.3)
+
+
+func press(_action: String) -> void:
+	main.world.force_press = true
+	await get_tree().process_frame
+	await get_tree().process_frame
+	await get_tree().process_frame

@@ -66,7 +66,10 @@ func tick(delta: float) -> void:
 	var d := position.distance_to(p)
 	var fear := false
 	if kind == "cierniak":
-		aggro = d < 95.0 and position.distance_to(home) < 230.0
+		var nose := 95.0
+		if Game.has("herbal") and Game.herbs > 0:
+			nose = 55.0
+		aggro = d < nose and position.distance_to(home) < 230.0
 	else:
 		aggro = (provoked or Game.is_night()) and d < 60.0
 		if Game.bonded and not Game.wary and not provoked:
@@ -74,6 +77,8 @@ func tick(delta: float) -> void:
 		if Game.has("purge") and d < 70.0:
 			aggro = false
 			fear = true
+	if aggro and world.safe_zone():
+		aggro = false
 	if kb.length() > 6.0:
 		position = world.move(position, kb * delta)
 		kb = kb.lerp(Vector2.ZERO, minf(1.0, 9.0 * delta))
