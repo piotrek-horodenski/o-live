@@ -123,6 +123,19 @@ func _run() -> void:
 				cr.position = sw.player.position + Vector2(randf_range(-110, 110), randf_range(-60, 70))
 		await wait(0.5)
 		await shot("s4_creatures")
+		# podziemia z dronami
+		for kid in ["shaft", "drone", "dronefab", "strikedrone"]:
+			if not Game.known.has(kid):
+				Game.known.append(kid)
+		Game.no_save = true
+		sw.travel_pick("go:%d" % Game.REGION_UNDER)
+		await wait(1.4)
+		Game.msg_queue.clear()
+		main.ui.get_child(0).cur = {}
+		main.world.player.position = main.world.crash + Vector2(40, 30)
+		main.world.cam.position = main.world.player.position
+		await wait(0.6)
+		await shot("s10_underground")
 		# nowy gracz: klawisz E przy kapsule bez złomu
 		Game.reset()
 		Game.planet_seed = 4242

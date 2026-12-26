@@ -730,7 +730,7 @@ func _place_items() -> void:
 		_item("herb", crash + off, "red")
 	for off in [Vector2(-30, 95), Vector2(95, 95), Vector2(120, -70), Vector2(-100, -80), Vector2(52, 104), Vector2(-64, 96), Vector2(18, -100)]:
 		_item("stone", crash + off, 0)
-	_scatter("herb", 26, rng, true, WALK)
+	_scatter("herb", 0 if Game.underground() else 26, rng, true, WALK)
 	_scatter("stone", 38, rng, true, [T.DUST, T.GRASS2, T.MUD, T.SAND, T.SCORCH])
 	for sid in SITE_OFFS:
 		_item("site", crash + SITE_OFFS[sid], sid)
@@ -740,7 +740,7 @@ func _place_items() -> void:
 	# za granią: bogatsze i groźniejsze
 	_scatter("scrap", 30, rng, false, WALK)
 	_scatter("crystal", 18, rng, false, WALK)
-	_scatter("herb", 26, rng, false, WALK)
+	_scatter("herb", 0 if Game.underground() else 26, rng, false, WALK)
 	_scatter("stone", 34, rng, false, [T.DUST, T.GRASS2, T.MUD, T.SAND, T.SCORCH])
 	# pajęcze sieci: w ruinach, na bagnach i w lesie
 	_scatter("web", 9, rng, true, [T.RUIN, T.MUD, T.GRASS2])
