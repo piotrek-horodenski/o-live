@@ -83,6 +83,8 @@ var shot: Dictionary = {}
 var pending_kills: Array = []
 var bros: Array = []
 var gather_t := 0.0
+var herd_day := -1
+var reflex_cd := 0.0
 var last_press := false
 var press_fx := 0.0
 var sleep_cd := 0.0
@@ -92,6 +94,8 @@ var combo_run: Dictionary = {}
 var explored := PackedByteArray()
 var last_cell := Vector2i(-1, -1)
 var map_dirty := true
+var look := Vector2.ZERO
+var look_to := Vector2.ZERO
 var anim := 0.0
 
 
@@ -189,6 +193,12 @@ func _ready() -> void:
 	for i in Game.brothers.size():
 		_spawn_brother(i)
 	_spawn_creatures()
+	if Game.region == 0:
+		# oswojone zwierzęta czekają w zagrodzie
+		for li in Game.livestock.size():
+			_spawn(Game.livestock[li], crash + SITE_OFFS["garden"] + Vector2(40, 0))
+			_settle(creatures[creatures.size() - 1], li)
+			creatures[creatures.size() - 1].position = creatures[creatures.size() - 1].home
 	cam = Camera2D.new()
 	cam.zoom = Vector2(2, 2)
 	cam.limit_left = 0
@@ -852,6 +862,49 @@ func _spawn_creatures() -> void:
 			n += 1
 
 
+func _settle(c: Node2D, slot: int) -> void:
+	## Oswojone zwierzę mieszka przy ogrodzie.
+	c.tame = true
+	c.provoked = false
+	c.home = crash + SITE_OFFS["garden"] + Vector2(34.0 + (slot % 2) * 22.0, -8.0 + (slot / 2) * 22.0)
+	c.target = c.home
+
+
+func _livestock_day() -> void:
+	## Raz na dobę: wełna, nawóz, okruchy kryształu. Nie na mięso.
+	if herd_day == Game.day:
+		return
+	var first := herd_day < 0
+	herd_day = Game.day
+	if first or Game.livestock.is_empty():
+		return
+	var mult := 2 if Game.knows("shearing") else 1
+	var got: Dictionary = {}
+	for lk in Game.livestock:
+		var n := mult
+		if randf() < (Game.ta("pen") - 1.0) * 3.0:
+			n += 1
+		match lk:
+			"rogacz":
+				if randf() < (Game.ta("shearing") - 1.0) * 3.0:
+					n += 1
+				Game.silk += n
+				got["wełna"] = int(got.get("wełna", 0)) + n
+				if Game.knows("shearing") and (Game.day % 2 == 0 or randf() < (Game.tb("shearing") - 1.0) * 3.0):
+					Game.hide += 1
+					got["skóra"] = int(got.get("skóra", 0)) + 1
+			"pierzak":
+				Game.stock["garden"] = minf(Game.stock_cap(), float(Game.stock.get("garden", 0.0)) + n)
+				got["nawóz"] = int(got.get("nawóz", 0)) + n
+			"slimak":
+				Game.crystals += n
+				got["okruchy kryształu"] = int(got.get("okruchy kryształu", 0)) + n
+	var parts: Array = []
+	for gk in got:
+		parts.append("%s %d" % [gk, got[gk]])
+	Game.say("Zagroda dała dziś: %s." % ", ".join(parts))
+
+
 func _spawn(kind: String, at: Vector2) -> void:
 	var c := CreatureS.new()
 	c.world = self
@@ -909,7 +962,16 @@ func _process(delta: float) -> void:
 	pending_kills.clear()
 	_combo_tick(delta)
 	companion.tick(delta)
-	cam.position = cam.position.lerp(player.position + Vector2(0, -6), minf(1.0, 6.0 * delta))
+	# kamera wyprzedza bohatera w stronę, w którą idzie, a komunikaty
+	# przenoszą się na przeciwną krawędź (w poziomie zostają, gdzie były)
+	if player.moving:
+		look_to = Vector2(player.facing.x * 30.0, player.facing.y * 24.0)
+		if player.facing.y > 0.5:
+			Game.msg_top = true
+		elif player.facing.y < -0.5:
+			Game.msg_top = false
+	look = look.lerp(look_to, minf(1.0, 2.2 * delta))
+	cam.position = cam.position.lerp(player.position + Vector2(0, -6) + look, minf(1.0, 6.0 * delta))
 
 	_pickups()
 	_interaction()
@@ -1130,6 +1192,27 @@ func _interaction() -> void:
 				Sfx.play("ui_confirm")
 				tell("Brat jest teraz: %s. %s" % [Game.JOB_INFO[nxt]["name"], Game.JOB_INFO[nxt]["info"]])
 				Game.save_game()
+			return
+	if Game.knows("pen") and Game.livestock.size() < Game.LIVESTOCK_MAX and Game.region == 0:
+		for c4 in creatures:
+			if c4.tame or not Game.LIVESTOCK_GIVES.has(c4.kind) or c4.position.distance_to(player.position) > 18.0:
+				continue
+			var tcost: Dictionary = {"pickle": 1} if Game.pickle > 0 else {"herbs": 3}
+			Game.prompt = "@E #hand #arrow #house   %s" % Game.cost_icons(tcost)
+			if press:
+				if not Game.can_pay(tcost):
+					deny("Do oswojenia trzeba 1 kiszonki albo 3 ziela.")
+				else:
+					if randf() >= (Game.tb("pen") - 1.0) * 3.0:
+						Game.pay(tcost)
+					Game.livestock.append(c4.kind)
+					_settle(c4, Game.livestock.size() - 1)
+					Game.pet_gain(2)
+					Sfx.play("pestka_chirp")
+					tell("Zwierzę idzie do zagrody. Co dzień da: %s. W zagrodzie: %d z %d." % [Game.LIVESTOCK_GIVES[c4.kind], Game.livestock.size(), Game.LIVESTOCK_MAX])
+					if Game.once("pen_first"):
+						Game.say("Miałem tu sprzątać. Zamiast tego mam zwierzę, które na mnie liczy. Rozkazy by tego nie pochwaliły. Dobrze.", "O-LIVE")
+					Game.save_game()
 			return
 	if crash.distance_to(player.position) < 30.0 and Game.region > 0:
 		Game.prompt = "@E #planet" if Game.founded else "@E #flag #house"
@@ -1438,6 +1521,8 @@ func _site(sid: String, press: bool) -> void:
 					Game.prompt += "   #fruit %d #arrow #spirit" % Game.fruit
 			"garden":
 				Game.prompt = "@E #garden #arrow #herb %d" % int(Game.stock["garden"])
+				if Game.knows("pickle"):
+					Game.prompt += "   #fruit %d #arrow #pickle" % Game.fruit
 			"shelter":
 				Game.prompt = "@E #shelter #moon #arrow #sun" if Game.darkness() > 0.3 else "#shelter #check"
 			"dryer":
@@ -1710,8 +1795,33 @@ func _use_struct(sid: String) -> void:
 				Sfx.play("water")
 		"garden":
 			var g := int(Game.stock["garden"])
-			if g <= 0:
-				deny("Ziele w ogrodzie jeszcze rośnie. Wróć za chwilę.")
+			var jars := 0
+			if Game.knows("pickle") and Game.water > 0:
+				# kiszenie: owoce, a przy dużym zapasie także ziele
+				if Game.fruit >= 2:
+					jars = mini(Game.fruit / 2, Game.water)
+					Game.fruit -= jars * 2
+				elif Game.herbs >= 6:
+					jars = 1
+					Game.herbs -= 3
+				if jars > 0:
+					if randf() >= (Game.tb("pickle") - 1.0) * 3.0:
+						Game.water -= jars
+					if randf() < (Game.ta("pickle") - 1.0) * 3.0:
+						jars += 1
+					Game.pickle += jars
+					Game.gain("herb", jars)
+					Sfx.play("water")
+					player.frozen = 0.8
+					if Game.once("first_pickle"):
+						Game.say("Kiszonka. W słoju żyje teraz więcej istot niż w całej tej kotlinie. Wszystkie pracują dla ciebie.")
+						Game.say("Hoduję życie w słoiku. Rozkazy o Oczyszczaniu nie przewidziały słoików.", "O-LIVE")
+					else:
+						Game.say("Ukiszone: %d." % jars)
+			if g <= 0 and jars > 0:
+				pass
+			elif g <= 0:
+				deny("Ziele w ogrodzie jeszcze rośnie. Wróć za chwilę." + (" Na kiszonkę trzeba 2 owoców albo co najmniej 6 ziela, i wody." if Game.knows("pickle") else ""))
 			else:
 				Game.herbs += g
 				Game.gain("herb", g)
@@ -1875,6 +1985,12 @@ func _disaster_tick(delta: float) -> void:
 			var kind := "worm"
 			if sid == "dryer" or sid == "garden" or (sid == "lab" and randf() < 0.5):
 				kind = "fire"
+			if kind == "worm" and Game.knows("cultures") and Game.pickle >= 2:
+				if randf() >= (Game.ta("cultures") - 1.0) * 3.0:
+					Game.pickle -= 2
+				Game.next_disaster = Game.day + int(randi_range(Game.DISASTER_NEXT[0], Game.DISASTER_NEXT[1]) * Game.tb("glue"))
+				Game.say("Coś podkopywało się pod osadę (%s) i zawróciło. Kiszonki zrobiły swoje. Zostało: %d." % [Game.STRUCTS[sid]["name"], Game.pickle])
+				return
 			disaster = {"sid": sid, "kind": kind, "t": 0.0, "done": false}
 			Game.next_disaster = Game.day + int(randi_range(Game.DISASTER_NEXT[0], Game.DISASTER_NEXT[1]) * Game.tb("glue"))
 			Sfx.play("crash" if kind == "worm" else "acid_sizzle")
@@ -2016,6 +2132,8 @@ func _muse(delta: float) -> void:
 
 func _production(delta: float) -> void:
 	_tooltip(delta)
+	_reflex(delta)
+	_livestock_day()
 	_maintenance()
 	_disaster_tick(delta)
 	_muse(delta)
@@ -2327,7 +2445,7 @@ func _repair_self() -> void:
 		Game.gain("stone")
 	elif Game.knows("balm") and Game.herbs >= Game.balm_cost():
 		Game.herbs -= Game.balm_cost()
-		Game.integrity = minf(100.0, Game.integrity + 20.0 * Game.ta("balm"))
+		Game.integrity = minf(100.0, Game.integrity + 20.0 * Game.ta("balm") * (1.25 * Game.tb("cultures") if Game.knows("cultures") else 1.0))
 		Game.gain("herb")
 	elif Game.knows("weld") and Game.crystals > 0:
 		Game.crystals -= 1
@@ -2343,13 +2461,49 @@ func _repair_self() -> void:
 	Sfx.play("repair")
 
 
+func _reflex(delta: float) -> void:
+	## Obrona na odległość: odruchowy rzut kamieniem w to, co rusza do ataku.
+	reflex_cd = maxf(0.0, reflex_cd - delta)
+	if reflex_cd > 0.0 or not Game.knows("reflex") or Game.stone <= 0 or player.frozen > 0.0:
+		return
+	var reach := 72.0 * Game.tb("reflex")
+	if Game.knows("sentry"):
+		reach *= 1.5 * Game.tb("sentry")
+	var foe: Node2D = null
+	var fd := reach
+	for c6 in creatures:
+		if not c6.aggro or c6.tame or c6.stun > 0.0:
+			continue
+		var dd: float = c6.position.distance_to(player.position)
+		if dd < fd and dd > 14.0:
+			fd = dd
+			foe = c6
+	if foe == null:
+		return
+	reflex_cd = 4.0 / Game.ta("reflex")
+	Game.stone -= 1
+	shot = {"a": player.position + Vector2(0, -8), "b": foe.position + Vector2(0, -5), "t": 0.0, "kind": "stone"}
+	Sfx.play("throw")
+	player.hand_out = maxf(player.hand_out, 0.3)
+	foe.hit(2 if Game.knows("bow") else 1, player.position)
+	if Game.knows("sentry"):
+		foe.stun = maxf(foe.stun, 1.0 * Game.ta("sentry"))
+	if foe.hp <= 0:
+		_kill(foe)
+	if Game.once("reflex_first"):
+		Game.say("Rzuciłeś, zanim zdążyłom ostrzec. Znowu. Zaczynam się czuć zbędne.")
+
+
 func _throw() -> void:
 	## Rzut: sieć (unieruchamia, nie rani) ma pierwszeństwo przed procą.
 	var use_net: bool = Game.knows("net") and Game.silk > 0
 	var use_sling: bool = Game.knows("sling") and Game.stone > 0
-	if not use_net and not use_sling:
+	var use_jar: bool = Game.knows("stinkjar") and Game.pickle > 0 and not use_net
+	if not use_net and not use_sling and not use_jar:
 		return
 	var reach := 120.0 * (Game.tb("net") if use_net else Game.tb("sling"))
+	if not use_net and Game.knows("bow"):
+		reach *= 1.5 * Game.ta("bow")
 	var best: Node2D = null
 	var bd := reach
 	for c in creatures:
@@ -2362,18 +2516,44 @@ func _throw() -> void:
 		to = best.position
 	shot = {"a": player.position + Vector2(0, -8), "b": to + Vector2(0, -5), "t": 0.0, "kind": "net" if use_net else "stone"}
 	Sfx.play("throw")
+	if use_jar:
+		Game.pickle -= 1
+		shot["kind"] = "stone"
+		Sfx.play("acid_sizzle", -4.0)
+		var rr := 44.0 * Game.tb("stinkjar")
+		for c3 in creatures:
+			if c3.position.distance_to(to) < rr and not c3.tame:
+				c3.poison(3 + (int(Game.tune["stinkjar"][0]) if Game.tune.has("stinkjar") else 0), 1)
+				c3.fear_t = 6.0
+				c3.provoked = true
+				c3.flash = 0.2
+		return
 	if use_net:
 		Game.silk -= 1
 		if best != null:
 			best.stun = 6.0 * Game.ta("net")
 			best.netted = best.stun
 	else:
-		Game.stone -= 1
+		if not (Game.knows("volley") and randf() < (Game.tb("volley") - 1.0) * 3.0):
+			Game.stone -= 1
 		if best != null:
-			best.hit(1, player.position)
-			best.kb *= Game.ta("sling")
-			if best.hp <= 0:
-				_kill(best)
+			var hits: Array = [best]
+			if Game.knows("volley"):
+				# salwa: dwa stworzenia najbliżej celu też obrywają
+				var near: Array = []
+				for c5 in creatures:
+					if c5 != best and not c5.tame and c5.position.distance_to(best.position) < 56.0:
+						near.append(c5)
+				near.sort_custom(func(a2: Node2D, b2: Node2D) -> bool: return a2.position.distance_to(best.position) < b2.position.distance_to(best.position))
+				hits.append_array(near.slice(0, 2))
+			for hc in hits:
+				var sd := 2 if Game.knows("bow") else 1
+				if hc != best and randf() < (Game.ta("volley") - 1.0) * 3.0:
+					sd += 1
+				hc.hit(sd, player.position)
+				hc.kb *= Game.ta("sling") * (Game.tb("bow") if Game.knows("bow") else 1.0)
+				if hc.hp <= 0:
+					_kill(hc)
 
 
 func _weather(delta: float) -> void:
@@ -2639,6 +2819,8 @@ func _kill(c: Node2D, counted: bool = true) -> void:
 	## counted = false: zabił brat, nie bohater (nie liczy się do Oczyszczania).
 	creatures.erase(c)
 	c.queue_free()
+	if c.tame:
+		Game.livestock.erase(c.kind)
 	if counted:
 		Game.kills += 1
 	Sfx.play("creature_die")

@@ -827,6 +827,45 @@ Służy do zbadania, gdzie bohater trafił i co jest wokół.
 Trzy fragmenty prowadzą do wizji sieciowej: inni rozbitkowie wokół i wypadek,
 który wypadkiem nie był.
 
+## 5r. Kiszonki i hodowla [JEST]
+
+### Kiszonki (ścieżka Ziele, za Ostrą przynętą)
+
+W kiszonce żyją kultury, które wytwarzają własne lekarstwa. Stąd cztery
+zastosowania: zapas, konserwacja, broń oraz odstraszanie i wabienie zwierząt.
+
+| Odkrycie | Wymaga | Co daje |
+|---|---|---|
+| **Kiszenie** | Ostra przynęta | Przy ogrodzie: 2 owoce + 1 woda to 1 kiszonka (bez owoców, przy co najmniej 6 ziela: 3 ziela + 1 woda) |
+| **Kultury ochronne** | Kiszenie | Robak podkopujący osadę zawraca za 2 kiszonki; maść zielna leczy o jedną czwartą więcej |
+| **Zapach zalewy** | Kultury ochronne | Z kiszonką przy sobie: drapieżniki atakują dopiero z bardzo bliska, roślinożercy nie uciekają |
+| **Słój fermentacyjny** | Kiszenie + Proca | Rzut (Z) za 1 kiszonkę: truje wszystko wokół celu i przegania |
+
+### Hodowla (ścieżka Więź, za Stadem)
+
+Nie na mięso: na wełnę, skórę i odpadki.
+
+| Odkrycie | Wymaga | Co daje |
+|---|---|---|
+| **Zagroda** | Stado | E przy rogaczu, pierzaku albo ślimaku: za 1 kiszonkę (albo 3 ziela) zwierzę zamieszkuje przy ogrodzie. Najwyżej 4. Co dzień: rogacz wełnę (jak nić), pierzak nawóz (ziele w ogrodzie), ślimak okruch kryształu |
+| **Strzyżenie i linienie** | Zagroda | Dwa razy więcej z każdego zwierzęcia; rogacz co drugi dzień zostawia skórę |
+
+Zagroda działa na razie tylko w kotlinie domowej. Pomysły na później: własna
+budowla zagrody, rozmnażanie, zwierzęta juczne.
+
+## 5s. Strzelanie: atak i obrona na odległość [JEST]
+
+| Odkrycie | Ścieżka, wymaga | Co daje |
+|---|---|---|
+| **Łuk** | Ostrze, za Procą | Strzał (Z) sięga o połowę dalej i zadaje podwójne obrażenia; nadal 1 kamień |
+| **Salwa** | Ostrze, za Łukiem | Strzał trafia też dwa stworzenia najbliżej celu |
+| **Odruch strzelecki** | Osłona, za Siecią | Gdy coś rusza do ataku, bohater sam ciska w to kamieniem, zanim dobiegnie; raz na 4 sekundy, 1 kamień |
+| **Czujka** | Osłona, za Odruchem | Odruch sięga o połowę dalej i na chwilę ogłusza napastnika |
+
+Razem z Siecią, Procą i Słojem fermentacyjnym daje to pełną linię walki
+z dystansu. Pomysły na później: strzały z truciną i ogniem, wieżyczki przy
+osadzie, wrogowie, którzy sami strzelają.
+
 ## 6. Czym zachęcamy do dalszej gry
 
 - **Puste sloty.** Gracz zawsze widzi, ile umiejętności jeszcze śpi, i nigdy

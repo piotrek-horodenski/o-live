@@ -596,6 +596,8 @@ func _draw_all(vs: Vector2, w: Node) -> void:
 			res += "  #fruit %d" % Game.fruit
 		if Game.spirit > 0 or Game.knows("alembic"):
 			res += "  #spirit %d" % Game.spirit
+		if Game.pickle > 0 or Game.knows("pickle"):
+			res += "  #pickle %d" % Game.pickle
 		if Game.knows("oil"):
 			res += "  #oil %d" % Game.oil
 		ri(Vector2(8, sy), res)
@@ -825,6 +827,9 @@ func _draw_tip(vs: Vector2) -> void:
 		ri(Vector2(x + 13, cy + 12), Game.lore_progress(locked_req), 7, 1.0, a * 0.9)
 
 
+var msg_side := 0.0
+
+
 func _draw_message(vs: Vector2) -> void:
 	if cur.is_empty():
 		return
@@ -834,12 +839,15 @@ func _draw_message(vs: Vector2) -> void:
 	# duże litery; okno rośnie z długością tekstu i mieści się między
 	# minimapą po lewej a podpowiedziami klawiszy po prawej
 	var fs := 13
-	var bx := 100.0
-	var bw := vs.x - bx - 128.0
+	msg_side = move_toward(msg_side, 1.0 if Game.msg_top else 0.0, 0.07)
+	var top := msg_side > 0.5
+	# u góry okno mieści się między paskami po lewej a stanem po prawej
+	var bx := 246.0 if top else 100.0
+	var bw := vs.x - bx - (140.0 if top else 128.0)
 	var th: float = font.get_multiline_string_size(full, HORIZONTAL_ALIGNMENT_LEFT, bw - 18.0, fs).y
 	var bh := th + 36.0
-	var by := vs.y - 10.0 - bh
-	var a := clampf((msg_dur - msg_t) * 3.0, 0.0, 1.0)
+	var by := 8.0 if top else vs.y - 10.0 - bh
+	var a := clampf((msg_dur - msg_t) * 3.0, 0.0, 1.0) * clampf(absf(msg_side - 0.5) * 4.0, 0.0, 1.0)
 	draw_rect(Rect2(bx, by, bw, bh), Color(0.03, 0.05, 0.09, 0.88 * a))
 	var wc := Color("#49e0d0") if who == "ŁÓŻKO" else Color("#ffd9a0")
 	draw_rect(Rect2(bx, by, 3, bh), Color(wc.r, wc.g, wc.b, a))

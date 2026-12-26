@@ -122,6 +122,7 @@ var dot_dmg := 1
 var burning := 0.0
 var fear_t := 0.0     # ucieka (ogień, uderzony roślinożerca)
 var retreat_t := 0.0  # szpon po ataku odlatuje
+var tame := false     # oswojone: mieszka w zagrodzie, nie ucieka
 
 
 func setup(k: String, at: Vector2) -> void:
@@ -205,6 +206,15 @@ func tick(delta: float) -> void:
 		"skittish":
 			if d < 56.0:
 				flee = true
+	if Game.knows("scent") and Game.pickle > 0 and not provoked:
+		# zapach zalewy: drapieżnik musi podejść bardzo blisko, roślinożerca nie ucieka
+		if aggro and d > 34.0 / Game.ta("scent"):
+			aggro = false
+		if (mode == "passive" or mode == "skittish") and fear_t <= 0.0:
+			flee = false
+	if tame:
+		aggro = false
+		flee = false
 	if fear_t > 0.0:
 		aggro = false
 	if aggro and world.safe_zone():

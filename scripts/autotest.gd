@@ -86,6 +86,11 @@ func _run() -> void:
 			await wait(0.3)
 			await shot("s5d_flip_%d" % int(fl))
 		Game.known = kn
+		Game.say("Próba komunikatu u góry ekranu. Idziesz w dół, więc tekst nie zasłania drogi przed tobą.")
+		Game.msg_top = true
+		await wait(1.6)
+		await shot("s5e_msg_top")
+		Game.msg_top = false
 		Game.paused = true
 		await wait(0.4)
 		await shot("s5c_pause")
@@ -390,6 +395,7 @@ func _run() -> void:
 		Game.toxin = 5
 		Game.fruit = 5
 		Game.spirit = 5
+		Game.pickle = 5
 		if rid == "enriched":
 			assert(Game.node_state("enriched") == "open" and Game.node_state("toxblade") == "open")
 		w.lab_pick(rid)
@@ -422,6 +428,26 @@ func _run() -> void:
 	Game.lab_open = false
 	await wait(2.0)
 	await shot("19c_panels")
+	# kiszenie przy ogrodzie i zagroda
+	assert(Game.knows("pickle") and Game.knows("pen") and Game.knows("stinkjar"))
+	Game.fruit = 4
+	Game.water = 3
+	var pk0: int = Game.pickle
+	w._use_struct("garden")
+	assert(Game.pickle >= pk0 + 2 and Game.fruit == 0)
+	var beast: Node2D = null
+	for cr0 in w.creatures:
+		if cr0.kind == "rogacz":
+			beast = cr0
+			break
+	assert(beast != null)
+	Game.livestock.append("rogacz")
+	w._settle(beast, 0)
+	assert(beast.tame and beast.home.distance_to(w.crash) < 160.0)
+	var silk0: int = Game.silk
+	w.herd_day = Game.day - 1
+	w._livestock_day()
+	assert(Game.silk > silk0)
 	# konserwacja: ze spirytusem w zapasie przegląd robi się sam
 	assert(Game.knows("preserve") and Game.knows("scope") and Game.fragments.has("f_sky3") and w.explored[0] == 1)
 	Game.spirit = 1
