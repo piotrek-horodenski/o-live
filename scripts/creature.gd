@@ -212,6 +212,17 @@ func tick(delta: float) -> void:
 			aggro = false
 		if (mode == "passive" or mode == "skittish") and fear_t <= 0.0:
 			flee = false
+	var calm: bool = Game.mist_t > 0.0 and d < Game.mist_r()
+	if calm and flash > 0.0:
+		calm = false  # uderzone budzi się ze spokoju
+	if calm:
+		# mgiełka: nie atakuje, nie ucieka, nie rusza się bez potrzeby
+		aggro = false
+		flee = false
+		provoked = false
+		fear_t = 0.0
+		target = position
+		timer = maxf(timer, 1.0)
 	if tame:
 		aggro = false
 		flee = false

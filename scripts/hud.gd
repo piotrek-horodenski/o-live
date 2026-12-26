@@ -600,6 +600,8 @@ func _draw_all(vs: Vector2, w: Node) -> void:
 			res += "  #spirit %d" % Game.spirit
 		if Game.pickle > 0 or Game.knows("pickle"):
 			res += "  #pickle %d" % Game.pickle
+		if Game.milk > 0 or Game.knows("milking"):
+			res += "  #milk %d" % Game.milk
 		if Game.knows("oil"):
 			res += "  #oil %d" % Game.oil
 		ri(Vector2(8, sy), res)
@@ -675,6 +677,8 @@ func _draw_all(vs: Vector2, w: Node) -> void:
 		hints.append("@F #crystal #arrow #energy")
 	if Game.oil > 0:
 		hints.append("@G #oil")
+	if Game.knows("mist"):
+		hints.append("@V #mist")
 	if Game.knows("net") and Game.silk > 0:
 		hints.append("@Z #net")
 	elif Game.knows("sling") and Game.stone > 0:

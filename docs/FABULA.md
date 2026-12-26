@@ -841,6 +841,13 @@ zastosowania: zapas, konserwacja, broń oraz odstraszanie i wabienie zwierząt.
 | **Zapach zalewy** | Kultury ochronne | Z kiszonką przy sobie: drapieżniki atakują dopiero z bardzo bliska, roślinożercy nie uciekają |
 | **Słój fermentacyjny** | Kiszenie + Proca | Rzut (Z) za 1 kiszonkę: truje wszystko wokół celu i przegania |
 
+### Mgiełka uspokajająca (spirytus + kiszonka)
+
+Odkrycie łączące destylację z kiszonkami: wymaga **Alembiku** i **Kultur
+ochronnych**. Klawisz V zużywa 1 spirytus i 1 kiszonkę; przez pół minuty
+wszystko w promieniu mgiełki jest spokojne: nie atakuje, nie ucieka, nie
+rusza się bez potrzeby. Uderzone stworzenie budzi się ze spokoju.
+
 ### Hodowla (ścieżka Więź, za Stadem)
 
 Nie na mięso: na wełnę, skórę i odpadki.
@@ -879,6 +886,43 @@ Gałąź w Technice, za Soczewką, spięta z Więzią (obroża Pestki) i Ostrzem
 
 Pomysły na później: drony budowane pojedynczo z części, rozkazy dla dronów,
 dron przenoszący paczki między okolicami (pod wizję sieciową).
+
+## 5u. Gałąź z Sieci: liny i to, co z nich wynika [JEST]
+
+Z Sieci (Osłona) wyrasta gałąź pięciu odkryć. Liny są jej pniem.
+
+| Odkrycie | Wymaga | Co daje |
+|---|---|---|
+| **Liny** | Sieć | Konstrukcje rzadziej wymagają przeglądu |
+| **Pakowanie** | Liny | +3 porcje niesionej wody; o jedną sztukę mięsa więcej z każdego stworzenia |
+| **Przechowywanie** | Pakowanie | Destylator i ogród mieszczą o połowę więcej |
+| **Pancerz z plecionki** | Liny | Obrażenia mniejsze o 15%; napastnik po trafieniu na chwilę się zaplątuje |
+| **Przetrwanie** | Liny | Noc zabiera wyraźnie mniej energii; awaryjny restart nie kosztuje złomu |
+
+Pomysły na później: wspinaczka po linie przez grań, most linowy nad wodą,
+plecak jako osobny ekwipunek, schowki w koloniach.
+
+## 5w. Kopanie i podziemia [JEST, pierwsza wersja]
+
+| Odkrycie | Wymaga | Co daje |
+|---|---|---|
+| **Kopanie** | Spoina kryształowa (Naprawa) | Łupanie skały: 2 kamienie zamiast 1, mniej energii, czasem złom albo kryształ w gruzie |
+| **Szyb** | Kopanie + Liny | Otwiera **podziemia**: osobny poziom pod kotliną. Zejście i powrót przy kapsule (E), bez kosztu |
+| **Geologia** | Szyb | Pod ziemią każdy kryształ liczy się podwójnie |
+
+**Podziemia** w pierwszej wersji to osobna losowa mapa: zawsze ciemno (widać
+tylko krąg wokół bohatera), bez trawy, drzew, ziela i owoców, za to z dużymi
+złożami kryształów, złomu i kamienia oraz nocnymi grzybami widocznymi cały
+czas. Słońce nie ładuje, chłód jest równy i mniejszy niż nocą na górze. Nie
+zakłada się tam osady. Do zrobienia: własna grafika jaskiń, własne stworzenia,
+znaleziska fabularne (czyje to korytarze), szyby w koloniach.
+
+## 5x. Dojenie [JEST]
+
+**Dojenie** (Więź, za Zagrodą): każdy rogacz w zagrodzie daje co dzień porcję
+mleka. Pestka wypija jedną dziennie i szybciej się przywiązuje; mlekiem można
+oswajać zwierzęta zamiast kiszonką; przy ogrodzie 2 porcje mleka zsiadają się
+w 1 kiszonkę.
 
 ## 6. Czym zachęcamy do dalszej gry
 

@@ -16,6 +16,7 @@ const BTN := [
 	["oil", "oil", Vector2(-212, -44), "?oil"],
 	["throw", "sling", Vector2(-212, -100), "?throw"],
 	["pet", "pestka", Vector2(-264, -44), "?pet"],
+	["mist", "spirit", Vector2(-264, -100), "?mist"],
 	["map", "map", Vector2(-92, 34), "map"],
 	["journal", "journal", Vector2(-40, 34), ""],
 	["tips", "scan", Vector2(-144, 34), ""],
@@ -74,6 +75,8 @@ func _buttons() -> Array:
 			if need == "?throw" and not (Game.knows("net") or Game.knows("sling") or Game.knows("stinkjar")):
 				continue
 			if need == "?pet" and not Game.bonded:
+				continue
+			if need == "?mist" and not Game.knows("mist"):
 				continue
 			if need != "" and not need.begins_with("?") and not Game.has(need):
 				continue

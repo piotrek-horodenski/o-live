@@ -396,6 +396,7 @@ func _run() -> void:
 		Game.fruit = 5
 		Game.spirit = 5
 		Game.pickle = 5
+		Game.milk = 0
 		if rid == "enriched":
 			assert(Game.node_state("enriched") == "open" and Game.node_state("toxblade") == "open")
 		w.lab_pick(rid)
@@ -446,8 +447,33 @@ func _run() -> void:
 	assert(beast.tame and beast.home.distance_to(w.crash) < 160.0)
 	var silk0: int = Game.silk
 	w.herd_day = Game.day - 1
+	Game.milk = 0
 	w._livestock_day()
-	assert(Game.silk > silk0)
+	assert(Game.silk > silk0 and Game.knows("milking") and Game.knows("shaft") and Game.knows("rope") and Game.water_cap() >= 8)
+	# szyb: w menu kapsuły jest zejście do podziemi
+	var has_shaft := false
+	for op in Game.travel_options():
+		if op["id"] == "go:%d" % Game.REGION_UNDER:
+			has_shaft = true
+	assert(has_shaft and not Game.underground() and Game.region_name(Game.REGION_UNDER) == "Podziemia")
+	# mgiełka: stworzenie w zasięgu nie atakuje i stoi
+	assert(Game.knows("mist"))
+	var calm_c: Node2D = null
+	for cr2 in w.creatures:
+		if cr2.kind == "cierniak":
+			calm_c = cr2
+			break
+	assert(calm_c != null)
+	calm_c.position = w.player.position + Vector2(40, 0)
+	calm_c.provoked = true
+	calm_c.flash = 0.0
+	calm_c.stun = 0.0
+	Game.mist_t = 10.0
+	var cp0: Vector2 = calm_c.position
+	for k3 in 20:
+		calm_c.tick(0.05)
+	assert(not calm_c.aggro and calm_c.position.distance_to(cp0) < 2.0)
+	Game.mist_t = 0.0
 	# obrona na odległość: odruchowy rzut w to, co rusza do ataku
 	assert(Game.knows("bow") and Game.knows("volley") and Game.knows("reflex") and Game.knows("sentry"))
 	assert(Game.drones() == 3 and Game.knows("guarddrone") and Game.knows("strikedrone"))
@@ -779,6 +805,26 @@ func _run() -> void:
 	var w3: Node = main.world
 	assert(Game.region == 0 and Game.built.size() == home_built and Game.brothers.size() == 2 and w3.bros.size() == 2 and Game.colonies() == 1)
 	assert(Game.built_total() == home_built + 1 and w3.tile_at(w3.tpos(Vector2i(80, 24))) == w3.T.DUST)
+	# podziemia: zejście szybem i powrót, bez kosztu
+	if not Game.known.has("shaft"):
+		Game.known.append("shaft")
+	var cr0: int = Game.crystals
+	w3.travel_pick("go:%d" % Game.REGION_UNDER)
+	await wait(1.0)
+	var wu: Node = main.world
+	assert(wu != w3 and Game.underground() and Game.darkness() == 1.0 and Game.crystals == cr0)
+	assert(wu.site_hidden("still") and wu.unreachable().is_empty())
+	var grass := 0
+	for tv in wu.tiles:
+		if tv == wu.T.GRASS or tv == wu.T.GRASS2 or tv == wu.T.TREE:
+			grass += 1
+	assert(grass == 0)
+	await wait(0.6)
+	await shot("26b_underground")
+	wu.travel_pick("go:0")
+	await wait(1.0)
+	w3 = main.world
+	assert(Game.region == 0 and not Game.underground() and Game.built.size() == home_built)
 	# finał: przeczekanie jedenastu lat
 	await go(w3, w3.crash + Vector2(0, 22))
 	w3.choose_ending("finish")

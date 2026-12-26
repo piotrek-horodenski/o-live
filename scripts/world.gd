@@ -473,6 +473,16 @@ func _generate() -> void:
 	_clear(WRECK_SPOTS[1], 2)
 	_clear(WRECK_SPOTS[3], 2)
 	_clear(CAMP_SPOT, 3)
+	if Game.underground():
+		# jaskinie: bez trawy i drzew, sama skała, pył i podziemne jeziora
+		for ti in tiles.size():
+			match tiles[ti]:
+				T.GRASS, T.GRASS2:
+					tiles[ti] = T.DUST
+				T.SAND:
+					tiles[ti] = T.SCORCH
+				T.TREE:
+					tiles[ti] = T.ROCK
 	# grań wokół kotliny: tylko w domu. Inne okolice są otwarte od razu.
 	if Game.region == 0:
 		for y in range(IN.position.y, e.y):
@@ -746,8 +756,15 @@ func _place_items() -> void:
 	# krzaki z owocami: osobne losowanie na końcu, żeby nie przesunąć reszty mapy
 	var frng := RandomNumberGenerator.new()
 	frng.seed = rng.seed ^ 0x51F7
-	_scatter("fruit", 7, frng, true, [T.GRASS2, T.MUD, T.GRASS])
-	_scatter("fruit", 16, frng, false, [T.GRASS2, T.MUD, T.GRASS])
+	if Game.underground():
+		# złoża: pod ziemią jest dużo więcej kryształów, złomu i kamienia, za to nic nie rośnie
+		_scatter("crystal", 34, frng, false, WALK)
+		_scatter("scrap", 26, frng, false, WALK)
+		_scatter("stone", 30, frng, false, WALK)
+		_scatter("shroom", 16, frng, false, WALK)
+	else:
+		_scatter("fruit", 7, frng, true, [T.GRASS2, T.MUD, T.GRASS])
+		_scatter("fruit", 16, frng, false, [T.GRASS2, T.MUD, T.GRASS])
 
 
 func _assign_herbs(rng: RandomNumberGenerator) -> void:
@@ -890,6 +907,10 @@ func _livestock_day() -> void:
 			n += 1
 		match lk:
 			"rogacz":
+				if Game.knows("milking"):
+					var mk := 2 if randf() < (Game.ta("milking") - 1.0) * 3.0 else 1
+					Game.milk += mk
+					got["mleko"] = int(got.get("mleko", 0)) + mk
 				if randf() < (Game.ta("shearing") - 1.0) * 3.0:
 					n += 1
 				Game.silk += n
@@ -903,6 +924,10 @@ func _livestock_day() -> void:
 			"slimak":
 				Game.crystals += n
 				got["okruchy kryształu"] = int(got.get("okruchy kryształu", 0)) + n
+	if Game.milk > 0 and Game.bonded and not Game.wary:
+		# Pestka wypija porcję dziennie
+		Game.milk -= 1
+		Game.pet_gain(int(4 * Game.tb("milking")))
 	var parts: Array = []
 	for gk in got:
 		parts.append("%s %d" % [gk, got[gk]])
@@ -1046,6 +1071,8 @@ func take_item(it: Dictionary) -> void:
 			"crystal":
 				Game.gain("tech")
 				Game.crystals += 1
+				if Game.underground() and Game.knows("geology"):
+					Game.crystals += 2 if randf() < (Game.ta("geology") - 1.0) * 3.0 else 1
 				Sfx.play("pickup_crystal")
 				if Game.once("first_crystal"):
 					Game.say("Kryształ trzyma ładunek. Możesz go rozładować w siebie, kiedy zabraknie ci energii.")
@@ -1201,11 +1228,11 @@ func _interaction() -> void:
 		for c4 in creatures:
 			if c4.tame or not Game.LIVESTOCK_GIVES.has(c4.kind) or c4.position.distance_to(player.position) > 18.0:
 				continue
-			var tcost: Dictionary = {"pickle": 1} if Game.pickle > 0 else {"herbs": 3}
+			var tcost: Dictionary = {"pickle": 1} if Game.pickle > 0 else ({"milk": 1} if Game.milk > 0 else {"herbs": 3})
 			Game.prompt = "@E #hand #arrow #house   %s" % Game.cost_icons(tcost)
 			if press:
 				if not Game.can_pay(tcost):
-					deny("Do oswojenia trzeba 1 kiszonki albo 3 ziela.")
+					deny("Do oswojenia trzeba 1 kiszonki, 1 mleka albo 3 ziela.")
 				else:
 					if randf() >= (Game.tb("pen") - 1.0) * 3.0:
 						Game.pay(tcost)
@@ -1219,7 +1246,7 @@ func _interaction() -> void:
 					Game.save_game()
 			return
 	if crash.distance_to(player.position) < 30.0 and Game.region > 0:
-		Game.prompt = "@E #planet" if Game.founded else "@E #flag #house"
+		Game.prompt = "@E #build #arrow #sun" if Game.underground() else ("@E #planet" if Game.founded else "@E #flag #house")
 		if press and choice_delay <= 0.0:
 			choice_delay = 0.35
 			Game.travel_open = true
@@ -1269,13 +1296,20 @@ func _interaction() -> void:
 			if tile_at(player.position + dv) == T.ROCK:
 				near_rock = true
 		if near_rock:
-			Game.prompt = "@E #build #arrow #stone   #energy -4"
+			var qcost := 4.0
+			if Game.knows("dig"):
+				qcost = 2.5 / Game.tb("dig")
+			Game.prompt = "@E #build #arrow #stone   #energy -%d" % int(ceil(qcost))
 			if press:
 				if Game.energy < 8.0:
 					deny("Za mało energii, żeby łupać skałę. Naładuj się najpierw.")
 				else:
-					Game.energy -= 4.0
-					Game.stone += 1
+					Game.energy -= qcost
+					Game.stone += 2 if Game.knows("dig") else 1
+					if Game.knows("dig") and randf() < 0.25 * Game.ta("dig"):
+						var found2: String = "crystals" if randf() < 0.4 else "scrap"
+						Game.res_add(found2, 1)
+						tell("W gruzie było coś jeszcze: %s." % Game.RES_NAMES[found2])
 					Game.gain("stone")
 					player.frozen = 0.7
 					Sfx.play("pickup_stone")
@@ -1449,8 +1483,11 @@ func travel_pick(id: String) -> void:
 		Game.save_game()
 		return
 	var dest := int(id.get_slice(":", 1))
-	if not (Game.knows("observatory") and randf() < (Game.ta("observatory") - 1.0) * 3.0):
+	var by_shaft: bool = dest == Game.REGION_UNDER or Game.underground()
+	if not by_shaft and not (Game.knows("observatory") and randf() < (Game.ta("observatory") - 1.0) * 3.0):
 		Game.pay(Game.travel_cost())
+	if dest == Game.REGION_UNDER and Game.once("under_first"):
+		Game.say("Pod spodem jest drugie piętro. Nikt mi o nim nie mówił. Zaczynam podejrzewać, że nikt mi o niczym nie mówił.", "O-LIVE")
 	Game.player_pos = Vector2.ZERO
 	Game.explored_b64 = explored_b64()
 	Game.region_store()
@@ -1485,6 +1522,8 @@ func site_hidden(sid: String) -> bool:
 	## Pracownia pojawia się z Metodą, zbrojownia z Ciosem.
 	if Game.built.has(sid):
 		return false
+	if Game.underground():
+		return true  # pod ziemią nie zakłada się osady
 	if Game.region > 0 and not Game.founded:
 		return true
 	if sid == "cradle":
@@ -1800,6 +1839,13 @@ func _use_struct(sid: String) -> void:
 		"garden":
 			var g := int(Game.stock["garden"])
 			var jars := 0
+			if Game.knows("milking") and Game.milk >= 2:
+				# zsiadłe mleko: liczy się jak kiszonka
+				var curd := Game.milk / 2
+				Game.milk -= curd * 2
+				Game.pickle += curd
+				Game.say("Mleko zsiadło się w kamiennej misce: %d." % curd)
+				Sfx.play("water")
 			if Game.knows("pickle") and Game.water > 0:
 				# kiszenie: owoce, a przy dużym zapasie także ziele
 				if Game.fruit >= 2:
@@ -2280,7 +2326,7 @@ func choose_ending(id: String) -> void:
 
 
 func _survival(delta: float) -> void:
-	var night := Game.is_night()
+	var night := Game.is_night() and not Game.underground()
 	# wczesna forma mapy: po pewnym czasie ciało pamięta, z której strony przyszło
 	if not Game.flags.has("homing") and Game.play_time > 100.0 and player.position.distance_to(crash) > 200.0:
 		Game.flags["homing"] = true
@@ -2294,8 +2340,12 @@ func _survival(delta: float) -> void:
 		drain *= 0.8 * (2.0 - Game.ta("cooler"))
 	if not night and tile_at(player.position) == T.SAND and not Game.knows("cooler"):
 		drain += 0.15  # solnisko praży
+	if Game.underground():
+		drain += 0.12  # pod ziemią jest chłodno, ale równo
 	if night:
 		drain += 0.45
+		if Game.knows("survival"):
+			drain -= 0.15 * Game.ta("survival")
 		if Game.knows("tanning"):
 			drain -= 0.1 * Game.tb("tanning")
 		if Game.knows("moss"):
@@ -2404,11 +2454,11 @@ func _survival(delta: float) -> void:
 			Game.say("Jak zwycięstwo. Lekko przypalone.", "O-LIVE")
 	if Game.energy <= 0.0:
 		_shutdown("Energia: zero. Hibernacja awaryjna. Przeciągnęłom cię do kapsuły. Nie pytaj jak.")
-		Game.energy = 40.0
+		Game.energy = 40.0 * (Game.tb("survival") if Game.knows("survival") else 1.0)
 		Game.tod = 0.02
 		Game.day += 1
 	elif Game.integrity <= 0.0:
-		var lost := int(ceil(Game.scrap / 2.0))
+		var lost := 0 if Game.knows("survival") else int(ceil(Game.scrap / 2.0))
 		Game.scrap -= lost
 		_shutdown("Integralność krytyczna. Restart awaryjny przy kapsule. Zużyłom na to %d szt. złomu." % lost)
 		Game.integrity = 50.0
@@ -2434,6 +2484,8 @@ func damage(amount: float) -> void:
 		amount *= 2.0 - Game.tb("resin")
 	if Game.knows("livearmor"):
 		amount *= 0.85 * (2.0 - Game.ta("livearmor"))
+	if Game.knows("meshvest"):
+		amount *= 0.85 * (2.0 - Game.ta("meshvest"))
 	Game.integrity = maxf(0.0, Game.integrity - amount)
 	player.hurt_flash = 0.2
 	player.invuln = maxf(player.invuln, inv)
@@ -2661,6 +2713,20 @@ func _skills_input() -> void:
 			Game.crystals -= 1
 			Game.energy = minf(Game.energy_cap(), Game.energy + 30.0 * Game.tb("cell"))
 			Sfx.play("use_crystal")
+	Game.mist_t = maxf(0.0, Game.mist_t - get_process_delta_time())
+	if Input.is_action_just_pressed("mist") and Game.knows("mist"):
+		if Game.spirit < 1 or Game.pickle < 1:
+			deny("Na mgiełkę trzeba 1 spirytusu i 1 kiszonki.")
+		elif Game.mist_t > 8.0:
+			deny("Mgiełka jeszcze wisi w powietrzu.")
+		else:
+			Game.spirit -= 1
+			Game.pickle -= 1
+			Game.mist_t = Game.MIST_TIME * Game.ta("mist")
+			Sfx.play("water")
+			if Game.once("mist_used"):
+				Game.say("Wszystko wokół zwolniło. Cierniak ziewnął. Nie wiedziałom, że umieją.")
+				Game.say("Pachnie ogórkiem i szpitalem. Działa na wszystkich oprócz mnie. Trochę szkoda.", "O-LIVE")
 	if Input.is_action_just_pressed("oil") and Game.oil > 0:
 		if Game.oil_t > 30.0:
 			deny("Stawy są jeszcze nasmarowane. Oliwa się nie zmarnuje, ale i nie zadziała mocniej.")
@@ -2745,6 +2811,9 @@ func creature_hits_player(c: Node2D) -> void:
 		player.start_attack()
 		Game.unlock("strike")
 		return
+	if Game.knows("meshvest"):
+		# plecionka: napastnik na chwilę się zaplątuje
+		c.stun = maxf(c.stun, 0.6 * Game.tb("meshvest"))
 	if Game.knows("steamarmor") and Game.water > 0:
 		# pancerz parowy: napastnik dostaje obłok pary
 		c.kb = -away * 210.0 * Game.tb("steamarmor")
@@ -2882,6 +2951,8 @@ func _kill(c: Node2D, counted: bool = true) -> void:
 	var drops: Dictionary = CreatureS.KINDS[c.kind]["drops"]
 	for dk in drops:
 		Game.res_add(dk, int(drops[dk]))
+	if Game.knows("pack") and drops.has("meat"):
+		Game.res_add("meat", 2 if randf() < (Game.tb("pack") - 1.0) * 3.0 else 1)
 	if drops.has("toxin"):
 		Game.flags["had_toxin"] = true
 	if drops.has("meat") and Game.once("meat_first"):
@@ -3163,6 +3234,16 @@ func _draw_tree(ci: CanvasItem, px: float, py: float, h: int) -> void:
 
 func draw_items(ci: CanvasItem) -> void:
 	var p: Vector2 = cam.position
+	if Game.mist_t > 0.0:
+		# mgiełka: blade kręgi wokół bohatera, gasną pod koniec
+		var ma := clampf(Game.mist_t / 4.0, 0.0, 1.0)
+		var mr: float = Game.mist_r()
+		ci.draw_circle(player.position + Vector2(0, -6), mr, Color(0.75, 1.0, 0.85, 0.05 * ma))
+		ci.draw_arc(player.position + Vector2(0, -6), mr, 0.0, TAU, 48, Color(0.75, 1.0, 0.85, 0.25 * ma), 1.0)
+		for mi in 9:
+			var ang := anim * 0.4 + mi * 0.7
+			var rr2 := mr * (0.25 + 0.7 * fmod(mi * 0.37 + anim * 0.05, 1.0))
+			ci.draw_circle(player.position + Vector2(cos(ang) * rr2, -6 + sin(ang) * rr2 * 0.8), 5.0 + (mi % 3) * 2.0, Color(0.8, 1.0, 0.9, 0.06 * ma))
 	for di in Game.drones():
 		var dp := drone_pos(di)
 		ci.draw_rect(Rect2(dp.x - 4, player.position.y + 1, 8, 2), Color(0, 0, 0, 0.18))

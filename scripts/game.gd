@@ -240,6 +240,7 @@ const PET_MODES := {
 # Planeta ma kilka okolic. Każda to osobna mapa z własnymi biomami, osadą
 # i braćmi; umiejętności, odkrycia i plecak są wspólne.
 const REGION_COUNT := 4
+const REGION_UNDER := 4   # podziemia: osobna mapa pod kotliną, wejście szybem
 const TRAVEL_COST := {"crystals": 2}
 const COLONY_COST := {"stone": 6, "scrap": 4, "water": 2}
 # Bracia: duplikaty androida składane w Kolebce. Każdy ma jedno zajęcie.
@@ -267,7 +268,7 @@ const ICON_NAMES := {
 	"scrap": "Złom. Do napraw i budowy.", "crystal": "Kryształy. Energia w kieszeni, paliwo do lotów.",
 	"part": "Części nadajnika.", "water": "Woda.", "herb": "Ziele (wszystkie gatunki razem).",
 	"stone": "Kamień. Do budowy; można go odłupać ze skały.", "silk": "Pajęcza nić.", "oil": "Oliwa.",
-	"shroom": "Nocne grzyby.", "fruit": "Kwaśnice: owoce z krzaków. Odrastają.", "spirit": "Spirytus: czyści i konserwuje konstrukcje.", "pickle": "Kiszonka: do oswajania zwierząt, na szkodniki i do słojów.", "meat": "Surowe mięso. Ściąga cierniaki; ususz je.", "hide": "Surowa skóra.",
+	"shroom": "Nocne grzyby.", "fruit": "Kwaśnice: owoce z krzaków. Odrastają.", "spirit": "Spirytus: czyści i konserwuje konstrukcje.", "pickle": "Kiszonka: do oswajania zwierząt, na szkodniki i do słojów.", "milk": "Mleko rogaczy: dla Pestki, do oswajania, na zsiadłe (kiszonkę).", "meat": "Surowe mięso. Ściąga cierniaki; ususz je.", "hide": "Surowa skóra.",
 	"jerky": "Suszone mięso.", "smoked": "Wędzone mięso: trwały zapas energii dla konwertera.", "leather": "Wyprawiona skóra.", "toxin": "Trucizna do zbrojowni.",
 	"sun": "Dzień.", "moon": "Noc: zimno zabiera energię, drapieżniki wychodzą dalej.", "rain": "Pada.",
 	"signal": "Moc sygnału do Arki.", "house": "Osada albo kolonie.", "wrench": "Naprawa albo przegląd.",
@@ -304,6 +305,9 @@ const RESEARCH_ORDER := [
 	"pickle", "cultures", "scent", "stinkjar", "pen", "shearing",
 	"bow", "volley", "reflex", "sentry",
 	"drone", "dronefab", "guarddrone", "strikedrone",
+	"mist",
+	"rope", "pack", "storage", "meshvest", "survival",
+	"milking", "dig", "shaft", "geology",
 ]
 const RESEARCH := {
 	"oil": {"name": "Oliwa", "path": "CIAŁO", "cost": {"herbs": 2}, "time": 60.0, "req": "",
@@ -374,6 +378,8 @@ const RESEARCH := {
 		"info": "Ziele i owoce pod kamieniem, w słonej wodzie. Po kilku dniach żyją w nich kultury, które wytwarzają własne lekarstwa. Przy ogrodzie (E): 2 owoce i 1 woda dają 1 kiszonkę; gdy owoców brak, a ziela masz co najmniej 6, to 3 ziela i 1 woda. Kiszonką oswaja się też zwierzęta."},
 	"cultures": {"name": "Kultury ochronne", "path": "ZIELE", "cost": {"pickle": 2, "herbs": 2}, "time": 110.0, "req": "pickle",
 		"info": "To, co żyje w kiszonce, nie lubi konkurencji. Na stałe: gdy do osady podkopuje się robak, 2 kiszonki z zapasu go odpędzają i konstrukcja zostaje cała. Maść zielna leczy przy tym o jedną czwartą więcej."},
+	"mist": {"name": "Mgiełka uspokajająca", "path": "ZIELE", "cost": {"spirit": 2, "pickle": 2, "herbs": 2}, "time": 130.0, "req": "alembic", "req2": "cultures",
+		"info": "Zalewa z kiszonki rozpuszczona w spirytusie i rozpylona wokół. Wymaga Alembiku i Kultur ochronnych. Klawisz V: zużywa 1 spirytus i 1 kiszonkę. Przez pół minuty wszystko wokół ciebie jest spokojne: nie atakuje, nie ucieka i nie rusza się bez potrzeby. Uderzone stworzenie budzi się z tego spokoju."},
 	"scent": {"name": "Zapach zalewy", "path": "ZIELE", "cost": {"pickle": 2, "herbs": 2, "silk": 1}, "time": 120.0, "req": "cultures",
 		"info": "Jedna woń, dwa skutki. Na stałe, dopóki masz przy sobie kiszonkę: drapieżniki atakują dopiero z bardzo bliska, a roślinożercy przestają przed tobą uciekać."},
 	"stinkjar": {"name": "Słój fermentacyjny", "path": "OSTRZE", "cost": {"pickle": 2, "stone": 2, "silk": 1}, "time": 110.0, "req": "pickle", "req2": "sling",
@@ -382,6 +388,16 @@ const RESEARCH := {
 		"info": "Żebro z wraku, cięciwa z pajęczej nici, kamienne groty. Na stałe: strzał (Z) sięga o połowę dalej i zadaje podwójne obrażenia. Nadal zużywa 1 kamień."},
 	"volley": {"name": "Salwa", "path": "OSTRZE", "cost": {"silk": 2, "stone": 4, "crystals": 1}, "time": 130.0, "req": "bow",
 		"info": "Trzy groty na jednej cięciwie. Na stałe: strzał trafia też do dwóch stworzeń stojących najbliżej celu. Jeden kamień, trzy trafienia."},
+	"rope": {"name": "Liny", "path": "OSŁONA", "cost": {"silk": 4, "herbs": 2}, "time": 90.0, "req": "net",
+		"info": "Sieć rozpleciona i skręcona na nowo, w grubą linę. Wszystko, co stoi w osadzie, da się nią związać i odciągnąć. Na stałe: konstrukcje rzadziej wymagają przeglądu. Z lin wyrasta pakowanie, przechowywanie, pancerz i przetrwanie."},
+	"pack": {"name": "Pakowanie", "path": "OSŁONA", "cost": {"silk": 3, "herbs": 2, "stone": 1}, "time": 100.0, "req": "rope",
+		"info": "Siatka na plecy, węzły i troki. Na stałe: niesiesz o 3 porcje wody więcej, a łup ze stworzeń jest lepiej spakowany: z każdego dostajesz o jedną sztukę mięsa więcej."},
+	"storage": {"name": "Przechowywanie", "path": "OSŁONA", "cost": {"silk": 3, "stone": 3, "scrap": 2}, "time": 120.0, "req": "pack",
+		"info": "Podwieszane sieci i kosze pod dachem. Na stałe: destylator i ogród mieszczą o połowę więcej, zanim trzeba je opróżnić."},
+	"meshvest": {"name": "Pancerz z plecionki", "path": "OSŁONA", "cost": {"silk": 4, "scrap": 2, "herbs": 2}, "time": 120.0, "req": "rope",
+		"info": "Gęsta plecionka z liny na poszyciu. Na stałe: wszystkie obrażenia mniejsze o 15%, a napastnik, który cię trafi, na chwilę się w nią zaplątuje."},
+	"survival": {"name": "Przetrwanie", "path": "OSŁONA", "cost": {"silk": 3, "herbs": 3, "water": 2}, "time": 130.0, "req": "rope",
+		"info": "Hamak, płachta i lina asekuracyjna. Na stałe: noc zabiera wyraźnie mniej energii, a awaryjny restart przy kapsule nie kosztuje złomu."},
 	"reflex": {"name": "Odruch strzelecki", "path": "OSŁONA", "cost": {"stone": 3, "silk": 2, "herbs": 2}, "time": 110.0, "req": "net",
 		"info": "Ręka rzuca, zanim zdążysz pomyśleć. Obrona na odległość: gdy coś rusza na ciebie do ataku, sam ciskasz w to kamieniem, zanim dobiegnie. Raz na cztery sekundy, zużywa 1 kamień."},
 	"sentry": {"name": "Czujka", "path": "OSŁONA", "cost": {"crystals": 2, "silk": 2, "scrap": 2}, "time": 120.0, "req": "reflex",
@@ -390,6 +406,14 @@ const RESEARCH := {
 		"info": "Kamienny murek i trochę cierpliwości. Podejdź do rogacza, pierzaka albo ślimaka i naciśnij E: za 1 kiszonkę (albo 3 ziela) zwierzę idzie za tobą do osady i zostaje. Najwyżej 4. Co dzień rogacz daje wełnę (liczy się jak nić), pierzak nawóz (ziele w ogrodzie), ślimak okruch kryształu. Nie na mięso."},
 	"shearing": {"name": "Strzyżenie i linienie", "path": "WIĘŹ", "cost": {"scrap": 2, "silk": 2, "pickle": 1}, "time": 130.0, "req": "pen",
 		"info": "Nożyce ze złomu i grzebień z cierni. Na stałe: zwierzęta w zagrodzie dają dwa razy więcej, a rogacz co drugi dzień zostawia też zrzuconą skórę."},
+	"milking": {"name": "Dojenie", "path": "WIĘŹ", "cost": {"herbs": 3, "stone": 2, "water": 2}, "time": 110.0, "req": "pen",
+		"info": "Kamienna miska i dużo spokoju. Na stałe: każdy rogacz w zagrodzie daje co dzień porcję mleka. Pestka wypija jedną dziennie i szybciej się przywiązuje. Mlekiem można oswajać zwierzęta zamiast kiszonką, a przy ogrodzie 2 porcje mleka zsiadają się w 1 kiszonkę."},
+	"dig": {"name": "Kopanie", "path": "NAPRAWA", "cost": {"scrap": 3, "stone": 3, "silk": 1}, "time": 110.0, "req": "weld",
+		"info": "Łopata ze spojonej blachy, kilof z kryształowym ostrzem. Na stałe: łupanie skały daje 2 kamienie zamiast 1 i kosztuje mniej energii, a czasem w gruzie trafia się złom albo kryształ."},
+	"shaft": {"name": "Szyb", "path": "NAPRAWA", "cost": {"stone": 6, "silk": 3, "scrap": 3}, "time": 160.0, "req": "dig", "req2": "rope",
+		"info": "Pionowy szyb pod kapsułą, z liną i kołowrotem. Wymaga Kopania i Lin. Otwiera podziemia: osobny, ciemny poziom pod kotliną. Schodzisz i wracasz przy kapsule (E), bez kosztu. Pod ziemią jest dużo kryształów, złomu i kamienia, ale nie ma słońca."},
+	"geology": {"name": "Geologia", "path": "NAPRAWA", "cost": {"crystals": 4, "stone": 4, "scrap": 2}, "time": 150.0, "req": "shaft",
+		"info": "Czytasz warstwy skały jak zapis. Na stałe: pod ziemią każdy podniesiony kryształ, złom i kamień liczy się podwójnie."},
 	"tanning": {"name": "Garbowanie", "path": "ŁOWY", "cost": {"hide": 2, "herbs": 2}, "time": 80.0, "req": "",
 		"info": "Skóra moczona w wywarze z ziela przestaje gnić. Na stałe: suszarnia wyprawia skóry, a ty nosisz płaszcz, pod którym deszcz i nocny chłód mniej ci szkodzą. Każda wyprawiona skóra to bukłak: +1 do zapasu wody."},
 	"converter": {"name": "Konwerter biomasy", "path": "ŁOWY", "cost": {"meat": 2, "scrap": 2}, "time": 100.0, "req": "tanning",
@@ -651,6 +675,9 @@ const TREE_POS := {
 	"pen": Vector2(0, 3), "shearing": Vector2(0, 4),
 	"bow": Vector2(-1, 3), "volley": Vector2(-1, 4), "reflex": Vector2(3, 1), "sentry": Vector2(3, 2),
 	"drone": Vector2(-4, 2), "dronefab": Vector2(-5, 2), "guarddrone": Vector2(-4, 3), "strikedrone": Vector2(-2, 3),
+	"mist": Vector2(0, -4),
+	"rope": Vector2(3, 3), "pack": Vector2(4, 3), "storage": Vector2(5, 3), "meshvest": Vector2(3, 4), "survival": Vector2(4, 4),
+	"milking": Vector2(1, 4), "dig": Vector2(0, 5), "shaft": Vector2(2, 5), "geology": Vector2(3, 5),
 }
 const PATH_COL := {
 	"CIAŁO": Color("#ffd35a"), "OSŁONA": Color("#6fb4dc"), "OSTRZE": Color("#ff7a6a"),
@@ -693,6 +720,16 @@ const TUNE_WORDS := {
 	"steamarmor": ["napastnik dłużej traci orientację", "para odrzuca dalej"],
 	"collar": ["Pestka widzi jeszcze dalej", "Pestka przynosi jeszcze częściej"],
 	"livearmor": ["jeszcze mniejsze obrażenia", "szybsze zrastanie w ruchu"],
+	"mist": ["mgiełka trzyma się dłużej", "mgiełka sięga dalej"],
+	"milking": ["czasem dodatkowa porcja mleka", "Pestka przywiązuje się jeszcze szybciej"],
+	"dig": ["częściej coś w gruzie", "łupanie kosztuje jeszcze mniej energii"],
+	"shaft": ["odkrywasz mapę z większej odległości", "dłuższy skan"],
+	"geology": ["czasem potrójny kryształ", "czasem potrójny złom"],
+	"rope": ["jeszcze rzadsze przeglądy", "większa bezpieczna strefa wokół osady"],
+	"pack": ["jeszcze jedna porcja wody więcej", "czasem dodatkowa sztuka mięsa"],
+	"storage": ["jeszcze pojemniejszy destylator i ogród", "większa bezpieczna strefa wokół osady"],
+	"meshvest": ["jeszcze mniejsze obrażenia", "napastnik dłużej zaplątany"],
+	"survival": ["noc zabiera jeszcze mniej energii", "po restarcie budzisz się z większą energią"],
 	"pickle": ["czasem wychodzi dodatkowa kiszonka", "czasem kiszenie nie zużywa wody"],
 	"cultures": ["czasem kiszonki się nie zużywają", "maść leczy jeszcze więcej"],
 	"scent": ["drapieżniki muszą podejść jeszcze bliżej", "dłuższy skan"],
@@ -730,6 +767,9 @@ const TUNE_AXES := {
 	"balm": ["#shield", "#herb"], "bait": ["#hourglass", "#clock"],
 	"enriched": ["#energy", "#clock"], "toxblade": ["#toxin", "#clock"], "steamarmor": ["#hourglass", "#push"],
 	"collar": ["#scan", "#clock"], "livearmor": ["#shield", "#walk"],
+	"mist": ["#clock", "#scan"],
+	"milking": ["#milk", "#pestka"], "dig": ["#stone", "#energy"], "shaft": ["#map", "#scan"], "geology": ["#crystal", "#scrap"],
+	"rope": ["#clock", "#house"], "pack": ["#water", "#meat"], "storage": ["#still", "#garden"], "meshvest": ["#shield", "#hourglass"], "survival": ["#moon", "#energy"],
 	"pickle": ["#pickle", "#water"], "cultures": ["#pickle", "#herb"], "scent": ["#skull", "#hand"], "stinkjar": ["#toxin", "#clock"],
 	"pen": ["#house", "#herb"], "shearing": ["#silk", "#hide"],
 	"bow": ["#scan", "#push"], "volley": ["#strike", "#stone"], "reflex": ["#clock", "#scan"], "sentry": ["#hourglass", "#scan"],
@@ -884,7 +924,7 @@ const NOA_REACTS := [
 	"Sprawdzam, czy mam uprawnienia, żeby cię wyciszyć. Nie mam.",
 	"...Dobrze. Idziemy dalej.",
 ]
-const RES_NAMES := {"scrap": "złom", "crystals": "kryształy", "water": "woda", "herbs": "ziele", "stone": "kamień", "silk": "nić", "oil": "oliwa", "shroom": "grzyb", "meat": "mięso", "hide": "skóra", "jerky": "suszone mięso", "smoked": "wędzone mięso", "fruit": "owoce", "spirit": "spirytus", "pickle": "kiszonka", "leather": "wyprawiona skóra", "toxin": "trucizna"}
+const RES_NAMES := {"scrap": "złom", "crystals": "kryształy", "water": "woda", "herbs": "ziele", "stone": "kamień", "silk": "nić", "oil": "oliwa", "shroom": "grzyb", "meat": "mięso", "hide": "skóra", "jerky": "suszone mięso", "smoked": "wędzone mięso", "fruit": "owoce", "spirit": "spirytus", "pickle": "kiszonka", "milk": "mleko", "leather": "wyprawiona skóra", "toxin": "trucizna"}
 const WATER_CAP := 6
 
 # --- stan rozgrywki ---
@@ -920,11 +960,15 @@ var research_t := 0.0
 var oil := 0
 var fruit := 0
 var pickle := 0
+var milk := 0
 var livestock: Array = []   # oswojone zwierzęta w zagrodzie (gatunki)
 const LIVESTOCK_MAX := 4
 const LIVESTOCK_GIVES := {"rogacz": "wełnę (liczy się jak nić)", "pierzak": "nawóz (ziele w ogrodzie)", "slimak": "okruchy kryształu"}
 var spirit := 0
 var oil_t := 0.0
+var mist_t := 0.0   # ile jeszcze działa mgiełka uspokajająca
+const MIST_TIME := 30.0
+const MIST_R := 120.0
 var bank := 0.0
 var silk := 0
 var maint: Dictionary = {}
@@ -1024,6 +1068,7 @@ func reset() -> void:
 	oil = 0
 	fruit = 0
 	pickle = 0
+	milk = 0
 	livestock = []
 	spirit = 0
 	oil_t = 0.0
@@ -1171,7 +1216,13 @@ func add_fragment(id: String) -> void:
 
 
 # --- pora dnia ---
+func underground() -> bool:
+	return region == REGION_UNDER
+
+
 func darkness() -> float:
+	if region == REGION_UNDER:
+		return 1.0
 	if tod < 0.55:
 		return 0.0
 	if tod < 0.65:
@@ -1217,6 +1268,8 @@ func region_biomes(i: int) -> Dictionary:
 
 
 func region_name(i: int) -> String:
+	if i == REGION_UNDER:
+		return "Podziemia"
 	return "Kotlina (dom)" if i == 0 else "Okolica %d" % i
 
 
@@ -1308,9 +1361,9 @@ func dev_level() -> int:
 
 func travel_options() -> Array:
 	var out: Array = []
-	if region > 0 and not founded:
+	if region > 0 and region != REGION_UNDER and not founded:
 		out.append({"id": "found", "label": "#flag #house", "text": "Załóż tu kolonię  (%s)" % cost_text(COLONY_COST), "ok": can_pay(COLONY_COST)})
-	for i in REGION_COUNT:
+	for i in (0 if region == REGION_UNDER else REGION_COUNT):
 		var b := region_biomes(i)
 		var names: Array = []
 		for sd in ["N", "S", "W", "E"]:
@@ -1323,6 +1376,11 @@ func travel_options() -> Array:
 		if here:
 			text += "  ·  tu jesteś"
 		out.append({"id": "go:%d" % i, "label": "#planet", "text": text, "ok": not here and can_pay(travel_cost())})
+	if knows("shaft") and (region == 0 or region == REGION_UNDER):
+		if region == 0:
+			out.append({"id": "go:%d" % REGION_UNDER, "label": "#build", "text": "Zejdź szybem do podziemi (bez kosztu): ciemno, dużo kryształów i złomu", "ok": true})
+		else:
+			out.append({"id": "go:0", "label": "#build", "text": "Wyjdź szybem na powierzchnię, do kotliny (bez kosztu)", "ok": true})
 	out.append({"id": "back", "label": "#back", "text": "Zostań tutaj", "ok": true})
 	return out
 
@@ -1360,6 +1418,10 @@ func signal_pct() -> int:
 	return mini(100, 10 + relays.size() * 30 + (30 if knows("resonator") else 0) + (int(20 * ta("skymap")) if knows("skymap") else 0))
 
 
+func mist_r() -> float:
+	return MIST_R * tb("mist") if mist_t > 0.0 else 0.0
+
+
 func drones() -> int:
 	if not knows("drone"):
 		return 0
@@ -1395,12 +1457,17 @@ func water_cap() -> int:
 	if knows("tanning"):
 		cap += mini(leather, 4)  # każda wyprawiona skóra to bukłak
 		cap += int(tune["tanning"][0]) if tune.has("tanning") else 0
+	if knows("pack"):
+		cap += 3 + (int(tune["pack"][0]) if tune.has("pack") else 0)
 	return cap
 
 
 func stock_cap() -> float:
 	## Ile porcji mieści destylator i ogród (hydroponika może to powiększyć).
-	return 4.0 + (float(tune["hydro"][1]) if tune.has("hydro") else 0.0)
+	var cap := 4.0 + (float(tune["hydro"][1]) if tune.has("hydro") else 0.0)
+	if knows("storage"):
+		cap *= 1.5 * ta("storage")
+	return cap
 
 
 func patch_cost() -> int:
@@ -1415,6 +1482,8 @@ func maint_gap() -> int:
 	var d := randi_range(MAINT_MIN_DAYS, MAINT_MAX_DAYS)
 	if knows("glue"):
 		d = int(d * 1.5 * ta("glue"))
+	if knows("rope"):
+		d = int(d * 1.3 * ta("rope"))
 	return d
 
 
@@ -1619,6 +1688,7 @@ func res_get(id: String) -> int:
 		"shroom": return shroom
 		"fruit": return fruit
 		"pickle": return pickle
+		"milk": return milk
 		"spirit": return spirit
 		"meat": return meat
 		"hide": return hide
@@ -1641,6 +1711,7 @@ func res_add(id: String, n: int) -> void:
 		"shroom": shroom += n
 		"fruit": fruit += n
 		"pickle": pickle += n
+		"milk": milk += n
 		"spirit": spirit += n
 		"meat": meat += n
 		"hide": hide += n
@@ -1742,7 +1813,7 @@ func save_game() -> void:
 		"play_time": play_time, "px": player_pos.x, "py": player_pos.y, "flags": flags.keys(),
 		"water": water, "herbs": herbs, "stone": stone, "built": built, "relays": relays,
 		"message": message, "stock_still": stock["still"], "stock_garden": stock["garden"],
-		"known": known, "research_id": research_id, "research_t": research_t, "fruit": fruit, "spirit": spirit, "pickle": pickle, "livestock": livestock, "oil": oil, "oil_t": oil_t, "bank": bank, "silk": silk, "maint": maint, "broken": broken, "tune": tune, "research_dec": research_dec, "next_disaster": next_disaster, "xp": xp, "region": region, "regions": regions, "blueprint": blueprint, "brothers": brothers, "founded": founded, "pet_xp": pet_xp, "pet_mode": pet_mode, "pet_rescue_day": pet_rescue_day, "shroom": shroom, "meat": meat, "hide": hide, "jerky": jerky, "smoked": smoked, "leather": leather, "toxin": toxin, "rack": rack, "combo": combo, "planet_seed": planet_seed, "research_done": research_done, "ruins": ruins, "explored": explored_b64,
+		"known": known, "research_id": research_id, "research_t": research_t, "fruit": fruit, "spirit": spirit, "pickle": pickle, "milk": milk, "livestock": livestock, "oil": oil, "oil_t": oil_t, "bank": bank, "silk": silk, "maint": maint, "broken": broken, "tune": tune, "research_dec": research_dec, "next_disaster": next_disaster, "xp": xp, "region": region, "regions": regions, "blueprint": blueprint, "brothers": brothers, "founded": founded, "pet_xp": pet_xp, "pet_mode": pet_mode, "pet_rescue_day": pet_rescue_day, "shroom": shroom, "meat": meat, "hide": hide, "jerky": jerky, "smoked": smoked, "leather": leather, "toxin": toxin, "rack": rack, "combo": combo, "planet_seed": planet_seed, "research_done": research_done, "ruins": ruins, "explored": explored_b64,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f != null:
@@ -1809,6 +1880,7 @@ func load_game() -> bool:
 	oil = int(d.get("oil", 0))
 	fruit = int(d.get("fruit", 0))
 	pickle = int(d.get("pickle", 0))
+	milk = int(d.get("milk", 0))
 	livestock = []
 	for lk in d.get("livestock", []):
 		livestock.append(str(lk))
@@ -1893,6 +1965,7 @@ func _setup_input() -> void:
 	_act("map", [KEY_M], [JOY_BUTTON_GUIDE])
 	_act("throw", [KEY_Z], [JOY_BUTTON_RIGHT_STICK])
 	_act("tips", [KEY_T], [])
+	_act("mist", [KEY_V], [])
 	_act("pet", [KEY_C], [JOY_BUTTON_DPAD_UP])
 	_act("oil", [KEY_G], [JOY_BUTTON_LEFT_STICK])
 	_act("journal", [KEY_TAB], [JOY_BUTTON_BACK])
