@@ -31,6 +31,21 @@ func shot(name_: String) -> void:
 
 
 func _run() -> void:
+	if args.has("--maps"):
+		# podgląd generatora: pełne mapy kilku planet zapisane jako obrazki
+		for sd in [11, 222, 3333, 44444, 555555, 808]:
+			Game.reset()
+			Game.planet_seed = sd
+			main.start_game()
+			await wait(0.3)
+			var mw: Node = main.world
+			mw.explored.fill(1)
+			var img: Image = mw.map_image()
+			img.resize(mw.W * 4, mw.H * 4, Image.INTERPOLATE_NEAREST)
+			img.save_png("%s/map_%d.png" % [out, sd])
+			print("map ", sd, " ", Game.biomes)
+		get_tree().quit()
+		return
 	main.show_title()
 	await wait(0.8)
 	await shot("01_title")
