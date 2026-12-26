@@ -2383,6 +2383,8 @@ func _survival(delta: float) -> void:
 		elif home and Game.bank > 0.0 and Game.energy < 100.0:
 			Game.bank = maxf(0.0, Game.bank - 5.0 * delta)
 			drain = minf(drain, -4.0)
+	if Game.knows("diesel") and Game.oil_t > 0.0 and player.moving:
+		drain = -0.25 * Game.ta("diesel")  # silnik na oliwę: ruch ładuje zamiast męczyć
 	Game.energy = clampf(Game.energy - drain * delta, 0.0, Game.energy_cap())
 	_weather(delta)
 
@@ -2732,7 +2734,7 @@ func _skills_input() -> void:
 			deny("Stawy są jeszcze nasmarowane. Oliwa się nie zmarnuje, ale i nie zadziała mocniej.")
 		else:
 			Game.oil -= 1
-			Game.oil_t = Game.OIL_TIME * Game.tb("oil")
+			Game.oil_t = Game.OIL_TIME * Game.tb("oil") * (Game.tb("diesel") if Game.knows("diesel") else 1.0)
 			Sfx.play("oil")
 			if Game.once("oil_used"):
 				Game.say("Nic nie zgrzyta. Pierwszy raz, odkąd się obudziłeś.")

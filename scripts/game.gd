@@ -308,6 +308,7 @@ const RESEARCH_ORDER := [
 	"mist",
 	"rope", "pack", "storage", "meshvest", "survival",
 	"milking", "dig", "shaft", "geology",
+	"diesel",
 ]
 const RESEARCH := {
 	"oil": {"name": "Oliwa", "path": "CIAŁO", "cost": {"herbs": 2}, "time": 60.0, "req": "",
@@ -322,6 +323,8 @@ const RESEARCH := {
 		"info": "Zarodniki nocnych grzybów wszczepione w poszycie. Na stałe: nocą świecisz, widzisz dalej i zimno bierze ci mniej energii."},
 	"lamp": {"name": "Lampa oliwna", "path": "CIAŁO", "cost": {"herbs": 3, "scrap": 1}, "time": 70.0, "req": "oil",
 		"info": "Oliwa pali się długo i jasno. Na stałe: dopóki masz przy sobie choć jedną porcję oliwy, nocą widzisz dalej, a cierniaki boją się ognia i wyczuwają cię z mniejszej odległości."},
+	"diesel": {"name": "Silnik na oliwę", "path": "CIAŁO", "cost": {"scrap": 4, "crystals": 2, "stone": 2}, "time": 140.0, "req": "lamp",
+		"info": "Skoro oliwa pali się w lampie, może się palić w cylindrze. Mały silnik wysokoprężny w piersi. Na stałe: dopóki działa porcja oliwy (G), nie tracisz energii w ruchu, tylko powoli ją odzyskujesz. Dzień i noc, słońce niepotrzebne."},
 	"cooler": {"name": "Chłodzenie wodne", "path": "WODA", "cost": {"water": 3, "scrap": 1}, "time": 70.0, "req": "",
 		"info": "Woda krąży pod poszyciem i odbiera ciepło stawom. Na stałe: dopóki masz przy sobie wodę, ruch zużywa wyraźnie mniej energii."},
 	"hydro": {"name": "Hydroponika", "path": "WODA", "cost": {"water": 4, "herbs": 3, "stone": 2}, "time": 110.0, "req": "cooler",
@@ -678,6 +681,7 @@ const TREE_POS := {
 	"mist": Vector2(0, -4),
 	"rope": Vector2(3, 3), "pack": Vector2(4, 3), "storage": Vector2(5, 3), "meshvest": Vector2(3, 4), "survival": Vector2(4, 4),
 	"milking": Vector2(1, 4), "dig": Vector2(0, 5), "shaft": Vector2(2, 5), "geology": Vector2(3, 5),
+	"diesel": Vector2(0, -3),
 }
 const PATH_COL := {
 	"CIAŁO": Color("#ffd35a"), "OSŁONA": Color("#6fb4dc"), "OSTRZE": Color("#ff7a6a"),
@@ -721,6 +725,7 @@ const TUNE_WORDS := {
 	"collar": ["Pestka widzi jeszcze dalej", "Pestka przynosi jeszcze częściej"],
 	"livearmor": ["jeszcze mniejsze obrażenia", "szybsze zrastanie w ruchu"],
 	"mist": ["mgiełka trzyma się dłużej", "mgiełka sięga dalej"],
+	"diesel": ["silnik oddaje więcej energii", "porcja oliwy pali się dłużej"],
 	"milking": ["czasem dodatkowa porcja mleka", "Pestka przywiązuje się jeszcze szybciej"],
 	"dig": ["częściej coś w gruzie", "łupanie kosztuje jeszcze mniej energii"],
 	"shaft": ["odkrywasz mapę z większej odległości", "dłuższy skan"],
@@ -767,7 +772,7 @@ const TUNE_AXES := {
 	"balm": ["#shield", "#herb"], "bait": ["#hourglass", "#clock"],
 	"enriched": ["#energy", "#clock"], "toxblade": ["#toxin", "#clock"], "steamarmor": ["#hourglass", "#push"],
 	"collar": ["#scan", "#clock"], "livearmor": ["#shield", "#walk"],
-	"mist": ["#clock", "#scan"],
+	"mist": ["#clock", "#scan"], "diesel": ["#energy", "#clock"],
 	"milking": ["#milk", "#pestka"], "dig": ["#stone", "#energy"], "shaft": ["#map", "#scan"], "geology": ["#crystal", "#scrap"],
 	"rope": ["#clock", "#house"], "pack": ["#water", "#meat"], "storage": ["#still", "#garden"], "meshvest": ["#shield", "#hourglass"], "survival": ["#moon", "#energy"],
 	"pickle": ["#pickle", "#water"], "cultures": ["#pickle", "#herb"], "scent": ["#skull", "#hand"], "stinkjar": ["#toxin", "#clock"],

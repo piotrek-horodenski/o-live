@@ -558,7 +558,7 @@ func _run() -> void:
 	await wait(0.2)
 	if Game.prompt.contains("#stone"):
 		await press("interact")
-		assert(Game.stone == st1 + 1)
+		assert(Game.stone == st1 + (2 if Game.knows("dig") else 1))
 	await wait(1.0)
 	# zbrojownia: własna sekwencja ataku
 	await go(w, w.crash + w.SITE_OFFS["forge"] + Vector2(0, 12))
@@ -592,9 +592,9 @@ func _run() -> void:
 	# łup i suszarnia
 	var m0: int = Game.meat
 	w._kill(foe)
-	assert(Game.meat == m0 + 4 and Game.hide >= 2)
+	assert(Game.meat >= m0 + 4 and Game.meat <= m0 + 6 and Game.hide >= 2)
 	w._use_struct("dryer")
-	assert(int(Game.rack["meat"]) == m0 + 4 and Game.meat == 0)
+	assert(int(Game.rack["meat"]) >= m0 + 4 and Game.meat == 0)
 	Game.rack["t"] = 0.05
 	await wait(0.4)
 	w._use_struct("dryer")

@@ -924,6 +924,13 @@ mleka. Pestka wypija jedną dziennie i szybciej się przywiązuje; mlekiem możn
 oswajać zwierzęta zamiast kiszonką; przy ogrodzie 2 porcje mleka zsiadają się
 w 1 kiszonkę.
 
+## 5y. Silnik na oliwę [JEST]
+
+**Silnik na oliwę** (Ciało, za Lampą oliwną): mały silnik wysokoprężny.
+Dopóki działa porcja oliwy (G), bohater w ruchu nie traci energii, tylko
+powoli ją odzyskuje, także nocą i pod ziemią. Pomysły na później: agregat
+przy osadzie zasilający konstrukcje, paliwo do skoczka zamiast kryształów.
+
 ## 6. Czym zachęcamy do dalszej gry
 
 - **Puste sloty.** Gracz zawsze widzi, ile umiejętności jeszcze śpi, i nigdy
