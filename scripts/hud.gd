@@ -20,6 +20,8 @@ var lsel := 0
 var tsel := "origin"
 var tcam := Vector2.ZERO
 var tune_sel := 0
+var lab_was_open := false
+var deny_t := 0.0
 var lore_icon := ""
 var lore_t := 0.0
 var tip_shown := ""
@@ -103,6 +105,9 @@ func _process(delta: float) -> void:
 	banner_t = maxf(0.0, banner_t - rd)
 	frag_t = maxf(0.0, frag_t - rd)
 	lore_t = maxf(0.0, lore_t - rd)
+	deny_t = maxf(0.0, deny_t - rd)
+	if not Game.lab_open:
+		lab_was_open = false
 	if Game.tip != "":
 		tip_shown = Game.tip
 		tip_a = minf(1.0, tip_a + rd * 5.0)
@@ -156,8 +161,26 @@ func _tree_visible() -> Array:
 	return out
 
 
+func _lab_default() -> String:
+	## Po otwarciu pracowni zaznacz to, co ma sens: trwające badanie,
+	## potem pierwszy temat, na który stać, potem pierwszy dostępny.
+	if Game.research_id != "":
+		return Game.research_id
+	var first_open := ""
+	for id in Game.RESEARCH_ORDER:
+		if Game.node_state(id) == "open":
+			if Game.can_pay(Game.RESEARCH[id]["cost"]):
+				return id
+			if first_open == "":
+				first_open = id
+	return first_open if first_open != "" else "origin"
+
+
 func _lab_input() -> void:
 	var w: Node = Game.world
+	if not lab_was_open:
+		lab_was_open = true
+		tsel = _lab_default()
 	if w.choice_delay > 0.0:
 		w.choice_delay -= get_process_delta_time()
 		return
@@ -191,7 +214,11 @@ func _lab_input() -> void:
 			Sfx.play("ui_select")
 	elif Input.is_action_just_pressed("pause"):
 		w.lab_pick("close")
-	elif Input.is_action_just_pressed("accept") and tsel != "origin":
+	elif Input.is_action_just_pressed("accept"):
+		if tsel == "origin":
+			tsel = _lab_default()
+			Sfx.play("ui_select")
+			return
 		var st := Game.node_state(tsel)
 		if st == "open" and Game.research_id == "" and Game.can_pay(Game.RESEARCH[tsel]["cost"]):
 			Sfx.play("ui_confirm")
@@ -199,6 +226,10 @@ func _lab_input() -> void:
 		elif st == "known" and tsel == "oil" and Game.herbs >= 2:
 			Sfx.play("ui_confirm")
 			w.lab_pick("craft_oil")
+		else:
+			# nie da się: brak surowców, inne badanie trwa albo nic tu do zrobienia
+			deny_t = 0.6
+			Sfx.play("hurt", -8.0)
 
 
 func _tune_input() -> void:
@@ -694,6 +725,9 @@ func _draw_lab(vs: Vector2) -> void:
 	var py := vs.y - 74.0
 	draw_rect(Rect2(0, py, vs.x, 74), Color(0.02, 0.03, 0.07, 0.9))
 	draw_rect(Rect2(0, py, vs.x, 1), Color(0.49, 1.0, 0.82, 0.5))
+	if deny_t > 0.0 and int(deny_t * 12.0) % 2 == 0:
+		draw_rect(Rect2(0, py, vs.x, 74), Color(1.0, 0.3, 0.25, 0.22))
+		draw_rect(Rect2(0, py, vs.x, 2), Color("#ff6a5a"))
 	if tsel == "origin":
 		ric(vs.x * 0.5, py + 12, "#face #arrow #flask #clock     @WASD", 9)
 	else:
@@ -709,9 +743,11 @@ func _draw_lab(vs: Vector2) -> void:
 		else:
 			line += "%s   #clock %d" % [Game.cost_icons(sr["cost"]), int(sr["time"])]
 			if Game.research_id != "":
-				line += "   #hourglass #lock"
+				line += "   #%s #hourglass #lock" % Game.research_id
 			elif Game.can_pay(sr["cost"]):
 				line += "   @ENT #check"
+			else:
+				line += "   @ENT #x"
 		ric(vs.x * 0.5, py + 8, line, 9, 1.5)
 		para(Vector2(vs.x * 0.5 - 276, py + 36), sr["info"], 552, 8, Color(0.9, 0.93, 1.0))
 	rir(vs.x - 10, vs.y - 14, "@WASD #walk   @ESC #x", 7, 1.0, 0.6)
