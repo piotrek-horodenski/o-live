@@ -75,6 +75,17 @@ func _run() -> void:
 		sw.player.position = keep_pos
 		sw.cam.position = keep_pos
 		Game.skills = skills_keep
+		var kn: Array = Game.known.duplicate()
+		if not Game.known.has("parasol"):
+			Game.known.append("parasol")
+		for fl in [false, true]:
+			sw.player.facing = Vector2(-1, 0) if fl else Vector2(1, 0)
+			if "face_left" in sw.player:
+				sw.player.face_left = fl
+			sw.player.queue_redraw()
+			await wait(0.3)
+			await shot("s5d_flip_%d" % int(fl))
+		Game.known = kn
 		Game.paused = true
 		await wait(0.4)
 		await shot("s5c_pause")

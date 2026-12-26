@@ -59,7 +59,7 @@ static func draw(ci: CanvasItem, rows: Array, pal: Dictionary, at: Vector2, px: 
 	var w := tex.get_width() * q
 	var h := tex.get_height() * q
 	if flip:
-		ci.draw_texture_rect(tex, Rect2(at.x - q + w, at.y - q, -w, h), false, tint)
+		ci.draw_texture_rect(tex, Rect2(at.x - q, at.y - q, -w, h), false, tint)
 	else:
 		ci.draw_texture_rect(tex, Rect2(at.x - q, at.y - q, w, h), false, tint)
 
