@@ -374,6 +374,51 @@ długości rozgrywki gracz nigdy by przeglądu nie zobaczył.
 stoi przy pracowni. Gdy odejdzie, czas badania się zatrzymuje. To jest ten
 czas, który gracz „poświęca na naukę”.
 
+## 5d. Drzewo rozwoju i strojenie badań [JEST od wersji 0.5]
+
+- Pracownia to **drzewo**, nie lista: panel z węzłami połączonymi gałęziami,
+  po którym chodzi się w każdą stronę (pracownia jest w środku, Ciało rośnie
+  w górę, Osłona w prawo i w dół, Ostrze w lewo i w dół).
+- Widać tylko to, co zbadane, i **najbliższe osiągalne kroki**. Krok dalej
+  to tylko urwany ślad gałęzi; jeszcze dalsze węzły są niewidoczne, dopóki
+  się do nich nie dojdzie.
+- **Strojenie.** W trakcie każdego badania dwa razy pada wybór między dwiema
+  stronami. Każdy przesuwa wynik o 6% w jedną z nich, np. oliwa: szybszy
+  ruch albo dłuższe działanie; liść-parasol: dzień albo noc; tarcza iskrowa:
+  dłuższe ogłuszenie albo krótsza przerwa. Nie ma złego wyboru, a dwa razy
+  w tę samą stronę daje 12%. Wybrane strojenie widać przy węźle.
+- Fabularnie: to pierwsze decyzje, w których bohater „może się pomylić po
+  swojemu”.
+
+## 5e. Katastrofy [JEST od wersji 0.5]
+
+Co kilkanaście dni (pierwsza po 8–12 dniach od pierwszej budowy, kolejne co
+10–16) coś niszczy jedną losową konstrukcję:
+
+- **Robal.** Ogromny czerw wychodzi spod ziemi i zjada budowlę razem
+  z fundamentem (ekran się trzęsie).
+- **Pożar.** Suszarnia, ogród albo pracownia płoną z nieznanej przyczyny.
+
+Zostają gruzy i znacznik. Konstrukcję trzeba odbudować za pełny koszt, więc
+znów trzeba iść po surowce. Wiedza z badań zostaje; przepada tylko badanie,
+które akurat trwało w zniszczonej pracowni. Częstotliwość: `DISASTER_FIRST`
+i `DISASTER_NEXT` w `scripts/game.gd`.
+
+## 5f. Interfejs bez słów [JEST od wersji 0.5]
+
+Cały interfejs jest zapisany ikonami, klawiszami i liczbami: paski, zasoby,
+koszty (zielona liczba, gdy wystarczy, czerwona, gdy brakuje), podpowiedzi
+akcji, cel, menu nadajnika, drzewo badań, mapa, pauza, ekran tytułowy,
+przyciski dotykowe. Ikony są rysowane kodem w `scripts/icons.gd`.
+
+Słowami zostały na razie tylko treści fabularne: kwestie NOA i O-LIVE,
+fragmenty pamięci w dzienniku, opisy odkryć, napisy w intro i zakończenia.
+
+**Szybki start.** Na ekranie tytułowym druga ikona (podwójna strzałka)
+zaczyna grę od początku drugiego etapu: z podstawowymi umiejętnościami,
+złożonym nadajnikiem, otwartą mapą i garścią surowców. Do testowania zmian
+bez przechodzenia początku.
+
 ## 6. Czym zachęcamy do dalszej gry
 
 - **Puste sloty.** Gracz zawsze widzi, ile umiejętności jeszcze śpi, i nigdy

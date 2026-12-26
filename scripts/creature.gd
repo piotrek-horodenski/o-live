@@ -71,7 +71,7 @@ func tick(delta: float) -> void:
 		if Game.has("herbal") and Game.herbs > 0:
 			nose = 55.0
 		if Game.knows("incense"):
-			nose *= 0.5
+			nose *= 0.5 * (2.0 - Game.ta("incense"))
 		aggro = d < nose and position.distance_to(home) < 230.0
 	else:
 		aggro = (provoked or Game.is_night()) and d < 60.0

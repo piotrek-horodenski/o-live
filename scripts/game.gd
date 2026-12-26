@@ -116,6 +116,20 @@ const FRAGMENTS := {
 	"f_purge": {"title": "ZAPIS BEZ TYTUŁU", "text": "Najwyższy priorytet: »Przed przybyciem Arki usuń zagrożenia biologiczne«.\n\nNie szukałem tego zapisu. Sam mnie znalazł, kiedy zabiłem dość razy."},
 }
 
+# Ikona umiejętności i jej zapis obrazkowy (klawisz albo skutek).
+const SKILL_ICON := {
+	"dash": "dash", "strike": "strike", "solar": "sun", "scan": "scan", "repair": "wrench",
+	"decode": "decode", "bond": "hand", "filter": "water", "herbal": "herb", "build": "build",
+	"relay": "mast", "map": "map", "method": "flask", "purge": "skull",
+}
+const SKILL_KEYS := {
+	"dash": "@SPC", "strike": "@J", "solar": "#sun #arrow #energy", "scan": "@Q",
+	"repair": "@R #scrap #arrow #shield", "decode": "@E #monolith", "bond": "#hand #pestka",
+	"filter": "@E #water", "herbal": "#herb #shield", "build": "@E #flag #arrow #house",
+	"relay": "@E #hill #arrow #mast", "map": "@M", "method": "#flag #arrow #flask",
+	"purge": "#strike #strike",
+}
+
 const PART_NAMES := {"antenna": "ANTENA", "cell": "OGNIWO", "modulator": "MODULATOR"}
 
 const ENDINGS := {
@@ -144,6 +158,10 @@ const NEIGHBORS := [
 		"Cokolwiek wybierzesz, nadasz to za nas siedmioro. Bez nacisku.",
 	]},
 ]
+
+const ENDING_ICONS := {
+	"land": "#ark #arrow #planet #check", "flood": "#ark #arrow #x", "branch": "#ark #arrow #planet #hand #pestka", "silence": "#signal #off #monolith",
+}
 
 const STRUCTS := {
 	"still": {"name": "Destylator", "cost": {"scrap": 3, "crystals": 1}, "info": "sam zbiera wodę"},
@@ -179,6 +197,40 @@ const RESEARCH := {
 		"info": "Na stałe: cios jest jeszcze o jeden silniejszy. Prawie nic nie przeżywa drugiego uderzenia."},
 }
 const OIL_TIME := 180.0
+
+# Katastrofy: co kilkanaście dni coś niszczy jedną konstrukcję i trzeba ją
+# odbudować od zera. Wiedza z badań zostaje.
+const DISASTER_FIRST := [8, 12]
+const DISASTER_NEXT := [10, 16]
+const DISASTER_LINES := {
+	"worm": [
+		"Wstrząsy pod osadą. Coś dużego wyszło spod ziemi. %s: zjedzone w całości.",
+		"Zjadł wszystko razem z fundamentem. Ciekawe, czy mu smakowało. Ciekawe, czy wróci po dokładkę.",
+	],
+	"fire": [
+		"Dym nad osadą. %s: spalone do gołej ziemi. Przyczyna nieznana.",
+		"Ładnie się paliło. Szkoda, że tylko raz. Chyba że odbuduję.",
+	],
+}
+
+# Drzewo rozwoju: położenie węzłów na siatce (pracownia w środku).
+const TREE_POS := {
+	"origin": Vector2(0, 0),
+	"oil": Vector2(0, -1), "leaf": Vector2(-1, -2), "resin": Vector2(1, -2),
+	"parasol": Vector2(-2, -3), "panels": Vector2(0, -3),
+	"incense": Vector2(2, 0), "armor": Vector2(1, 1), "spark": Vector2(2, 2),
+	"blade": Vector2(-1, 1), "acidblade": Vector2(-2, 2),
+}
+const PATH_COL := {"CIAŁO": Color("#ffd35a"), "OSŁONA": Color("#6fb4dc"), "OSTRZE": Color("#ff7a6a")}
+# Strojenie: w trakcie badania padają dwa wybory. Każdy przesuwa wynik
+# o kilka procent w jedną z dwóch stron (ikona pokazuje, w którą).
+const TUNE_STEP := 0.06
+const TUNE_AXES := {
+	"oil": ["#walk", "#clock"], "leaf": ["#walk #energy", "#pause #energy"], "parasol": ["#sun", "#moon"],
+	"panels": ["#house #energy", "#bank"], "resin": ["#water #walk", "#shield"], "armor": ["#shield", "#clock"],
+	"incense": ["#scan", "#house"], "spark": ["#hourglass", "#clock"], "blade": ["#strike", "#clock"],
+	"acidblade": ["#strike", "#clock"],
+}
 
 # Przeglądy: co kilka dni każda konstrukcja czegoś wymaga. Nie trzeba jej
 # pilnować stale; NOA da znać. Zaniedbana przestaje działać.
@@ -313,6 +365,10 @@ var oil_t := 0.0
 var bank := 0.0
 var silk := 0
 var maint: Dictionary = {}
+var tune: Dictionary = {}
+var research_dec := 0
+var next_disaster := 0
+var ruins: Array = []
 var broken: Array = []
 
 # --- stan interfejsu (niezapisywany) ---
@@ -324,6 +380,7 @@ var choice_open := false
 var paused := false
 var lab_open := false
 var map_open := false
+var tune_open := false
 var explored_b64 := ""
 var touch_vec := Vector2.ZERO
 var no_save := false
@@ -369,6 +426,11 @@ func reset() -> void:
 	bank = 0.0
 	silk = 0
 	maint = {}
+	tune = {}
+	research_dec = 0
+	next_disaster = 0
+	ruins = []
+	tune_open = false
 	broken = []
 	lab_open = false
 	map_open = false
@@ -378,6 +440,33 @@ func reset() -> void:
 	journal_open = false
 	choice_open = false
 	paused = false
+
+
+func quick_start() -> void:
+	## Pomija podstawowe odkrywanie: zaczyna na początku drugiego etapu.
+	reset()
+	for id in ["dash", "strike", "solar", "scan", "repair", "decode", "bond", "filter", "herbal", "build", "map", "method"]:
+		skills[id] = true
+		fragments.append(SKILLS[id]["frag"])
+	for f in ["f_wake", "f_part1", "f_part2", "f_part3", "f_index", "f_static", "f_mono1", "f_mono2"]:
+		fragments.append(f)
+	parts = ["antenna", "cell", "modulator"]
+	taken = [0, 1, 2]
+	monoliths = [0, 1]
+	bonded = true
+	message = "land"
+	hits_taken = 2
+	energy = 90.0
+	scrap = 6
+	crystals = 6
+	water = 3
+	herbs = 4
+	stone = 6
+	day = 3
+	play_time = 600.0
+	for f in ["transmitter_built", "first_sent", "first_scrap", "first_crystal", "first_herb", "first_stone", "first_vent", "pestka_seen", "pestka_hint", "acid_warn"]:
+		flags[f] = true
+	loaded = true
 
 
 func has(id: String) -> bool:
@@ -401,7 +490,7 @@ func unlock(id: String) -> bool:
 		return false
 	skills[id] = true
 	var s: Dictionary = SKILLS[id]
-	banner.emit(s["name"], s["desc"])
+	banner.emit(SKILL_ICON[id], SKILL_KEYS[id])
 	msg_queue.push_front({"who": "NOA", "text": s["noa"]})
 	Sfx.play("skill_unlock")
 	add_fragment(s["frag"])
@@ -438,19 +527,19 @@ func is_night() -> bool:
 func ending_options() -> Array:
 	var third_ok: bool = monoliths.size() >= 3 and bonded and not wary
 	var out: Array = [
-		{"id": "land", "label": "Nadawaj: PLANETA ZDATNA", "ok": true},
-		{"id": "flood", "label": "Nadawaj: PLANETA NIEZDATNA", "ok": true},
-		{"id": "branch", "label": "Nadawaj współrzędne pustego lądu i warunki" if third_ok else "???  (czegoś ci jeszcze brakuje)", "ok": third_ok},
-		{"id": "silence", "label": "Wyłącz nadajnik", "ok": true},
-		{"id": "back", "label": "Zostaw, jak jest", "ok": true},
+		{"id": "land", "label": "#signal #planet #check", "ok": true},
+		{"id": "flood", "label": "#signal #planet #x", "ok": true},
+		{"id": "branch", "label": "#signal #planet #arrow #planet #hand" if third_ok else "#lock #question", "ok": third_ok},
+		{"id": "silence", "label": "#signal #off", "ok": true},
+		{"id": "back", "label": "#back", "ok": true},
 	]
 	if signal_pct() >= 100:
-		out.insert(0, {"id": "await", "label": "Odbierz odpowiedź Arki", "ok": true})
+		out.insert(0, {"id": "await", "label": "#ark #arrow #capsule", "ok": true})
 	elif message == "silence":
-		out.insert(0, {"id": "stone", "label": "Ustaw czwarty kamień  (kamień %d/3)" % stone, "ok": stone >= 3})
+		out.insert(0, {"id": "stone", "label": "#monolith #monolith #monolith  #stone %s%d/3" % ["+" if stone >= 3 else "!", stone], "ok": stone >= 3})
 	for o in out:
 		if o["id"] == message:
-			o["label"] = "%s   (teraz)" % o["label"]
+			o["cur"] = true
 	return out
 
 
@@ -480,6 +569,46 @@ func maint_cost(sid: String) -> Dictionary:
 	return m["cost"]
 
 
+func ta(id: String) -> float:
+	## Mnożnik pierwszej osi strojenia danego odkrycia (1.0, gdy nie strojono).
+	if not tune.has(id):
+		return 1.0
+	return 1.0 + TUNE_STEP * int(tune[id][0])
+
+
+func tb(id: String) -> float:
+	if not tune.has(id):
+		return 1.0
+	return 1.0 + TUNE_STEP * int(tune[id][1])
+
+
+func tune_markup(id: String) -> String:
+	if not tune.has(id):
+		return ""
+	var out := ""
+	var ax: Array = TUNE_AXES[id]
+	for i in 2:
+		var n := int(tune[id][i])
+		if n > 0:
+			out += "%s ++%d%%   " % [ax[i], int(round(n * TUNE_STEP * 100.0))]
+	return out
+
+
+func node_state(id: String) -> String:
+	## known / running / open (widoczny, osiągalny) / hint (tylko ślad) / hidden
+	if id == "origin" or knows(id):
+		return "known"
+	if research_id == id:
+		return "running"
+	var req: String = RESEARCH[id]["req"]
+	if req == "" or knows(req):
+		return "open"
+	var rs := node_state(req)
+	if rs == "open" or rs == "running":
+		return "hint"
+	return "hidden"
+
+
 func knows(id: String) -> bool:
 	return known.has(id)
 
@@ -487,7 +616,7 @@ func knows(id: String) -> bool:
 func lab_options() -> Array:
 	var out: Array = []
 	if knows("oil"):
-		out.append({"id": "craft_oil", "tag": "PREPARAT", "label": "Wytłocz oliwę  (ziele %d/2)   masz: %d" % [herbs, oil], "ok": herbs >= 2,
+		out.append({"id": "craft_oil", "tag": "PREPARAT", "label": "%s  #arrow #oil %d" % [cost_icons({"herbs": 2}), oil], "ok": herbs >= 2,
 			"info": "Jedna porcja oliwy. Użycie: klawisz G."})
 	for id in RESEARCH_ORDER:
 		var r: Dictionary = RESEARCH[id]
@@ -495,18 +624,18 @@ func lab_options() -> Array:
 		var ok := false
 		var req: String = r["req"]
 		if knows(id):
-			label = "%s   -   zbadane" % r["name"]
+			label = "#%s  #check" % id
 		elif research_id == id:
-			label = "%s   -   badanie trwa, jeszcze %d s pracy" % [r["name"], int(ceil(research_t))]
+			label = "#%s  #hourglass %d" % [id, int(ceil(research_t))]
 		elif req != "" and not knows(req):
-			label = "%s   -   najpierw: %s" % [r["name"], RESEARCH[req]["name"]]
+			label = "#%s  #lock #%s" % [id, req]
 		elif research_id != "":
-			label = "%s   -   pracownia zajęta" % r["name"]
+			label = "#%s  #hourglass" % id
 		else:
-			label = "%s   (%s, %d s)" % [r["name"], cost_text(r["cost"]), int(r["time"])]
+			label = "#%s   %s   #clock %d" % [id, cost_icons(r["cost"]), int(r["time"])]
 			ok = can_pay(r["cost"])
 		out.append({"id": id, "tag": r["path"], "label": label, "ok": ok, "info": r["info"]})
-	out.append({"id": "close", "tag": "", "label": "Zamknij", "ok": true, "info": ""})
+	out.append({"id": "close", "tag": "", "label": "#back", "ok": true, "info": ""})
 	return out
 
 
@@ -531,6 +660,16 @@ func res_add(id: String, n: int) -> void:
 		"stone": stone += n
 		"silk": silk += n
 		"oil": oil += n
+
+
+func cost_icons(cost: Dictionary) -> String:
+	## Koszt jako ikony: zielona liczba, gdy wystarczy, czerwona, gdy brakuje.
+	var parts_: Array = []
+	for k in cost:
+		var have := res_get(k)
+		var need := int(cost[k])
+		parts_.append("#%s %s%d/%d" % [k, "+" if have >= need else "!", have, need])
+	return "  ".join(parts_)
 
 
 func cost_text(cost: Dictionary) -> String:
@@ -598,7 +737,7 @@ func save_game() -> void:
 		"play_time": play_time, "px": player_pos.x, "py": player_pos.y, "flags": flags.keys(),
 		"water": water, "herbs": herbs, "stone": stone, "built": built, "relays": relays,
 		"message": message, "stock_still": stock["still"], "stock_garden": stock["garden"],
-		"known": known, "research_id": research_id, "research_t": research_t, "oil": oil, "oil_t": oil_t, "bank": bank, "silk": silk, "maint": maint, "broken": broken, "explored": explored_b64,
+		"known": known, "research_id": research_id, "research_t": research_t, "oil": oil, "oil_t": oil_t, "bank": bank, "silk": silk, "maint": maint, "broken": broken, "tune": tune, "research_dec": research_dec, "next_disaster": next_disaster, "ruins": ruins, "explored": explored_b64,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f != null:
@@ -673,6 +812,16 @@ func load_game() -> bool:
 			maint[str(k)] = int(md[k])
 	for k in d.get("broken", []):
 		broken.append(str(k))
+	var td: Variant = d.get("tune", {})
+	if typeof(td) == TYPE_DICTIONARY:
+		for k in td:
+			var arr: Array = td[k]
+			if RESEARCH.has(k) and arr.size() == 2:
+				tune[str(k)] = [int(arr[0]), int(arr[1])]
+	research_dec = int(d.get("research_dec", 0))
+	next_disaster = int(d.get("next_disaster", 0))
+	for k in d.get("ruins", []):
+		ruins.append(str(k))
 	loaded = true
 	return true
 

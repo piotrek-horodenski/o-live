@@ -2,6 +2,8 @@ extends Control
 ## Interfejs w trakcie gry: paski, komunikaty NOA, baner odblokowanej
 ## umiejętności, wskaźniki skanu, dziennik i wybór zakończenia.
 
+const Icons = preload("res://scripts/icons.gd")
+
 var font: Font
 var cur: Dictionary = {}
 var msg_t := 0.0
@@ -15,6 +17,9 @@ var frag_title := ""
 var jsel := 0
 var csel := 0
 var lsel := 0
+var tsel := "origin"
+var tcam := Vector2.ZERO
+var tune_sel := 0
 var map_tex: ImageTexture = null
 var map_timer := 0.0
 var glitch: ColorRect
@@ -110,6 +115,8 @@ func _process(delta: float) -> void:
 		_journal_input()
 	elif Game.choice_open:
 		_choice_input()
+	elif Game.tune_open:
+		_tune_input()
 	elif Game.lab_open:
 		_lab_input()
 	if Game.has("map") and Game.world != null and is_instance_valid(Game.world):
@@ -124,26 +131,70 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
+func _tree_visible() -> Array:
+	var out: Array = ["origin"]
+	for id in Game.RESEARCH_ORDER:
+		var st := Game.node_state(id)
+		if st == "known" or st == "running" or st == "open":
+			out.append(id)
+	return out
+
+
 func _lab_input() -> void:
-	var opts: Array = Game.lab_options()
-	lsel = clampi(lsel, 0, opts.size() - 1)
 	var w: Node = Game.world
 	if w.choice_delay > 0.0:
 		w.choice_delay -= get_process_delta_time()
 		return
+	var dir := Vector2.ZERO
 	if Input.is_action_just_pressed("mv_d"):
-		lsel = posmod(lsel + 1, opts.size())
-		Sfx.play("ui_select")
+		dir = Vector2.DOWN
 	elif Input.is_action_just_pressed("mv_u"):
-		lsel = posmod(lsel - 1, opts.size())
-		Sfx.play("ui_select")
+		dir = Vector2.UP
+	elif Input.is_action_just_pressed("mv_l"):
+		dir = Vector2.LEFT
+	elif Input.is_action_just_pressed("mv_r"):
+		dir = Vector2.RIGHT
+	if dir != Vector2.ZERO:
+		# najbliższy widoczny węzeł w wybranym kierunku
+		var here: Vector2 = Game.TREE_POS[tsel]
+		var best := ""
+		var best_score := 1e9
+		for id in _tree_visible():
+			if id == tsel:
+				continue
+			var d: Vector2 = Game.TREE_POS[id] - here
+			var along := d.normalized().dot(dir)
+			if along < 0.35:
+				continue
+			var score := d.length() * (2.0 - along)
+			if score < best_score:
+				best_score = score
+				best = id
+		if best != "":
+			tsel = best
+			Sfx.play("ui_select")
 	elif Input.is_action_just_pressed("pause"):
 		w.lab_pick("close")
-	elif Input.is_action_just_pressed("accept"):
-		var o: Dictionary = opts[lsel]
-		if o["ok"]:
+	elif Input.is_action_just_pressed("accept") and tsel != "origin":
+		var st := Game.node_state(tsel)
+		if st == "open" and Game.research_id == "" and Game.can_pay(Game.RESEARCH[tsel]["cost"]):
 			Sfx.play("ui_confirm")
-			w.lab_pick(o["id"])
+			w.lab_pick(tsel)
+		elif st == "known" and tsel == "oil" and Game.herbs >= 2:
+			Sfx.play("ui_confirm")
+			w.lab_pick("craft_oil")
+
+
+func _tune_input() -> void:
+	var w: Node = Game.world
+	if w.choice_delay > 0.0:
+		w.choice_delay -= get_process_delta_time()
+		return
+	if Input.is_action_just_pressed("mv_l") or Input.is_action_just_pressed("mv_r"):
+		tune_sel = 1 - tune_sel
+		Sfx.play("ui_select")
+	elif Input.is_action_just_pressed("accept"):
+		w.tune_pick(tune_sel)
 
 
 func _glitch_tick(rd: float) -> void:
@@ -221,14 +272,36 @@ func para(p: Vector2, s: String, w: float, fs: int = 10, col: Color = Color.WHIT
 	draw_multiline_string(font, p, s, align, w, fs, -1, col)
 
 
-func bar(p: Vector2, w: float, v: float, col: Color, label: String) -> void:
-	draw_rect(Rect2(p.x - 1, p.y - 1, w + 2, 8), Color(0, 0, 0, 0.6))
-	draw_rect(Rect2(p.x, p.y, w, 6), Color(0.12, 0.13, 0.18))
+func ri(p: Vector2, s: String, fs: int = 8, px: float = 1.0, a: float = 1.0) -> void:
+	Icons.rich(self, font, p, s, fs, px, a)
+
+
+func ric(cx: float, y: float, s: String, fs: int = 8, px: float = 1.0, a: float = 1.0) -> void:
+	Icons.rich_c(self, font, cx, y, s, fs, px, a)
+
+
+func rir(rx: float, y: float, s: String, fs: int = 8, px: float = 1.0, a: float = 1.0) -> void:
+	Icons.rich_r(self, font, rx, y, s, fs, px, a)
+
+
+func bar(p: Vector2, w: float, v: float, col: Color, icon_id: String) -> void:
+	Icons.icon(self, icon_id, p + Vector2(0, -1))
+	var bx := p.x + 12.0
+	draw_rect(Rect2(bx - 1, p.y - 1, w + 2, 8), Color(0, 0, 0, 0.6))
+	draw_rect(Rect2(bx, p.y, w, 6), Color(0.12, 0.13, 0.18))
 	var c := col
 	if v < 25.0 and int(t * 4.0) % 2 == 0:
 		c = Color("#ff5a4a")
-	draw_rect(Rect2(p.x, p.y, w * clampf(v / 100.0, 0.0, 1.0), 6), c)
-	txt(Vector2(p.x + w + 5, p.y + 7), label, 8, Color(0.85, 0.9, 0.95))
+	draw_rect(Rect2(bx, p.y, w * clampf(v / 100.0, 0.0, 1.0), 6), c)
+
+
+func who_markup(who: String) -> String:
+	if who == "NOA":
+		return "#noa"
+	if who == "O-LIVE":
+		return "#face"
+	# sąsiednie gałązki: antena i numer
+	return "#signal %s" % who.get_slice("-", 1)
 
 
 func _draw() -> void:
@@ -238,95 +311,91 @@ func _draw() -> void:
 		return
 	_draw_scan(vs, w)
 	# paski
-	bar(Vector2(10, 10), 90, Game.energy, Color("#ffd35a"), "ENERGIA")
-	bar(Vector2(10, 22), 90, Game.integrity, Color("#49e0d0"), "INTEGRALNOŚĆ")
-	var inv := "złom %d    kryształy %d    części %d/3" % [Game.scrap, Game.crystals, Game.parts.size()]
-	txt(Vector2(10, 44), inv, 8, Color(0.8, 0.85, 0.9))
-	if Game.water + Game.herbs + Game.stone > 0 or Game.built.size() > 0:
-		var res := "woda %d    ziele %d    kamień %d" % [Game.water, Game.herbs, Game.stone]
-		if Game.silk > 0:
-			res += "    nić %d" % Game.silk
-		if Game.knows("oil"):
-			res += "    oliwa %d" % Game.oil
-		txt(Vector2(10, 70), res, 8, Color(0.8, 0.85, 0.9))
-	var sy := 82.0
-	if Game.oil_t > 0.0:
-		txt(Vector2(10, sy), "stawy nasmarowane: %d s" % int(Game.oil_t), 8, Color("#ffd35a"))
-		sy += 11.0
-	if Game.research_id != "":
-		var rs := "badanie: %s, %d s" % [Game.RESEARCH[Game.research_id]["name"], int(ceil(Game.research_t))]
-		if not w.at_lab:
-			rs += "   (wstrzymane: wróć do pracowni)"
-		txt(Vector2(10, sy), rs, 8, Color("#7dffd0") if w.at_lab else Color("#ff9a3a"))
-		sy += 11.0
-	if Game.broken.size() > 0:
-		var names: Array = []
-		for bid in Game.broken:
-			names.append(Game.STRUCTS[bid]["name"])
-		txt(Vector2(10, sy), "do przeglądu: %s" % ", ".join(names), 8, Color("#ff9a3a"))
-		sy += 11.0
-	if Game.knows("panels"):
-		txt(Vector2(10, sy), "bank energii: %d%%" % int(Game.bank), 8, Color("#6fb4dc"))
-	_draw_minimap(vs, w)
-	# pora dnia
-	var night := Game.is_night()
-	var cx := vs.x - 22.0
-	if night:
-		draw_circle(Vector2(cx, 16), 6.0, Color("#c8d4ff"))
-		draw_circle(Vector2(cx + 3, 14), 5.0, Color(0.05, 0.06, 0.14))
-		draw_circle(Vector2(cx - 11, 11), 2.5, Color("#e8c9a8"))
-		draw_circle(Vector2(cx - 7, 22), 1.5, Color("#9ad0c0"))
-	else:
-		draw_circle(Vector2(cx, 16), 6.0, Color("#ffd35a"))
-	txt(Vector2(vs.x - 130, 19), "DZIEŃ %d" % Game.day, 8, Color(0.85, 0.9, 0.95), HORIZONTAL_ALIGNMENT_RIGHT, 96)
-	# cel
-	var goal := "Znajdź części nadajnika"
-	if Game.message == "silence":
-		goal = "Nadajnik milczy. Co dalej, zależy od ciebie"
-	elif Game.signal_pct() >= 100:
-		goal = "Arka odpowiada. Kapsuła czeka"
-	elif Game.message != "":
-		goal = "Przebij sygnał: maszty na wzgórzach %d/3" % Game.relays.size()
-	elif Game.parts.size() >= 3:
-		goal = "Wróć do kapsuły"
-	if Game.message != "" or Game.built.size() > 0:
-		txt(Vector2(vs.x - 230, 45), "sygnał %d%%     osada %d%%" % [Game.signal_pct(), Game.readiness()], 8, Color(0.44, 0.88, 1.0), HORIZONTAL_ALIGNMENT_RIGHT, 220)
-	txt(Vector2(vs.x - 230, 32), goal, 8, Color(0.7, 0.78, 0.85), HORIZONTAL_ALIGNMENT_RIGHT, 220)
-	# podpowiedzi klawiszy dla odkrytych umiejętności
-	var hy := vs.y - 12.0
-	var hints: Array = []
-	for id in Game.SKILL_ORDER:
-		if Game.has(id) and (id == "dash" or id == "strike" or id == "scan" or id == "repair"):
-			hints.append(Game.SKILLS[id]["hint"])
-	if Game.crystals > 0:
-		hints.append("F  kryształ")
-	if Game.oil > 0:
-		hints.append("G  oliwa")
-	if Game.has("map"):
-		hints.append("M  mapa")
-	if Game.play_time < 45.0:
-		hints.append("WASD / strzałki  ruch")
-	hints.append("TAB  dziennik    ESC  pauza")
-	for i in hints.size():
-		var hs: String = hints[hints.size() - 1 - i]
-		txt(Vector2(vs.x - 170, hy - i * 11), hs, 8, Color(0.75, 0.82, 0.9, 0.85), HORIZONTAL_ALIGNMENT_RIGHT, 160)
-	# puste sloty: gracz widzi, że coś jeszcze śpi
+	bar(Vector2(8, 9), 86, Game.energy, Color("#ffd35a"), "energy")
+	bar(Vector2(8, 21), 86, Game.integrity, Color("#49e0d0"), "shield")
+	ri(Vector2(8, 33), "#scrap %d  #crystal %d  #part %d/3" % [Game.scrap, Game.crystals, Game.parts.size()])
+	# puste sloty: widać, że coś jeszcze śpi
 	var known := Game.skills.size()
 	for i in Game.SKILL_ORDER.size() - 1:
 		var filled := i < known
-		draw_rect(Rect2(10 + i * 9, 52, 7, 7), Color("#49e0d0") if filled else Color(0.2, 0.24, 0.3, 0.8))
+		draw_rect(Rect2(8 + i * 8, 46, 6, 6), Color("#49e0d0") if filled else Color(0.2, 0.24, 0.3, 0.8))
 		if not filled:
-			draw_rect(Rect2(12 + i * 9, 54, 3, 3), Color(0.05, 0.06, 0.1))
-	# prompt
-	if Game.prompt != "" and not Game.journal_open and not Game.choice_open:
-		txt(Vector2(0, vs.y * 0.5 + 34), Game.prompt, 9, Color("#fff0c0"), HORIZONTAL_ALIGNMENT_CENTER, vs.x)
-	if w.player.charging:
-		txt(Vector2(0, vs.y * 0.5 - 40), "ładowanie", 8, Color("#ffd35a"), HORIZONTAL_ALIGNMENT_CENTER, vs.x)
+			draw_rect(Rect2(10 + i * 8, 48, 2, 2), Color(0.05, 0.06, 0.1))
+	var sy := 57.0
+	if Game.water + Game.herbs + Game.stone + Game.silk > 0 or Game.built.size() > 0:
+		var res := "#water %d  #herb %d  #stone %d" % [Game.water, Game.herbs, Game.stone]
+		if Game.silk > 0:
+			res += "  #silk %d" % Game.silk
+		if Game.knows("oil"):
+			res += "  #oil %d" % Game.oil
+		ri(Vector2(8, sy), res)
+		sy += 12.0
+	if Game.oil_t > 0.0:
+		ri(Vector2(8, sy), "#oil #clock %d" % int(Game.oil_t))
+		sy += 12.0
+	if Game.research_id != "":
+		var rs := "#flask #%s #clock %d" % [Game.research_id, int(ceil(Game.research_t))]
+		if not w.at_lab:
+			rs = "#pause #%s !%d  #arrow #flask" % [Game.research_id, int(ceil(Game.research_t))]
+		ri(Vector2(8, sy), rs)
+		sy += 12.0
+	if Game.broken.size() > 0:
+		var bs := "#wrench"
+		for bid in Game.broken:
+			bs += " #%s" % bid
+		ri(Vector2(8, sy), bs, 8, 1.0, 0.6 + 0.4 * absf(sin(t * 3.0)))
+		sy += 12.0
+	if Game.knows("panels"):
+		ri(Vector2(8, sy), "#bank %d%%" % int(Game.bank))
+	_draw_minimap(vs, w)
+	# pora dnia i numer dnia
+	rir(vs.x - 8, 7, "%d #%s" % [Game.day, "moon" if Game.is_night() else "sun"], 9)
+	# cel
+	var goal := "#part %d/3" % Game.parts.size()
+	if Game.message == "silence":
+		goal = "#signal #off"
+	elif Game.signal_pct() >= 100:
+		goal = "#arrow #capsule #ark"
+	elif Game.message != "":
+		goal = "#hill #arrow #mast %d/3" % Game.relays.size()
+	elif Game.parts.size() >= 3:
+		goal = "#part #arrow #capsule"
+	rir(vs.x - 8, 21, goal)
+	if Game.message != "" or Game.built.size() > 0:
+		rir(vs.x - 8, 34, "#signal %d%%  #house %d%%" % [Game.signal_pct(), Game.readiness()])
+	# podpowiedzi klawiszy dla odkrytych umiejętności
+	var hints: Array = []
+	if Game.play_time < 45.0:
+		hints.append("@WASD #walk")
+	if Game.has("dash"):
+		hints.append("@SPC #dash")
+	if Game.has("strike"):
+		hints.append("@J #strike")
+	if Game.has("scan"):
+		hints.append("@Q #scan")
+	if Game.has("repair"):
+		hints.append("@R #scrap #arrow #shield")
+	if Game.crystals > 0:
+		hints.append("@F #crystal #arrow #energy")
+	if Game.oil > 0:
+		hints.append("@G #oil")
+	if Game.has("map"):
+		hints.append("@M #map")
+	hints.append("@TAB #journal  @ESC #pause")
+	for i in hints.size():
+		var hs: String = hints[hints.size() - 1 - i]
+		rir(vs.x - 8, vs.y - 18 - i * 13, hs, 8, 1.0, 0.85)
+	# podpowiedź akcji
+	if Game.prompt != "" and not Game.journal_open and not Game.choice_open and not Game.lab_open:
+		var pw := Icons.rich_w(font, Game.prompt, 9, 1.0)
+		draw_rect(Rect2(vs.x * 0.5 - pw * 0.5 - 5, vs.y * 0.5 + 25, pw + 10, 16), Color(0.02, 0.03, 0.07, 0.6))
+		ric(vs.x * 0.5, vs.y * 0.5 + 29, Game.prompt, 9)
+	if w.player.charging and int(t * 3.0) % 2 == 0:
+		Icons.icon(self, "spark", Vector2(vs.x * 0.5 - 4, vs.y * 0.5 - 52))
 	_draw_message(vs)
 	_draw_banner(vs)
 	if frag_t > 0.0 and banner_t <= 0.0:
-		var a := minf(1.0, frag_t)
-		txt(Vector2(0, 64), "FRAGMENT PAMIĘCI: %s   (TAB)" % frag_title, 8, Color(0.69, 0.54, 1.0, a), HORIZONTAL_ALIGNMENT_CENTER, vs.x)
+		ric(vs.x * 0.5, 60, "#frag @TAB", 8, 1.0, minf(1.0, frag_t))
 	if w.fade > 0.0:
 		draw_rect(Rect2(Vector2.ZERO, vs), Color(0, 0, 0, w.fade))
 	if Game.journal_open:
@@ -335,12 +404,14 @@ func _draw() -> void:
 		_draw_choice(vs)
 	if Game.lab_open:
 		_draw_lab(vs)
+	if Game.tune_open:
+		_draw_tune(vs)
 	if Game.map_open:
 		_draw_map(vs, w)
 	if Game.paused and not Game.journal_open:
 		draw_rect(Rect2(Vector2.ZERO, vs), Color(0.02, 0.03, 0.07, 0.8))
-		txt(Vector2(0, vs.y * 0.5 - 6), "PAUZA", 26, Color("#49e0d0"), HORIZONTAL_ALIGNMENT_CENTER, vs.x)
-		txt(Vector2(0, vs.y * 0.5 + 16), "ESC: wróć do gry      TAB: dziennik", 9, Color(0.75, 0.82, 0.9), HORIZONTAL_ALIGNMENT_CENTER, vs.x)
+		Icons.icon(self, "pause", Vector2(vs.x * 0.5 - 22, vs.y * 0.5 - 40), 6.0)
+		ric(vs.x * 0.5, vs.y * 0.5 + 22, "@ESC #play    @TAB #journal", 9)
 
 
 func _draw_message(vs: Vector2) -> void:
@@ -356,30 +427,28 @@ func _draw_message(vs: Vector2) -> void:
 	draw_rect(Rect2(bx, by, bw, 44), Color(0.03, 0.05, 0.09, 0.82 * a))
 	var wc := Color("#49e0d0") if who == "NOA" else Color("#ffd9a0")
 	draw_rect(Rect2(bx, by, 2, 44), Color(wc.r, wc.g, wc.b, a))
-	txt(Vector2(bx + 8, by + 12), who, 8, Color(wc.r, wc.g, wc.b, a))
-	para(Vector2(bx + 8, by + 24), shown, bw - 16, 9, Color(0.92, 0.95, 1.0, a))
+	ri(Vector2(bx + 8, by + 5), who_markup(who), 8, 1.0, a)
+	para(Vector2(bx + 8, by + 26), shown, bw - 16, 9, Color(0.92, 0.95, 1.0, a))
 
 
 func _draw_banner(vs: Vector2) -> void:
 	if banner_t <= 0.0:
 		return
 	var a := minf(1.0, banner_t) * minf(1.0, (4.0 - banner_t) * 5.0)
-	var y := vs.y * 0.22
-	draw_rect(Rect2(0, y - 22, vs.x, 62), Color(0.02, 0.03, 0.07, 0.78 * a))
-	draw_rect(Rect2(0, y - 22, vs.x, 1), Color(0.29, 0.88, 0.82, a))
-	draw_rect(Rect2(0, y + 39, vs.x, 1), Color(0.29, 0.88, 0.82, a))
-	txt(Vector2(0, y - 8), "PAMIĘĆ MIĘŚNIOWA", 8, Color(0.29, 0.88, 0.82, a), HORIZONTAL_ALIGNMENT_CENTER, vs.x)
-	# efekt "odszyfrowywania" nazwy
-	var title := banner_title
-	var k := clampf((4.0 - banner_t) / 0.8, 0.0, 1.0)
-	var out := ""
-	for i in title.length():
-		if float(i) / float(maxi(1, title.length())) < k or title[i] == " ":
-			out += title[i]
-		else:
-			out += "#%&?$"[(i + int(t * 30.0)) % 5]
-	txt(Vector2(0, y + 16), out, 22, Color(1, 1, 1, a), HORIZONTAL_ALIGNMENT_CENTER, vs.x)
-	txt(Vector2(0, y + 32), banner_sub, 9, Color(0.85, 0.9, 0.95, a), HORIZONTAL_ALIGNMENT_CENTER, vs.x)
+	var y := vs.y * 0.2
+	draw_rect(Rect2(0, y - 20, vs.x, 66), Color(0.02, 0.03, 0.07, 0.78 * a))
+	draw_rect(Rect2(0, y - 20, vs.x, 1), Color(0.29, 0.88, 0.82, a))
+	draw_rect(Rect2(0, y + 45, vs.x, 1), Color(0.29, 0.88, 0.82, a))
+	# ikona "odszyfrowuje się": najpierw szum, potem obraz
+	var k := clampf((4.0 - banner_t) / 0.7, 0.0, 1.0)
+	var ip := Vector2(vs.x * 0.5 - 16, y - 14)
+	if k < 1.0:
+		for i in 12:
+			var nx := float((i * 7 + int(t * 30.0) * 3) % 8)
+			var ny := float((i * 5 + int(t * 30.0)) % 8)
+			draw_rect(Rect2(ip.x + nx * 4.0, ip.y + ny * 4.0, 4, 4), Color(0.29, 0.88, 0.82, a * (1.0 - k)))
+	Icons.icon(self, banner_title, ip, 4.0, a * k)
+	ric(vs.x * 0.5, y + 26, banner_sub, 9, 1.0, a)
 
 
 func _draw_scan(vs: Vector2, w: Node) -> void:
@@ -407,7 +476,7 @@ func _draw_scan(vs: Vector2, w: Node) -> void:
 			draw_colored_polygon(PackedVector2Array([tip + dir * 5.0, tip + side, tip - side]), Color(0.49, 1.0, 0.82, 0.8))
 
 
-func _pointer(vs: Vector2, center: Vector2, sp: Vector2, dist: float, col: Color, label: String) -> void:
+func _pointer(vs: Vector2, center: Vector2, sp: Vector2, dist: float, col: Color, icon_id: String) -> void:
 	var m := 26.0
 	var inside := sp.x > m and sp.y > m and sp.x < vs.x - m and sp.y < vs.y - m
 	if inside:
@@ -419,34 +488,33 @@ func _pointer(vs: Vector2, center: Vector2, sp: Vector2, dist: float, col: Color
 	var p := center + dir * minf(kx, ky)
 	var side := Vector2(-dir.y, dir.x) * 4.0
 	draw_colored_polygon(PackedVector2Array([p + dir * 7.0, p + side, p - side]), col)
-	var lp := p - dir * 16.0
-	txt(Vector2(lp.x - 30, lp.y + 3), "%s %dm" % [label, int(dist / 8.0)], 7, col, HORIZONTAL_ALIGNMENT_CENTER, 60)
+	var lp := p - dir * 18.0
+	ric(lp.x, lp.y - 4, "#%s %d" % [icon_id, int(dist / 8.0)], 7, 1.0, col.a)
 
 
 func _draw_journal(vs: Vector2) -> void:
 	draw_rect(Rect2(Vector2.ZERO, vs), Color(0.02, 0.03, 0.07, 0.93))
 	var o := Vector2((vs.x - 640.0) * 0.5, (vs.y - 360.0) * 0.5)
-	txt(o + Vector2(24, 28), "DZIENNIK JEDNOSTKI O-LIVE", 12, Color("#49e0d0"))
-	txt(o + Vector2(0, 28), "dzień %d   stworzenia zabite: %d" % [Game.day, Game.kills], 8, Color(0.6, 0.66, 0.74), HORIZONTAL_ALIGNMENT_RIGHT, 616)
+	Icons.icon(self, "journal", o + Vector2(24, 12), 3.0)
+	ri(o + Vector2(54, 20), "#face")
+	rir(o.x + 616, o.y + 20, "#sun %d   #skull %d" % [Game.day, Game.kills])
 	# umiejętności
-	txt(o + Vector2(24, 54), "PAMIĘĆ MIĘŚNIOWA", 8, Color(0.6, 0.66, 0.74))
 	for i in Game.SKILL_ORDER.size():
 		var id: String = Game.SKILL_ORDER[i]
-		var y := 68.0 + i * 20.0
+		var y := 56.0 + i * 20.5
 		if id == "purge" and not Game.has(id):
 			continue
 		if Game.has(id):
-			var s: Dictionary = Game.SKILLS[id]
-			txt(o + Vector2(24, y), s["name"], 9, Color("#ff7a6a") if id == "purge" else Color.WHITE)
-			txt(o + Vector2(24, y + 9), s["hint"], 7, Color(0.7, 0.76, 0.84))
+			Icons.icon(self, Game.SKILL_ICON[id], o + Vector2(24, y), 2.0)
+			ri(o + Vector2(46, y + 4), Game.SKILL_KEYS[id])
 		else:
+			Icons.icon(self, "question", o + Vector2(24, y), 2.0, 0.6)
 			var noise := ""
 			for c in 9:
 				noise += "#%&?$"[(c * 3 + i + int(t * 6.0)) % 5]
-			txt(o + Vector2(24, y), noise, 9, Color(0.3, 0.34, 0.42))
-			txt(o + Vector2(24, y + 9), "zapis istnieje, brak indeksu", 7, Color(0.3, 0.34, 0.42))
+			txt(o + Vector2(46, y + 11), noise, 9, Color(0.3, 0.34, 0.42))
 	# fragmenty
-	txt(o + Vector2(226, 54), "FRAGMENTY PAMIĘCI  %d/%d" % [Game.fragments.size(), Game.FRAGMENT_ORDER.size()], 8, Color(0.6, 0.66, 0.74))
+	ri(o + Vector2(226, 44), "#frag %d/%d" % [Game.fragments.size(), Game.FRAGMENT_ORDER.size()])
 	for i in Game.FRAGMENT_ORDER.size():
 		var fid: String = Game.FRAGMENT_ORDER[i]
 		var fy := 68.0 + i * 10.4
@@ -460,77 +528,165 @@ func _draw_journal(vs: Vector2) -> void:
 		var fr: Dictionary = Game.FRAGMENTS[sid]
 		txt(o + Vector2(392, 72), fr["title"], 11, Color("#b08aff"))
 		para(o + Vector2(392, 92), fr["text"], 224, 9, Color(0.92, 0.93, 1.0))
-	txt(o + Vector2(0, 346), "góra / dół: wybierz fragment      TAB: zamknij", 8, Color(0.6, 0.66, 0.74), HORIZONTAL_ALIGNMENT_CENTER, 640)
+	ric(o.x + 320, o.y + 344, "@UD #frag      @TAB #x", 8)
 
 
 func _draw_choice(vs: Vector2) -> void:
 	draw_rect(Rect2(Vector2.ZERO, vs), Color(0.02, 0.03, 0.07, 0.88))
 	var o := Vector2((vs.x - 640.0) * 0.5, (vs.y - 360.0) * 0.5)
-	txt(o + Vector2(0, 62), "NADAJNIK", 16, Color("#49e0d0"), HORIZONTAL_ALIGNMENT_CENTER, 640)
-	var sub := "Co ma usłyszeć Arka Siódma? Czterdzieści tysięcy ludzi czeka na jedno słowo."
+	Icons.icon(self, "signal", o + Vector2(308, 30), 3.0)
+	var sub := "#capsule #signal #arrow #ark #question"
 	if Game.signal_pct() >= 100:
-		sub = "Sygnał się przebił. Arka odpowiada. Wiadomość możesz jeszcze zmienić."
+		sub = "#signal 100%  #ark #check"
 	elif Game.message != "" and Game.message != "silence":
-		sub = "Moc sygnału: %d%%. Nikt nie potwierdził odbioru. Wiadomość możesz zmienić." % Game.signal_pct()
-	txt(o + Vector2(0, 84), sub, 9, Color(0.8, 0.85, 0.92), HORIZONTAL_ALIGNMENT_CENTER, 640)
+		sub = "#signal %d%%  #ark #question" % Game.signal_pct()
+	ric(o.x + 320, o.y + 66, sub, 9)
 	var opts: Array = Game.ending_options()
 	for i in opts.size():
 		var op: Dictionary = opts[i]
-		var y := 122.0 + i * 30.0
+		var y := 100.0 + i * 34.0
 		var ok: bool = op["ok"]
 		if i == csel:
-			draw_rect(Rect2(o.x + 150, o.y + y - 15, 340, 22), Color(0.29, 0.88, 0.82, 0.18))
-			draw_rect(Rect2(o.x + 150, o.y + y - 15, 2, 22), Color("#49e0d0"))
-		txt(o + Vector2(0, y), op["label"], 11, (Color.WHITE if ok else Color(0.4, 0.44, 0.52)), HORIZONTAL_ALIGNMENT_CENTER, 640)
-	txt(o + Vector2(0, 320), "góra / dół: wybór      ENTER: potwierdź", 8, Color(0.6, 0.66, 0.74), HORIZONTAL_ALIGNMENT_CENTER, 640)
+			draw_rect(Rect2(o.x + 200, o.y + y - 5, 240, 26), Color(0.29, 0.88, 0.82, 0.18))
+			draw_rect(Rect2(o.x + 200, o.y + y - 5, 2, 26), Color("#49e0d0"))
+		if op.get("cur", false):
+			draw_rect(Rect2(o.x + 208, o.y + y + 5, 5, 5), Color("#ffd35a"))
+		ric(o.x + 320, o.y + y, op["label"], 10, 2.0, 1.0 if ok else 0.4)
+	ric(o.x + 320, o.y + 338, "@UD      @ENT #check      @ESC #back", 8)
 
 
 func _draw_lab(vs: Vector2) -> void:
-	draw_rect(Rect2(Vector2.ZERO, vs), Color(0.02, 0.03, 0.07, 0.92))
-	var o := Vector2((vs.x - 640.0) * 0.5, (vs.y - 360.0) * 0.5)
-	txt(o + Vector2(40, 34), "PRACOWNIA", 16, Color("#7dffd0"))
-	txt(o + Vector2(40, 52), "To nie zapis. Tego uczysz się sam. Jedno badanie naraz; czas płynie, gdy robisz co innego.", 8, Color(0.75, 0.82, 0.9))
-	var inv := "złom %d   kryształy %d   woda %d   ziele %d   kamień %d   nić %d" % [Game.scrap, Game.crystals, Game.water, Game.herbs, Game.stone, Game.silk]
-	txt(o + Vector2(0, 34), inv, 8, Color(0.6, 0.66, 0.74), HORIZONTAL_ALIGNMENT_RIGHT, 600)
-	var opts: Array = Game.lab_options()
-	var cols := {"CIAŁO": Color("#ffd35a"), "OSŁONA": Color("#6fb4dc"), "OSTRZE": Color("#ff7a6a"), "PREPARAT": Color("#7dffd0"), "": Color.WHITE}
-	for i in opts.size():
-		var op: Dictionary = opts[i]
-		var y := 80.0 + i * 20.0
-		var ok: bool = op["ok"]
-		if i == lsel:
-			draw_rect(Rect2(o.x + 36, o.y + y - 13, 568, 18), Color(0.49, 1.0, 0.82, 0.14))
-			draw_rect(Rect2(o.x + 36, o.y + y - 13, 2, 18), Color("#7dffd0"))
-		var tag: String = op["tag"]
-		txt(o + Vector2(44, y), tag, 7, cols.get(tag, Color.WHITE))
-		txt(o + Vector2(104, y), op["label"], 10, (Color.WHITE if ok else Color(0.5, 0.54, 0.62)))
-	var sel: Dictionary = opts[clampi(lsel, 0, opts.size() - 1)]
-	var info: String = sel["info"]
-	if info != "":
-		para(o + Vector2(44, 322), info, 552, 8, Color(0.9, 0.93, 1.0))
-	txt(o + Vector2(0, 352), "góra / dół: wybór      ENTER: zacznij      ESC: zamknij", 7, Color(0.6, 0.66, 0.74), HORIZONTAL_ALIGNMENT_CENTER, 640)
+	## Drzewo rozwoju: panel, po którym chodzi się w każdą stronę. Widać tylko
+	## to, co zbadane, i najbliższe osiągalne kroki; dalsze to ledwie ślad.
+	draw_rect(Rect2(Vector2.ZERO, vs), Color(0.02, 0.03, 0.07, 0.94))
+	var cell := Vector2(86, 60)
+	tcam = tcam.lerp(Game.TREE_POS[tsel], 0.14)
+	var c := Vector2(vs.x * 0.5, vs.y * 0.5 - 18.0)
+	# siatka tła przesuwa się razem z drzewem
+	var gofs := Vector2(fposmod(-tcam.x * cell.x, 43.0), fposmod(-tcam.y * cell.y, 30.0))
+	for gx in int(vs.x / 43.0) + 2:
+		for gy in int(vs.y / 30.0) + 2:
+			draw_rect(Rect2(gx * 43.0 + gofs.x - 43.0, gy * 30.0 + gofs.y - 30.0, 1, 1), Color(0.3, 0.5, 0.55, 0.25))
+	# gałęzie
+	for id in Game.RESEARCH_ORDER:
+		var st := Game.node_state(id)
+		if st == "hidden":
+			continue
+		var r: Dictionary = Game.RESEARCH[id]
+		var parent: String = r["req"] if r["req"] != "" else "origin"
+		var a: Vector2 = c + (Game.TREE_POS[parent] - tcam) * cell
+		var b: Vector2 = c + (Game.TREE_POS[id] - tcam) * cell
+		var pc: Color = Game.PATH_COL[r["path"]]
+		if st == "hint":
+			# ślad: gałąź urywa się w połowie
+			for k in 4:
+				var p0 := a.lerp(b, 0.25 + k * 0.1)
+				draw_rect(Rect2(p0.x - 1, p0.y - 1, 2, 2), Color(pc.r, pc.g, pc.b, 0.5 - k * 0.11))
+		else:
+			pc.a = 0.9 if st == "known" else 0.4
+			draw_line(a, b, pc, 2.0 if st == "known" else 1.0)
+	# węzły
+	for id in _tree_visible():
+		var st2 := Game.node_state(id)
+		var p: Vector2 = c + (Game.TREE_POS[id] - tcam) * cell
+		var col := Color("#7dffd0")
+		if id != "origin":
+			col = Game.PATH_COL[Game.RESEARCH[id]["path"]]
+		var box := Rect2(p.x - 15, p.y - 15, 30, 30)
+		draw_rect(box, Color(0.05, 0.07, 0.11))
+		if st2 == "known":
+			draw_rect(box, Color(col.r, col.g, col.b, 0.22))
+			draw_rect(box, col, false, 1.5)
+		elif st2 == "running":
+			draw_rect(box, col, false, 1.0)
+			var total: float = Game.RESEARCH[id]["time"]
+			var k2 := 1.0 - Game.research_t / total
+			draw_rect(Rect2(box.position.x, box.end.y + 2, 30.0 * k2, 3), col)
+		else:
+			var pulse := 0.35 + 0.3 * absf(sin(t * 2.5))
+			draw_rect(box, Color(col.r, col.g, col.b, pulse), false, 1.0)
+		Icons.icon(self, "flask" if id == "origin" else id, p - Vector2(8, 8), 2.0, 1.0 if st2 != "open" else 0.75)
+		if st2 == "known" and id != "origin":
+			Icons.icon(self, "check", Vector2(box.end.x - 6, box.position.y - 3))
+		elif st2 == "running":
+			Icons.icon(self, "hourglass", Vector2(box.end.x - 6, box.position.y - 3))
+		elif st2 == "open":
+			var afford: bool = Game.can_pay(Game.RESEARCH[id]["cost"])
+			draw_rect(Rect2(box.end.x - 3, box.position.y - 2, 5, 5), Color("#6fd06a") if afford else Color("#ff6a5a"))
+		if id == tsel:
+			draw_rect(box.grow(3.0), Color.WHITE, false, 1.0)
+	# górny pasek: zasoby
+	draw_rect(Rect2(0, 0, vs.x, 22), Color(0.02, 0.03, 0.07, 0.85))
+	ri(Vector2(10, 7), "#flask")
+	rir(vs.x - 10, 7, "#scrap %d  #crystal %d  #water %d  #herb %d  #stone %d  #silk %d" % [Game.scrap, Game.crystals, Game.water, Game.herbs, Game.stone, Game.silk])
+	# dolny panel: wybrany węzeł
+	var py := vs.y - 74.0
+	draw_rect(Rect2(0, py, vs.x, 74), Color(0.02, 0.03, 0.07, 0.9))
+	draw_rect(Rect2(0, py, vs.x, 1), Color(0.49, 1.0, 0.82, 0.5))
+	if tsel == "origin":
+		ric(vs.x * 0.5, py + 12, "#face #arrow #flask #clock     @WASD", 9)
+	else:
+		var sr: Dictionary = Game.RESEARCH[tsel]
+		var ss := Game.node_state(tsel)
+		var line := "#%s   " % tsel
+		if ss == "known":
+			line += "#check   %s" % Game.tune_markup(tsel)
+			if tsel == "oil":
+				line += "   @ENT %s #arrow #oil %d" % [Game.cost_icons({"herbs": 2}), Game.oil]
+		elif ss == "running":
+			line += "#hourglass %d   %s" % [int(ceil(Game.research_t)), Game.tune_markup(tsel)]
+		else:
+			line += "%s   #clock %d" % [Game.cost_icons(sr["cost"]), int(sr["time"])]
+			if Game.research_id != "":
+				line += "   #hourglass #lock"
+			elif Game.can_pay(sr["cost"]):
+				line += "   @ENT #check"
+		ric(vs.x * 0.5, py + 8, line, 9, 1.5)
+		para(Vector2(vs.x * 0.5 - 276, py + 36), sr["info"], 552, 8, Color(0.9, 0.93, 1.0))
+	rir(vs.x - 10, vs.y - 14, "@WASD #walk   @ESC #x", 7, 1.0, 0.6)
+
+
+func _draw_tune(vs: Vector2) -> void:
+	## Wybór w trakcie badania: dwie strony, każda przesuwa wynik o kilka procent.
+	if Game.research_id == "":
+		return
+	draw_rect(Rect2(Vector2.ZERO, vs), Color(0.02, 0.03, 0.07, 0.6))
+	var c := vs * 0.5
+	draw_rect(Rect2(c.x - 150, c.y - 62, 300, 124), Color(0.03, 0.05, 0.09, 0.96))
+	draw_rect(Rect2(c.x - 150, c.y - 62, 300, 124), Color(0.49, 1.0, 0.82, 0.6), false, 1.0)
+	Icons.icon(self, Game.research_id, Vector2(c.x - 12, c.y - 54), 3.0)
+	ric(c.x, c.y - 24, "#flask #question   %d/2" % (Game.research_dec + 1), 8)
+	var ax: Array = Game.TUNE_AXES[Game.research_id]
+	var step := int(round(Game.TUNE_STEP * 100.0))
+	for i in 2:
+		var bx := c.x - 135.0 + i * 140.0
+		var on := i == tune_sel
+		draw_rect(Rect2(bx, c.y - 6, 130, 44), Color(0.49, 1.0, 0.82, 0.2 if on else 0.05))
+		draw_rect(Rect2(bx, c.y - 6, 130, 44), Color(1, 1, 1, 0.9 if on else 0.25), false, 1.0)
+		ric(bx + 65, c.y + 4, "%s ++%d%%" % [ax[i], step], 10, 2.0, 1.0 if on else 0.6)
+	ric(c.x, c.y + 46, "@A @D      @ENT #check", 8)
 
 
 func _map_marks(w: Node) -> Array:
-	## Punkty nawigacyjne: [pozycja w świecie, kolor, etykieta]
-	var out: Array = [[w.crash, Color("#ffffff"), "kapsuła"]]
+	## Punkty nawigacyjne: [pozycja w świecie, kolor, ikona]
+	var out: Array = [[w.crash, Color("#ffffff"), "capsule"]]
 	for it in w.items:
 		var kind: String = it["kind"]
 		var pos: Vector2 = it["pos"]
 		var seen: bool = w.explored[int(pos.y / w.TS) * w.W + int(pos.x / w.TS)] == 1
 		if kind == "relay":
 			if Game.relays.has(it["data"]):
-				out.append([pos, Color("#6fe0ff"), "maszt"])
+				out.append([pos, Color("#6fe0ff"), "mast"])
 			elif Game.message != "" and Game.message != "silence":
-				out.append([pos, Color("#ffb04a"), "wzgórze"])
+				out.append([pos, Color("#ffb04a"), "hill"])
 		elif not seen or it["taken"]:
 			continue
 		elif kind == "monolith":
-			out.append([pos, Color("#b08aff"), "kamień"])
+			out.append([pos, Color("#b08aff"), "monolith"])
 		elif kind == "vent":
-			out.append([pos, Color("#ff7a4a"), "ciepło"])
+			out.append([pos, Color("#ff7a4a"), "vent"])
 		elif kind == "part":
-			out.append([pos, Color("#ffd35a"), "część"])
+			out.append([pos, Color("#ffd35a"), "part"])
 	return out
 
 
@@ -538,18 +694,16 @@ func _draw_map(vs: Vector2, w: Node) -> void:
 	draw_rect(Rect2(Vector2.ZERO, vs), Color(0.02, 0.03, 0.07, 0.94))
 	if map_tex == null:
 		return
-	var sc := minf((vs.x - 150.0) / w.W, (vs.y - 24.0) / w.H)
+	var sc := minf((vs.x - 60.0) / w.W, (vs.y - 24.0) / w.H)
 	var msize := Vector2(w.W, w.H) * sc
-	var o := Vector2((vs.x - msize.x) * 0.5 + 50.0, (vs.y - msize.y) * 0.5)
+	var o := Vector2((vs.x - msize.x) * 0.5, (vs.y - msize.y) * 0.5)
 	draw_rect(Rect2(o - Vector2(2, 2), msize + Vector2(4, 4)), Color(0.29, 0.88, 0.82, 0.5), false, 1.0)
 	draw_texture_rect(map_tex, Rect2(o, msize), false)
 	var k: float = sc / w.TS
 	for m in _map_marks(w):
 		var mp: Vector2 = o + (m[0] as Vector2) * k
-		var mc: Color = m[1]
-		draw_rect(Rect2(mp.x - 2, mp.y - 2, 5, 5), Color(0, 0, 0, 0.7))
-		draw_rect(Rect2(mp.x - 1, mp.y - 1, 3, 3), mc)
-		draw_string(font, mp + Vector2(5, 3), m[2], HORIZONTAL_ALIGNMENT_LEFT, -1, 7, mc)
+		draw_rect(Rect2(mp.x - 6, mp.y - 6, 12, 12), Color(0, 0, 0, 0.55))
+		Icons.icon(self, m[2], mp - Vector2(4, 4))
 	if Game.bonded and w.companion.visible:
 		var cp: Vector2 = o + w.companion.position * k
 		draw_rect(Rect2(cp.x - 1, cp.y - 1, 3, 3), Color("#f0a04a"))
@@ -557,16 +711,8 @@ func _draw_map(vs: Vector2, w: Node) -> void:
 	var pulse := 3.0 + 2.0 * absf(sin(t * 4.0))
 	draw_arc(pp, pulse + 2.0, 0.0, TAU, 16, Color(1, 1, 1, 0.8), 1.0)
 	draw_rect(Rect2(pp.x - 1, pp.y - 1, 3, 3), Color("#49e0d0"))
-	var lx := o.x - 118.0
-	txt(Vector2(lx, o.y + 14), "MAPA", 14, Color("#49e0d0"))
-	txt(Vector2(lx, o.y + 30), "echo twojego sygnału", 7, Color(0.6, 0.66, 0.74))
-	var ly := o.y + 54.0
-	for row in [["ty", Color("#49e0d0")], ["kapsuła", Color.WHITE], ["wzgórze pod maszt", Color("#ffb04a")], ["maszt", Color("#6fe0ff")], ["kamień", Color("#b08aff")], ["źródło ciepła", Color("#ff7a4a")], ["Pestka", Color("#f0a04a")]]:
-		draw_rect(Rect2(lx, ly - 5, 4, 4), row[1])
-		txt(Vector2(lx + 9, ly), row[0], 7, Color(0.85, 0.9, 0.95))
-		ly += 12.0
-	para(Vector2(lx, ly + 10), "Ciemne pola: teren, którego jeszcze nie widziałeś.", 104, 7, Color(0.6, 0.66, 0.74))
-	txt(Vector2(lx, o.y + msize.y - 4), "M / ESC: zamknij", 7, Color(0.6, 0.66, 0.74))
+	Icons.icon(self, "map", Vector2(o.x - 26, o.y), 2.0)
+	ri(Vector2(o.x - 26, o.y + msize.y - 12), "@M")
 
 
 func _draw_minimap(vs: Vector2, w: Node) -> void:

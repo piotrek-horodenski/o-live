@@ -4,6 +4,8 @@ extends Control
 
 signal picked(id: String)
 
+const Icons = preload("res://scripts/icons.gd")
+
 var mode := "title"
 var ending_id := ""
 var font: Font
@@ -27,11 +29,12 @@ func _ready() -> void:
 	for i in 110:
 		stars.append(Vector2(rng.randf(), rng.randf()))
 	if mode == "title":
-		options = [["new", "Nowa gra"]]
+		# [akcja, ikona]: kontynuuj, nowa gra, szybki start (od drugiego etapu), wyjście
+		options = [["new", "play"], ["quick", "fast"]]
 		if Game.has_save():
-			options.insert(0, ["continue", "Kontynuuj"])
+			options.insert(0, ["continue", "cont"])
 		if not OS.has_feature("web") and not OS.has_feature("mobile"):
-			options.append(["quit", "Wyjście"])
+			options.append(["quit", "exit"])
 		Sfx.music("music_title")
 	else:
 		Sfx.music("music_ending")
@@ -40,10 +43,10 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	t += delta
 	if mode == "title":
-		if Input.is_action_just_pressed("mv_d"):
+		if Input.is_action_just_pressed("mv_d") or Input.is_action_just_pressed("mv_r"):
 			sel = posmod(sel + 1, options.size())
 			Sfx.play("ui_select")
-		elif Input.is_action_just_pressed("mv_u"):
+		elif Input.is_action_just_pressed("mv_u") or Input.is_action_just_pressed("mv_l"):
 			sel = posmod(sel - 1, options.size())
 			Sfx.play("ui_select")
 		elif Input.is_action_just_pressed("accept") and t > 0.3:
@@ -58,7 +61,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if mode == "title":
 		for i in options.size():
-			if absf(event.position.y - _opt_y(i)) < 13.0:
+			if event.position.distance_to(_opt_pos(i)) < 24.0:
 				_pick(i)
 				return
 	elif t > 2.0:
@@ -70,8 +73,10 @@ func _pick(i: int) -> void:
 	picked.emit(options[i][0])
 
 
-func _opt_y(i: int) -> float:
-	return size.y * 0.5 + 62.0 + i * 24.0
+func _opt_pos(i: int) -> Vector2:
+	## Środek ikony opcji; opcje stoją w jednym rzędzie.
+	var n := options.size()
+	return Vector2(size.x * 0.5 + (i - (n - 1) * 0.5) * 56.0, size.y * 0.5 + 62.0)
 
 
 func draw_logo(center: Vector2, fs: int, col: Color, flipped: bool) -> void:
@@ -112,18 +117,19 @@ func _draw() -> void:
 		else:
 			draw_logo(lc + Vector2(2, 2), 72, Color(0.29, 0.88, 0.82, 0.35), false)
 			draw_logo(lc, 72, Color("#f2f5f7"), false)
-		draw_string(font, Vector2(0, c.y + 22), "android bez spisu treści", HORIZONTAL_ALIGNMENT_CENTER, size.x, 10, Color(0.7, 0.78, 0.86))
 		for i in options.size():
-			var y := _opt_y(i)
+			var op := _opt_pos(i)
 			var on := i == sel
 			if on:
-				draw_rect(Rect2(c.x - 70, y - 13, 140, 18), Color(0.29, 0.88, 0.82, 0.16))
-			draw_string(font, Vector2(0, y), options[i][1], HORIZONTAL_ALIGNMENT_CENTER, size.x, 12, Color.WHITE if on else Color(0.6, 0.66, 0.74))
-		draw_string(font, Vector2(0, size.y - 10), "wersja 0.4", HORIZONTAL_ALIGNMENT_RIGHT, size.x - 10, 7, Color(1, 1, 1, 0.3))
+				draw_rect(Rect2(op.x - 22, op.y - 22, 44, 44), Color(0.29, 0.88, 0.82, 0.18))
+				draw_rect(Rect2(op.x - 22, op.y - 22, 44, 44), Color("#49e0d0"), false, 1.0)
+			Icons.icon(self, options[i][1], op - Vector2(16, 16), 4.0, 1.0 if on else 0.5)
+		Icons.rich_c(self, font, c.x, c.y + 96, "@UD      @ENT #check", 8, 1.0, 0.6)
+		draw_string(font, Vector2(0, size.y - 10), "0.5", HORIZONTAL_ALIGNMENT_RIGHT, size.x - 10, 7, Color(1, 1, 1, 0.3))
 	else:
 		var e: Dictionary = Game.ENDINGS[ending_id]
 		var a := clampf(t * 0.6, 0.0, 1.0)
-		draw_string(font, Vector2(0, c.y - 150), "ZAKOŃCZENIE", HORIZONTAL_ALIGNMENT_CENTER, size.x, 8, Color(0.6, 0.66, 0.74, a))
+		Icons.rich_c(self, font, c.x, c.y - 162, Game.ENDING_ICONS[ending_id], 8, 2.0, a)
 		draw_string(font, Vector2(0, c.y - 122), e["title"], HORIZONTAL_ALIGNMENT_CENTER, size.x, 26, Color(0.29, 0.88, 0.82, a))
 		var full: String = e["text"]
 		var epi: String = Game.epilogue(ending_id)
@@ -131,8 +137,8 @@ func _draw() -> void:
 			full += "\n\n" + epi
 		var shown := full.substr(0, int(maxf(0.0, t - 1.0) * 38.0))
 		draw_multiline_string(font, Vector2(c.x - 210, c.y - 92), shown, HORIZONTAL_ALIGNMENT_LEFT, 420, 10, -1, Color(0.92, 0.95, 1.0))
-		var stats := "dni: %d    fragmenty pamięci: %d/%d    zabite stworzenia: %d    zakończenie %d z 4" % [
-			Game.day, Game.fragments.size(), Game.FRAGMENT_ORDER.size(), Game.kills, Game.ENDINGS.keys().find(ending_id) + 1]
-		draw_string(font, Vector2(0, size.y - 30), stats, HORIZONTAL_ALIGNMENT_CENTER, size.x, 8, Color(0.6, 0.66, 0.74, a))
+		var stats := "#sun %d    #frag %d/%d    #skull %d    #house %d%%    #check %d/4" % [
+			Game.day, Game.fragments.size(), Game.FRAGMENT_ORDER.size(), Game.kills, Game.readiness(), Game.ENDINGS.keys().find(ending_id) + 1]
+		Icons.rich_c(self, font, c.x, size.y - 36, stats, 8, 1.0, a)
 		if t > 2.0:
-			draw_string(font, Vector2(0, size.y - 12), "ENTER: ekran tytułowy", HORIZONTAL_ALIGNMENT_CENTER, size.x, 8, Color(1, 1, 1, 0.5))
+			Icons.rich_c(self, font, c.x, size.y - 18, "@ENT #back", 8, 1.0, 0.6)

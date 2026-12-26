@@ -6,6 +6,7 @@ signal finished
 
 const Pix = preload("res://scripts/pix.gd")
 const PlayerS = preload("res://scripts/player.gd")
+const Icons = preload("res://scripts/icons.gd")
 const END := 42.0
 
 const NOA_LINES := [
@@ -204,4 +205,4 @@ func _draw() -> void:
 			draw_rect(Rect2(Vector2.ZERO, size), Color(1, 1, 1).lerp(Color.BLACK, clampf((k3 - 3.0) * 1.2, 0.0, 1.0)))
 			if k3 > 4.2:
 				cap("NOA: Lądowanie zakończone. Jednostko, odezwij się.", clampf((k3 - 4.2) * 2.0, 0.0, 1.0))
-	draw_string(font, Vector2(0, size.y - 10), "ENTER: pomiń", HORIZONTAL_ALIGNMENT_RIGHT, size.x - 10, 7, Color(1, 1, 1, 0.35))
+	Icons.rich_r(self, font, size.x - 10, size.y - 16, "@ENT #fast", 8, 1.0, 0.45)

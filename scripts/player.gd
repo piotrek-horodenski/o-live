@@ -73,9 +73,9 @@ func tick(delta: float) -> void:
 			trail.pop_front()
 		var sp := 72.0
 		if Game.oil_t > 0.0:
-			sp = 80.0
+			sp = 72.0 + 8.0 * Game.ta("oil")
 		elif world.tile_at(position) == world.T.MUD or world.tile_at(position) == world.T.ACID or world.tile_at(position) == world.T.WATER:
-			sp = 48.0
+			sp = 48.0 * (Game.ta("resin") if Game.knows("resin") else 1.0)
 		if dir.length() > 0.1:
 			dir = dir.limit_length(1.0)
 			position = world.move(position, dir * sp * delta)
@@ -112,7 +112,7 @@ func start_dash(dir: Vector2) -> void:
 
 func start_attack() -> void:
 	atk_t = 0.22
-	atk_cd = 0.45
+	atk_cd = 0.45 / (Game.tb("blade") * Game.tb("acidblade"))
 	Sfx.play("strike")
 	world.player_strike(position + Vector2(0, -6) + facing * 13.0, 19.0)
 

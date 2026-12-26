@@ -12,6 +12,12 @@ Androida, iOS, przeglądarkę; konsole przez zewnętrzne porty Godota.
 1. Otwórz Godota, wybierz **Importuj** i wskaż plik `project.godot`.
 2. Naciśnij **F5**.
 
+## Ekran tytułowy
+
+Ikony od lewej: kontynuuj (gdy jest zapis), nowa gra, **szybki start** (od
+drugiego etapu, z podstawowymi umiejętnościami), wyjście. Wybór: strzałki
+albo A/D, potwierdzenie: ENTER.
+
 ## Sterowanie
 
 | Akcja | Klawiatura | Pad |
@@ -40,6 +46,7 @@ Na urządzeniach z ekranem dotykowym pojawia się drążek i przyciski.
 | `scripts/hud.gd`, `touch.gd` | Interfejs, dziennik, sterowanie dotykowe |
 | `scripts/intro.gd`, `screens.gd` | Intro, ekran tytułowy, zakończenia |
 | `scripts/sfx.gd` | Dźwięk: pliki z `audio/` albo zastępcze bipy |
+| `scripts/icons.gd` | Ikony interfejsu i zapis obrazkowy (ikony, klawisze, liczby zamiast słów) |
 | `scripts/pix.gd` | Rysowanie sprite'ów z tablic tekstu (gra nie ma plików graficznych) |
 | `docs/FABULA.md` | Fabuła, plan jej odkrywania, zakończenia, pomysły (spoilery) |
 | `docs/WIZJA_SIECIOWA.md` | Docelowa wizja: galaktyka, układy, handel paczkami, sojusze (jeszcze nie zaprogramowane) |

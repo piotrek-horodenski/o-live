@@ -1,0 +1,190 @@
+extends RefCounted
+## Ikony interfejsu (pixel-art 8x8 z tablic tekstu) i "pismo obrazkowe":
+## napis z ikon, klawiszy i liczb, bez słów w żadnym języku.
+##
+## Znaczniki w napisie, oddzielane spacjami:
+##   #nazwa   ikona            @E      klawisz
+##   +3/2     liczba zielona   !1/3    liczba czerwona
+##   cokolwiek innego (liczby, %) rysowane zwykłym tekstem
+
+const PAL := {
+	"y": Color("#ffd35a"), "o": Color("#ffb04a"), "a": Color("#ff9a3a"), "r": Color("#e0504a"),
+	"g": Color("#6fd06a"), "m": Color("#7dffd0"), "c": Color("#49e0d0"), "t": Color("#2b5a55"),
+	"b": Color("#2f6f9a"), "l": Color("#6fb4dc"), "p": Color("#b08aff"), "w": Color("#f2f5f7"),
+	"s": Color("#b8c2cc"), "d": Color("#59616c"), "k": Color("#1b1b26"), "v": Color("#8a8496"),
+	"n": Color("#8a5a3a"), "e": Color("#e8c9a8"),
+}
+
+const ALIAS := {"lab": "flask", "solar": "sun", "repair": "wrench", "filter": "water", "herbal": "herb", "relay": "mast", "method": "flask", "purge": "skull", "bond": "hand", "crystals": "crystal", "herbs": "herb"}
+
+const ART := {
+	"energy": ["...ss...", ".ssssss.", ".s..y.s.", ".s.yy.s.", ".syyyys.", ".s.yy.s.", ".s.y..s.", ".ssssss."],
+	"bank": ["...ss...", ".ssssss.", ".slllls.", ".slllls.", ".slllls.", ".slllls.", ".slllls.", ".ssssss."],
+	"shield": [".cccccc.", "cccccccc", "ccwccccc", "ccwccccc", "cccccccc", ".cccccc.", "..cccc..", "...cc..."],
+	"scrap": ["..s..s..", ".ssssss.", "sssddsss", ".sd..ds.", ".sd..ds.", "sssddsss", ".ssssss.", "..s..s.."],
+	"crystal": ["...ll...", "..lwll..", ".lwlllc.", ".lwlllc.", ".llllcc.", "..llcc..", "..lcc...", "...c...."],
+	"part": [".d.d.d..", "ooooooo.", "okkkkko.", "ok.y.ko.", "ok.y.ko.", "okkkkko.", "ooooooo.", ".d.d.d.."],
+	"water": ["...l....", "...ll...", "..lll...", "..llll..", ".lwllll.", ".lwlllb.", ".llllbb.", "..lbbb.."],
+	"herb": ["..r..r..", ".rr.rr..", ".rrrr.r.", "..rr.rr.", "...g.r..", "..gg....", "...g....", "...g...."],
+	"stone": ["........", "..vvv...", ".vssvvv.", "vvsvvvvv", "vvvvvvdv", "vvvvvddv", ".dddddd.", "........"],
+	"silk": ["w..w..w.", ".w.w.w..", "..www...", "wwwmwww.", "..www...", ".w.w.w..", "w..w..w.", "........"],
+	"oil": ["..dddd..", "...ss...", "..syys..", ".syyyys.", ".syyoys.", ".syooys.", ".syyyys.", "..ssss.."],
+	"sun": ["y..y..y.", ".y.y.y..", "..yyy...", "yyyyyyy.", "..yyy...", ".y.y.y..", "y..y..y.", "........"],
+	"moon": ["..www...", ".ww.....", "ww......", "ww......", "ww......", ".ww..w..", "..wwww..", "........"],
+	"signal": ["l.....l.", ".l.o.l..", "..ooo...", "...o....", "...s....", "..sss...", ".s.s.s..", "s..s..s."],
+	"house": ["...o....", "..ooo...", ".ooooo..", "ooooooo.", ".sssss..", ".sksss..", ".sksss..", "........"],
+	"wrench": [".ss.....", "s..s....", "s.ss....", ".sss....", "...ss...", "....ss..", ".....ss.", "......ss"],
+	"flask": ["..sss...", "...s....", "...s....", "..sms...", "..smms..", ".smmmms.", ".smmmms.", "..ssss.."],
+	"clock": ["..www...", ".w.k.w..", "w..k..w.", "w..kk.w.", "w.....w.", ".w...w..", "..www...", "........"],
+	"check": ["........", ".......g", "......gg", ".....gg.", "g...gg..", "gg.gg...", ".ggg....", "..g....."],
+	"x": ["r.....r.", ".r...r..", "..r.r...", "...r....", "..r.r...", ".r...r..", "r.....r.", "........"],
+	"lock": ["..sss...", ".s...s..", ".s...s..", "yyyyyyy.", "yyykyyy.", "yyykyyy.", "yyyyyyy.", "........"],
+	"hourglass": ["ooooooo.", ".o...o..", "..oyo...", "...o....", "..o.o...", ".o.y.o..", "ooooooo.", "........"],
+	"pause": [".ww.ww..", ".ww.ww..", ".ww.ww..", ".ww.ww..", ".ww.ww..", ".ww.ww..", "........", "........"],
+	"play": [".g......", ".ggg....", ".ggggg..", ".ggggggg", ".ggggg..", ".ggg....", ".g......", "........"],
+	"cont": ["w.g.....", "w.ggg...", "w.ggggg.", "w.gggggg", "w.ggggg.", "w.ggg...", "w.g.....", "........"],
+	"fast": ["g...g...", "gg..gg..", "ggg.ggg.", "gggggggg", "ggg.ggg.", "gg..gg..", "g...g...", "........"],
+	"exit": ["ddddd...", "d...d...", "d...d.r.", "d..rrrrr", "d...d.r.", "d...d...", "ddddd...", "........"],
+	"back": ["........", "..w.....", ".ww.....", "wwwwwww.", ".ww...w.", "..w...w.", "....www.", "........"],
+	"arrow": ["........", "....w...", ".....w..", "wwwwwww.", ".....w..", "....w...", "........", "........"],
+	"off": ["...r....", "..r.r...", ".r.r.r..", "r..r..r.", "r.....r.", ".r...r..", "..rrr...", "........"],
+	"question": [".dddd...", "d....d..", "....d...", "...d....", "..d.....", "........", "..d.....", "........"],
+	"capsule": ["..ssss..", ".sllls..", ".slkls..", "ssssssss", "sdsssdss", "ssssssss", ".o....o.", "........"],
+	"ark": ["........", "...ss...", "..ssss..", "sssssssl", "sssssssl", "..ssss..", "...oo...", "........"],
+	"mast": ["...l....", "..ooo...", "...s....", "...s....", "..sss...", "..s.s...", ".s...s..", "s.....s."],
+	"hill": ["...a....", "...aa...", "...d....", "..vvv...", ".vvvvv..", "vvvvvvv.", "vvvvvvvv", "........"],
+	"flag": [".w......", ".woo....", ".wooo...", ".woo....", ".w......", ".w......", ".w......", "ddd....."],
+	"monolith": ["..pp....", ".kkkk...", ".kpkk...", ".kkpk...", ".kpkk...", ".kkpk...", ".kkkk...", "dddddd.."],
+	"vent": ["...r....", "..rr....", "..rar...", ".raar...", ".rayar..", ".rayyr..", "..rrr...", "dddddd.."],
+	"pestka": [".o.o....", ".ooo..y.", "okooooyy", "ooooooo.", ".omomo..", ".n.n.n..", "........", "........"],
+	"journal": [".pppppp.", ".pwwwwp.", ".pw..wp.", ".pwwwwp.", ".pw..wp.", ".pwwwwp.", ".pppppp.", "........"],
+	"frag": ["p.p.p.p.", "ppppppp.", "pkkkkkp.", "pkpppkp.", "pkpppkp.", "pkkkkkp.", "ppppppp.", "p.p.p.p."],
+	"map": ["s..ss..s", "ssssssss", "stsslsss", "sstslsss", "sssrssss", "sstsslss", "ssssssss", "s..ss..s"],
+	"dash": ["c...c...", ".c...c..", "..c...c.", "...c...c", "..c...c.", ".c...c..", "c...c...", "........"],
+	"strike": ["........", ".eeee...", "eeeeee..", "eekeke..", "eeeeee..", ".eeee...", "..ss....", "..ss...."],
+	"scan": ["........", "..cccc..", ".c....c.", "c..ww..c", "c..ww..c", ".c....c.", "..cccc..", "........"],
+	"decode": ["p.p.pp..", "........", "pp..p.p.", "........", "p.ppp...", "........", ".pp.p.p.", "........"],
+	"hand": ["..e.e...", "e.e.e.e.", "e.e.e.e.", "eeeeeee.", "eeeeeee.", ".eeeee..", "..eee...", "........"],
+	"build": [".vvvvv..", ".vvvvv..", "...n....", "...n....", "...n....", "...n....", "...n....", "........"],
+	"skull": [".wwwww..", "wwwwwww.", "wkkwkkw.", "wkkwkkw.", "wwwkwww.", ".wwwww..", ".wkwkw..", "........"],
+	"leaf": ["....gg..", "..gggg..", ".ggwgg..", ".gwggg..", "ggwggg..", "gwggg...", "nggg....", "n......."],
+	"parasol": [".rrrrrr.", "rrrrrrrr", "r..w...r", "...w....", "...w....", "...w....", "..ww....", "........"],
+	"panels": ["bbbbbbbb", "bbmbbmbb", "bbbbbbbb", "bbmbbmbb", "bbbbbbbb", "...d....", "..ddd...", "........"],
+	"resin": ["..aaa...", ".aayaa..", ".ayyaa..", ".aaaaa..", "..aaa...", "...a....", "........", "........"],
+	"armor": [".llllll.", "lwwlllll", "lwllllll", "llllllll", "llllllll", ".llllll.", "..llll..", "...ll..."],
+	"incense": ["..s.....", "...s....", "..s.....", "...s....", "..s.....", "...r....", "...n....", "..nnn..."],
+	"spark": ["...y....", "..yy....", ".yyy....", "yyyyyy..", "...yyy..", "...yy...", "...y....", "........"],
+	"blade": [".......s", "......ss", ".....ss.", "....ss..", "n..ss...", ".nss....", ".nn.....", "n..n...."],
+	"acidblade": [".......g", "......gg", ".....gg.", "....gg..", "n..gg...", ".ngg....", ".nn.....", "n..n...."],
+	"still": ["..dddd..", "..dlld..", "..dlld.d", "..dlldd.", "..dddd..", "..d..d.l", "..d..d..", "........"],
+	"garden": ["r.r.r.r.", "g.g.g.g.", "nnnnnnnn", "r.r.r.r.", "g.g.g.g.", "nnnnnnnn", "........", "........"],
+	"shelter": ["...s....", "..sss...", ".sssss..", "sssssss.", ".vkkkv..", ".vkkkv..", ".vkkkv..", "........"],
+	"dryer": ["ssssssss", "s.r.r.rs", "s.r.r.rs", "s......s", "s.r.r.rs", "s.r.r.rs", "s......s", "........"],
+	"planet": ["..tttt..", ".ttcctt.", "ttccttct", "tcctttct", "ttttcctt", "tctccttt", ".tttttt.", "..tttt.."],
+	"noa": ["cccccccc", "c......c", "c.c..c.c", "c......c", "c.cccc.c", "c......c", "cccccccc", "........"],
+	"face": ["..kkkk..", ".kkkkkk.", ".keeeee.", ".ekeeke.", ".eeeeee.", "..eeee..", ".wwccww.", "wwwccwww"],
+	"walk": ["...w....", "..www...", "...w....", "w..w..w.", "wwwwwww.", "w..w..w.", "..www...", "...w...."],
+}
+
+
+static func has_icon(id: String) -> bool:
+	return ART.has(ALIAS.get(id, id))
+
+
+static func icon(ci: CanvasItem, id: String, pos: Vector2, px: float = 1.0, a: float = 1.0) -> void:
+	var key: String = ALIAS.get(id, id)
+	if not ART.has(key):
+		key = "question"
+	var rows: Array = ART[key]
+	for y in 8:
+		var row: String = rows[y]
+		var x := 0
+		while x < 8:
+			var ch: String = row[x]
+			if ch == ".":
+				x += 1
+				continue
+			var x2 := x
+			while x2 + 1 < 8 and row[x2 + 1] == ch:
+				x2 += 1
+			var col: Color = PAL[ch]
+			col.a = a
+			ci.draw_rect(Rect2(pos.x + x * px, pos.y + y * px, (x2 - x + 1) * px, px), col)
+			x = x2 + 1
+
+
+static func _key_w(font: Font, label: String, fs: int) -> float:
+	if label == "SPC":
+		return 26.0
+	if label == "UD" or label == "ENT":
+		return 13.0
+	return maxf(11.0, font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs - 1).x + 6.0)
+
+
+static func rich_w(font: Font, s: String, fs: int = 8, px: float = 1.0) -> float:
+	var w := 0.0
+	for tok in s.split(" ", false):
+		if tok.begins_with("#"):
+			w += 8.0 * px + 3.0
+		elif tok.begins_with("@"):
+			w += _key_w(font, tok.substr(1), fs) + 3.0
+		else:
+			var txt := tok
+			if tok.begins_with("+") or tok.begins_with("!"):
+				txt = tok.substr(1)
+			w += font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 4.0
+	return maxf(0.0, w - 3.0)
+
+
+static func rich(ci: CanvasItem, font: Font, pos: Vector2, s: String, fs: int = 8, px: float = 1.0, a: float = 1.0, col: Color = Color(0.9, 0.93, 0.97)) -> void:
+	## pos: lewy górny róg wiersza o wysokości 8*px
+	var x := pos.x
+	var h := 8.0 * px
+	var base := pos.y + h * 0.5 + fs * 0.36
+	for tok in s.split(" ", false):
+		if tok.begins_with("#"):
+			icon(ci, tok.substr(1), Vector2(x, pos.y), px, a)
+			x += h + 3.0
+		elif tok.begins_with("@"):
+			var label := tok.substr(1)
+			var kw := _key_w(font, label, fs)
+			var kh := maxf(h, 10.0)
+			var ky := pos.y + (h - kh) * 0.5
+			ci.draw_rect(Rect2(x, ky, kw, kh), Color(0.16, 0.19, 0.25, a))
+			ci.draw_rect(Rect2(x, ky + kh - 2.0, kw, 2.0), Color(0.08, 0.1, 0.14, a))
+			ci.draw_rect(Rect2(x, ky, kw, kh), Color(0.55, 0.62, 0.72, a), false, 1.0)
+			var kc := Color(0.95, 0.97, 1.0, a)
+			if label == "SPC":
+				ci.draw_rect(Rect2(x + 6.0, ky + kh - 5.0, kw - 12.0, 1.0), kc)
+			elif label == "UD":
+				var cx := x + kw * 0.5
+				ci.draw_colored_polygon(PackedVector2Array([Vector2(cx, ky + 1.5), Vector2(cx + 3, ky + 4.5), Vector2(cx - 3, ky + 4.5)]), kc)
+				ci.draw_colored_polygon(PackedVector2Array([Vector2(cx, ky + kh - 2.0), Vector2(cx + 3, ky + kh - 5.0), Vector2(cx - 3, ky + kh - 5.0)]), kc)
+			elif label == "ENT":
+				ci.draw_line(Vector2(x + kw - 4.0, ky + 2.5), Vector2(x + kw - 4.0, ky + 6.0), kc, 1.0)
+				ci.draw_line(Vector2(x + kw - 4.0, ky + 6.0), Vector2(x + 3.0, ky + 6.0), kc, 1.0)
+				ci.draw_colored_polygon(PackedVector2Array([Vector2(x + 2.0, ky + 6.0), Vector2(x + 5.0, ky + 3.5), Vector2(x + 5.0, ky + 8.5)]), kc)
+			else:
+				ci.draw_string(font, Vector2(x, ky + kh * 0.5 + (fs - 1) * 0.34), label, HORIZONTAL_ALIGNMENT_CENTER, kw, fs - 1, kc)
+			x += kw + 3.0
+		else:
+			var txt := tok
+			var c := col
+			if tok.begins_with("+"):
+				txt = tok.substr(1)
+				c = Color("#6fd06a")
+			elif tok.begins_with("!"):
+				txt = tok.substr(1)
+				c = Color("#ff6a5a")
+			c.a = a
+			ci.draw_string(font, Vector2(x + 1, base + 1), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(0, 0, 0, 0.7 * a))
+			ci.draw_string(font, Vector2(x, base), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, c)
+			x += font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 4.0
+
+
+static func rich_c(ci: CanvasItem, font: Font, center_x: float, y: float, s: String, fs: int = 8, px: float = 1.0, a: float = 1.0) -> void:
+	rich(ci, font, Vector2(center_x - rich_w(font, s, fs, px) * 0.5, y), s, fs, px, a)
+
+
+static func rich_r(ci: CanvasItem, font: Font, right_x: float, y: float, s: String, fs: int = 8, px: float = 1.0, a: float = 1.0) -> void:
+	rich(ci, font, Vector2(right_x - rich_w(font, s, fs, px), y), s, fs, px, a)

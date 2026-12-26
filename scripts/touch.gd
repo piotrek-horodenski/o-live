@@ -4,15 +4,18 @@ extends Control
 
 const BTN := [
 	# akcja, etykieta, pozycja od prawego dolnego rogu, wymagana umiejętność
-	["interact", "E", Vector2(-44, -44), ""],
-	["dash", "ZRYW", Vector2(-100, -36), "dash"],
-	["attack", "CIOS", Vector2(-52, -100), "strike"],
-	["crystal", "KRYSZT.", Vector2(-108, -92), ""],
-	["scan", "SKAN", Vector2(-160, -40), "scan"],
-	["repair", "NAPR.", Vector2(-160, -96), "repair"],
-	["journal", "DZIENNIK", Vector2(-40, 34), ""],
+	["interact", "hand", Vector2(-44, -44), ""],
+	["dash", "dash", Vector2(-100, -36), "dash"],
+	["attack", "strike", Vector2(-52, -100), "strike"],
+	["crystal", "crystal", Vector2(-108, -92), ""],
+	["scan", "scan", Vector2(-160, -40), "scan"],
+	["repair", "wrench", Vector2(-160, -96), "repair"],
+	["oil", "oil", Vector2(-212, -44), ""],
+	["map", "map", Vector2(-92, 34), "map"],
+	["journal", "journal", Vector2(-40, 34), ""],
 ]
 const R := 22.0
+const Icons = preload("res://scripts/icons.gd")
 
 var font: Font
 var stick_id := -1
@@ -92,5 +95,4 @@ func _draw() -> void:
 		var on := held.values().has(BTN[i][0])
 		draw_circle(p, R, Color(0.29, 0.88, 0.82, 0.35 if on else 0.14))
 		draw_arc(p, R, 0.0, TAU, 28, Color(1, 1, 1, 0.35), 1.5)
-		var label: String = BTN[i][1]
-		draw_string(font, p + Vector2(-R, 3), label, HORIZONTAL_ALIGNMENT_CENTER, R * 2.0, 7, Color(1, 1, 1, 0.8))
+		Icons.icon(self, BTN[i][1], p - Vector2(8, 8), 2.0, 0.9)

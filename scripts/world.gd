@@ -58,6 +58,7 @@ var at_lab := false
 var away_warned := false
 var muse_t := 50.0
 var maint_day := -1
+var disaster: Dictionary = {}
 var explored := PackedByteArray()
 var last_cell := Vector2i(-1, -1)
 var map_dirty := true
@@ -488,10 +489,10 @@ func _process(delta: float) -> void:
 		if Game.journal_open or Game.map_open:
 			Game.journal_open = false
 			Game.map_open = false
-		elif not Game.choice_open and not Game.lab_open and choice_delay <= 0.0:
+		elif not Game.choice_open and not Game.lab_open and not Game.tune_open and choice_delay <= 0.0:
 			Game.paused = not Game.paused
 			Sfx.play("ui_select")
-	if Game.journal_open or Game.choice_open or Game.paused or Game.lab_open or Game.map_open:
+	if Game.journal_open or Game.choice_open or Game.paused or Game.lab_open or Game.map_open or Game.tune_open:
 		return
 	choice_delay = maxf(0.0, choice_delay - delta)
 	Game.play_time += delta
@@ -570,7 +571,7 @@ func _pickups() -> void:
 				var pid: String = it["data"]
 				Game.parts.append(pid)
 				Sfx.play("pickup_part")
-				Game.banner.emit(Game.PART_NAMES[pid], "Część nadajnika %d/3" % Game.parts.size())
+				Game.banner.emit("part", "#part %d/3" % Game.parts.size())
 				Game.add_fragment("f_part%d" % Game.parts.size())
 				if Game.parts.size() >= 3:
 					Game.say("To wszystkie trzy. Wróć do kapsuły.")
@@ -598,7 +599,7 @@ func _interaction() -> void:
 	if not mono.is_empty():
 		var mi: int = mono["data"]
 		var read: bool = Game.monoliths.has(mi)
-		Game.prompt = "[E] Przeczytaj jeszcze raz" if read else "[E] Dotknij kamienia"
+		Game.prompt = "@E #monolith #check" if read else "@E #monolith"
 		if press:
 			_touch_monolith(mi)
 		return
@@ -615,26 +616,26 @@ func _interaction() -> void:
 	if crash.distance_to(player.position) < 30.0:
 		if Game.parts.size() >= 3 and Game.has("repair"):
 			if not Game.flags.has("transmitter_built"):
-				Game.prompt = "[E] Złóż nadajnik"
+				Game.prompt = "@E #part #arrow #signal"
 			elif Game.signal_pct() >= 100:
-				Game.prompt = "[E] Nadajnik: jest odpowiedź"
+				Game.prompt = "@E #signal #ark #check"
 			else:
-				Game.prompt = "[E] Nadajnik"
+				Game.prompt = "@E #signal"
 		else:
-			Game.prompt = "[E] Kapsuła"
+			Game.prompt = "@E #capsule"
 		if press and choice_delay <= 0.0:
 			_use_capsule()
 		return
 	if tile_at(player.position) == T.WATER:
 		if not Game.has("filter"):
-			Game.prompt = "[E] Woda"
+			Game.prompt = "@E #water"
 			if press:
 				player.frozen = 1.5
 				Game.water = mini(Game.WATER_CAP, Game.water + 1)
 				Sfx.play("water")
 				Game.unlock("filter")
 		else:
-			Game.prompt = "[E] Nabierz wody (%d/%d)" % [Game.water, Game.WATER_CAP]
+			Game.prompt = "@E #water %d/%d" % [Game.water, Game.WATER_CAP]
 			if press:
 				if Game.water >= Game.WATER_CAP:
 					Game.say("Zbiornik pełny.")
@@ -648,7 +649,7 @@ func _site(sid: String, press: bool) -> void:
 	var cost: Dictionary = st["cost"]
 	if Game.broken.has(sid):
 		var mc: Dictionary = Game.maint_cost(sid)
-		Game.prompt = "[E] Przegląd: %s  (%s)" % [st["name"], Game.cost_text(mc)]
+		Game.prompt = "@E #wrench #%s   %s" % [sid, Game.cost_icons(mc)]
 		if press:
 			if not Game.can_pay(mc):
 				Game.say("%s: %s. Potrzeba: %s." % [st["name"], Game.MAINT[sid]["what"], Game.cost_text(mc)])
@@ -664,30 +665,30 @@ func _site(sid: String, press: bool) -> void:
 	if Game.built.has(sid):
 		match sid:
 			"still":
-				Game.prompt = "[E] Destylator: zbierz wodę (%d)" % int(Game.stock["still"])
+				Game.prompt = "@E #still #arrow #water %d" % int(Game.stock["still"])
 			"garden":
-				Game.prompt = "[E] Ogród: zbierz ziele (%d)" % int(Game.stock["garden"])
+				Game.prompt = "@E #garden #arrow #herb %d" % int(Game.stock["garden"])
 			"shelter":
-				Game.prompt = "[E] Odpocznij do świtu" if Game.darkness() > 0.3 else "Schronienie"
+				Game.prompt = "@E #shelter #moon #arrow #sun" if Game.darkness() > 0.3 else "#shelter #check"
 			"dryer":
-				Game.prompt = "Suszarnia: przyprawy schną"
+				Game.prompt = "#dryer #check"
 			"lab":
 				if Game.research_id != "":
-					Game.prompt = "[E] Pracownia  (badanie trwa: %d s)" % int(ceil(Game.research_t))
+					Game.prompt = "@E #flask #%s #hourglass %d" % [Game.research_id, int(ceil(Game.research_t))]
 				else:
-					Game.prompt = "[E] Pracownia"
+					Game.prompt = "@E #flask"
 		if press:
 			_use_struct(sid)
 		return
 	if not Game.has("build"):
-		Game.prompt = "[E] Znacznik"
+		Game.prompt = "@E #flag #question"
 		if Game.stone >= 3 or Game.can_pay(cost):
 			player.frozen = 1.8
 			Game.unlock("build")
 		elif press:
 			Game.say("Znacznik geodezyjny. Kapsuła wystrzeliła cztery przy lądowaniu. Coś tu miało stanąć. Nie wiem co.")
 		return
-	Game.prompt = "[E] Zbuduj: %s  (%s)" % [st["name"], Game.cost_text(cost)]
+	Game.prompt = "@E #build #%s   %s" % [sid, Game.cost_icons(cost)]
 	if not press:
 		return
 	if not Game.can_pay(cost):
@@ -695,10 +696,13 @@ func _site(sid: String, press: bool) -> void:
 		return
 	Game.pay(cost)
 	Game.built.append(sid)
+	Game.ruins.erase(sid)
+	if Game.next_disaster == 0:
+		Game.next_disaster = Game.day + randi_range(Game.DISASTER_FIRST[0], Game.DISASTER_FIRST[1])
 	Game.maint[sid] = Game.day + randi_range(Game.MAINT_MIN_DAYS, Game.MAINT_MAX_DAYS)
 	player.frozen = 1.6
 	Sfx.play("build")
-	Game.banner.emit(str(st["name"]).to_upper(), "%s. Osada gotowa w %d%%." % [st["info"], Game.readiness()])
+	Game.banner.emit(sid, "#house %d%%" % Game.readiness())
 	if sid == "garden":
 		Game.add_fragment("f_cargo")
 		Game.say("Jednostko, twoja klatka piersiowa jest otwarta. Zamknij ją. Powoli.")
@@ -728,6 +732,7 @@ func lab_pick(id: String) -> void:
 		return
 	Game.pay(r["cost"])
 	Game.research_id = id
+	Game.research_dec = 0
 	Game.research_t = float(r["time"])
 	Sfx.play("build")
 	Game.say("Badanie rozpoczęte: %s. To nie zapis, więc nie zrobi się samo. Musisz przy tym stać." % r["name"])
@@ -735,6 +740,21 @@ func lab_pick(id: String) -> void:
 	Game.lab_open = false
 	choice_delay = 0.4
 	Game.save_game()
+
+
+func tune_pick(side: int) -> void:
+	var id: String = Game.research_id
+	Game.tune_open = false
+	choice_delay = 0.4
+	if id == "":
+		return
+	if not Game.tune.has(id):
+		Game.tune[id] = [0, 0]
+	Game.tune[id][side] = int(Game.tune[id][side]) + 1
+	Game.research_dec += 1
+	Sfx.play("ui_confirm")
+	if Game.research_dec == 2:
+		Game.say("Wybrałem. Nie wiem, czy dobrze. Pierwszy raz mogę się pomylić po swojemu.", "O-LIVE")
 
 
 func _research_tick(delta: float) -> void:
@@ -748,6 +768,15 @@ func _research_tick(delta: float) -> void:
 			Game.say("Odszedłeś od pracowni. Badanie stoi. Próbki poczekają, najwyżej coś z nich wyrośnie.")
 		return
 	away_warned = false
+	var total: float = Game.RESEARCH[Game.research_id]["time"]
+	var left: float = Game.research_t / total
+	if (Game.research_dec == 0 and left <= 0.66) or (Game.research_dec == 1 and left <= 0.33):
+		Game.tune_open = true
+		choice_delay = 0.35
+		Sfx.play("ui_confirm")
+		if Game.once("tune_first"):
+			Game.say("Próbka zachowuje się dwojako. Musisz wybrać, w którą stronę ją pchnąć. Nie ma złej odpowiedzi. Chyba.")
+		return
 	Game.research_t -= delta
 	if Game.research_t > 0.0:
 		return
@@ -756,7 +785,7 @@ func _research_tick(delta: float) -> void:
 	Game.research_id = ""
 	Game.known.append(id)
 	Sfx.play("skill_unlock")
-	Game.banner.emit("ODKRYCIE: %s" % str(r["name"]).to_upper(), "Ścieżka: %s. Szczegóły w pracowni." % r["path"])
+	Game.banner.emit(id, "#flask #check")
 	Game.msg_queue.push_front({"who": "O-LIVE", "text": r["info"]})
 	match id:
 		"oil":
@@ -810,10 +839,10 @@ func _use_struct(sid: String) -> void:
 
 func _relay(ri: int, press: bool) -> void:
 	if Game.relays.has(ri):
-		Game.prompt = "Maszt przekaźnikowy (%s)" % RELAY_NAMES[ri]
+		Game.prompt = "#mast #check"
 		return
 	if Game.message == "" or Game.message == "silence":
-		Game.prompt = "Wzgórze (%s)" % RELAY_NAMES[ri]
+		Game.prompt = "#hill"
 		if Game.once("hill_%d" % ri):
 			Game.say("Wysoko. Dobry punkt na antenę, gdybyśmy mieli co nadawać.")
 		return
@@ -821,7 +850,7 @@ func _relay(ri: int, press: bool) -> void:
 		player.frozen = 1.6
 		Game.unlock("relay")
 		return
-	Game.prompt = "[E] Postaw maszt  (%s)" % Game.cost_text(RELAY_COST)
+	Game.prompt = "@E #build #mast   %s" % Game.cost_icons(RELAY_COST)
 	if not press:
 		return
 	if not Game.can_pay(RELAY_COST):
@@ -831,7 +860,7 @@ func _relay(ri: int, press: bool) -> void:
 	Game.relays.append(ri)
 	player.frozen = 1.6
 	Sfx.play("build")
-	Game.banner.emit("MASZT %d/3" % Game.relays.size(), "Moc sygnału: %d%%" % Game.signal_pct())
+	Game.banner.emit("mast", "#mast %d/3  #signal %d%%" % [Game.relays.size(), Game.signal_pct()])
 	Game.say("Maszt stoi. Moc sygnału: %d%%." % Game.signal_pct())
 	var nb: Dictionary = Game.NEIGHBORS[mini(Game.relays.size(), Game.NEIGHBORS.size()) - 1]
 	Sfx.play("signal_in")
@@ -845,6 +874,76 @@ func _relay(ri: int, press: bool) -> void:
 		Game.say("Sygnał się przebił. Arka odpowiada. Wróć do kapsuły, kiedy będziesz gotów ją usłyszeć.")
 		Game.say("Możesz jeszcze zmienić wiadomość. Albo dokończyć osadę. Odpowiedź poczeka.")
 	Game.save_game()
+
+
+func _disaster_tick(delta: float) -> void:
+	if disaster.is_empty():
+		if Game.next_disaster > 0 and Game.day >= Game.next_disaster and Game.built.size() > 0 and player.frozen <= 0.0:
+			var sid: String = Game.built[randi() % Game.built.size()]
+			var kind := "worm"
+			if sid == "dryer" or sid == "garden" or (sid == "lab" and randf() < 0.5):
+				kind = "fire"
+			disaster = {"sid": sid, "kind": kind, "t": 0.0, "done": false}
+			Game.next_disaster = Game.day + randi_range(Game.DISASTER_NEXT[0], Game.DISASTER_NEXT[1])
+			Sfx.play("crash" if kind == "worm" else "acid_sizzle")
+		return
+	disaster["t"] = float(disaster["t"]) + delta
+	var dt: float = disaster["t"]
+	var dsid: String = disaster["sid"]
+	if disaster["kind"] == "worm" and dt < 2.6:
+		cam.offset = Vector2(randf_range(-3, 3), randf_range(-3, 3))
+	else:
+		cam.offset = Vector2.ZERO
+	if dt >= 1.5 and not disaster["done"]:
+		disaster["done"] = true
+		Game.built.erase(dsid)
+		Game.broken.erase(dsid)
+		Game.maint.erase(dsid)
+		if Game.stock.has(dsid):
+			Game.stock[dsid] = 0.0
+		if not Game.ruins.has(dsid):
+			Game.ruins.append(dsid)
+		var lines: Array = Game.DISASTER_LINES[disaster["kind"]]
+		Game.say(lines[0] % Game.STRUCTS[dsid]["name"])
+		Game.say(lines[1], "O-LIVE")
+		if dsid == "lab" and Game.research_id != "":
+			Game.say("Badanie przepadło razem z pracownią. To, co już wiesz, zostaje w tobie.")
+			Game.research_id = ""
+		Game.save_game()
+	if dt > 4.5:
+		disaster = {}
+		cam.offset = Vector2.ZERO
+
+
+func _draw_disaster(ci: CanvasItem) -> void:
+	if disaster.is_empty():
+		return
+	var pos: Vector2 = crash + SITE_OFFS[disaster["sid"]]
+	var dt: float = disaster["t"]
+	if disaster["kind"] == "worm":
+		var rise := clampf(dt / 1.2, 0.0, 1.0) * clampf((4.5 - dt) / 1.2, 0.0, 1.0)
+		ci.draw_circle(pos + Vector2(0, 4), 14.0, Color("#1b1410"))
+		for i in 8:
+			var k := float(i) / 7.0
+			var seg := pos + Vector2(sin(dt * 4.0 + i * 0.7) * 5.0 * k, 4.0 - rise * 54.0 * k)
+			ci.draw_circle(seg, 9.0 - k * 2.0, Color("#6a4a3a") if i % 2 == 0 else Color("#8a5a3a"))
+		var head := pos + Vector2(sin(dt * 4.0 + 4.9) * 5.0, 4.0 - rise * 54.0)
+		ci.draw_circle(head, 7.0, Color("#2a1420"))
+		for i in 6:
+			var a := i * 1.047 + dt * 2.0
+			ci.draw_rect(Rect2(head.x + cos(a) * 5.0 - 1, head.y + sin(a) * 5.0 - 1, 2, 2), Color("#f0e8e0"))
+		for i in 6:
+			var k2 := fmod(dt * 1.5 + i * 0.17, 1.0)
+			ci.draw_rect(Rect2(pos.x + cos(i * 1.1) * (10.0 + k2 * 22.0), pos.y - k2 * 26.0 + k2 * k2 * 30.0, 2, 2), Color("#57483b"))
+	else:
+		var fade_out := clampf((4.5 - dt) / 1.0, 0.0, 1.0)
+		for i in 12:
+			var k3 := fmod(dt * 1.8 + i * 0.083, 1.0)
+			var fx := pos.x - 12.0 + (i * 7 % 24)
+			ci.draw_circle(Vector2(fx + sin(dt * 9.0 + i) * 2.0, pos.y + 4.0 - k3 * 30.0), (6.0 - k3 * 5.0), Color(1.0, 0.45 + k3 * 0.45, 0.15, 0.85 * (1.0 - k3) * fade_out))
+		for i in 5:
+			var k4 := fmod(dt * 0.6 + i * 0.2, 1.0)
+			ci.draw_circle(Vector2(pos.x + sin(k4 * 6.0 + i) * 6.0, pos.y - 20.0 - k4 * 40.0), 3.0 + k4 * 5.0, Color(0.2, 0.2, 0.22, 0.4 * (1.0 - k4) * fade_out))
 
 
 func _maintenance() -> void:
@@ -904,6 +1003,7 @@ func _muse(delta: float) -> void:
 
 func _production(delta: float) -> void:
 	_maintenance()
+	_disaster_tick(delta)
 	_muse(delta)
 	if Game.works("still"):
 		Game.stock["still"] = minf(4.0, float(Game.stock["still"]) + delta / 30.0)
@@ -923,7 +1023,7 @@ func safe_zone() -> bool:
 	## Osada z suszarnią albo schronieniem: drapieżniki trzymają się z daleka.
 	if not (Game.works("dryer") or Game.works("shelter")):
 		return false
-	return crash.distance_to(player.position) < 140.0
+	return crash.distance_to(player.position) < 140.0 * Game.tb("incense")
 
 
 func _touch_monolith(mi: int) -> void:
@@ -1016,19 +1116,19 @@ func _survival(delta: float) -> void:
 		if Game.once("first_vent"):
 			Game.say("Źródło geotermalne. Twoje ogniwa to lubią. Zapamiętaj to miejsce na noc.")
 	elif Game.has("solar") and Game.darkness() < 0.3 and player.still_t > 1.0:
-		drain = -9.0 if Game.knows("leaf") else -6.0
+		drain = -(6.0 + 3.0 * Game.tb("leaf")) if Game.knows("leaf") else -6.0
 		player.charging = true
 	elif Game.knows("leaf") and Game.darkness() < 0.3:
-		drain = -1.2
+		drain = -1.2 * Game.ta("leaf")
 	if Game.knows("parasol"):
 		# liść-parasol: dzień i noc (trzy księżyce odbijają dość światła)
-		drain -= 1.5 if Game.darkness() < 0.3 else 0.6
+		drain -= 1.5 * Game.ta("parasol") if Game.darkness() < 0.3 else 0.6 * Game.tb("parasol")
 	if Game.knows("panels") and Game.works("lab"):
 		var home: bool = crash.distance_to(player.position) < 150.0
 		if Game.darkness() < 0.3:
-			Game.bank = minf(100.0, Game.bank + 3.0 * delta)
+			Game.bank = minf(100.0, Game.bank + 3.0 * Game.tb("panels") * delta)
 			if home:
-				drain = minf(drain, -5.0)
+				drain = minf(drain, -5.0 * Game.ta("panels"))
 		elif home and Game.bank > 0.0 and Game.energy < 100.0:
 			Game.bank = maxf(0.0, Game.bank - 5.0 * delta)
 			drain = minf(drain, -4.0)
@@ -1089,11 +1189,15 @@ func _shutdown(text: String) -> void:
 
 
 func damage(amount: float) -> void:
+	var inv := 0.6
 	if Game.knows("armor"):
-		amount *= 0.5
+		amount *= 0.5 * (2.0 - Game.ta("armor"))
+		inv *= Game.tb("armor")
+	if Game.knows("resin"):
+		amount *= 2.0 - Game.tb("resin")
 	Game.integrity = maxf(0.0, Game.integrity - amount)
 	player.hurt_flash = 0.2
-	player.invuln = maxf(player.invuln, 0.6)
+	player.invuln = maxf(player.invuln, inv)
 	Sfx.play("hurt")
 
 
@@ -1124,7 +1228,7 @@ func _skills_input() -> void:
 			Game.say("Stawy jeszcze nasmarowane.")
 		else:
 			Game.oil -= 1
-			Game.oil_t = Game.OIL_TIME
+			Game.oil_t = Game.OIL_TIME * Game.tb("oil")
 			Sfx.play("oil")
 			if Game.once("oil_used"):
 				Game.say("Nic nie zgrzyta. Pierwszy raz, odkąd się obudziłeś.")
@@ -1167,9 +1271,9 @@ func creature_hits_player(c: Node2D) -> void:
 		Game.unlock("dash")
 		return
 	if Game.knows("spark") and spark_cd <= 0.0:
-		spark_cd = 6.0
+		spark_cd = 6.0 / Game.tb("spark")
 		c.kb = -away * 260.0
-		c.stun = 2.5
+		c.stun = 2.5 * Game.ta("spark")
 		c.flash = 0.3
 		Sfx.play("spark")
 		return
@@ -1194,6 +1298,7 @@ func player_strike(center: Vector2, radius: float) -> void:
 	for c in creatures.duplicate():
 		if c.position.distance_to(center) < radius + 5.0:
 			c.hit(power, player.position)
+			c.kb *= Game.ta("blade") * Game.ta("acidblade")
 			if c.hp <= 0:
 				_kill(c)
 
@@ -1346,12 +1451,15 @@ func draw_items(ci: CanvasItem) -> void:
 				for i in 4:
 					var k := fmod(anim * 0.5 + i * 0.25, 1.0)
 					ci.draw_circle(pos + Vector2(sin(k * 7.0 + i) * 3.0, -k * 24.0), 2.0 + k * 3.0, Color(1, 1, 1, 0.22 * (1.0 - k)))
+	_draw_disaster(ci)
 
 
 func _draw_site(ci: CanvasItem, pos: Vector2, sid: String) -> void:
 	if sid == "lab" and not Game.has("method"):
 		return
 	if not Game.built.has(sid):
+		if Game.ruins.has(sid):
+			_draw_ruin(ci, pos)
 		var a := 0.45 + 0.25 * sin(anim * 2.0)
 		var c := Color(1.0, 0.82, 0.35, a)
 		for cx in [-12.0, 10.0]:
@@ -1447,6 +1555,13 @@ func _draw_relay(ci: CanvasItem, pos: Vector2, ri: int) -> void:
 	ci.draw_arc(pos + Vector2(0, -38), 4.0 + k * 18.0, 0.0, TAU, 20, Color(0.4, 0.9, 1.0, 0.6 * (1.0 - k)), 1.0)
 
 
+func _draw_ruin(ci: CanvasItem, pos: Vector2) -> void:
+	ci.draw_circle(pos + Vector2(0, 2), 13.0, Color(0.1, 0.08, 0.07, 0.7))
+	for i in 7:
+		var a := i * 0.9
+		ci.draw_rect(Rect2(pos.x + cos(a) * 9.0 - 2, pos.y + sin(a) * 6.0, 4, 3), Color("#59616c") if i % 2 == 0 else Color("#3a2c22"))
+
+
 func scan_targets() -> Array:
 	var out: Array = []
 	for it in items:
@@ -1454,14 +1569,14 @@ func scan_targets() -> Array:
 			continue
 		var kind: String = it["kind"]
 		if kind == "part":
-			out.append({"pos": it["pos"], "col": Color("#ffb04a"), "label": "część"})
+			out.append({"pos": it["pos"], "col": Color("#ffb04a"), "label": "part"})
 		elif kind == "monolith" and not Game.monoliths.has(it["data"]):
-			out.append({"pos": it["pos"], "col": Color("#b08aff"), "label": "kamień"})
+			out.append({"pos": it["pos"], "col": Color("#b08aff"), "label": "monolith"})
 		elif kind == "relay" and Game.message != "" and Game.message != "silence" and not Game.relays.has(it["data"]):
-			out.append({"pos": it["pos"], "col": Color("#6fe0ff"), "label": "wzgórze"})
+			out.append({"pos": it["pos"], "col": Color("#6fe0ff"), "label": "hill"})
 		elif kind == "vent":
-			out.append({"pos": it["pos"], "col": Color("#ff7a4a"), "label": "ciepło"})
-	out.append({"pos": crash, "col": Color("#d9e4ea"), "label": "kapsuła"})
+			out.append({"pos": it["pos"], "col": Color("#ff7a4a"), "label": "vent"})
+	out.append({"pos": crash, "col": Color("#d9e4ea"), "label": "capsule"})
 	return out
 
 

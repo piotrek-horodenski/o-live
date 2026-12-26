@@ -62,6 +62,10 @@ func _on_title_pick(id: String) -> void:
 			else:
 				Game.reset()
 				show_intro()
+		"quick":
+			Game.quick_start()
+			Game.delete_save()
+			start_game()
 		"quit":
 			get_tree().quit()
 

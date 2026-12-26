@@ -34,6 +34,12 @@ func _run() -> void:
 	main.show_title()
 	await wait(0.8)
 	await shot("01_title")
+	# szybki start: od razu drugi etap
+	Game.quick_start()
+	main.start_game()
+	await wait(1.5)
+	assert(Game.has("map") and Game.parts.size() == 3 and main.world.tile_at(main.world.tpos(Vector2i(80, 24))) == main.world.T.DUST)
+	await shot("01b_quickstart")
 	main.show_intro()
 	var intro: Node = main.current
 	for st in [[3.0, "02_intro_ship"], [10.0, "03_intro_pod"], [16.1, "04_intro_impact"], [23.5, "05_intro_alarm"], [31.0, "06_intro_planet"], [36.5, "07_intro_entry"]]:
@@ -174,6 +180,9 @@ func _run() -> void:
 	assert(Game.built.has("lab") and Game.readiness() == 100)
 	w._use_struct("lab")
 	await wait(0.5)
+	assert(Game.node_state("oil") == "open" and Game.node_state("leaf") == "hint" and Game.node_state("parasol") == "hidden")
+	main.ui.get_child(0).tsel = "oil"
+	await wait(0.8)
 	await shot("19b_lab")
 	for rid in Game.RESEARCH_ORDER:
 		Game.scrap = 20
@@ -184,6 +193,15 @@ func _run() -> void:
 		Game.silk = 5
 		w.lab_pick(rid)
 		assert(Game.research_id == rid)
+		if rid == "oil":
+			# pierwszy wybór w trakcie badania
+			Game.research_t = float(Game.RESEARCH[rid]["time"]) * 0.6
+			await wait(0.5)
+			assert(Game.tune_open)
+			await shot("19b2_tune")
+			w.tune_pick(1)
+			assert(not Game.tune_open and int(Game.tune["oil"][1]) == 1 and Game.tb("oil") > 1.05)
+		Game.research_dec = 2
 		Game.research_t = 0.2
 		await wait(0.9)
 		assert(Game.knows(rid))
@@ -235,6 +253,16 @@ func _run() -> void:
 	assert(Game.built.size() == 5 and Game.relays.size() == 3 and Game.message == "land" and Game.knows("parasol") and Game.explored_b64 != "")
 	Game.no_save = true
 	print("save ok")
+	# katastrofa: jedna konstrukcja znika i zostają gruzy
+	var before: int = Game.built.size()
+	Game.next_disaster = Game.day
+	await go(w, w.crash + Vector2(0, 40))
+	await wait(1.2)
+	await shot("21b_disaster")
+	await wait(1.5)
+	assert(Game.built.size() == before - 1 and Game.ruins.size() == 1)
+	await wait(2.5)
+	assert(w.disaster.is_empty())
 	await go(w, w.crash + Vector2(0, 22))
 	w._use_capsule()
 	await wait(0.6)
