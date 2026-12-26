@@ -31,6 +31,9 @@ AXW = {
  "tanning": ["+1 do noszonej wody", "noc zabiera mniej energii"],
  "converter": ["więcej energii z porcji mięsa", "spalona porcja naprawia też poszycie"],
  "glue": ["jeszcze rzadsze przeglądy", "katastrofy zdarzają się rzadziej"],
+ "patch": ["łata naprawia więcej", "łata zużywa 1 kamień zamiast 2"],
+ "weld": ["spoina naprawia więcej", "każda spoina oddaje też trochę energii"],
+ "regen": ["szybsza samonaprawa na postoju", "samonaprawa działa też w ruchu"],
 }
 PATHW = {
  "CIAŁO": "Jak dłużej działać: energia, światło, nocne przetrwanie.",
@@ -41,6 +44,7 @@ PATHW = {
  "OSTRZE": "Jak zabijać skuteczniej. Zabójstwa budzą Oczyszczanie.",
  "TECHNIKA": "Kryształy i sygnał: pojemność, skan, moc nadajnika.",
  "WIĘŹ": "Widoczna dopiero, gdy Pestka ci zaufa.",
+ "NAPRAWA": "Jak się naprawiać bez złomu: kamieniem, kryształem albo samoczynnie.",
 }
 TRIG = {
  "dash": "Pierwszy atak stworzenia albo wejście w kwas.",
@@ -156,7 +160,7 @@ th{color:var(--muted);font-weight:500}
   <p>Wszystko, co android może odkryć, zbudować i czego może się nauczyć w obecnej wersji gry. Dane pochodzą wprost z plików gry, więc koszty i czasy są takie same jak na ekranie.</p>
 </header>
 
-<h2>Pracownia: 27 odkryć w ośmiu ścieżkach</h2>
+<h2>Pracownia: 30 odkryć w dziewięciu ścieżkach</h2>
 <p>Kliknij węzeł, żeby zobaczyć koszt, czas, wymagania i działanie. Drzewo przesuwasz myszą lub palcem, a strzałkami przechodzisz między węzłami jak w grze. W grze widać tylko to, co zbadane, i najbliższe osiągalne kroki; tutaj pokazane jest wszystko.</p>
 <div class="chips" id="chips"></div>
 <div class="treegrid">

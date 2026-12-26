@@ -16,7 +16,7 @@ const SKILLS := {
 		"noa": "Nie wydałam tego polecenia. Twoje ciało zrobiło to samo. Zapisuję: ZRYW.",
 	},
 	"strike": {
-		"name": "CIOS", "hint": "J  cios", "frag": "f_strike",
+		"name": "CIOS", "hint": "X  cios", "frag": "f_strike",
 		"desc": "Uderzenie przed siebie. Odrzuca stworzenia. Może zabić.",
 		"noa": "Zapisuję: CIOS. Nie musisz go używać. Ale już wiesz, że umiesz.",
 	},
@@ -133,7 +133,7 @@ const SKILL_ICON := {
 	"relay": "mast", "map": "map", "method": "flask", "purge": "skull",
 }
 const SKILL_KEYS := {
-	"dash": "@SPC", "strike": "@J", "solar": "#sun #arrow #energy", "scan": "@Q",
+	"dash": "@SPC", "strike": "@X", "solar": "#sun #arrow #energy", "scan": "@Q",
 	"repair": "@R #scrap #arrow #shield", "decode": "@E #monolith", "bond": "#hand #pestka",
 	"filter": "@E #water", "herbal": "#herb #shield", "build": "@E #flag #arrow #house",
 	"relay": "@E #hill #arrow #mast", "map": "@M", "method": "#flag #arrow #flask",
@@ -241,6 +241,7 @@ const RESEARCH_ORDER := [
 	"whistle", "herd",
 	"balm", "bait",
 	"tanning", "converter", "glue",
+	"patch", "weld", "regen",
 ]
 const RESEARCH := {
 	"oil": {"name": "Oliwa", "path": "CIAŁO", "cost": {"herbs": 2}, "time": 60.0, "req": "",
@@ -293,6 +294,12 @@ const RESEARCH := {
 		"info": "Android, który udaje, że je. Na stałe: gdy energia spada do zera, samo spala się jedna porcja suszonego mięsa i wracasz do pracy."},
 	"glue": {"name": "Klej kostny", "path": "ŁOWY", "cost": {"hide": 1, "water": 2}, "time": 90.0, "req": "tanning",
 		"info": "Gotowane ścięgna trzymają lepiej niż nity. Na stałe: konstrukcje wymagają przeglądu o połowę rzadziej."},
+	"patch": {"name": "Łata ceramiczna", "path": "NAPRAWA", "cost": {"stone": 3, "water": 1}, "time": 60.0, "req": "",
+		"info": "Kamień roztarty z wodą twardnieje na poszyciu jak ceramika. Na stałe: gdy nie masz złomu, naprawa (R) zużywa 2 kamienie."},
+	"weld": {"name": "Spoina kryształowa", "path": "NAPRAWA", "cost": {"crystals": 3, "scrap": 1}, "time": 90.0, "req": "patch",
+		"info": "Rozładowany kryształ stapia pęknięcia od środka. Na stałe: gdy nie masz złomu, kamienia ani ziela, naprawa zużywa 1 kryształ i daje tyle, co złom."},
+	"regen": {"name": "Samonaprawa", "path": "NAPRAWA", "cost": {"herbs": 3, "silk": 2, "water": 2}, "time": 120.0, "req": "patch",
+		"info": "Pajęcza nić nasączona żywicą zrasta poszycie bez twojego udziału. Na stałe: gdy stoisz spokojnie i masz zapas energii, integralność powoli wraca sama."},
 	"whistle": {"name": "Gwizd", "path": "WIĘŹ", "cost": {"herbs": 2, "silk": 1}, "time": 70.0, "req": "",
 		"info": "Ton, na który Pestka odwraca głowę. Na stałe: przynosi ci znaleziska dwa razy częściej i nie tylko kryształy."},
 	"herd": {"name": "Stado", "path": "WIĘŹ", "cost": {"herbs": 5, "water": 3}, "time": 120.0, "req": "whistle",
@@ -519,10 +526,11 @@ const TREE_POS := {
 	"whistle": Vector2(0, 1), "herd": Vector2(0, 2),
 	"balm": Vector2(-1, -1), "bait": Vector2(-2, -1),
 	"tanning": Vector2(1, -1), "converter": Vector2(2, -2), "glue": Vector2(2, -3),
+	"patch": Vector2(1, 2), "weld": Vector2(1, 3), "regen": Vector2(2, 3),
 }
 const PATH_COL := {
 	"CIAŁO": Color("#ffd35a"), "OSŁONA": Color("#6fb4dc"), "OSTRZE": Color("#ff7a6a"),
-	"WODA": Color("#49e0d0"), "TECHNIKA": Color("#b08aff"), "WIĘŹ": Color("#f0a04a"), "ZIELE": Color("#6fd06a"), "ŁOWY": Color("#c87850"),
+	"WODA": Color("#49e0d0"), "TECHNIKA": Color("#b08aff"), "WIĘŹ": Color("#f0a04a"), "ZIELE": Color("#6fd06a"), "ŁOWY": Color("#c87850"), "NAPRAWA": Color("#d9e4ea"),
 }
 # Strojenie: w trakcie badania padają dwa wybory. Każdy przesuwa wynik
 # o kilka procent w jedną z dwóch stron (ikona pokazuje, w którą).
@@ -538,6 +546,7 @@ const TUNE_AXES := {
 	"cell": ["#energy", "#crystal"], "lens": ["#clock", "#map"], "resonator": ["#house", "#scan"],
 	"whistle": ["#clock", "#crystal"], "herd": ["#moon #energy", "#scan"],
 	"balm": ["#shield", "#herb"], "bait": ["#hourglass", "#clock"],
+	"patch": ["#shield", "#stone"], "weld": ["#shield", "#energy"], "regen": ["#shield", "#walk"],
 	"tanning": ["#water", "#moon #energy"], "converter": ["#energy", "#jerky"], "glue": ["#wrench #clock", "#house"],
 }
 
@@ -992,6 +1001,10 @@ func stock_cap() -> float:
 	return 4.0 + (float(tune["hydro"][1]) if tune.has("hydro") else 0.0)
 
 
+func patch_cost() -> int:
+	return 1 if (tune.has("patch") and int(tune["patch"][1]) > 0) else 2
+
+
 func balm_cost() -> int:
 	return 1 if (tune.has("balm") and int(tune["balm"][1]) > 0) else 2
 
@@ -1425,7 +1438,7 @@ func _setup_input() -> void:
 	_act("mv_d", [KEY_S, KEY_DOWN], [JOY_BUTTON_DPAD_DOWN], JOY_AXIS_LEFT_Y, 1.0)
 	_act("interact", [KEY_E], [JOY_BUTTON_A])
 	_act("dash", [KEY_SPACE], [JOY_BUTTON_B])
-	_act("attack", [KEY_J, KEY_K], [JOY_BUTTON_X])
+	_act("attack", [KEY_X], [JOY_BUTTON_X])
 	_act("crystal", [KEY_F], [JOY_BUTTON_Y])
 	_act("scan", [KEY_Q], [JOY_BUTTON_LEFT_SHOULDER])
 	_act("repair", [KEY_R], [JOY_BUTTON_RIGHT_SHOULDER])

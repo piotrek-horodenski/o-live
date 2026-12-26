@@ -15,7 +15,7 @@ const PAL := {
 	"n": Color("#8a5a3a"), "e": Color("#e8c9a8"),
 }
 
-const ALIAS := {"lab": "flask", "solar": "sun", "repair": "wrench", "filter": "water", "herbal": "herb", "relay": "mast", "method": "flask", "purge": "skull", "bond": "hand", "crystals": "crystal", "herbs": "herb", "tanning": "leather", "converter": "jerky", "glue": "resin"}
+const ALIAS := {"lab": "flask", "solar": "sun", "repair": "wrench", "filter": "water", "herbal": "herb", "relay": "mast", "method": "flask", "purge": "skull", "bond": "hand", "crystals": "crystal", "herbs": "herb", "tanning": "leather", "converter": "jerky", "glue": "resin", "patch": "stone", "weld": "crystal", "regen": "shield"}
 
 const ART := {
 	"energy": ["...ss...", ".ssssss.", ".s..y.s.", ".s.yy.s.", ".syyyys.", ".s.yy.s.", ".s.y..s.", ".ssssss."],
@@ -183,7 +183,7 @@ static func _grid(key: String) -> Array:
 	return g
 
 
-static func icon(ci: CanvasItem, id: String, pos: Vector2, px: float = 1.0, a: float = 1.0) -> void:
+static func icon(ci: CanvasItem, id: String, pos: Vector2, px: float = 1.0, a: float = 1.0, swap: Dictionary = {}) -> void:
 	## Ikona zajmuje 8*px na 8*px; rysowana jest z siatki 16x16, z ciemnym
 	## konturem i lekkim cieniowaniem (jaśniejsza góra, ciemniejszy dół).
 	var key: String = ALIAS.get(id, id)
@@ -227,7 +227,7 @@ static func icon(ci: CanvasItem, id: String, pos: Vector2, px: float = 1.0, a: f
 				if c2 != cls:
 					break
 				x4 += 1
-			var col: Color = PAL[ch]
+			var col: Color = swap.get(ch, PAL[ch])
 			if cls == 1:
 				col = col.lightened(0.22)
 			elif cls == 2:

@@ -360,11 +360,22 @@ func _run() -> void:
 	Game.silk = 3
 	w._throw()
 	assert(sk.netted > 0.0 and Game.silk == 2)
+	# naprawa bez złomu: najpierw kamień (łata), potem ziele (maść), potem kryształ (spoina)
 	Game.scrap = 0
+	Game.stone = 4
 	Game.herbs = 5
-	Game.integrity = 50.0
+	Game.integrity = 30.0
 	w._repair_self()
-	assert(Game.integrity > 65.0 and Game.herbs == 5 - Game.balm_cost())
+	assert(Game.integrity > 45.0 and Game.stone == 4 - Game.patch_cost() and Game.herbs == 5)
+	Game.stone = 0
+	var i1: float = Game.integrity
+	w._repair_self()
+	assert(Game.integrity > i1 + 15.0 and Game.herbs == 5 - Game.balm_cost())
+	Game.herbs = 0
+	Game.crystals = 2
+	Game.integrity = 20.0
+	w._repair_self()
+	assert(Game.integrity > 50.0 and Game.crystals == 1)
 	# zbrojownia: własna sekwencja ataku
 	await go(w, w.crash + w.SITE_OFFS["forge"] + Vector2(0, 12))
 	await wait(0.4)

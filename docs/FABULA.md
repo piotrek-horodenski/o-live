@@ -76,7 +76,7 @@ jeszcze w nim śpi, ale nie wie co.
 |---|---|---|---|
 | **Skóra słoneczna** | Energia spada poniżej 45% za dnia | Ładowanie, gdy stoi nieruchomo w słońcu | „Moja skóra nie jest skórą” — pierwsze ujawnienie: jestem maszyną |
 | **Zryw** | Pierwszy atak stworzenia albo wejście w kwas | Unik z chwilą nietykalności (SPACJA) | „Tysiąc upadków” — szkolenie było wgrane, nie przeżyte |
-| **Cios** | Drugie trafienie przez stworzenie | Atak (J) | „Obrona ładunku” — jakiego ładunku? |
+| **Cios** | Drugie trafienie przez stworzenie | Atak (X) | „Obrona ładunku” — jakiego ładunku? |
 | **Skan** | Pierwszy zmierzch | Wskaźniki części, kamieni i ciepła (Q) | „Ocena siedliska” — ktoś chciał, żebym to miejsce oceniał |
 | **Naprawa** | Dotknięcie kapsuły ze złomem albo niska integralność ze złomem w kieszeni | Leczenie złomem (R), składanie nadajnika | „Siódemka” — było sześć wcześniejszych |
 | **Dekodowanie** | Dotknięcie pierwszego kamienia | Czytanie kamieni | „Znaki” — ktoś taki jak ja był tu przede mną |
@@ -672,6 +672,45 @@ przestaje pomagać, niezależnie od poziomu.
 Pełne drzewo rozwoju (odkrycia, ruchy, umiejętności, poziomy Pestki,
 konstrukcje) jest też jako interaktywna strona w `docs/drzewo/index.html`,
 generowana z danych gry skryptem `tools/gen_tree.py`.
+
+## 5l. Wersja 0.10: naprawa bez złomu i świat w rozdzielczości ikon [JEST]
+
+### Naprawa
+
+Testerzy zgłaszali, że złomu jest za mało i nie ma się czym naprawiać.
+
+- **Więcej złomu**: w kotlinie 41 sztuk zamiast 24, za granią 30 zamiast 16,
+  z wraku 7 zamiast 4; jedna sztuka naprawia 35% zamiast 30%.
+- Nowa ścieżka badań **Naprawa** (dziewiąta; razem 30 odkryć):
+
+| Odkrycie | Koszt | Co daje |
+|---|---|---|
+| **Łata ceramiczna** | kamień 3, woda 1 | Bez złomu naprawa (R) zużywa 2 kamienie |
+| **Spoina kryształowa** | kryształy 3, złom 1 | Naprawa kryształem, tak skuteczna jak złomem |
+| **Samonaprawa** | ziele 3, nić 2, woda 2 | Integralność wraca sama na postoju, gdy jest zapas energii |
+
+- Naprawa sama wybiera materiał w kolejności: złom, kamień, ziele (maść
+  zielna ze ścieżki Ziele), kryształ. Gdy nie ma czym, NOA raz podpowiada,
+  że w pracowni jest gałąź Naprawa.
+- Inne sposoby, które już były: złotnik (żółte ziele) naprawia przy zerwaniu,
+  kocioł parowy naprawia przy źródle ciepła, konwerter biomasy po dostrojeniu.
+
+### Rozdzielczość świata
+
+Wszystko w świecie gry jest teraz rysowane z tą samą gęstością pikseli co
+ikony interfejsu (dwa razy gęściej niż wcześniej):
+
+- **Postacie i stworzenia** są powiększane tym samym algorytmem wygładzającym
+  co ikony i mają cieniowanie oraz kontur.
+- **Kafle terenu** mają drobną fakturę (źdźbła, kamyki, zmarszczki piasku,
+  bąble kwasu, pęknięcia płyt), a granice między rodzajami podłoża są
+  postrzępione, więc nie widać siatki. Skały mają ścięte narożniki, jasną
+  krawędź od światła i ciemną ścianę; woda ma pianę przy brzegu.
+- **Drzewa** mają trzy warstwy korony, korę i pojedyncze liście.
+- **Przedmioty na ziemi** (złom, kryształ, kamień, ziele, grzyb, pajęczyna,
+  część nadajnika) są rysowane **tymi samymi ikonami**, które widać
+  w interfejsie, więc od razu wiadomo, co się podnosi. Gatunki ziół to ta
+  sama ikona w kolorze gatunku.
 
 ## 6. Czym zachęcamy do dalszej gry
 

@@ -5,6 +5,7 @@ extends Node2D
 const PlayerS = preload("res://scripts/player.gd")
 const CreatureS = preload("res://scripts/creature.gd")
 const CompanionS = preload("res://scripts/companion.gd")
+const Icons = preload("res://scripts/icons.gd")
 
 signal ending_chosen(id: String)
 signal quit_to_menu
@@ -623,9 +624,9 @@ func _place_items() -> void:
 	for v in VENT_SPOTS:
 		_item("vent", tpos(v), 0)
 	# złom z wraku blisko kapsuły
-	for off in [Vector2(-60, 30), Vector2(70, -40), Vector2(40, 70), Vector2(-80, -50)]:
+	for off in [Vector2(-60, 30), Vector2(70, -40), Vector2(40, 70), Vector2(-80, -50), Vector2(96, 18), Vector2(-28, -92), Vector2(-104, 52)]:
 		_item("scrap", crash + off, 0)
-	_scatter("scrap", 20, rng, true, WALK, 8.0)
+	_scatter("scrap", 34, rng, true, WALK, 8.0)
 	_scatter("crystal", 14, rng, true, [T.CRYSTAL])
 	_scatter("crystal", 6, rng, true, WALK)
 	_item("crystal", crash + Vector2(110, 60), 0)
@@ -641,7 +642,7 @@ func _place_items() -> void:
 	for i in RELAY_SPOTS.size():
 		_item("relay", tpos(RELAY_SPOTS[i]), i)
 	# za granią: bogatsze i groźniejsze
-	_scatter("scrap", 16, rng, false, WALK)
+	_scatter("scrap", 30, rng, false, WALK)
 	_scatter("crystal", 18, rng, false, WALK)
 	_scatter("herb", 26, rng, false, WALK)
 	_scatter("stone", 18, rng, false, [T.DUST, T.GRASS2, T.MUD, T.SAND, T.SCORCH])
@@ -1068,7 +1069,7 @@ func _wreck(wn: int, press: bool) -> void:
 	player.frozen = 1.4
 	Sfx.play("monolith")
 	Game.add_fragment("f_wreck%d" % wn)
-	Game.scrap += 4
+	Game.scrap += 7
 	Game.crystals += 2
 	Game.gain("tech", 3)
 	if wn == 1:
@@ -1800,6 +1801,13 @@ func _survival(delta: float) -> void:
 		low_warned = false
 
 	# kwas
+	if Game.knows("regen") and Game.integrity < 100.0 and Game.energy > 40.0:
+		# samonaprawa: na postoju, a po dostrojeniu także trochę w ruchu
+		var nb := int(Game.tune["regen"][1]) if Game.tune.has("regen") else 0
+		if player.still_t > 1.5:
+			Game.integrity = minf(100.0, Game.integrity + 0.5 * Game.ta("regen") * delta)
+		elif nb > 0:
+			Game.integrity = minf(100.0, Game.integrity + 0.15 * nb * delta)
 	acid_cd = maxf(0.0, acid_cd - delta)
 	if tile_at(player.position) == T.ACID and player.dash_t <= 0.0 and not Game.knows("resin"):
 		if not Game.has("dash"):
@@ -1876,16 +1884,29 @@ func _repair_self() -> void:
 	if Game.integrity >= 100.0:
 		Game.say("Integralność pełna. Szkoda materiału.")
 		return
+	# kolejność materiałów: złom, kamień (łata), ziele (maść), kryształ (spoina)
 	if Game.scrap > 0:
 		Game.scrap -= 1
-		Game.integrity = minf(100.0, Game.integrity + 30.0)
+		Game.integrity = minf(100.0, Game.integrity + 35.0)
 		Game.gain("tech")
+	elif Game.knows("patch") and Game.stone >= Game.patch_cost():
+		Game.stone -= Game.patch_cost()
+		Game.integrity = minf(100.0, Game.integrity + 20.0 * Game.ta("patch"))
+		Game.gain("stone")
 	elif Game.knows("balm") and Game.herbs >= Game.balm_cost():
 		Game.herbs -= Game.balm_cost()
 		Game.integrity = minf(100.0, Game.integrity + 20.0 * Game.ta("balm"))
 		Game.gain("herb")
+	elif Game.knows("weld") and Game.crystals > 0:
+		Game.crystals -= 1
+		Game.integrity = minf(100.0, Game.integrity + 35.0 * Game.ta("weld"))
+		Game.energy = minf(Game.energy_cap(), Game.energy + 170.0 * (Game.tb("weld") - 1.0))
+		Game.gain("tech")
 	else:
-		Game.say("Brak złomu.")
+		if Game.once("no_scrap_hint"):
+			Game.say("Brak złomu. W pracowni jest gałąź Naprawa: nauczysz się łatać poszycie kamieniem, zielem albo kryształem.")
+		else:
+			Game.say("Nie masz czym się naprawić.")
 		return
 	Sfx.play("repair")
 
@@ -2195,96 +2216,258 @@ func _kill(c: Node2D) -> void:
 
 # ---------------------------------------------------------------- rysowanie
 
+func _tile(x: int, y: int) -> int:
+	if x < 0 or y < 0 or x >= W or y >= H:
+		return T.ROCK
+	return tiles[y * W + x]
+
+
 func draw_chunk(ci: CanvasItem, cx: int, cy: int) -> void:
+	## Kafle rysowane z dokładnością do pół jednostki świata: to ta sama
+	## gęstość pikseli co w ikonach. Każdy kafel ma drobną fakturę, a granice
+	## między rodzajami podłoża są postrzępione, żeby nie było widać siatki.
 	for y in range(cy, mini(cy + CHUNK, H)):
 		for x in range(cx, mini(cx + CHUNK, W)):
 			var t: int = tiles[y * W + x]
 			var px := float(x * TS)
 			var py := float(y * TS)
-			var h: int = (x * 73856093 ^ y * 19349663) & 0xffff
+			var h: int = (x * 73856093 ^ y * 19349663) & 0xffffff
 			var base: Color = COL[t]
-			if t == T.GATE:
-				ci.draw_rect(Rect2(px, py, TS, TS), base.darkened(0.3))
-				ci.draw_rect(Rect2(px, py, TS, 11), base)
-				ci.draw_line(Vector2(px + 2 + h % 6, py + 1), Vector2(px + 8, py + 10), base.darkened(0.45), 1.0)
-				ci.draw_line(Vector2(px + 8, py + 10), Vector2(px + 13 - h % 4, py + 4), base.darkened(0.45), 1.0)
-				continue
-			if t == T.ROCK or t == T.WALL:
-				ci.draw_rect(Rect2(px, py, TS, TS), base.darkened(0.35))
-				ci.draw_rect(Rect2(px, py, TS, 11), base)
-				ci.draw_rect(Rect2(px + 1 + h % 5, py + 1 + (h >> 3) % 3, 5, 2), base.lightened(0.14))
-				if t == T.WALL:
-					ci.draw_rect(Rect2(px, py + 5, TS, 1), base.darkened(0.25))
-					ci.draw_rect(Rect2(px + 3 + h % 8, py + 7, 2, 2), Color("#5ad0c0", 0.5))
-				continue
+			var up: int = _tile(x, y - 1)
+			var dn: int = _tile(x, y + 1)
+			var lf: int = _tile(x - 1, y)
+			var rt: int = _tile(x + 1, y)
 			if t == T.TREE:
-				var gb: Color = COL[T.GRASS]
-				ci.draw_rect(Rect2(px, py, TS, TS), gb.darkened(0.12))
-				ci.draw_rect(Rect2(px + 2, py + 11, 12, 4), Color(0, 0, 0, 0.28))
-				ci.draw_rect(Rect2(px + 6, py + 3, 4, 11), Color("#4a3428"))
-				ci.draw_rect(Rect2(px + 6, py + 3, 1, 11), Color("#6a4a38"))
-				var pal_t: Array = [[Color("#5a3f8a"), Color("#7a58b8"), Color("#a884e0")], [Color("#2f7a72"), Color("#44a898"), Color("#7dd8c4")], [Color("#8a3f6a"), Color("#b8588a"), Color("#e088b0")]][h % 3]
-				var sway := float(h % 3) - 1.0
-				ci.draw_circle(Vector2(px + 8 + sway, py - 2), 9.0, pal_t[0])
-				ci.draw_circle(Vector2(px + 4 + sway, py + 2), 5.5, pal_t[0])
-				ci.draw_circle(Vector2(px + 12 + sway, py + 1), 5.5, pal_t[0])
-				ci.draw_circle(Vector2(px + 7 + sway, py - 4), 6.5, pal_t[1])
-				ci.draw_circle(Vector2(px + 11 + sway, py - 1), 3.5, pal_t[1])
-				ci.draw_circle(Vector2(px + 5 + sway, py - 6), 2.5, pal_t[2])
-				if h % 5 == 0:
-					ci.draw_rect(Rect2(px + 10 + sway, py - 3, 2, 2), Color("#ffd35a"))
+				_draw_tree(ci, px, py, h)
 				continue
-			ci.draw_rect(Rect2(px, py, TS, TS), base.darkened(0.04 * (h % 3)))
-			if y > 0:
-				var up: int = tiles[(y - 1) * W + x]
-				if up == T.ROCK or up == T.WALL or up == T.GATE:
-					ci.draw_rect(Rect2(px, py, TS, 4), Color(0, 0, 0, 0.26))
-					ci.draw_rect(Rect2(px, py + 4, TS, 2), Color(0, 0, 0, 0.12))
-				elif t == T.WATER and up != T.WATER:
-					ci.draw_rect(Rect2(px, py, TS, 2), Color("#9fdcf4", 0.7))
-				elif t != T.WATER and up == T.WATER:
-					ci.draw_rect(Rect2(px, py, TS, 2), Color(0.1, 0.2, 0.3, 0.35))
+			if t == T.ROCK or t == T.WALL or t == T.GATE:
+				_draw_rock(ci, t, px, py, h, up, dn, lf, rt)
+				continue
+			ci.draw_rect(Rect2(px, py, TS, TS), base)
+			# faktura: drobne plamki jaśniejsze i ciemniejsze
+			for i in 7:
+				var fx := float((h >> (i * 3)) % 29) * 0.5
+				var fy := float((h >> (i * 2 + 3)) % 29) * 0.5
+				var fw := 1.0 + float((h >> (i + 5)) % 4) * 0.5
+				ci.draw_rect(Rect2(px + fx, py + fy, fw, 0.5 if i % 3 == 0 else 1.0), base.lightened(0.07) if i % 2 == 0 else base.darkened(0.09))
 			match t:
 				T.GRASS, T.GRASS2:
-					if h % 3 == 0:
-						ci.draw_rect(Rect2(px + h % 12, py + (h >> 4) % 12, 1, 3), Color("#3f8a78"))
-						ci.draw_rect(Rect2(px + 2 + h % 11, py + 1 + (h >> 5) % 11, 1, 2), Color("#3f8a78"))
+					var blade := Color("#3f8a78") if t == T.GRASS else Color("#39806f")
+					for i in 6:
+						if (h >> i) & 1 == 0:
+							continue
+						var bx := float((h >> (i * 4)) % 30) * 0.5
+						var by := 2.0 + float((h >> (i * 3 + 1)) % 24) * 0.5
+						ci.draw_rect(Rect2(px + bx, py + by, 0.5, 2.5), blade)
+						ci.draw_rect(Rect2(px + bx + 0.5, py + by - 0.5, 0.5, 1.5), blade.lightened(0.18))
+						ci.draw_rect(Rect2(px + bx - 0.5, py + by + 0.5, 0.5, 1.5), blade.darkened(0.12))
 					if h % 23 == 0:
-						ci.draw_rect(Rect2(px + 5, py + 6, 2, 2), Color("#e07ad0"))
-						ci.draw_rect(Rect2(px + 5, py + 8, 1, 3), Color("#3f8a78"))
-				T.SAND:
-					ci.draw_rect(Rect2(px + h % 9, py + 3 + (h >> 4) % 10, 6, 1), Color("#a89870"))
-					if h % 3 == 0:
-						ci.draw_rect(Rect2(px + (h >> 2) % 12, py + (h >> 6) % 12, 2, 1), Color("#d8ccac"))
-					if h % 17 == 0:
-						ci.draw_rect(Rect2(px + 6, py + 7, 3, 3), Color("#f0ead8"))
+						var fc := Color("#e07ad0") if h % 2 == 0 else Color("#f0d060")
+						var qx := px + 5.0 + float(h % 5)
+						var qy := py + 5.0
+						ci.draw_rect(Rect2(qx, qy + 1.5, 0.5, 3.0), blade)
+						ci.draw_rect(Rect2(qx - 1.0, qy, 2.5, 1.0), fc)
+						ci.draw_rect(Rect2(qx - 0.5, qy - 0.5, 1.5, 2.0), fc)
+						ci.draw_rect(Rect2(qx, qy, 0.5, 0.5), Color("#fff6d0"))
 				T.DUST:
-					if h % 4 == 0:
-						ci.draw_rect(Rect2(px + h % 13, py + (h >> 4) % 13, 2, 1), Color("#57483b"))
+					for i in 4:
+						var dx := float((h >> (i * 5)) % 28) * 0.5
+						var dy := float((h >> (i * 3 + 2)) % 28) * 0.5
+						ci.draw_rect(Rect2(px + dx, py + dy, 1.5, 0.5), Color("#57483b"))
+					if h % 5 == 0:
+						var sx := px + 3.0 + float(h % 9)
+						var sy := py + 4.0 + float((h >> 4) % 8)
+						ci.draw_rect(Rect2(sx, sy, 2.0, 1.5), Color("#8a7a68"))
+						ci.draw_rect(Rect2(sx, sy, 1.5, 0.5), Color("#a89886"))
+						ci.draw_rect(Rect2(sx + 0.5, sy + 1.5, 2.0, 0.5), Color(0, 0, 0, 0.25))
+				T.SAND:
+					for i in 4:
+						var rx := float((h >> (i * 4)) % 20) * 0.5
+						var ry := 1.0 + i * 4.0 + float((h >> i) % 3) * 0.5
+						ci.draw_rect(Rect2(px + rx, py + ry, 5.0 + float((h >> (i + 2)) % 4), 0.5), Color("#a89870"))
+						ci.draw_rect(Rect2(px + rx + 1.0, py + ry + 0.5, 4.0, 0.5), Color("#d0c4a0"))
+					if h % 17 == 0:
+						ci.draw_rect(Rect2(px + 6, py + 7, 2.0, 2.0), Color("#f0ead8"))
+						ci.draw_rect(Rect2(px + 6.5, py + 6.5, 1.0, 0.5), Color("#ffffff"))
+				T.MUD:
+					for i in 3:
+						var mx := float((h >> (i * 5)) % 22) * 0.5
+						var my := float((h >> (i * 4 + 1)) % 24) * 0.5
+						ci.draw_rect(Rect2(px + mx, py + my, 4.0, 1.5), Color("#33402a"))
+						ci.draw_rect(Rect2(px + mx + 0.5, py + my, 2.0, 0.5), Color("#56663e"))
+					if h % 7 == 0:
+						ci.draw_rect(Rect2(px + 9, py + 3, 0.5, 3.0), Color("#6a7a3a"))
+						ci.draw_rect(Rect2(px + 9.5, py + 2.5, 0.5, 2.0), Color("#8a9a4a"))
 				T.ACID:
-					ci.draw_rect(Rect2(px + h % 10, py + (h >> 4) % 12, 4, 1), Color("#b9f07a"))
-					ci.draw_rect(Rect2(px + (h >> 2) % 12, py + (h >> 6) % 10, 2, 2), Color("#4d9a2e"))
+					for i in 3:
+						var ax := float((h >> (i * 5)) % 24) * 0.5
+						var ay := float((h >> (i * 4 + 2)) % 24) * 0.5
+						ci.draw_rect(Rect2(px + ax, py + ay, 3.5, 0.5), Color("#b9f07a"))
+						ci.draw_rect(Rect2(px + ax + 5.0, py + ay + 3.0, 1.5, 1.5), Color("#4d9a2e"))
+						ci.draw_rect(Rect2(px + ax + 5.0, py + ay + 3.0, 0.5, 0.5), Color("#d8ffa0"))
 				T.CRYSTAL:
 					if h % 3 == 0:
-						var cxp := px + 2 + h % 10
-						var cyp := py + 3 + (h >> 4) % 9
-						ci.draw_rect(Rect2(cxp, cyp, 2, 4), Color("#6fd0f0"))
-						ci.draw_rect(Rect2(cxp, cyp - 1, 1, 1), Color("#c8f4ff"))
+						var kx := px + 2.0 + float(h % 20) * 0.5
+						var ky := py + 4.0 + float((h >> 4) % 14) * 0.5
+						ci.draw_rect(Rect2(kx, ky, 1.5, 4.0), Color("#6fd0f0"))
+						ci.draw_rect(Rect2(kx, ky - 0.5, 1.0, 0.5), Color("#c8f4ff"))
+						ci.draw_rect(Rect2(kx, ky, 0.5, 3.0), Color("#c8f4ff"))
+						ci.draw_rect(Rect2(kx + 1.5, ky + 1.5, 1.0, 2.5), Color("#3f8fc0"))
+					if h % 11 == 0:
+						ci.draw_rect(Rect2(px + 11, py + 3, 0.5, 0.5), Color("#ffffff"))
 				T.RUIN:
-					ci.draw_rect(Rect2(px, py, TS, 1), base.darkened(0.2))
-					ci.draw_rect(Rect2(px, py, 1, TS), base.darkened(0.2))
-					if h % 6 == 0:
-						ci.draw_rect(Rect2(px + 4 + h % 6, py + 5, 4, 1), base.darkened(0.3))
-				T.MUD:
-					if h % 3 == 0:
-						ci.draw_rect(Rect2(px + h % 11, py + (h >> 4) % 12, 4, 2), Color("#33402a"))
-				T.WATER:
-					ci.draw_rect(Rect2(px + h % 9, py + 3 + (h >> 4) % 10, 5, 1), Color("#6fb4dc"))
-					if h % 3 == 0:
-						ci.draw_rect(Rect2(px + (h >> 2) % 11, py + (h >> 6) % 12, 3, 1), Color("#255a80"))
+					ci.draw_rect(Rect2(px, py, TS, 0.5), base.darkened(0.28))
+					ci.draw_rect(Rect2(px, py, 0.5, TS), base.darkened(0.28))
+					ci.draw_rect(Rect2(px + 0.5, py + 0.5, TS - 0.5, 0.5), base.lightened(0.1))
+					if h % 4 == 0:
+						var c1 := Vector2(px + 3.0 + h % 8, py + 3.0)
+						ci.draw_line(c1, c1 + Vector2(2.5, 3.0), base.darkened(0.35), 0.5)
+						ci.draw_line(c1 + Vector2(2.5, 3.0), c1 + Vector2(1.5, 6.0), base.darkened(0.35), 0.5)
+					if h % 9 == 0:
+						ci.draw_rect(Rect2(px + 9, py + 10, 2.0, 1.0), Color("#3f8a78"))
 				T.SCORCH:
-					if h % 2 == 0:
-						ci.draw_rect(Rect2(px + h % 12, py + (h >> 4) % 12, 3, 1), Color("#4a3a30"))
+					for i in 4:
+						var ex := float((h >> (i * 5)) % 28) * 0.5
+						var ey := float((h >> (i * 3 + 2)) % 28) * 0.5
+						ci.draw_rect(Rect2(px + ex, py + ey, 1.5, 0.5), Color("#4a3a30"))
+					if h % 13 == 0:
+						ci.draw_rect(Rect2(px + 7, py + 8, 1.0, 1.0), Color("#e0603a"))
+						ci.draw_rect(Rect2(px + 7, py + 8, 0.5, 0.5), Color("#ffc06a"))
+				T.WATER:
+					for i in 3:
+						var wx := float((h >> (i * 5)) % 20) * 0.5
+						var wy := 2.0 + i * 5.0 + float((h >> i) % 3) * 0.5
+						ci.draw_rect(Rect2(px + wx, py + wy, 5.0, 0.5), Color("#6fb4dc"))
+						ci.draw_rect(Rect2(px + wx + 1.5, py + wy + 0.5, 2.0, 0.5), Color("#9fdcf4"))
+					# piana przy brzegu, z każdej strony, gdzie kończy się woda
+					var foam := Color("#c8ecfa", 0.8)
+					if up != T.WATER:
+						ci.draw_rect(Rect2(px, py, TS, 1.0), foam)
+						ci.draw_rect(Rect2(px, py + 1.0, TS, 0.5), Color("#9fdcf4", 0.5))
+					if dn != T.WATER:
+						ci.draw_rect(Rect2(px, py + TS - 1.0, TS, 1.0), Color(0.1, 0.25, 0.4, 0.45))
+					if lf != T.WATER:
+						ci.draw_rect(Rect2(px, py, 1.0, TS), foam)
+					if rt != T.WATER:
+						ci.draw_rect(Rect2(px + TS - 1.0, py, 1.0, TS), Color(0.1, 0.25, 0.4, 0.45))
+			# postrzępione granice: sąsiad o niższym numerze "wchodzi" na kafel
+			if t != T.WATER:
+				for side in 4:
+					var nb: int = [up, dn, lf, rt][side]
+					if nb >= t or nb == T.ROCK or nb == T.WALL or nb == T.TREE or nb == T.GATE or nb == T.WATER or nb == T.ACID:
+						continue
+					var nc: Color = COL[nb]
+					for k in 5:
+						var off := float((h >> (k * 4 + side)) % 26) * 0.5
+						var deep := 0.5 + float((h >> (k * 3 + side * 2)) % 4) * 0.5
+						var wide := 1.5 + float((h >> (k + side)) % 4) * 0.5
+						match side:
+							0:
+								ci.draw_rect(Rect2(px + off, py, wide, deep), nc)
+							1:
+								ci.draw_rect(Rect2(px + off, py + TS - deep, wide, deep), nc)
+							2:
+								ci.draw_rect(Rect2(px, py + off, deep, wide), nc)
+							3:
+								ci.draw_rect(Rect2(px + TS - deep, py + off, deep, wide), nc)
+			# cień rzucany przez skałę, mur albo drzewo powyżej
+			if up == T.ROCK or up == T.WALL or up == T.GATE:
+				ci.draw_rect(Rect2(px, py, TS, 3.5), Color(0, 0, 0, 0.26))
+				ci.draw_rect(Rect2(px, py + 3.5, TS, 1.5), Color(0, 0, 0, 0.13))
+				ci.draw_rect(Rect2(px, py + 5.0, TS, 1.0), Color(0, 0, 0, 0.06))
+
+
+func _draw_rock(ci: CanvasItem, t: int, px: float, py: float, h: int, up: int, dn: int, lf: int, rt: int) -> void:
+	var base: Color = COL[t]
+	var solid_up := up == T.ROCK or up == T.WALL or up == T.GATE
+	var solid_dn := dn == T.ROCK or dn == T.WALL or dn == T.GATE
+	var solid_lf := lf == T.ROCK or lf == T.WALL or lf == T.GATE
+	var solid_rt := rt == T.ROCK or rt == T.WALL or rt == T.GATE
+	# ściana (od dołu) i wierzch
+	ci.draw_rect(Rect2(px, py, TS, TS), base.darkened(0.42))
+	var top_h: float = float(TS) if solid_dn else 11.0
+	ci.draw_rect(Rect2(px, py, TS, top_h), base)
+	if not solid_dn:
+		ci.draw_rect(Rect2(px, py + top_h, TS, 0.5), base.darkened(0.25))
+		for i in 4:
+			var vx := float((h >> (i * 4)) % 28) * 0.5
+			ci.draw_rect(Rect2(px + vx, py + top_h + 1.0, 0.5, 3.0 + float((h >> i) % 3) * 0.5), base.darkened(0.55))
+	# krawędzie wierzchu: jasna od strony światła, ciemna od cienia
+	if not solid_up:
+		ci.draw_rect(Rect2(px, py, TS, 1.0), base.lightened(0.22))
+	if not solid_lf:
+		ci.draw_rect(Rect2(px, py, 1.0, top_h), base.lightened(0.12))
+	if not solid_rt:
+		ci.draw_rect(Rect2(px + TS - 1.0, py, 1.0, top_h), base.darkened(0.22))
+	# ścięte narożniki, żeby skały nie były kwadratowe
+	var bg := Color(0, 0, 0, 0.0)
+	if not solid_up and not solid_lf and lf != T.TREE:
+		bg = COL[lf]
+		ci.draw_rect(Rect2(px, py, 2.0, 0.5), bg)
+		ci.draw_rect(Rect2(px, py + 0.5, 1.0, 0.5), bg)
+		ci.draw_rect(Rect2(px, py + 1.0, 0.5, 1.0), bg)
+	if not solid_up and not solid_rt and rt != T.TREE:
+		bg = COL[rt]
+		ci.draw_rect(Rect2(px + TS - 2.0, py, 2.0, 0.5), bg)
+		ci.draw_rect(Rect2(px + TS - 1.0, py + 0.5, 1.0, 0.5), bg)
+		ci.draw_rect(Rect2(px + TS - 0.5, py + 1.0, 0.5, 1.0), bg)
+	# faktura wierzchu
+	for i in 5:
+		var fx := 1.5 + float((h >> (i * 4)) % 24) * 0.5
+		var fy := 1.5 + float((h >> (i * 3 + 2)) % 15) * 0.5
+		ci.draw_rect(Rect2(px + fx, py + fy, 2.0 + float((h >> i) % 4) * 0.5, 0.5), base.lightened(0.13) if i % 2 == 0 else base.darkened(0.16))
+	ci.draw_rect(Rect2(px + 2.0 + h % 6, py + 2.0 + (h >> 3) % 4, 4.0, 1.5), base.lightened(0.1))
+	if t == T.WALL:
+		# cegły i świecący znak
+		for r in 3:
+			ci.draw_rect(Rect2(px, py + 3.0 + r * 3.5, TS, 0.5), base.darkened(0.3))
+			ci.draw_rect(Rect2(px + (4.0 if r % 2 == 0 else 10.0), py + r * 3.5, 0.5, 3.5), base.darkened(0.3))
+		if h % 3 == 0:
+			ci.draw_rect(Rect2(px + 4.0 + h % 7, py + 6.0, 1.5, 0.5), Color("#5ad0c0", 0.7))
+			ci.draw_rect(Rect2(px + 4.5 + h % 7, py + 5.0, 0.5, 2.5), Color("#5ad0c0", 0.7))
+	elif t == T.GATE:
+		# zwietrzała skała w przełęczy: pęknięcia
+		var cc := base.darkened(0.5)
+		ci.draw_line(Vector2(px + 2 + h % 6, py + 1), Vector2(px + 8, py + 6), cc, 0.5)
+		ci.draw_line(Vector2(px + 8, py + 6), Vector2(px + 13 - h % 4, py + 3), cc, 0.5)
+		ci.draw_line(Vector2(px + 8, py + 6), Vector2(px + 6, py + 10), cc, 0.5)
+		ci.draw_rect(Rect2(px + 7.5, py + 5.5, 1.0, 1.0), Color(1, 0.8, 0.5, 0.35))
+
+
+func _draw_tree(ci: CanvasItem, px: float, py: float, h: int) -> void:
+	var gb: Color = COL[T.GRASS]
+	ci.draw_rect(Rect2(px, py, TS, TS), gb.darkened(0.12))
+	ci.draw_rect(Rect2(px + 2, py + 11.5, 12, 3.5), Color(0, 0, 0, 0.3))
+	ci.draw_rect(Rect2(px + 3, py + 12, 10, 2.5), Color(0, 0, 0, 0.15))
+	# pień z korą
+	ci.draw_rect(Rect2(px + 6, py + 3, 4, 11), Color("#4a3428"))
+	ci.draw_rect(Rect2(px + 6, py + 3, 1.0, 11), Color("#6a4a38"))
+	ci.draw_rect(Rect2(px + 9, py + 3, 1.0, 11), Color("#33241c"))
+	ci.draw_rect(Rect2(px + 7.5, py + 6, 0.5, 3.0), Color("#33241c"))
+	ci.draw_rect(Rect2(px + 5, py + 13, 1.5, 1.0), Color("#4a3428"))
+	ci.draw_rect(Rect2(px + 9.5, py + 13, 1.5, 1.0), Color("#33241c"))
+	var pal_t: Array = [[Color("#4a3478"), Color("#5a3f8a"), Color("#7a58b8"), Color("#a884e0")], [Color("#24625c"), Color("#2f7a72"), Color("#44a898"), Color("#7dd8c4")], [Color("#723258"), Color("#8a3f6a"), Color("#b8588a"), Color("#e088b0")]][h % 3]
+	var sw := float(h % 3) - 1.0
+	var c := Vector2(px + 8 + sw, py - 2)
+	# korona: ciemny spód, środek, jasna góra od strony światła
+	ci.draw_circle(c + Vector2(0, 1.5), 9.5, pal_t[0])
+	ci.draw_circle(c + Vector2(-4.5, 4.0), 5.5, pal_t[0])
+	ci.draw_circle(c + Vector2(4.5, 3.5), 5.5, pal_t[0])
+	ci.draw_circle(c, 8.5, pal_t[1])
+	ci.draw_circle(c + Vector2(-4.0, 3.5), 4.5, pal_t[1])
+	ci.draw_circle(c + Vector2(4.0, 2.5), 4.5, pal_t[1])
+	ci.draw_circle(c + Vector2(-1.5, -2.0), 6.0, pal_t[2])
+	ci.draw_circle(c + Vector2(3.0, 0.5), 3.0, pal_t[2])
+	ci.draw_circle(c + Vector2(-3.0, -4.0), 2.5, pal_t[3])
+	# pojedyncze liście
+	for i in 9:
+		var lx := float((h >> (i * 2)) % 26) * 0.5 - 6.5
+		var ly := float((h >> (i * 2 + 5)) % 22) * 0.5 - 6.0
+		if Vector2(lx, ly).length() < 8.0:
+			ci.draw_rect(Rect2(c.x + lx, c.y + ly, 1.0, 0.5), pal_t[3] if i % 3 != 0 else pal_t[0])
+	if h % 5 == 0:
+		ci.draw_circle(c + Vector2(2.5, 2.0), 1.2, Color("#ffd35a"))
+		ci.draw_rect(Rect2(c.x + 2.0, c.y + 1.5, 0.5, 0.5), Color("#fff6d0"))
 
 
 func draw_items(ci: CanvasItem) -> void:
@@ -2299,20 +2482,19 @@ func draw_items(ci: CanvasItem) -> void:
 		var bob := roundf(sin(anim * 3.0 + idx) * 1.5)
 		match it["kind"]:
 			"scrap":
-				ci.draw_rect(Rect2(pos.x - 4, pos.y - 2, 8, 3), Color("#8a94a0"))
-				ci.draw_rect(Rect2(pos.x - 2, pos.y - 4, 5, 2), Color("#b8c2cc"))
-				ci.draw_rect(Rect2(pos.x + 2, pos.y - 1, 2, 1), Color("#e06a3a"))
+				ci.draw_rect(Rect2(pos.x - 4, pos.y - 1, 8, 2), Color(0, 0, 0, 0.28))
+				Icons.icon(ci, "scrap", pos + Vector2(-4, -8), 1.0)
 			"crystal":
-				var c := pos + Vector2(0, -5 + bob)
-				ci.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -5), c + Vector2(3, 0), c + Vector2(0, 5), c + Vector2(-3, 0)]), Color("#6fe0ff"))
-				ci.draw_rect(Rect2(c.x - 1, c.y - 3, 1, 3), Color("#e8fbff"))
-				ci.draw_circle(c, 7.0, Color(0.4, 0.9, 1.0, 0.12))
+				var cc := pos + Vector2(0, -6 + bob)
+				ci.draw_circle(cc, 8.0, Color(0.4, 0.9, 1.0, 0.12))
+				ci.draw_circle(cc, 5.0, Color(0.4, 0.9, 1.0, 0.1))
+				ci.draw_rect(Rect2(pos.x - 3, pos.y - 1, 6, 2), Color(0, 0, 0, 0.25))
+				Icons.icon(ci, "crystal", cc + Vector2(-5, -5), 1.25)
 			"part":
-				var c2 := pos + Vector2(0, -6 + bob)
-				ci.draw_circle(c2, 10.0 + sin(anim * 4.0) * 1.5, Color(1.0, 0.7, 0.25, 0.16))
-				ci.draw_rect(Rect2(c2.x - 4, c2.y - 4, 8, 8), Color("#ffb04a"))
-				ci.draw_rect(Rect2(c2.x - 2, c2.y - 2, 4, 4), Color("#4a2a10"))
-				ci.draw_rect(Rect2(c2.x - 1, c2.y - 7, 2, 3), Color("#d9e4ea"))
+				var c2 := pos + Vector2(0, -8 + bob)
+				ci.draw_circle(c2, 12.0 + sin(anim * 4.0) * 1.5, Color(1.0, 0.7, 0.25, 0.16))
+				ci.draw_rect(Rect2(pos.x - 5, pos.y - 1, 10, 2), Color(0, 0, 0, 0.28))
+				Icons.icon(ci, "part", c2 + Vector2(-8, -8), 2.0)
 			"monolith":
 				var read: bool = Game.monoliths.has(it["data"])
 				ci.draw_rect(Rect2(pos.x - 7, pos.y - 1, 14, 4), Color(0, 0, 0, 0.3))
@@ -2325,46 +2507,24 @@ func draw_items(ci: CanvasItem) -> void:
 			"herb":
 				var hsp: String = it["data"]
 				var hc := Color(Game.HERBS[hsp]["col"] as String)
-				ci.draw_rect(Rect2(pos.x, pos.y - 6, 1, 6), Color("#3f8a78"))
-				match hsp:
-					"blue":
-						ci.draw_rect(Rect2(pos.x - 2, pos.y - 9, 5, 3), hc)
-						ci.draw_rect(Rect2(pos.x - 1, pos.y - 10, 3, 1), hc.lightened(0.3))
-						ci.draw_rect(Rect2(pos.x, pos.y - 6, 1, 1), hc.lightened(0.4))
-					"gold":
-						ci.draw_rect(Rect2(pos.x - 1, pos.y - 9, 3, 3), hc)
-						for pa in 4:
-							ci.draw_rect(Rect2(pos.x + [-3, 2, 0, 0][pa], pos.y + [-8, -8, -11, -6][pa], 1 if pa > 1 else 2, 2 if pa > 1 else 1), hc.darkened(0.15))
-					"pale":
-						ci.draw_rect(Rect2(pos.x - 3, pos.y - 8, 2, 4), hc)
-						ci.draw_rect(Rect2(pos.x + 2, pos.y - 10, 2, 5), hc)
-						ci.draw_rect(Rect2(pos.x - 1, pos.y - 11, 2, 3), hc.darkened(0.1))
-						ci.draw_circle(pos + Vector2(0, -8), 7.0, Color(0.9, 0.9, 0.8, 0.07))
-					"violet":
-						ci.draw_rect(Rect2(pos.x - 3, pos.y - 8, 2, 2), hc)
-						ci.draw_rect(Rect2(pos.x + 2, pos.y - 9, 2, 2), hc)
-						ci.draw_rect(Rect2(pos.x - 1, pos.y - 11, 2, 2), hc.lightened(0.2))
-						ci.draw_rect(Rect2(pos.x - 2, pos.y - 5, 1, 2), Color("#3f8a78"))
-						ci.draw_rect(Rect2(pos.x + 2, pos.y - 6, 1, 2), Color("#3f8a78"))
-					_:
-						ci.draw_rect(Rect2(pos.x - 3, pos.y - 7, 3, 2), Color("#e0504a"))
-						ci.draw_rect(Rect2(pos.x + 1, pos.y - 9, 3, 2), Color("#ff7a5a"))
-						ci.draw_rect(Rect2(pos.x - 2, pos.y - 4, 2, 2), Color("#c03a3a"))
+				ci.draw_rect(Rect2(pos.x - 3, pos.y - 1, 6, 1.5), Color(0, 0, 0, 0.22))
+				# ta sama ikona ziela co w interfejsie, przemalowana na kolor gatunku
+				Icons.icon(ci, "herb", pos + Vector2(-5, -10), 1.25, 1.0, {"r": hc, "a": hc.lightened(0.35)})
+				if hsp == "pale":
+					ci.draw_circle(pos + Vector2(0, -6), 7.0, Color(0.9, 0.9, 0.8, 0.07))
 				if idx % 3 == 0 and Game.darkness() < 0.5:
 					var ba := anim * 1.3 + idx
 					var bp := pos + Vector2(cos(ba) * 9.0, -13.0 + sin(ba * 1.7) * 5.0)
 					var fl := 2.0 if int(anim * 12.0 + idx) % 2 == 0 else 1.0
-					ci.draw_rect(Rect2(bp.x - fl, bp.y, fl, 2), Color("#ffd35a"))
-					ci.draw_rect(Rect2(bp.x + 1, bp.y, fl, 2), Color("#ffb04a"))
-					ci.draw_rect(Rect2(bp.x, bp.y, 1, 2), Color("#1b1b26"))
+					ci.draw_rect(Rect2(bp.x - fl, bp.y, fl, 1.5), Color("#ffd35a"))
+					ci.draw_rect(Rect2(bp.x + 0.5, bp.y, fl, 1.5), Color("#ffb04a"))
+					ci.draw_rect(Rect2(bp.x - fl, bp.y + 0.5, fl * 0.5, 0.5), Color("#fff6d0"))
+					ci.draw_rect(Rect2(bp.x, bp.y - 0.5, 0.5, 2.5), Color("#1b1b26"))
 			"shroom":
 				var na := clampf((Game.darkness() - 0.4) * 2.5, 0.0, 1.0)
 				if na > 0.0:
 					ci.draw_circle(pos + Vector2(0, -4), 9.0 + sin(anim * 2.0 + idx) * 1.5, Color(0.49, 1.0, 0.82, 0.14 * na))
-					ci.draw_rect(Rect2(pos.x - 1, pos.y - 4, 2, 4), Color(0.85, 0.9, 0.95, na))
-					ci.draw_rect(Rect2(pos.x - 4, pos.y - 7, 8, 3), Color(0.49, 1.0, 0.82, na))
-					ci.draw_rect(Rect2(pos.x - 3, pos.y - 8, 6, 1), Color(0.49, 1.0, 0.82, na))
-					ci.draw_rect(Rect2(pos.x - 2, pos.y - 7, 1, 1), Color(1, 1, 1, na))
+					Icons.icon(ci, "shroom", pos + Vector2(-4, -8), 1.0, na)
 			"wreck":
 				ci.draw_rect(Rect2(pos.x - 20, pos.y - 2, 40, 7), Color(0, 0, 0, 0.35))
 				ci.draw_colored_polygon(PackedVector2Array([pos + Vector2(-18, 3), pos + Vector2(-10, -16), pos + Vector2(14, -20), pos + Vector2(20, -4), pos + Vector2(16, 3)]), Color("#6a7480"))
@@ -2396,17 +2556,11 @@ func draw_items(ci: CanvasItem) -> void:
 				ci.draw_colored_polygon(PackedVector2Array([pos + Vector2(-34, 2), pos + Vector2(-33, -12), pos + Vector2(-28, -14), pos + Vector2(-25, 2)]), Color("#23222e"))
 				ci.draw_rect(Rect2(pos.x - 31, pos.y - 9, 3, 2), Color(0.69, 0.54, 1.0, 0.6))
 			"web":
-				var wc := Color(0.9, 0.95, 1.0, 0.75)
-				for a in 4:
-					var d := Vector2(cos(a * 0.785), sin(a * 0.785)) * 7.0
-					ci.draw_line(pos + Vector2(0, -6) - d, pos + Vector2(0, -6) + d, wc, 1.0)
-				ci.draw_arc(pos + Vector2(0, -6), 3.0, 0.0, TAU, 8, wc, 1.0)
-				ci.draw_arc(pos + Vector2(0, -6), 6.0, 0.0, TAU, 10, wc, 1.0)
-				ci.draw_rect(Rect2(pos.x - 1, pos.y - 7, 2, 2), Color("#7dffd0"))
+				ci.draw_rect(Rect2(pos.x - 0.5, pos.y - 3, 1.0, 3), Color(0.9, 0.95, 1.0, 0.5))
+				Icons.icon(ci, "silk", pos + Vector2(-6, -15), 1.5, 0.85)
 			"stone":
-				ci.draw_rect(Rect2(pos.x - 4, pos.y - 3, 8, 4), Color("#8a8496"))
-				ci.draw_rect(Rect2(pos.x - 3, pos.y - 5, 5, 2), Color("#a8a2b4"))
-				ci.draw_rect(Rect2(pos.x - 4, pos.y, 8, 1), Color("#5a5466"))
+				ci.draw_rect(Rect2(pos.x - 4, pos.y - 1, 8, 2), Color(0, 0, 0, 0.26))
+				Icons.icon(ci, "stone", pos + Vector2(-4, -8), 1.0)
 			"site":
 				_draw_site(ci, pos, it["data"])
 			"relay":

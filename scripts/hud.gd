@@ -287,7 +287,7 @@ func _draw_forge(vs: Vector2) -> void:
 	var c := vs * 0.5
 	Icons.icon(self, "forge", Vector2(c.x - 150, c.y - 172), 3.0)
 	txt(Vector2(c.x - 118, c.y - 156), "ZBROJOWNIA", 15, Color("#ffb04a"))
-	txt(Vector2(c.x - 150, c.y - 136), "Ułóż własny sposób ataku: do czterech ruchów. Wykonają się po kolei, gdy naciśniesz J.", 9, Color(0.85, 0.9, 0.95))
+	txt(Vector2(c.x - 150, c.y - 136), "Ułóż własny sposób ataku: do czterech ruchów. Wykonają się po kolei, gdy naciśniesz X.", 9, Color(0.85, 0.9, 0.95))
 	txt(Vector2(c.x - 150, c.y - 123), "Kolejność ma znaczenie: niektóre ruchy wzmacniają następne.", 9, Color(0.6, 0.66, 0.74))
 	# ułożona sekwencja: cztery miejsca
 	for i in Game.COMBO_MAX:
@@ -597,7 +597,7 @@ func _draw() -> void:
 	if Game.has("dash"):
 		hints.append("@SPC #dash")
 	if Game.has("strike"):
-		var ch := "@J"
+		var ch := "@X"
 		for mv in Game.combo:
 			ch += " #%s" % Game.MOVES[mv]["icon"]
 		hints.append(ch)

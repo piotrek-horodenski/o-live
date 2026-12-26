@@ -25,7 +25,7 @@ albo A/D, potwierdzenie: ENTER.
 | Ruch | WASD / strzałki | lewy drążek / krzyżak |
 | Interakcja (kapsuła, kamienie, woda, znaczniki, wzgórza) | E | A |
 | Zryw (po odkryciu) | SPACJA | B |
-| Cios (po odkryciu) | J albo lewy przycisk myszy | X |
+| Cios i sekwencja ataku (po odkryciu) | X albo lewy przycisk myszy | X |
 | Kryształ: doładuj energię | F | Y |
 | Skan (po odkryciu) | Q | LB |
 | Naprawa złomem (po odkryciu) | R | RB |
