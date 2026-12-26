@@ -46,7 +46,8 @@ func tick(delta: float) -> void:
 				atk_cd = 2.2
 				atk_fx = 0.25
 				world.brother_attack(self, foe)
-			queue_redraw()
+			if world.on_screen(position):
+				queue_redraw()
 			return
 	timer -= delta
 	if timer <= 0.0:
@@ -58,7 +59,8 @@ func tick(delta: float) -> void:
 		position = world.move(position, d * 34.0 * delta)
 		if absf(d.x) > 0.2:
 			face_left = d.x < 0.0
-	queue_redraw()
+	if world.on_screen(position):
+		queue_redraw()
 
 
 func _draw() -> void:

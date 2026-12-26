@@ -75,6 +75,10 @@ func _run() -> void:
 		sw.player.position = keep_pos
 		sw.cam.position = keep_pos
 		Game.skills = skills_keep
+		Game.paused = true
+		await wait(0.4)
+		await shot("s5c_pause")
+		Game.paused = false
 		Game.research_id = "oil"
 		Game.tune_open = true
 		await wait(0.5)

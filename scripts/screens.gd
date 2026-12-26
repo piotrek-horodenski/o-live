@@ -136,7 +136,10 @@ func _draw() -> void:
 				draw_rect(Rect2(op.x - 22, op.y - 22, 44, 44), Color(0.29, 0.88, 0.82, 0.18))
 				draw_rect(Rect2(op.x - 22, op.y - 22, 44, 44), Color("#49e0d0"), false, 1.0)
 			Icons.icon(self, options[i][1], op - Vector2(16, 16), 4.0, 1.0 if on else 0.5)
-		Icons.rich_c(self, font, c.x, c.y + 96, "@UD      @ENT #check", 8, 2.0, 0.6)
+		var names := {"continue": "Kontynuuj grę", "new": "Nowa gra", "quick": "Szybki start (bez samouczka)", "quit": "Zamknij grę"}
+		draw_string(font, Vector2(0, c.y + 100), names.get(options[sel][0], ""), HORIZONTAL_ALIGNMENT_CENTER, size.x, 13, Color(0.94, 0.96, 1.0))
+		Icons.rich_c(self, font, c.x, c.y + 110, "@UD      @ENT #check", 8, 2.0, 0.6)
+		draw_string(font, Vector2(0, c.y + 142), "A / D albo strzałki: wybór.   ENTER: zatwierdź.   W grze: ESC to pauza, potem Q to wyjście do menu.", HORIZONTAL_ALIGNMENT_CENTER, size.x, 9, Color(1, 1, 1, 0.5))
 		draw_string(font, Vector2(0, size.y - 10), "0.13", HORIZONTAL_ALIGNMENT_RIGHT, size.x - 10, 7, Color(1, 1, 1, 0.3))
 	else:
 		var e: Dictionary = Game.ENDINGS[ending_id]

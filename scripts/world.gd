@@ -542,6 +542,14 @@ func open_gates() -> void:
 	map_dirty = true
 
 
+func on_screen(p: Vector2) -> bool:
+	## Czy punkt jest w kadrze (z zapasem). Stworzenia poza kadrem nie są
+	## przerysowywane; nadal żyją i się ruszają.
+	var half: Vector2 = get_viewport_rect().size / cam.zoom * 0.5 + Vector2(40, 40)
+	var d: Vector2 = p - cam.position
+	return absf(d.x) < half.x and absf(d.y) < half.y
+
+
 func reveal_all() -> void:
 	## Teleskop: cała okolica widoczna na mapie.
 	explored.fill(1)

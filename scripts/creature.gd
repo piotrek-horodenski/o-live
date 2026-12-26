@@ -213,7 +213,8 @@ func tick(delta: float) -> void:
 		stun -= delta
 		aggro = false
 		if netted > 0.0:
-			queue_redraw()
+			if world.on_screen(position):
+				queue_redraw()
 			return
 	if kb.length() > 6.0:
 		var before := position
@@ -248,7 +249,8 @@ func tick(delta: float) -> void:
 			target = home + Vector2(randf_range(-40, 40), randf_range(-40, 40))
 		if position.distance_to(target) > 3.0:
 			_go((target - position).normalized(), speed * 0.45, delta)
-	queue_redraw()
+	if world.on_screen(position):
+		queue_redraw()
 
 
 func _go(dir: Vector2, sp: float, delta: float) -> void:

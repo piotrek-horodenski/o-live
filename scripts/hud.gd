@@ -749,8 +749,22 @@ func _draw_all(vs: Vector2, w: Node) -> void:
 		_draw_map(vs, w)
 	if Game.paused and not Game.journal_open:
 		draw_rect(Rect2(Vector2.ZERO, vs), Color(0.02, 0.03, 0.07, 0.8))
-		Icons.icon(self, "pause", Vector2(vs.x * 0.5 - 22, vs.y * 0.5 - 40), 6.0)
-		ric(vs.x * 0.5, vs.y * 0.5 + 22, "@ESC #play    @TAB #journal    @Q #exit", 9)
+		# pauza z instrukcją słowami: co nacisnąć, żeby wrócić, a co, żeby wyjść
+		var pcx := vs.x * 0.5
+		var pcy := vs.y * 0.5
+		Icons.icon(self, "pause", Vector2(pcx - 16, pcy - 96), 4.0)
+		draw_string(font, Vector2(0, pcy - 44), "PAUZA", HORIZONTAL_ALIGNMENT_CENTER, vs.x, 20, Color("#49e0d0"))
+		var prow := [
+			["@ESC #play", "Wróć do gry"],
+			["@TAB #journal", "Otwórz dziennik"],
+			["@Q #exit", "Zapisz i wyjdź do menu głównego"],
+		]
+		for pi in prow.size():
+			var py := pcy - 14.0 + pi * 26.0
+			draw_rect(Rect2(pcx - 150, py - 5, 300, 22), Color(0.29, 0.88, 0.82, 0.08))
+			ri(Vector2(pcx - 140, py), prow[pi][0], 9)
+			draw_string(font, Vector2(pcx - 62, py + 11), prow[pi][1], HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.94, 0.96, 1.0))
+		draw_string(font, Vector2(0, pcy + 82), "Gra zapisuje się sama. Z menu głównego wybierz ikonę drzwi, żeby zamknąć grę.", HORIZONTAL_ALIGNMENT_CENTER, vs.x, 10, Color(1, 1, 1, 0.6))
 
 
 func _draw_tip(vs: Vector2) -> void:
