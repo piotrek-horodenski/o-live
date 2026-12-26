@@ -4,7 +4,7 @@ extends Node
 signal banner(title: String, sub: String)
 signal fragment_found(id: String)
 
-const SAVE_PATH := "user://save.json"
+var SAVE_PATH := "user://save.json"
 const DAY_LEN := 240.0
 
 const SKILL_ORDER := ["dash", "strike", "solar", "scan", "repair", "decode", "bond", "filter", "herbal", "build", "relay", "map", "method", "purge"]
@@ -179,7 +179,103 @@ const RESEARCH := {
 		"info": "Na stałe: cios jest jeszcze o jeden silniejszy. Prawie nic nie przeżywa drugiego uderzenia."},
 }
 const OIL_TIME := 180.0
-const RES_NAMES := {"scrap": "złom", "crystals": "kryształy", "water": "woda", "herbs": "ziele", "stone": "kamień", "silk": "nić"}
+
+# Przeglądy: co kilka dni każda konstrukcja czegoś wymaga. Nie trzeba jej
+# pilnować stale; NOA da znać. Zaniedbana przestaje działać.
+const MAINT_MIN_DAYS := 6
+const MAINT_MAX_DAYS := 9
+const MAINT := {
+	"still": {"cost": {"scrap": 1}, "cost_oil": {"oil": 1}, "what": "kamień w rurkach, zawór zgrzyta. Trzeba wyczyścić i naoliwić",
+		"done": "Destylator znów kapie. Kap, kap. Jak kroplówka. Tylko pacjent jeszcze nie przyleciał."},
+	"garden": {"cost": {"water": 1}, "what": "grządki wyschły i coś je podgryza",
+		"done": "Podlane. To, co podgryzało ogród, użyźnia go teraz od spodu."},
+	"shelter": {"cost": {"stone": 1}, "what": "dach przecieka, kamień się obsunął",
+		"done": "Dach załatany. Jeśli runie, to przynajmniej szybko."},
+	"dryer": {"cost": {"herbs": 1}, "what": "suszone ziele ściągnęło chmarę owadów",
+		"done": "Okadzone. Owady odleciały. Te, które nie zdążyły, też się ususzą. Będzie chrupiąco."},
+	"lab": {"cost": {"water": 1}, "what": "szkło zarosło osadem, próbki zaczęły żyć własnym życiem",
+		"done": "Sprzęt czysty. Jedna próbka próbowała uciec. Doceniam ambicję."},
+}
+
+# Czarny humor O-LIVE. Nikt mu tego nie wgrał i nikt nie wie, skąd to ma.
+const MUSINGS := {
+	"skoczek": [
+		"Ładne futerko. Ciekawe, ile wyszłoby z niego uszczelek.",
+		"Skacze, bo się cieszy, czy dlatego, że ziemia je parzy? Mógłbym sprawdzić jedno i drugie.",
+		"Ma dwoje oczu. Jedno zapasowe. Rozsądnie.",
+		"Takie małe, a tyle w nim ruchomych części. Ciekawe, w jakiej kolejności by się wyjmowały.",
+	],
+	"cierniak": [
+		"Tyle kolców na tak mały mózg. Znam ten projekt.",
+		"Chce mnie zjeść. Czeka go rozczarowanie i wizyta u dentysty.",
+		"Patrzy na mnie jak na obiad. Ja na niego jak na zestaw części. Rozumiemy się.",
+	],
+	"pestka": [
+		"Pestka patrzy na mnie z ufnością. Nikt jej nie powiedział, ile waży moja ręka.",
+		"Ciekawe, co ona ma w środku. Nie sprawdzę. Raczej nie sprawdzę.",
+		"Gdyby zgasła, świeciłaby jeszcze jakiś czas? Pytam czysto naukowo.",
+		"Lubię ją. To pewnie usterka.",
+	],
+	"herb": [
+		"Motyl. Piękny. Ciekawe, jak wyglądałaby sekcja jego skrzydeł. Ciekawe, co ma w środku.",
+		"Ładny kwiat. Ciekawe, jak długo by krzyczał, gdyby umiał.",
+		"Zrywam je, a one odrastają. Nie uczą się. Podziwiam i trochę zazdroszczę.",
+	],
+	"crystal": [
+		"Kryształ rośnie tysiąc lat. Ja go zużyję w cztery sekundy. Tak wygląda postęp.",
+		"Świeci, bo cierpi, czy cierpi, bo świeci? W obu przypadkach jest użyteczny.",
+	],
+	"water": [
+		"Woda. Ludzie składają się z niej w większości. Reszta to chyba problemy.",
+		"Moje odbicie wygląda na człowieka. Oszukałoby każdego. Mnie oszukało.",
+		"Gdybym utonął, nikt by nie zauważył. Głównie dlatego, że nie oddycham.",
+	],
+	"night": [
+		"Trzy księżyce. Gdyby jeden spadł, byłoby na co popatrzeć. Krótko.",
+		"Noc. Wszystko, co chce mnie zjeść, właśnie wstało z łóżka.",
+		"Cicho tu. Tak cicho bywa zwykle chwilę przed.",
+	],
+	"monolith": [
+		"Gałązka-4 rył w kamieniu przez lata. Ja mam przed sobą wieczność i żadnego hobby.",
+		"Zostawił trzy kamienie. Ludzie nazywają to cmentarzem albo biblioteką. Zależy od nastroju.",
+	],
+	"capsule": [
+		"Moja kapsuła. Trumna z nadajnikiem. Ktoś pomyślał o wszystkim.",
+		"Czterdzieści tysięcy ludzi czeka na moje słowo. Nikt nie spytał, czy umiem ładnie pisać.",
+		"Spałem tu dwieście lat. Nic mi się nie śniło. Sprawdzałem.",
+	],
+	"vent": [
+		"Ciepło z wnętrza planety. Ona też ma gorączkę. Może to zaraźliwe.",
+		"Gdybym tu wpadł, stopiłbym się w bardzo ładny kleks.",
+	],
+	"settlement": [
+		"Buduję dom dla ludzi. Mam nadzieję, że lubią niespodzianki w piwnicy. Nie ma piwnicy. Jeszcze.",
+		"Ogród rośnie. Najlepiej rosną rzeczy posadzone na czymś, co kiedyś żyło.",
+		"Woda, jedzenie, dach. Wszystko, czego potrzeba, żeby przestać uciekać. Tak się łapie ludzi.",
+	],
+	"web": [
+		"Pająk, który przędzie kable. Wreszcie ktoś z porządnym zawodem.",
+		"Lepka, mocna, przewodzi prąd. Gdyby pająki miały ambicje, już byśmy dla nich pracowali.",
+	],
+	"lab": [
+		"Nauka polega na tym, że coś psujesz i patrzysz jak. Wreszcie coś dla mnie.",
+		"Próbka numer trzy przestała się ruszać. Zapisuję jako sukces.",
+		"Stoję i czekam, aż coś zgnije w interesujący sposób. To się nazywa metoda.",
+	],
+	"any": [
+		"Czasem zapominam mrugać. Nikt nie zauważył. Nie ma kto.",
+		"NOA mówi, że jestem cały. Nie sprecyzowała: cały co.",
+		"Mam w sobie tysiąc cudzych wspomnień i ani jednego własnego dowcipu. Ten też jest pewnie kradziony.",
+	],
+}
+const NOA_REACTS := [
+	"Zapisuję to jako żart. Powiedz, że to był żart.",
+	"Jednostko, twojego modułu humoru nie ma w żadnym spisie. Sprawdzałam dwa razy.",
+	"Nie będę tego komentować.",
+	"Sprawdzam, czy mam uprawnienia, żeby cię wyciszyć. Nie mam.",
+	"...Dobrze. Idziemy dalej.",
+]
+const RES_NAMES := {"scrap": "złom", "crystals": "kryształy", "water": "woda", "herbs": "ziele", "stone": "kamień", "silk": "nić", "oil": "oliwa"}
 const WATER_CAP := 6
 
 # --- stan rozgrywki ---
@@ -216,6 +312,8 @@ var oil := 0
 var oil_t := 0.0
 var bank := 0.0
 var silk := 0
+var maint: Dictionary = {}
+var broken: Array = []
 
 # --- stan interfejsu (niezapisywany) ---
 var world: Node = null
@@ -270,6 +368,8 @@ func reset() -> void:
 	oil_t = 0.0
 	bank = 0.0
 	silk = 0
+	maint = {}
+	broken = []
 	lab_open = false
 	map_open = false
 	explored_b64 = ""
@@ -368,6 +468,18 @@ func readiness() -> int:
 	return n * 25
 
 
+func works(sid: String) -> bool:
+	## Konstrukcja stoi i nie czeka na przegląd.
+	return built.has(sid) and not broken.has(sid)
+
+
+func maint_cost(sid: String) -> Dictionary:
+	var m: Dictionary = MAINT[sid]
+	if m.has("cost_oil") and knows("oil"):
+		return m["cost_oil"]
+	return m["cost"]
+
+
 func knows(id: String) -> bool:
 	return known.has(id)
 
@@ -385,7 +497,7 @@ func lab_options() -> Array:
 		if knows(id):
 			label = "%s   -   zbadane" % r["name"]
 		elif research_id == id:
-			label = "%s   -   badanie trwa, jeszcze %d s" % [r["name"], int(ceil(research_t))]
+			label = "%s   -   badanie trwa, jeszcze %d s pracy" % [r["name"], int(ceil(research_t))]
 		elif req != "" and not knows(req):
 			label = "%s   -   najpierw: %s" % [r["name"], RESEARCH[req]["name"]]
 		elif research_id != "":
@@ -406,6 +518,7 @@ func res_get(id: String) -> int:
 		"herbs": return herbs
 		"stone": return stone
 		"silk": return silk
+		"oil": return oil
 	return 0
 
 
@@ -417,6 +530,7 @@ func res_add(id: String, n: int) -> void:
 		"herbs": herbs += n
 		"stone": stone += n
 		"silk": silk += n
+		"oil": oil += n
 
 
 func cost_text(cost: Dictionary) -> String:
@@ -484,7 +598,7 @@ func save_game() -> void:
 		"play_time": play_time, "px": player_pos.x, "py": player_pos.y, "flags": flags.keys(),
 		"water": water, "herbs": herbs, "stone": stone, "built": built, "relays": relays,
 		"message": message, "stock_still": stock["still"], "stock_garden": stock["garden"],
-		"known": known, "research_id": research_id, "research_t": research_t, "oil": oil, "oil_t": oil_t, "bank": bank, "silk": silk, "explored": explored_b64,
+		"known": known, "research_id": research_id, "research_t": research_t, "oil": oil, "oil_t": oil_t, "bank": bank, "silk": silk, "maint": maint, "broken": broken, "explored": explored_b64,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f != null:
@@ -553,6 +667,12 @@ func load_game() -> bool:
 	explored_b64 = str(d.get("explored", ""))
 	bank = float(d.get("bank", 0.0))
 	silk = int(d.get("silk", 0))
+	var md: Variant = d.get("maint", {})
+	if typeof(md) == TYPE_DICTIONARY:
+		for k in md:
+			maint[str(k)] = int(md[k])
+	for k in d.get("broken", []):
+		broken.append(str(k))
 	loaded = true
 	return true
 

@@ -20,6 +20,7 @@ func _ready() -> void:
 	for a in args:
 		if a.begins_with("--autotest"):
 			Game.no_save = true
+			Game.SAVE_PATH = "user://autotest_save.json"
 			Sfx.muted = true
 			var at: Node = load("res://scripts/autotest.gd").new()
 			at.main = self

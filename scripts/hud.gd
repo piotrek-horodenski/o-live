@@ -17,6 +17,10 @@ var csel := 0
 var lsel := 0
 var map_tex: ImageTexture = null
 var map_timer := 0.0
+var glitch: ColorRect
+var glitch_cd := 3.0
+var glitch_t := 0.0
+var glitch_len := 0.4
 var t := 0.0
 
 
@@ -27,6 +31,42 @@ func _ready() -> void:
 	font = ThemeDB.fallback_font
 	Game.banner.connect(_on_banner)
 	Game.fragment_found.connect(_on_fragment)
+	# Zakłócenie obrazu w dzienniku: uszkodzona pamięć co jakiś czas
+	# "spagetyzuje" ekran. Im niższa integralność, tym częściej.
+	glitch = ColorRect.new()
+	glitch.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	glitch.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	glitch.visible = false
+	var sh := Shader.new()
+	sh.code = """shader_type canvas_item;
+uniform sampler2D screen : hint_screen_texture, filter_nearest;
+uniform float amt = 0.0;
+uniform float seed = 0.0;
+float h(float x) { return fract(sin(x * 127.1 + seed * 311.7) * 43758.5453); }
+void fragment() {
+	vec2 uv = SCREEN_UV;
+	// poziome pasy przesunięte w bok
+	float row = floor(uv.y * 46.0);
+	float on = step(1.0 - amt * 0.55, h(row));
+	uv.x += on * (h(row + 7.0) - 0.5) * 0.3 * amt;
+	// spaghetti: wybrane kolumny rozciągnięte w pionie
+	float col = floor(uv.x * 110.0);
+	float son = step(1.0 - amt * 0.4, h(col + 50.0));
+	float top = h(col + 3.0) * 0.7;
+	float len = 0.08 + h(col + 9.0) * 0.3;
+	float inside = step(top, uv.y) * step(uv.y, top + len);
+	uv.y = mix(uv.y, top, son * inside);
+	vec3 c = texture(screen, uv).rgb;
+	float s = 0.008 * amt;
+	c.r = texture(screen, uv + vec2(s, 0.0)).r;
+	c.b = texture(screen, uv - vec2(s, 0.0)).b;
+	c += vec3(0.08, 0.3, 0.28) * son * inside * 0.25;
+	COLOR = vec4(c, 1.0);
+}"""
+	var mat := ShaderMaterial.new()
+	mat.shader = sh
+	glitch.material = mat
+	add_child(glitch)
 
 
 func _on_banner(title: String, sub: String) -> void:
@@ -65,6 +105,7 @@ func _process(delta: float) -> void:
 			Sfx.play("noa_blip", -6.0)
 		if msg_t > msg_dur:
 			cur = {}
+	_glitch_tick(rd)
 	if Game.journal_open:
 		_journal_input()
 	elif Game.choice_open:
@@ -103,6 +144,30 @@ func _lab_input() -> void:
 		if o["ok"]:
 			Sfx.play("ui_confirm")
 			w.lab_pick(o["id"])
+
+
+func _glitch_tick(rd: float) -> void:
+	if not Game.journal_open:
+		glitch.visible = false
+		glitch_t = 0.0
+		glitch_cd = minf(glitch_cd, 2.5)
+		return
+	if glitch_t > 0.0:
+		glitch_t -= rd
+		var k := clampf(glitch_t / glitch_len, 0.0, 1.0)
+		var mat: ShaderMaterial = glitch.material
+		mat.set_shader_parameter("amt", sin(k * PI))
+		if int(glitch_t * 30.0) % 3 == 0:
+			mat.set_shader_parameter("seed", randf() * 10.0)
+		glitch.visible = glitch_t > 0.0
+		return
+	glitch_cd -= rd
+	if glitch_cd <= 0.0:
+		var hurt := 1.0 - clampf(Game.integrity / 100.0, 0.0, 1.0)
+		glitch_cd = randf_range(4.0, 9.0) * (1.0 - 0.6 * hurt)
+		glitch_len = randf_range(0.25, 0.55) + 0.4 * hurt
+		glitch_t = glitch_len
+		Sfx.play("glitch", -8.0)
 
 
 func _journal_input() -> void:
@@ -189,7 +254,16 @@ func _draw() -> void:
 		txt(Vector2(10, sy), "stawy nasmarowane: %d s" % int(Game.oil_t), 8, Color("#ffd35a"))
 		sy += 11.0
 	if Game.research_id != "":
-		txt(Vector2(10, sy), "badanie: %s, %d s" % [Game.RESEARCH[Game.research_id]["name"], int(ceil(Game.research_t))], 8, Color("#7dffd0"))
+		var rs := "badanie: %s, %d s" % [Game.RESEARCH[Game.research_id]["name"], int(ceil(Game.research_t))]
+		if not w.at_lab:
+			rs += "   (wstrzymane: wróć do pracowni)"
+		txt(Vector2(10, sy), rs, 8, Color("#7dffd0") if w.at_lab else Color("#ff9a3a"))
+		sy += 11.0
+	if Game.broken.size() > 0:
+		var names: Array = []
+		for bid in Game.broken:
+			names.append(Game.STRUCTS[bid]["name"])
+		txt(Vector2(10, sy), "do przeglądu: %s" % ", ".join(names), 8, Color("#ff9a3a"))
 		sy += 11.0
 	if Game.knows("panels"):
 		txt(Vector2(10, sy), "bank energii: %d%%" % int(Game.bank), 8, Color("#6fb4dc"))
@@ -230,6 +304,8 @@ func _draw() -> void:
 		hints.append("G  oliwa")
 	if Game.has("map"):
 		hints.append("M  mapa")
+	if Game.play_time < 45.0:
+		hints.append("WASD / strzałki  ruch")
 	hints.append("TAB  dziennik    ESC  pauza")
 	for i in hints.size():
 		var hs: String = hints[hints.size() - 1 - i]

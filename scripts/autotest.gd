@@ -21,6 +21,9 @@ func wait(s: float) -> void:
 
 
 func shot(name_: String) -> void:
+	if out == "":
+		await get_tree().process_frame
+		return
 	await RenderingServer.frame_post_draw
 	if out != "":
 		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [out, name_])
@@ -102,6 +105,11 @@ func _run() -> void:
 	Game.journal_open = true
 	await wait(0.4)
 	await shot("16_journal")
+	Game.integrity = 30.0
+	main.ui.get_child(0).glitch_cd = 0.0
+	await wait(0.22)
+	await shot("16b_glitch")
+	Game.integrity = 100.0
 	Game.journal_open = false
 	# części i nadajnik
 	for it in w.items:
@@ -187,6 +195,21 @@ func _run() -> void:
 	Game.lab_open = false
 	await wait(2.0)
 	await shot("19c_panels")
+	# przegląd konstrukcji
+	Game.maint["dryer"] = Game.day
+	w.maint_day = -1
+	await wait(0.5)
+	assert(Game.broken.has("dryer") and not Game.works("dryer"))
+	await go(w, w.crash + w.SITE_OFFS["dryer"] + Vector2(0, 12))
+	await wait(0.4)
+	await shot("19d_maintenance")
+	await press("interact")
+	await wait(1.6)
+	assert(not Game.broken.has("dryer"))
+	w.muse_t = 0.0
+	Game.msg_queue.clear()
+	await wait(0.4)
+	assert(Game.msg_queue.size() > 0 or main.ui.get_child(0).cur.size() > 0)
 	# pauza
 	Game.paused = true
 	await wait(0.3)

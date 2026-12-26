@@ -331,6 +331,49 @@ bohatera**. Stąd pomysł na wszczepy i powłoki poniżej.
 - Gałązka-4 też badała. Czwarty, niedokończony kamień może zawierać jej
   notatki: gotowy przepis, którego nie da się wymyślić samemu.
 
+## 5b. Przeglądy: dom trzeba karmić [JEST]
+
+Zbudowana osada nie jest wieczna. Co kilka dni (losowo 6–9 dni gry, czyli
+około 25–35 minut grania) każda konstrukcja czegoś wymaga. Nie trzeba jej
+pilnować stale: NOA mówi, gdy przyjdzie pora, a na ekranie pojawia się lista
+„do przeglądu”. Zaniedbana konstrukcja przestaje działać, dopóki bohater do
+niej nie podejdzie i nie zapłaci drobnego kosztu.
+
+| Konstrukcja | Co się psuje | Koszt przeglądu |
+|---|---|---|
+| Destylator | Kamień w rurkach, zawór zgrzyta: wyczyścić i naoliwić | oliwa 1 (przed odkryciem oliwy: złom 1) |
+| Ogród | Grządki wyschły, coś je podgryza | woda 1 |
+| Schronienie | Dach przecieka | kamień 1 |
+| Suszarnia | Suszone ziele ściągnęło chmarę owadów (widać je) | ziele 1 na okadzenie |
+| Pracownia | Szkło zarosło osadem; stoją też panele słoneczne | woda 1 |
+
+Liczbę dni ustawia się w `scripts/game.gd` (`MAINT_MIN_DAYS`, `MAINT_MAX_DAYS`).
+Docelowe 20–30 dni ma sens, gdy gra będzie trwała wiele godzin; przy obecnej
+długości rozgrywki gracz nigdy by przeglądu nie zobaczył.
+
+## 5c. Głos bohatera: czarny humor [JEST]
+
+- **NOA mówi do androida, nie do gracza.** Nie wspomina klawiszy ani niczego,
+  czego android nie mógłby wiedzieć. Podpowiedzi sterowania są wyłącznie
+  w interfejsie (prawy dolny róg).
+- **O-LIVE ma niewytłumaczalny czarny humor.** Nikt mu go nie wgrał, nie ma
+  go w żadnym spisie, NOA jest nim szczerze zaniepokojona. Co 40–75 sekund
+  komentuje to, na co akurat patrzy: skoczka, cierniaka, Pestkę, motyla nad
+  zielem, kryształ, wodę, noc, kamień, kapsułę, źródło ciepła, osadę,
+  pajęczynę, próbki w pracowni. Każda kwestia pada tylko raz.
+- Przykłady: „Motyl. Piękny. Ciekawe, jak wyglądałaby sekcja jego skrzydeł.
+  Ciekawe, co ma w środku.” „Pestka patrzy na mnie z ufnością. Nikt jej nie
+  powiedział, ile waży moja ręka.” „Lubię ją. To pewnie usterka.”
+- NOA czasem odpowiada: „Zapisuję to jako żart. Powiedz, że to był żart.”
+- Fabularnie to poszlaka: humor jest jedyną rzeczą, której nie da się
+  wytłumaczyć wgranymi zapisami. Albo jest naprawdę jego, albo ktoś wgrał mu
+  coś, czego nie ma w rejestrze. Pasuje do logo (evil,0) i do Oczyszczania.
+- Kwestie są w `scripts/game.gd` (`MUSINGS`, `NOA_REACTS`); łatwo dopisywać.
+
+**Badania wymagają obecności.** Badanie postępuje tylko wtedy, gdy bohater
+stoi przy pracowni. Gdy odejdzie, czas badania się zatrzymuje. To jest ten
+czas, który gracz „poświęca na naukę”.
+
 ## 6. Czym zachęcamy do dalszej gry
 
 - **Puste sloty.** Gracz zawsze widzi, ile umiejętności jeszcze śpi, i nigdy

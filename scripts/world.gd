@@ -54,6 +54,10 @@ var low_warned := false
 var choice_delay := 0.0
 var force_press := false
 var spark_cd := 0.0
+var at_lab := false
+var away_warned := false
+var muse_t := 50.0
+var maint_day := -1
 var explored := PackedByteArray()
 var last_cell := Vector2i(-1, -1)
 var map_dirty := true
@@ -150,7 +154,7 @@ func _ready() -> void:
 		Game.say("Twój indeks pamięci jest uszkodzony. Umiejętności są na miejscu. Spis treści - nie.")
 		Game.say("Nie wiem, co potrafisz. Ty też nie. Dowiemy się w praniu.")
 		Game.say("Nadajnik kapsuły nie działa. Brakuje trzech części: anteny, ogniwa i modulatora. Rozrzuciło je przy lądowaniu.")
-		Game.say("Na razie umiesz chodzić: WASD albo strzałki. Reszta sama się znajdzie.")
+		Game.say("Na razie umiesz chodzić. To już coś. Reszta sama się znajdzie.")
 	else:
 		Game.say("Wznawiam zapis. Dzień %d. Jesteś cały. Mniej więcej." % Game.day)
 
@@ -543,7 +547,7 @@ func _pickups() -> void:
 				Game.crystals += 1
 				Sfx.play("pickup_crystal")
 				if Game.once("first_crystal"):
-					Game.say("Kryształ trzyma ładunek. Klawisz F: rozładujesz go w siebie.")
+					Game.say("Kryształ trzyma ładunek. Możesz go rozładować w siebie, kiedy zabraknie ci energii.")
 			"herb":
 				Game.herbs += 1
 				Sfx.play("pickup_herb")
@@ -642,6 +646,21 @@ func _interaction() -> void:
 func _site(sid: String, press: bool) -> void:
 	var st: Dictionary = Game.STRUCTS[sid]
 	var cost: Dictionary = st["cost"]
+	if Game.broken.has(sid):
+		var mc: Dictionary = Game.maint_cost(sid)
+		Game.prompt = "[E] Przegląd: %s  (%s)" % [st["name"], Game.cost_text(mc)]
+		if press:
+			if not Game.can_pay(mc):
+				Game.say("%s: %s. Potrzeba: %s." % [st["name"], Game.MAINT[sid]["what"], Game.cost_text(mc)])
+			else:
+				Game.pay(mc)
+				Game.broken.erase(sid)
+				Game.maint[sid] = Game.day + randi_range(Game.MAINT_MIN_DAYS, Game.MAINT_MAX_DAYS)
+				player.frozen = 1.4
+				Sfx.play("repair")
+				Game.say(Game.MAINT[sid]["done"], "O-LIVE")
+				Game.save_game()
+		return
 	if Game.built.has(sid):
 		match sid:
 			"still":
@@ -654,7 +673,7 @@ func _site(sid: String, press: bool) -> void:
 				Game.prompt = "Suszarnia: przyprawy schną"
 			"lab":
 				if Game.research_id != "":
-					Game.prompt = "[E] Pracownia  (badanie: %d s)" % int(ceil(Game.research_t))
+					Game.prompt = "[E] Pracownia  (badanie trwa: %d s)" % int(ceil(Game.research_t))
 				else:
 					Game.prompt = "[E] Pracownia"
 		if press:
@@ -676,6 +695,7 @@ func _site(sid: String, press: bool) -> void:
 		return
 	Game.pay(cost)
 	Game.built.append(sid)
+	Game.maint[sid] = Game.day + randi_range(Game.MAINT_MIN_DAYS, Game.MAINT_MAX_DAYS)
 	player.frozen = 1.6
 	Sfx.play("build")
 	Game.banner.emit(str(st["name"]).to_upper(), "%s. Osada gotowa w %d%%." % [st["info"], Game.readiness()])
@@ -710,15 +730,24 @@ func lab_pick(id: String) -> void:
 	Game.research_id = id
 	Game.research_t = float(r["time"])
 	Sfx.play("build")
-	Game.say("Badanie rozpoczęte: %s. Próbki pracują same. Wróć za %d sekund albo zajmij się czymś innym." % [r["name"], int(r["time"])])
+	Game.say("Badanie rozpoczęte: %s. To nie zapis, więc nie zrobi się samo. Musisz przy tym stać." % r["name"])
+	Game.say("Dobrze. Postoję i popatrzę, jak coś się rozkłada. Mam do tego talent.", "O-LIVE")
 	Game.lab_open = false
 	choice_delay = 0.4
 	Game.save_game()
 
 
 func _research_tick(delta: float) -> void:
+	at_lab = false
 	if Game.research_id == "":
 		return
+	at_lab = Game.works("lab") and (crash + SITE_OFFS["lab"]).distance_to(player.position) < 46.0
+	if not at_lab:
+		if Game.research_t > 1.0 and not away_warned and (crash + SITE_OFFS["lab"]).distance_to(player.position) > 120.0:
+			away_warned = true
+			Game.say("Odszedłeś od pracowni. Badanie stoi. Próbki poczekają, najwyżej coś z nich wyrośnie.")
+		return
+	away_warned = false
 	Game.research_t -= delta
 	if Game.research_t > 0.0:
 		return
@@ -733,7 +762,7 @@ func _research_tick(delta: float) -> void:
 		"oil":
 			Game.add_fragment("f_oil")
 			Game.oil += 1
-			Game.say("Pierwsza porcja oliwy gotowa. Klawisz G. Tego odkrycia nie ma w żadnym zapisie. Jest twoje.")
+			Game.say("Pierwsza porcja oliwy gotowa. Tego odkrycia nie ma w żadnym zapisie. Jest twoje.")
 		"blade", "acidblade":
 			Game.say("Ostrze. Pestka obwąchała je i odeszła na drugi koniec osady.")
 		"spark":
@@ -818,10 +847,67 @@ func _relay(ri: int, press: bool) -> void:
 	Game.save_game()
 
 
+func _maintenance() -> void:
+	if Game.day == maint_day:
+		return
+	maint_day = Game.day
+	for sid in Game.built:
+		if not Game.MAINT.has(sid) or Game.broken.has(sid):
+			continue
+		if not Game.maint.has(sid):
+			Game.maint[sid] = Game.day + randi_range(Game.MAINT_MIN_DAYS, Game.MAINT_MAX_DAYS)
+		elif Game.day >= int(Game.maint[sid]):
+			Game.broken.append(sid)
+			Game.say("%s wymaga przeglądu: %s. Do tego czasu nie działa." % [Game.STRUCTS[sid]["name"], Game.MAINT[sid]["what"]])
+			if Game.once("maint_first"):
+				Game.say("Nikt mi nie mówił, że dom trzeba karmić. Jak zwierzę. Tylko nie można go potem zjeść.", "O-LIVE")
+
+
+func _muse(delta: float) -> void:
+	## Co jakiś czas O-LIVE komentuje to, na co patrzy. Po swojemu.
+	muse_t -= delta
+	if muse_t > 0.0 or Game.msg_queue.size() > 0 or player.frozen > 0.0:
+		return
+	muse_t = randf_range(40.0, 75.0)
+	var p: Vector2 = player.position
+	var ctx: Array = []
+	for c in creatures:
+		if c.position.distance_to(p) < 80.0:
+			ctx.append(c.kind)
+			break
+	if Game.bonded and companion.visible and companion.position.distance_to(p) < 45.0:
+		ctx.append("pestka")
+	for kind in ["herb", "crystal", "web", "monolith", "vent"]:
+		if not _near_item(kind, 46.0).is_empty():
+			ctx.append(kind)
+	if tile_at(p) == T.WATER:
+		ctx.append("water")
+	if at_lab:
+		ctx.append("lab")
+	elif crash.distance_to(p) < 60.0:
+		ctx.append("capsule")
+	if Game.built.size() > 0 and crash.distance_to(p) < 140.0:
+		ctx.append("settlement")
+	if Game.is_night():
+		ctx.append("night")
+	ctx.append("any")
+	ctx.shuffle()
+	for k in ctx:
+		var pool: Array = Game.MUSINGS[k]
+		for i in pool.size():
+			if Game.once("muse_%s_%d" % [k, i]):
+				Game.say(pool[i], "O-LIVE")
+				if randf() < 0.35:
+					Game.say(Game.NOA_REACTS[randi() % Game.NOA_REACTS.size()])
+				return
+
+
 func _production(delta: float) -> void:
-	if Game.built.has("still"):
+	_maintenance()
+	_muse(delta)
+	if Game.works("still"):
 		Game.stock["still"] = minf(4.0, float(Game.stock["still"]) + delta / 30.0)
-	if Game.built.has("garden"):
+	if Game.works("garden"):
 		Game.stock["garden"] = minf(4.0, float(Game.stock["garden"]) + delta / 45.0)
 	_research_tick(delta)
 	Game.oil_t = maxf(0.0, Game.oil_t - delta)
@@ -835,7 +921,7 @@ func _production(delta: float) -> void:
 
 func safe_zone() -> bool:
 	## Osada z suszarnią albo schronieniem: drapieżniki trzymają się z daleka.
-	if not (Game.built.has("dryer") or Game.built.has("shelter")):
+	if not (Game.works("dryer") or Game.works("shelter")):
 		return false
 	return crash.distance_to(player.position) < 140.0
 
@@ -849,12 +935,12 @@ func _touch_monolith(mi: int) -> void:
 		Game.monoliths.append(mi)
 		Game.add_fragment("f_mono%d" % Game.monoliths.size())
 		if Game.monoliths.size() == 1:
-			Game.say("Ktoś tu był przed tobą. Zapisz to w dzienniku: TAB.")
+			Game.say("Ktoś tu był przed tobą. Zapisuję to w twoim dzienniku.")
 		elif Game.monoliths.size() == 3:
 			Game.say("Współrzędne. Sprawdzam... tam naprawdę jest pusty ląd.")
 		Game.save_game()
 	else:
-		Game.say("Kamień milczy. Wszystko, co mówił, masz w dzienniku (TAB).")
+		Game.say("Kamień milczy. Wszystko, co mówił, masz już w dzienniku.")
 
 
 func _use_capsule() -> void:
@@ -909,7 +995,7 @@ func choose_ending(id: String) -> void:
 			Sfx.play("crash", -6.0)
 			Game.unlock("map")
 			Game.say("Impuls nadajnika skruszył zwietrzałą skałę w czterech przełęczach grani. Kotlina jest otwarta.")
-			Game.say("Za granią jest więcej wszystkiego. Także cierniaków. Mapa: klawisz M.")
+			Game.say("Za granią jest więcej wszystkiego. Także cierniaków.")
 		elif not first:
 			Game.say("Zmieniono nadawaną wiadomość. Moc sygnału: %d%%." % Game.signal_pct())
 	Game.save_game()
@@ -937,7 +1023,7 @@ func _survival(delta: float) -> void:
 	if Game.knows("parasol"):
 		# liść-parasol: dzień i noc (trzy księżyce odbijają dość światła)
 		drain -= 1.5 if Game.darkness() < 0.3 else 0.6
-	if Game.knows("panels"):
+	if Game.knows("panels") and Game.works("lab"):
 		var home: bool = crash.distance_to(player.position) < 150.0
 		if Game.darkness() < 0.3:
 			Game.bank = minf(100.0, Game.bank + 3.0 * delta)
@@ -971,7 +1057,7 @@ func _survival(delta: float) -> void:
 			damage(4.0)
 			Sfx.play("acid_sizzle")
 			if Game.once("acid_warn"):
-				Game.say("To rozpuszcza poszycie. Zryw (SPACJA) przeniesie cię nad wąskim rozlewiskiem.")
+				Game.say("To rozpuszcza poszycie. Zrywem przeskoczysz wąskie rozlewisko.")
 
 	if Game.integrity < 35.0 and Game.scrap > 0 and not Game.has("repair"):
 		player.frozen = 1.8
@@ -1230,6 +1316,13 @@ func draw_items(ci: CanvasItem) -> void:
 				ci.draw_rect(Rect2(pos.x - 3, pos.y - 7, 3, 2), Color("#e0504a"))
 				ci.draw_rect(Rect2(pos.x + 1, pos.y - 9, 3, 2), Color("#ff7a5a"))
 				ci.draw_rect(Rect2(pos.x - 2, pos.y - 4, 2, 2), Color("#c03a3a"))
+				if idx % 3 == 0 and Game.darkness() < 0.5:
+					var ba := anim * 1.3 + idx
+					var bp := pos + Vector2(cos(ba) * 9.0, -13.0 + sin(ba * 1.7) * 5.0)
+					var fl := 2.0 if int(anim * 12.0 + idx) % 2 == 0 else 1.0
+					ci.draw_rect(Rect2(bp.x - fl, bp.y, fl, 2), Color("#ffd35a"))
+					ci.draw_rect(Rect2(bp.x + 1, bp.y, fl, 2), Color("#ffb04a"))
+					ci.draw_rect(Rect2(bp.x, bp.y, 1, 2), Color("#1b1b26"))
 			"web":
 				var wc := Color(0.9, 0.95, 1.0, 0.75)
 				for a in 4:
@@ -1268,6 +1361,14 @@ func _draw_site(ci: CanvasItem, pos: Vector2, sid: String) -> void:
 		ci.draw_rect(Rect2(pos.x, pos.y - 8, 4, 3), Color("#ffb04a"))
 		return
 	ci.draw_rect(Rect2(pos.x - 13, pos.y + 6, 26, 4), Color(0, 0, 0, 0.3))
+	if Game.broken.has(sid):
+		if int(anim * 3.0) % 2 == 0:
+			ci.draw_rect(Rect2(pos.x - 1, pos.y - 34, 3, 7), Color("#ff9a3a"))
+			ci.draw_rect(Rect2(pos.x - 1, pos.y - 25, 3, 3), Color("#ff9a3a"))
+		if sid == "dryer":
+			for i in 9:
+				var a := anim * (2.0 + i * 0.37) + i * 1.7
+				ci.draw_rect(Rect2(pos.x + cos(a) * (8.0 + i), pos.y - 10 + sin(a * 1.3) * 8.0, 1, 1), Color("#1b1b26"))
 	match sid:
 		"still":
 			ci.draw_rect(Rect2(pos.x - 8, pos.y - 14, 12, 20), Color("#8a94a0"))
