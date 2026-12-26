@@ -20,6 +20,10 @@ var lsel := 0
 var tsel := "origin"
 var tcam := Vector2.ZERO
 var tune_sel := 0
+var lore_icon := ""
+var lore_t := 0.0
+var tip_shown := ""
+var tip_a := 0.0
 var map_tex: ImageTexture = null
 var map_timer := 0.0
 var glitch: ColorRect
@@ -36,6 +40,7 @@ func _ready() -> void:
 	font = ThemeDB.fallback_font
 	Game.banner.connect(_on_banner)
 	Game.fragment_found.connect(_on_fragment)
+	Game.lore_learned.connect(_on_lore)
 	# Zakłócenie obrazu w dzienniku: uszkodzona pamięć co jakiś czas
 	# "spagetyzuje" ekran. Im niższa integralność, tym częściej.
 	glitch = ColorRect.new()
@@ -80,6 +85,11 @@ func _on_banner(title: String, sub: String) -> void:
 	banner_t = 4.0
 
 
+func _on_lore(icon_id: String) -> void:
+	lore_icon = icon_id
+	lore_t = 4.0
+
+
 func _on_fragment(id: String) -> void:
 	frag_title = Game.FRAGMENTS[id]["title"]
 	frag_t = 5.0
@@ -92,6 +102,12 @@ func _process(delta: float) -> void:
 	t += rd
 	banner_t = maxf(0.0, banner_t - rd)
 	frag_t = maxf(0.0, frag_t - rd)
+	lore_t = maxf(0.0, lore_t - rd)
+	if Game.tip != "":
+		tip_shown = Game.tip
+		tip_a = minf(1.0, tip_a + rd * 5.0)
+	else:
+		tip_a = maxf(0.0, tip_a - rd * 3.0)
 	if cur.is_empty():
 		if Game.msg_queue.size() > 0 and not Game.journal_open and not Game.paused:
 			cur = Game.msg_queue.pop_front()
@@ -392,6 +408,9 @@ func _draw() -> void:
 		ric(vs.x * 0.5, vs.y * 0.5 + 29, Game.prompt, 9)
 	if w.player.charging and int(t * 3.0) % 2 == 0:
 		Icons.icon(self, "spark", Vector2(vs.x * 0.5 - 4, vs.y * 0.5 - 52))
+	_draw_tip(vs)
+	if lore_t > 0.0 and banner_t <= 0.0 and frag_t <= 0.0:
+		ric(vs.x * 0.5, 60, "#scan #%s #check" % lore_icon, 8, 1.0, minf(1.0, lore_t))
 	_draw_message(vs)
 	_draw_banner(vs)
 	if frag_t > 0.0 and banner_t <= 0.0:
@@ -412,6 +431,58 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, vs), Color(0.02, 0.03, 0.07, 0.8))
 		Icons.icon(self, "pause", Vector2(vs.x * 0.5 - 22, vs.y * 0.5 - 40), 6.0)
 		ric(vs.x * 0.5, vs.y * 0.5 + 22, "@ESC #play    @TAB #journal", 9)
+
+
+func _draw_tip(vs: Vector2) -> void:
+	## Panel wiedzy o tym, przy czym stoi android. Wpisy odsłaniają się
+	## stopniowo: znane czytelnie, następny jako szum z licznikiem postępu.
+	if tip_a <= 0.01 or tip_shown == "" or not Game.LORE.has(tip_shown):
+		return
+	if Game.journal_open or Game.choice_open or Game.lab_open or Game.map_open or Game.tune_open:
+		return
+	var lore: Dictionary = Game.LORE[tip_shown]
+	var facts: Array = lore["facts"]
+	var bw := 168.0
+	var lines: Array = []
+	var locked_req := ""
+	var hidden := 0
+	for f in facts:
+		var req: String = f[0]
+		if Game.lore_ok(req):
+			var text: String = f[1]
+			if text == "{maint}":
+				text = Game.maint_line(tip_shown)
+			lines.append(text)
+		else:
+			hidden += 1
+			if locked_req == "":
+				locked_req = req
+	var hgt := 18.0
+	var heights: Array = []
+	for ln in lines:
+		var lh: float = font.get_multiline_string_size(ln, HORIZONTAL_ALIGNMENT_LEFT, bw - 20.0, 8).y
+		heights.append(lh)
+		hgt += lh + 3.0
+	if hidden > 0:
+		hgt += 24.0
+	var x := vs.x - bw - 8.0
+	var y := 52.0
+	var a := tip_a
+	draw_rect(Rect2(x, y, bw, hgt), Color(0.03, 0.05, 0.09, 0.8 * a))
+	draw_rect(Rect2(x, y, bw, 1), Color(0.29, 0.88, 0.82, 0.7 * a))
+	Icons.icon(self, lore["icon"], Vector2(x + 5, y + 4), 1.0, a)
+	ri(Vector2(x + 17, y + 4), "#scan %d/%d" % [lines.size(), facts.size()], 7, 1.0, a * 0.8)
+	var cy := y + 17.0
+	for i in lines.size():
+		draw_rect(Rect2(x + 6, cy + 3, 2, 2), Color(0.29, 0.88, 0.82, a))
+		draw_multiline_string(font, Vector2(x + 13, cy + 8), lines[i], HORIZONTAL_ALIGNMENT_LEFT, bw - 20.0, 8, -1, Color(0.92, 0.95, 1.0, a))
+		cy += float(heights[i]) + 3.0
+	if hidden > 0:
+		var noise := ""
+		for c in 22:
+			noise += "#%&?$"[(c * 3 + int(t * 5.0)) % 5]
+		draw_string(font, Vector2(x + 13, cy + 8), noise, HORIZONTAL_ALIGNMENT_LEFT, bw - 20.0, 8, Color(0.3, 0.34, 0.42, a))
+		ri(Vector2(x + 13, cy + 12), Game.lore_progress(locked_req), 7, 1.0, a * 0.9)
 
 
 func _draw_message(vs: Vector2) -> void:

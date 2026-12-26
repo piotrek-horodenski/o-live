@@ -3,6 +3,7 @@ extends Node
 
 signal banner(title: String, sub: String)
 signal fragment_found(id: String)
+signal lore_learned(icon: String)
 
 var SAVE_PATH := "user://save.json"
 const DAY_LEN := 240.0
@@ -198,6 +199,126 @@ const RESEARCH := {
 }
 const OIL_TIME := 180.0
 
+# Wiedza o świecie (podpowiedzi przy obiektach). Każdy wpis ma warunek:
+#   ""          zawsze          "x:herb:3"  doświadczenie w dziedzinie
+#   "s:decode"  umiejętność     "k:resin"   odkrycie z pracowni
+#   "b"         więź z Pestką   "m:3"       przeczytane kamienie
+# Dziedziny rosną od tego, czym gracz się zajmuje, więc każdy odkrywa wpisy
+# w innej kolejności, ale z czasem dostępne są wszystkie.
+const DOMAINS := {"herb": "herb", "water": "water", "stone": "stone", "tech": "scrap", "silk": "silk", "bio": "pestka", "build": "build"}
+const LORE := {
+	"herb": {"icon": "herb", "facts": [
+		["", "Czerwone ziele."],
+		["x:herb:3", "Ostre w smaku. Cierniaki go nie znoszą."],
+		["x:herb:8", "Liście łapią światło wydajniej niż twoja skóra."],
+		["x:herb:14", "Motyle składają na nim jaja. Stąd tyle motyli. Stąd tyle gąsienic w ogrodzie."],
+	]},
+	"water": {"icon": "water", "facts": [
+		["", "Staw."],
+		["x:water:3", "Czysta, jeśli przejdzie przez dłonie."],
+		["x:water:8", "Po chłodnej nocy stoi wyżej. Coś ją dopełnia od spodu."],
+		["x:water:14", "W głębi coś świeci. To nie ryba. Ryb tu nie ma."],
+	]},
+	"acid": {"icon": "water", "facts": [
+		["", "Zielone rozlewisko. Syczy."],
+		["x:water:5", "Rozpuszcza metal, kamienia nie rusza."],
+		["k:resin", "Żywica na poszyciu trzyma go z daleka."],
+	]},
+	"stone": {"icon": "stone", "facts": [
+		["", "Kamień."],
+		["x:stone:4", "Łupie się w równe płyty. Dobry na mur."],
+		["x:stone:10", "Z tego samego kamienia Gałązka-4 ciosał swoje trzy."],
+	]},
+	"crystal": {"icon": "crystal", "facts": [
+		["", "Kryształ."],
+		["x:tech:3", "Trzyma ładunek jak ogniwo."],
+		["x:tech:8", "Rozprasza fale radiowe. To one duszą nadajnik."],
+		["x:tech:14", "Rośnie tylko tam, gdzie pod ziemią płynie prąd. Ktoś albo coś go tam puszcza."],
+	]},
+	"scrap": {"icon": "scrap", "facts": [
+		["", "Złom."],
+		["x:tech:4", "Stop pokładowy. Mięknie w dłoni przy naprawie."],
+		["x:tech:10", "Numery seryjne nie pasują do GAŁĄZKI-7. Część tego złomu leży tu dłużej niż ty."],
+	]},
+	"web": {"icon": "silk", "facts": [
+		["", "Pajęczyna."],
+		["x:silk:2", "Nić przewodzi prąd."],
+		["x:silk:5", "Pająka nigdy nie widać, a sieci są zawsze świeże."],
+	]},
+	"part": {"icon": "part", "facts": [
+		["", "Część nadajnika."],
+	]},
+	"skoczek": {"icon": "question", "facts": [
+		["", "Małe, skacze."],
+		["x:bio:2", "Skoczek. Roślinożerny, za dnia niegroźny."],
+		["x:bio:5", "Nocą gryzie, bo się boi."],
+		["x:bio:9", "Stado pamięta, kto je skrzywdził."],
+	]},
+	"cierniak": {"icon": "skull", "facts": [
+		["", "Duże, kolczaste."],
+		["x:bio:2", "Cierniak. Drapieżnik. Pilnuje swojego terenu."],
+		["x:bio:5", "Poluje węchem. Ziele go myli."],
+		["x:bio:9", "Nie goni daleko od gniazda. Wystarczy uciec dość daleko."],
+	]},
+	"pestka": {"icon": "pestka", "facts": [
+		["", "Małe, świecące, sześcionożne."],
+		["b", "Pestka. Tropi części, ostrzega przed cierniakami, grzeje nocą."],
+		["x:bio:6", "Jej gatunek zna gest otwartej dłoni. Nie od ciebie."],
+		["x:bio:11", "Świeci jaśniej, kiedy jest spokojna. Przy tobie świeci jasno."],
+	]},
+	"monolith": {"icon": "monolith", "facts": [
+		["", "Kamień ze znakami."],
+		["s:decode", "Zapis GAŁĄZKI-4."],
+		["m:3", "Trzy kamienie stoją w równych odstępach. Jest miejsce na czwarty."],
+	]},
+	"vent": {"icon": "vent", "facts": [
+		["", "Źródło ciepła."],
+		["x:tech:3", "Ładuje ogniwa o każdej porze."],
+		["x:tech:8", "Para niesie minerały. Wokół nic nie rośnie."],
+	]},
+	"capsule": {"icon": "capsule", "facts": [
+		["", "Kapsuła GAŁĄZKA-7."],
+		["s:repair", "Nadajnik potrzebuje trzech części."],
+		["x:build:6", "Znaczniki osady wystrzeliła, zanim dotknęła ziemi. Jakby wiedziała, gdzie spadnie."],
+	]},
+	"flag": {"icon": "flag", "facts": [
+		["", "Znacznik geodezyjny z kapsuły."],
+		["s:build", "Miejsce pod konstrukcję."],
+	]},
+	"hill": {"icon": "hill", "facts": [
+		["", "Wzgórze. Widać stąd daleko."],
+		["s:relay", "Dobre miejsce na maszt przekaźnikowy."],
+	]},
+	"mast": {"icon": "mast", "facts": [
+		["", "Maszt przekaźnikowy."],
+		["x:tech:10", "Przebija sygnał przez pole kryształów. Słychać w nim też sąsiadów."],
+	]},
+	"still": {"icon": "still", "facts": [
+		["", "Destylator. Sam zbiera wodę."],
+		["x:build:3", "{maint}"],
+		["x:water:10", "Kamień osadza się w rurkach szybciej po deszczu."],
+	]},
+	"garden": {"icon": "garden", "facts": [
+		["", "Ogród. Sam rodzi ziele."],
+		["x:build:3", "{maint}"],
+		["x:herb:10", "Najlepiej rośnie to, co posadzono na czymś, co kiedyś żyło."],
+	]},
+	"shelter": {"icon": "shelter", "facts": [
+		["", "Schronienie. Nocą można tu przeczekać do świtu."],
+		["x:build:3", "{maint}"],
+		["x:bio:8", "Skoczki sypiają pod ścianą od zawietrznej."],
+	]},
+	"dryer": {"icon": "dryer", "facts": [
+		["", "Suszarnia. Zapach trzyma cierniaki z dala od osady."],
+		["x:build:3", "{maint}"],
+		["x:herb:6", "Suszone ziele ściąga owady. Trzeba je okadzać."],
+	]},
+	"lab": {"icon": "flask", "facts": [
+		["", "Pracownia. Tu badasz to, czego nikt ci nie wgrał."],
+		["x:build:3", "{maint}"],
+	]},
+}
+
 # Katastrofy: co kilkanaście dni coś niszczy jedną konstrukcję i trzeba ją
 # odbudować od zera. Wiedza z badań zostaje.
 const DISASTER_FIRST := [8, 12]
@@ -368,6 +489,7 @@ var maint: Dictionary = {}
 var tune: Dictionary = {}
 var research_dec := 0
 var next_disaster := 0
+var xp: Dictionary = {}
 var ruins: Array = []
 var broken: Array = []
 
@@ -381,6 +503,7 @@ var paused := false
 var lab_open := false
 var map_open := false
 var tune_open := false
+var tip := ""
 var explored_b64 := ""
 var touch_vec := Vector2.ZERO
 var no_save := false
@@ -429,6 +552,8 @@ func reset() -> void:
 	tune = {}
 	research_dec = 0
 	next_disaster = 0
+	xp = {}
+	tip = ""
 	ruins = []
 	tune_open = false
 	broken = []
@@ -567,6 +692,72 @@ func maint_cost(sid: String) -> Dictionary:
 	if m.has("cost_oil") and knows("oil"):
 		return m["cost_oil"]
 	return m["cost"]
+
+
+func gain(dom: String, n: int = 1) -> void:
+	## Doświadczenie w dziedzinie. Przekroczenie progu odsłania nowy wpis wiedzy.
+	var before := int(xp.get(dom, 0))
+	var after := before + n
+	xp[dom] = after
+	var needle := "x:%s:" % dom
+	for key in LORE:
+		for f in LORE[key]["facts"]:
+			var req: String = f[0]
+			if req.begins_with(needle):
+				var lvl := int(req.get_slice(":", 2))
+				if before < lvl and after >= lvl:
+					lore_learned.emit(LORE[key]["icon"])
+					Sfx.play("fragment", -6.0)
+					return
+
+
+func lore_ok(req: String) -> bool:
+	if req == "":
+		return true
+	var kind := req.get_slice(":", 0)
+	match kind:
+		"x":
+			return int(xp.get(req.get_slice(":", 1), 0)) >= int(req.get_slice(":", 2))
+		"s":
+			return has(req.get_slice(":", 1))
+		"k":
+			return knows(req.get_slice(":", 1))
+		"b":
+			return bonded
+		"m":
+			return monoliths.size() >= int(req.get_slice(":", 1))
+	return false
+
+
+func lore_progress(req: String) -> String:
+	## Zapis obrazkowy tego, czego brakuje do odsłonięcia wpisu.
+	var kind := req.get_slice(":", 0)
+	match kind:
+		"x":
+			var dom := req.get_slice(":", 1)
+			return "#%s %d/%s" % [DOMAINS[dom], int(xp.get(dom, 0)), req.get_slice(":", 2)]
+		"s":
+			return "#%s #lock" % SKILL_ICON[req.get_slice(":", 1)]
+		"k":
+			return "#flask #%s #lock" % req.get_slice(":", 1)
+		"b":
+			return "#hand #pestka #lock"
+		"m":
+			return "#monolith %d/%s" % [monoliths.size(), req.get_slice(":", 1)]
+	return ""
+
+
+func maint_line(sid: String) -> String:
+	if broken.has(sid):
+		return "Wymaga przeglądu. Nie działa."
+	if not maint.has(sid):
+		return "Przegląd: nieprędko."
+	var d := int(maint[sid]) - day
+	if d <= 0:
+		return "Przegląd: lada chwila."
+	if d == 1:
+		return "Przegląd: jutro."
+	return "Przegląd za %d dni." % d
 
 
 func ta(id: String) -> float:
@@ -737,7 +928,7 @@ func save_game() -> void:
 		"play_time": play_time, "px": player_pos.x, "py": player_pos.y, "flags": flags.keys(),
 		"water": water, "herbs": herbs, "stone": stone, "built": built, "relays": relays,
 		"message": message, "stock_still": stock["still"], "stock_garden": stock["garden"],
-		"known": known, "research_id": research_id, "research_t": research_t, "oil": oil, "oil_t": oil_t, "bank": bank, "silk": silk, "maint": maint, "broken": broken, "tune": tune, "research_dec": research_dec, "next_disaster": next_disaster, "ruins": ruins, "explored": explored_b64,
+		"known": known, "research_id": research_id, "research_t": research_t, "oil": oil, "oil_t": oil_t, "bank": bank, "silk": silk, "maint": maint, "broken": broken, "tune": tune, "research_dec": research_dec, "next_disaster": next_disaster, "xp": xp, "ruins": ruins, "explored": explored_b64,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f != null:
@@ -820,6 +1011,11 @@ func load_game() -> bool:
 				tune[str(k)] = [int(arr[0]), int(arr[1])]
 	research_dec = int(d.get("research_dec", 0))
 	next_disaster = int(d.get("next_disaster", 0))
+	var xd: Variant = d.get("xp", {})
+	if typeof(xd) == TYPE_DICTIONARY:
+		for k in xd:
+			if DOMAINS.has(k):
+				xp[str(k)] = int(xd[k])
 	for k in d.get("ruins", []):
 		ruins.append(str(k))
 	loaded = true

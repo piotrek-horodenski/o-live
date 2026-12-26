@@ -59,6 +59,7 @@ var away_warned := false
 var muse_t := 50.0
 var maint_day := -1
 var disaster: Dictionary = {}
+var bio_t := 0.0
 var explored := PackedByteArray()
 var last_cell := Vector2i(-1, -1)
 var map_dirty := true
@@ -540,16 +541,19 @@ func _pickups() -> void:
 		Game.taken.append(it["idx"])
 		match kind:
 			"scrap":
+				Game.gain("tech")
 				Game.scrap += 1
 				Sfx.play("pickup_scrap")
 				if Game.once("first_scrap"):
 					Game.say("Złom z poszycia. Zanieś go do kapsuły, zobaczymy, co z nim zrobisz.")
 			"crystal":
+				Game.gain("tech")
 				Game.crystals += 1
 				Sfx.play("pickup_crystal")
 				if Game.once("first_crystal"):
 					Game.say("Kryształ trzyma ładunek. Możesz go rozładować w siebie, kiedy zabraknie ci energii.")
 			"herb":
+				Game.gain("herb")
 				Game.herbs += 1
 				Sfx.play("pickup_herb")
 				if Game.once("first_herb"):
@@ -558,11 +562,13 @@ func _pickups() -> void:
 					player.frozen = 1.5
 					Game.unlock("herbal")
 			"web":
+				Game.gain("silk")
 				Game.silk += 1
 				Sfx.play("pickup_herb")
 				if Game.once("first_web"):
 					Game.say("Pajęcza nić. Cienka, a nie pęka. I przewodzi prąd. Tutejsze pająki przędą kable.")
 			"stone":
+				Game.gain("stone")
 				Game.stone += 1
 				Sfx.play("pickup_stone")
 				if Game.once("first_stone"):
@@ -632,6 +638,7 @@ func _interaction() -> void:
 			if press:
 				player.frozen = 1.5
 				Game.water = mini(Game.WATER_CAP, Game.water + 1)
+				Game.gain("water")
 				Sfx.play("water")
 				Game.unlock("filter")
 		else:
@@ -641,6 +648,7 @@ func _interaction() -> void:
 					Game.say("Zbiornik pełny.")
 				else:
 					Game.water += 1
+					Game.gain("water")
 					Sfx.play("water")
 
 
@@ -656,6 +664,7 @@ func _site(sid: String, press: bool) -> void:
 			else:
 				Game.pay(mc)
 				Game.broken.erase(sid)
+				Game.gain("build")
 				Game.maint[sid] = Game.day + randi_range(Game.MAINT_MIN_DAYS, Game.MAINT_MAX_DAYS)
 				player.frozen = 1.4
 				Sfx.play("repair")
@@ -696,6 +705,7 @@ func _site(sid: String, press: bool) -> void:
 		return
 	Game.pay(cost)
 	Game.built.append(sid)
+	Game.gain("build", 2)
 	Game.ruins.erase(sid)
 	if Game.next_disaster == 0:
 		Game.next_disaster = Game.day + randi_range(Game.DISASTER_FIRST[0], Game.DISASTER_FIRST[1])
@@ -813,6 +823,7 @@ func _use_struct(sid: String) -> void:
 				Game.say("Nic do zebrania albo zbiornik pełny.")
 			else:
 				Game.water += n
+				Game.gain("water", n)
 				Game.stock["still"] = float(Game.stock["still"]) - n
 				Sfx.play("water")
 		"garden":
@@ -821,6 +832,7 @@ func _use_struct(sid: String) -> void:
 				Game.say("Ziele jeszcze rośnie.")
 			else:
 				Game.herbs += g
+				Game.gain("herb", g)
 				Game.stock["garden"] = float(Game.stock["garden"]) - g
 				Sfx.play("pickup_herb")
 		"shelter":
@@ -857,6 +869,8 @@ func _relay(ri: int, press: bool) -> void:
 		Game.say("Na maszt potrzeba: %s." % Game.cost_text(RELAY_COST))
 		return
 	Game.pay(RELAY_COST)
+	Game.gain("build", 2)
+	Game.gain("tech", 2)
 	Game.relays.append(ri)
 	player.frozen = 1.6
 	Sfx.play("build")
@@ -874,6 +888,53 @@ func _relay(ri: int, press: bool) -> void:
 		Game.say("Sygnał się przebił. Arka odpowiada. Wróć do kapsuły, kiedy będziesz gotów ją usłyszeć.")
 		Game.say("Możesz jeszcze zmienić wiadomość. Albo dokończyć osadę. Odpowiedź poczeka.")
 	Game.save_game()
+
+
+func _tooltip(delta: float) -> void:
+	## Ustala, czemu android się przygląda (Game.tip), i uczy go przez patrzenie.
+	var p: Vector2 = player.position
+	var key := ""
+	var best := 54.0
+	for c in creatures:
+		var d: float = c.position.distance_to(p)
+		if d < best:
+			best = d
+			key = c.kind
+	if companion.visible and companion.position.distance_to(p) < minf(best, 46.0):
+		key = "pestka"
+	if key != "":
+		bio_t += delta
+		if bio_t >= 6.0:
+			bio_t = 0.0
+			Game.gain("bio")
+	else:
+		var bd := 30.0
+		for it in items:
+			if it["taken"]:
+				continue
+			var ip: Vector2 = it["pos"]
+			var d2 := ip.distance_to(p)
+			if d2 >= bd:
+				continue
+			var kind: String = it["kind"]
+			if kind == "site":
+				var sid: String = it["data"]
+				if sid == "lab" and not Game.has("method") and not Game.built.has("lab"):
+					continue
+				kind = sid if Game.built.has(sid) else "flag"
+			elif kind == "relay":
+				kind = "mast" if Game.relays.has(it["data"]) else "hill"
+			bd = d2
+			key = kind
+		if key == "" and crash.distance_to(p) < 36.0:
+			key = "capsule"
+		if key == "":
+			var tt := tile_at(p)
+			if tt == T.WATER:
+				key = "water"
+			elif tt == T.ACID:
+				key = "acid"
+	Game.tip = key
 
 
 func _disaster_tick(delta: float) -> void:
@@ -1002,6 +1063,7 @@ func _muse(delta: float) -> void:
 
 
 func _production(delta: float) -> void:
+	_tooltip(delta)
 	_maintenance()
 	_disaster_tick(delta)
 	_muse(delta)

@@ -152,6 +152,20 @@ func _run() -> void:
 			break
 	await wait(2.0)
 	assert(Game.has("herbal"))
+	# wiedza: ziele odsłania wpisy stopniowo
+	assert(Game.tip == "herb" or Game.tip == "" or Game.LORE.has(Game.tip))
+	assert(not Game.lore_ok("x:herb:3"))
+	Game.gain("herb", 2)
+	assert(Game.lore_ok("x:herb:3") and not Game.lore_ok("x:herb:8"))
+	Game.gain("herb", 6)
+	assert(Game.lore_ok("x:herb:8") and Game.lore_progress("x:herb:14").begins_with("#herb"))
+	for it in w.items:
+		if it["kind"] == "herb" and not it["taken"]:
+			await go(w, it["pos"] + Vector2(14, 0))
+			break
+	await wait(0.6)
+	assert(Game.tip != "" and Game.LORE.has(Game.tip))
+	await shot("18b_tooltip")
 	# budowa osady
 	Game.scrap = 20
 	Game.crystals = 20
@@ -269,7 +283,7 @@ func _run() -> void:
 	await shot("22_answer_menu")
 	assert(Game.ending_options()[0]["id"] == "await")
 	w.choose_ending("await")
-	await wait(9.0)
+	await wait(3.0)
 	await shot("23_ending")
 	Game.delete_save()
 	print("AUTOTEST OK")

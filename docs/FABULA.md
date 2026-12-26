@@ -419,6 +419,47 @@ zaczyna grę od początku drugiego etapu: z podstawowymi umiejętnościami,
 złożonym nadajnikiem, otwartą mapą i garścią surowców. Do testowania zmian
 bez przechodzenia początku.
 
+## 5g. Wiedza o świecie: podpowiedzi odsłaniane stopniowo [JEST od wersji 0.6]
+
+Gdy android stoi przy czymś (roślinie, stawie, stworzeniu, kamieniu,
+konstrukcji), po prawej pojawia się panel z tym, co o tym wie. Wpisy nie są
+dostępne od razu:
+
+- Każdy obiekt ma 2–4 wpisy. Pierwszy jest zawsze widoczny i mówi tylko to,
+  co widać gołym okiem („Małe, skacze.”).
+- Kolejne odsłaniają się wraz z **doświadczeniem w dziedzinie**, a ono rośnie
+  od tego, czym gracz się zajmuje: zielarstwo (zrywanie ziela), woda
+  (nabieranie), kamień, technika (złom, kryształy, maszty), nić, przyroda
+  (przyglądanie się stworzeniom) i budowa (stawianie i przeglądy).
+- Kto zbiera ziele, szybciej dowie się, że liście łapią światło lepiej niż
+  jego skóra; kto chodzi po wodę, że w głębi stawu coś świeci. Kolejność
+  jest więc u każdego inna, ale z czasem wszystko jest dostępne dla każdego.
+- Nieodsłonięty wpis widać jako szum z licznikiem (np. ikona ziela i 9/14),
+  więc gracz wie, że jest coś więcej i co robić, żeby to poznać.
+- Część wpisów zależy od czegoś innego niż doświadczenie: umiejętności,
+  odkrycia z pracowni, więzi z Pestką, przeczytanych kamieni.
+- Niektóre wpisy to poszlaki fabularne: złom starszy niż kapsuła, kryształy
+  rosnące tam, gdzie „ktoś puszcza prąd”, znaczniki wystrzelone przed
+  lądowaniem.
+
+Treść jest w `scripts/game.gd` (`LORE`): 22 obiekty, 66 wpisów.
+
+## 5h. Języki [PLAN]
+
+Docelowo gra ma być w **37 językach, z angielskim jako językiem zapasowym**
+(gdy brakuje tłumaczenia danej kwestii, pokazuje się angielska). Stan:
+
+- Interfejs nie wymaga tłumaczenia: jest zapisany ikonami i liczbami.
+- Do przetłumaczenia są treści fabularne: kwestie NOA i O-LIVE, fragmenty
+  pamięci, wpisy wiedzy, opisy odkryć, intro i zakończenia. Na razie są po
+  polsku, wpisane w kodzie.
+- W ustawieniach projektu język zapasowy jest już ustawiony na angielski.
+- Następny krok: wynieść wszystkie teksty do jednego pliku tłumaczeń
+  (klucz, polski, angielski, kolejne języki) i podmienić je w kodzie na
+  klucze. Dopóki treść szybko się zmienia, lepiej z tym chwilę poczekać, żeby
+  nie tłumaczyć zdań, które zaraz wypadną.
+- Czarny humor O-LIVE będzie wymagał tłumaczy, nie automatu.
+
 ## 6. Czym zachęcamy do dalszej gry
 
 - **Puste sloty.** Gracz zawsze widzi, ile umiejętności jeszcze śpi, i nigdy
