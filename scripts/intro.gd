@@ -69,7 +69,7 @@ func _finish() -> void:
 
 
 func cap(s: String, a: float = 1.0) -> void:
-	draw_string(font, Vector2(0, size.y - 34), s, HORIZONTAL_ALIGNMENT_CENTER, size.x, 11, Color(0.9, 0.94, 1.0, a))
+	draw_string(font, Vector2(0, size.y - 34), s, HORIZONTAL_ALIGNMENT_CENTER, size.x, 14, Color(0.9, 0.94, 1.0, a))
 
 
 func fade_in_out(t0: float, t1: float) -> float:
@@ -177,7 +177,7 @@ func _draw() -> void:
 			if t >= at:
 				var s: String = ln[1]
 				var shown := s.substr(0, int((t - at) * 40.0))
-				draw_string(font, Vector2(c.x + 30, y), shown, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("#49e0d0"))
+				draw_string(font, Vector2(c.x + 30, y), shown, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#49e0d0"))
 				y += 22.0
 	elif t < 35.0:
 		var k2 := (t - 27.0) / 8.0
@@ -205,4 +205,4 @@ func _draw() -> void:
 			draw_rect(Rect2(Vector2.ZERO, size), Color(1, 1, 1).lerp(Color.BLACK, clampf((k3 - 3.0) * 1.2, 0.0, 1.0)))
 			if k3 > 4.2:
 				cap("NOA: Lądowanie zakończone. Jednostko, odezwij się.", clampf((k3 - 4.2) * 2.0, 0.0, 1.0))
-	Icons.rich_r(self, font, size.x - 10, size.y - 16, "@ENT #fast", 8, 1.0, 0.45)
+	Icons.rich_r(self, font, size.x - 10, size.y - 24, "@ENT #fast", 8, 2.0, 0.45)

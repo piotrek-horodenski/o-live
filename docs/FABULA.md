@@ -627,6 +627,52 @@ między atakami. Zabijanie nadal liczy się do Oczyszczania.
 
 W pauzie (ESC) klawisz Q zapisuje grę i wraca do ekranu tytułowego.
 
+## 5k. Wersja 0.9: czytelność i Pestka [JEST]
+
+### Czytelność
+
+- **Ikony** są rysowane w siatce 16x16 zamiast 8x8, z ciemnym konturem
+  i cieniowaniem, i są dwa razy większe na ekranie. Szesnaście najczęściej
+  widzianych (energia, integralność, surowce, sygnał, osada, pracownia) jest
+  narysowanych ręcznie w wyższej rozdzielczości; pozostałe są powiększane
+  i wygładzane automatycznie.
+- **Napisy fabularne** są większe (13 zamiast 9) i zostają na ekranie
+  wyraźnie dłużej, z myślą o młodszych czytelnikach.
+- **Pracownia i zbrojownia mają opisy słowne**: nazwy pod węzłami i ruchami,
+  stan i brakujące surowce słowami, pełny opis działania, podpowiedź klawiszy.
+  Zasada „interfejs bez słów” została więc złagodzona: ikony zostają na
+  ekranie gry, a ekrany wyboru tłumaczą się tekstem.
+- **Panel wiedzy** (po prawej) chowa się klawiszem T i nie pojawia się już,
+  gdy Pestka po prostu idzie obok; pokazuje ją dopiero, gdy bohater przy niej
+  stanie.
+
+### Pestka jako partnerka
+
+Więź ma **pięć poziomów**. Rośnie z czasem spędzonym razem, z fioletowym
+zielem (widłak) i z suszonym mięsem, którym Pestka się częstuje.
+
+| Poziom | Co Pestka robi sama |
+|---|---|
+| 1 | Idzie za bohaterem, tropi części, ostrzega przed cierniakami, grzeje nocą |
+| 2 | **Aport**: przynosi ziele, złom, kryształy i kamienie leżące w pobliżu; rozumie polecenia |
+| 3 | **Odwaga**: rzuca się na napastnika i ogłusza go na chwilę |
+| 4 | **Latarnia**: świeci jaśniej, mapa odkrywa się z dalsza |
+| 5 | **Ratunek**: raz dziennie budzi bohatera, gdy ten gaśnie z braku energii |
+
+Od drugiego poziomu klawisz **C** zmienia tryb:
+
+- **towarzyszy**: trzyma się blisko, broni, przynosi to, co obok;
+- **zbiera**: krąży szeroko i znosi wszystko, co znajdzie;
+- **pilnuje**: zostaje na miejscu; w osadzie odstrasza drapieżniki i dogląda
+  ogrodu (plon półtora raza szybciej).
+
+Pestka nadal może stracić zaufanie, gdy bohater obudzi Oczyszczanie: wtedy
+przestaje pomagać, niezależnie od poziomu.
+
+Pełne drzewo rozwoju (odkrycia, ruchy, umiejętności, poziomy Pestki,
+konstrukcje) jest też jako interaktywna strona w `docs/drzewo/index.html`,
+generowana z danych gry skryptem `tools/gen_tree.py`.
+
 ## 6. Czym zachęcamy do dalszej gry
 
 - **Puste sloty.** Gracz zawsze widzi, ile umiejętności jeszcze śpi, i nigdy

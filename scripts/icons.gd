@@ -15,7 +15,7 @@ const PAL := {
 	"n": Color("#8a5a3a"), "e": Color("#e8c9a8"),
 }
 
-const ALIAS := {"lab": "flask", "solar": "sun", "repair": "wrench", "filter": "water", "herbal": "herb", "relay": "mast", "method": "flask", "purge": "skull", "bond": "hand", "crystals": "crystal", "herbs": "herb"}
+const ALIAS := {"lab": "flask", "solar": "sun", "repair": "wrench", "filter": "water", "herbal": "herb", "relay": "mast", "method": "flask", "purge": "skull", "bond": "hand", "crystals": "crystal", "herbs": "herb", "tanning": "leather", "converter": "jerky", "glue": "resin"}
 
 const ART := {
 	"energy": ["...ss...", ".ssssss.", ".s..y.s.", ".s.yy.s.", ".syyyys.", ".s.yy.s.", ".s.y..s.", ".ssssss."],
@@ -117,30 +117,124 @@ const ART := {
 }
 
 
+# Ikony narysowane ręcznie w siatce 16x16 (najczęściej widziane).
+const ART16 := {
+	"energy": ["......dddd......", "....dddddddd....", "...dssssssssd...", "...dskkkkkksd...", "...dskkkyyksd...", "...dskkyyyksd...", "...dskyyykksd...", "...dsyyyyyksd...", "...dskkyyyysd...", "...dskkyyyksd...", "...dskyyykksd...", "...dskyykkksd...", "...dskykkkksd...", "...dskkkkkksd...", "...dssssssssd...", "....dddddddd...."],
+	"shield": ["................", "..cccccccccccc..", ".ccccccccccccct.", ".cmmccccccccctt.", ".cmccccwwccccct.", ".ccccccwwccccct.", ".ccccwwwwwwccct.", ".ccccwwwwwwccct.", ".ccccccwwccccct.", "..cccccwwcccct..", "..ccccccccccct..", "...ccccccccct...", "....ccccccct....", ".....ccccct.....", "......ccct......", ".......ct......."],
+	"scrap": ["......ssss......", ".ss...ssss...ss.", ".sss.ssssss.sss.", "..ssssssssssss..", "..sssddddddsss..", ".sssdd....ddsss.", "ssssd......dssss", "ssssd......dssss", "ssssd......dssss", "ssssd......dssss", ".sssdd....ddsss.", "..sssddddddsss..", "..ssssssssssss..", ".sss.ssssss.sss.", ".ss...ssss...ss.", "......ssss......"],
+	"crystal": [".......ll.......", "......lwlc......", ".....lwwlcc.....", "....lwwllccc....", "...lwwlllcccc...", "...lwllllccccb..", "...lllllccccbb..", "...llllccccbbb..", "....lllcccbbb...", "....llcccbbbb...", ".....lcccbbb....", ".....cccbbbb....", "......ccbbb.....", "......cbbb......", ".......bb.......", "................"],
+	"part": ["................", "..d..d..d..d....", "..d..d..d..d....", ".oooooooooooooo.", ".oyyyyyyyyyyyyo.", ".oykkkkkkkkkkyo.", ".oykccckkkkkkyo.", ".oykckckkyykkyo.", ".oykccckkyykkyo.", ".oykkkkkkkkkkyo.", ".oykkyykkkckkyo.", ".oykkkkkkkkkkyo.", ".oyyyyyyyyyyyyo.", ".oooooooooooooo.", "..d..d..d..d....", "..d..d..d..d...."],
+	"water": [".......l........", ".......ll.......", "......lll.......", "......llll......", ".....lllll......", ".....llllll.....", "....lllllllb....", "...lwllllllbb...", "...lwwlllllbb...", "..lwwlllllllbb..", "..lwllllllllbb..", "..llllllllllbb..", "..lllllllllbbb..", "...lllllllbbb...", "....llbbbbbb....", "......bbbb......"],
+	"herb": ["....rr....rr....", "...rrrr..rrrr...", "...rrarr.rrar...", "....rrrr.rrr....", ".rr..rrgrr......", "rrrr..ggg..rr...", "rrar...g..rrrr..", ".rrrg..g.grrar..", "..rrgg.g.ggrr...", ".....ggggg......", ".......gg.......", ".......gg.......", "......ggg.......", "......gg........", ".....nggn.......", "....nnnnnn......"],
+	"stone": ["................", "................", ".....vvvvv......", "...vvvsssvvv....", "..vvssssvvvvv...", ".vvsssvvvvvvvv..", ".vssvvvvvvvvvvv.", "vvsvvvvvvvdvvvv.", "vvvvvvvvvddvvvvd", "vvvvvvdvvvvvvvdd", "vvvvvddvvvvvvddd", ".vvvvvvvvvvvdddd", ".vvvvvvvvvddddd.", "..dddddddddddd..", "....dddddddd....", "................"],
+	"silk": ["w......ww......w", ".w.....ww.....w.", "..w...wwww...w..", "...w.w.ww.w.w...", "....ww.ww.ww....", "...w.wwwwww.w...", "..w.w.wmmw.w.w..", "wwwwwwmmmmwwwwww", "wwwwwwmmmmwwwwww", "..w.w.wmmw.w.w..", "...w.wwwwww.w...", "....ww.ww.ww....", "...w.w.ww.w.w...", "..w...wwww...w..", ".w.....ww.....w.", "w......ww......w"],
+	"oil": ["......dddd......", "......dnnd......", ".......ss.......", "......ssss......", ".....ssyyss.....", "....ssyyyyss....", "...ssyywyyyss...", "...syywyyyyys...", "..ssyywyyyyoss..", "..syyyyyyyyoos..", "..syyyyyyyooos..", "..syyyyyyoooos..", "..ssyyyyooooss..", "...ssyyooooss...", "....ssssssss....", "................"],
+	"meat": ["................", "......rrrrr.....", "....rrrrrrrr....", "...rrrarrrrrr...", "..rrraarrrrrrr..", "..rrrarrrrrrrr..", "..rrrrrrrrrrrn..", "..rrrrrrrrrrnn..", "...rrrrrrrrnn...", "....rrrrrrnn....", ".....nnnnnww....", "..........www...", "...........www..", "..........wwwww.", "..........ww.ww.", "................"],
+	"hide": ["nn............nn", "nnn..........nnn", ".nnnnnnnnnnnnnn.", "..nnnoonnnnnnn..", "..nnoonnnnennn..", "..nnnnnnnnnnnn..", ".nnnnnnennnnnnn.", ".nnnnnnnnnnonnn.", ".nnnennnnnoonnn.", "..nnnnnnnnnnnn..", "..nnnnnnnnnnnn..", "..nnnnennnnnnn..", ".nnnnnnnnnnnnnn.", "nnn..........nnn", "nn............nn", "................"],
+	"toxin": [".....dddddd.....", "......dnnd......", "......dggd......", "......dggd......", ".....ddggdd.....", "....dggggggd....", "...dggggggggd...", "..dggwwggwwggd..", "..dggwkggkwggd..", "..dggggggggggd..", "..dgggggkggggd..", "..dggggggggggd..", "..dggkgkgkgggd..", "...dggggggggd...", "....dddddddd....", "................"],
+	"signal": [".l............l.", "l..l........l..l", "l.l..l....l..l.l", "l.l.l..oo..l.l.l", "l.l.l.oooo.l.l.l", "l.l..l.oo.l..l.l", "l..l...ss...l..l", ".l.....ss.....l.", ".......ss.......", "......ssss......", "......s..s......", ".....ss..ss.....", ".....s....s.....", "....ss....ss....", "...ss......ss...", "..ssssssssssss.."],
+	"house": [".......oo.......", "......oooo...dd.", ".....oooooo..dd.", "....oooooooo.dd.", "...oooooooooodd.", "..oooooooooooo..", ".oooooooooooooo.", "oooooooooooooooo", "..ssssssssssss..", "..sslllsssssss..", "..sslllssnnnss..", "..sslllssnnnss..", "..sssssssnnnss..", "..sssssssnynss..", "..sssssssnnnss..", "..ssssssssssss.."],
+	"flask": [".....ssssss.....", "......s..s......", "......s..s......", "......s..s......", "......s..s......", ".....s....s.....", "....s......s....", "....smmmmmms....", "...smmwmmmmms...", "...smmmmmwmms...", "..smmmmmmmmmms..", "..smmwmmmmmmms..", "..smmmmmmmwmms..", "..smmmmmmmmmms..", "...ssssssssss...", "................"],
+}
+
+static var _grid_cache: Dictionary = {}
+
+
 static func has_icon(id: String) -> bool:
 	return ART.has(ALIAS.get(id, id))
 
 
-static func icon(ci: CanvasItem, id: String, pos: Vector2, px: float = 1.0, a: float = 1.0) -> void:
-	var key: String = ALIAS.get(id, id)
-	if not ART.has(key):
-		key = "question"
-	var rows: Array = ART[key]
+static func _scale2x(rows: Array) -> Array:
+	## Powiększenie 8x8 do 16x16 z wygładzaniem skosów (algorytm Scale2x).
+	var out: Array = []
 	for y in 8:
-		var row: String = rows[y]
+		var top := ""
+		var bot := ""
+		for x in 8:
+			var p: String = rows[y][x]
+			var a: String = rows[y - 1][x] if y > 0 else "."
+			var b: String = rows[y][x + 1] if x < 7 else "."
+			var c: String = rows[y][x - 1] if x > 0 else "."
+			var d: String = rows[y + 1][x] if y < 7 else "."
+			var e0 := p
+			var e1 := p
+			var e2 := p
+			var e3 := p
+			if c == a and c != d and a != b:
+				e0 = a
+			if a == b and a != c and b != d:
+				e1 = b
+			if d == c and d != b and c != a:
+				e2 = c
+			if b == d and b != a and d != c:
+				e3 = d
+			top += e0 + e1
+			bot += e2 + e3
+		out.append(top)
+		out.append(bot)
+	return out
+
+
+static func _grid(key: String) -> Array:
+	if _grid_cache.has(key):
+		return _grid_cache[key]
+	var g: Array = ART16[key] if ART16.has(key) else _scale2x(ART[key])
+	_grid_cache[key] = g
+	return g
+
+
+static func icon(ci: CanvasItem, id: String, pos: Vector2, px: float = 1.0, a: float = 1.0) -> void:
+	## Ikona zajmuje 8*px na 8*px; rysowana jest z siatki 16x16, z ciemnym
+	## konturem i lekkim cieniowaniem (jaśniejsza góra, ciemniejszy dół).
+	var key: String = ALIAS.get(id, id)
+	if not ART.has(key) and not ART16.has(key):
+		key = "question"
+	var g := _grid(key)
+	var q := px * 0.5
+	var edge := minf(1.0, q)
+	var shade := not ART16.has(key)
+	var oc := Color(0.04, 0.05, 0.09, 0.85 * a)
+	for y in 16:
+		var row: String = g[y]
 		var x := 0
-		while x < 8:
-			var ch: String = row[x]
-			if ch == ".":
+		while x < 16:
+			if row[x] == ".":
 				x += 1
 				continue
 			var x2 := x
-			while x2 + 1 < 8 and row[x2 + 1] == ch:
+			while x2 + 1 < 16 and row[x2 + 1] != ".":
 				x2 += 1
-			var col: Color = PAL[ch]
-			col.a = a
-			ci.draw_rect(Rect2(pos.x + x * px, pos.y + y * px, (x2 - x + 1) * px, px), col)
+			ci.draw_rect(Rect2(pos.x + x * q - edge, pos.y + y * q - edge, (x2 - x + 1) * q + edge * 2.0, q + edge * 2.0), oc)
 			x = x2 + 1
+	for y in 16:
+		var row2: String = g[y]
+		var up: String = g[y - 1] if y > 0 else "................"
+		var dn: String = g[y + 1] if y < 15 else "................"
+		var x3 := 0
+		while x3 < 16:
+			var ch: String = row2[x3]
+			if ch == ".":
+				x3 += 1
+				continue
+			var cls := 0
+			if shade:
+				cls = 1 if up[x3] == "." else (2 if dn[x3] == "." else 0)
+			var x4 := x3
+			while x4 + 1 < 16 and row2[x4 + 1] == ch:
+				var c2 := 0
+				if shade:
+					c2 = 1 if up[x4 + 1] == "." else (2 if dn[x4 + 1] == "." else 0)
+				if c2 != cls:
+					break
+				x4 += 1
+			var col: Color = PAL[ch]
+			if cls == 1:
+				col = col.lightened(0.22)
+			elif cls == 2:
+				col = col.darkened(0.22)
+			col.a = a
+			ci.draw_rect(Rect2(pos.x + x3 * q, pos.y + y * q, (x4 - x3 + 1) * q, q), col)
+			x3 = x4 + 1
 
 
 static func _key_w(font: Font, label: String, fs: int) -> float:

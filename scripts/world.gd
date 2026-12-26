@@ -510,6 +510,8 @@ func explore() -> void:
 		return
 	last_cell = c
 	var see := 9.5 + (3.0 * Game.tb("lens") if Game.knows("lens") else 0.0)
+	if Game.bonded and not Game.wary and Game.pet_level() >= 4:
+		see += 3.0
 	for y in range(maxi(0, c.y - 14), mini(H, c.y + 15)):
 		for x in range(maxi(0, c.x - 14), mini(W, c.x + 15)):
 			if Vector2(x - c.x, y - c.y).length() < see:
@@ -857,6 +859,31 @@ func _pickups() -> void:
 		var pos: Vector2 = it["pos"]
 		if pos.distance_to(player.position) > 11.0:
 			continue
+		take_item(it)
+
+
+func fetchable_near(center: Vector2, r: float) -> Dictionary:
+	## Najbliższa rzecz, którą Pestka może przynieść.
+	var best: Dictionary = {}
+	var bd := r
+	var night := Game.darkness() >= 0.5
+	for it in items:
+		if it["taken"]:
+			continue
+		var kind: String = it["kind"]
+		if not (kind == "herb" or kind == "scrap" or kind == "crystal" or kind == "stone" or kind == "web" or (kind == "shroom" and night)):
+			continue
+		var d: float = (it["pos"] as Vector2).distance_to(center)
+		if d < bd:
+			bd = d
+			best = it
+	return best
+
+
+func take_item(it: Dictionary) -> void:
+	## Zabranie przedmiotu ze świata: przez bohatera albo przyniesione przez Pestkę.
+	var kind: String = it["kind"]
+	if not it["taken"]:
 		it["taken"] = true
 		Game.taken.append(it["idx"])
 		match kind:
@@ -935,6 +962,7 @@ func _herb_effect(sp: String) -> void:
 				Game.say("Usypia mięśnie. Dobrze, że moje są ze stali. Źle dla wszystkiego, co ma inne.", "O-LIVE")
 		"violet":
 			companion.gift_t += 20.0
+			Game.pet_gain(2)
 			if Game.once("herb_violet"):
 				Game.say("Widłak. Pachnie słodko. Coś w krzakach właśnie odwróciło głowę w twoją stronę.")
 
@@ -1411,7 +1439,8 @@ func _tooltip(delta: float) -> void:
 		if d < best:
 			best = d
 			key = c.kind
-	if companion.visible and companion.position.distance_to(p) < minf(best, 46.0):
+	# Pestka chodzi za tobą cały czas: jej opis tylko wtedy, gdy przy niej staniesz
+	if companion.visible and player.still_t > 0.8 and companion.position.distance_to(p) < minf(best, 34.0):
 		key = "pestka"
 	if key != "":
 		bio_t += delta
@@ -1460,7 +1489,7 @@ func _disaster_tick(delta: float) -> void:
 			if sid == "dryer" or sid == "garden" or (sid == "lab" and randf() < 0.5):
 				kind = "fire"
 			disaster = {"sid": sid, "kind": kind, "t": 0.0, "done": false}
-			Game.next_disaster = Game.day + randi_range(Game.DISASTER_NEXT[0], Game.DISASTER_NEXT[1])
+			Game.next_disaster = Game.day + int(randi_range(Game.DISASTER_NEXT[0], Game.DISASTER_NEXT[1]) * Game.tb("glue"))
 			Sfx.play("crash" if kind == "worm" else "acid_sizzle")
 		return
 	disaster["t"] = float(disaster["t"]) + delta
@@ -1565,10 +1594,23 @@ func _muse(delta: float) -> void:
 		ctx.append("settlement")
 	if Game.is_night():
 		ctx.append("night")
+		if not _near_item("shroom", 46.0).is_empty():
+			ctx.append("shroom")
+	if Game.raining:
+		ctx.append("rain")
+	if Game.meat > 0:
+		ctx.append("meat")
+	if not _near_item("wreck", 60.0).is_empty():
+		ctx.append("wreck")
+	if not _near_item("camp", 60.0).is_empty():
+		ctx.append("camp")
+	if Game.built.has("forge") and (crash + SITE_OFFS["forge"]).distance_to(p) < 46.0:
+		ctx.append("forge")
 	ctx.append("any")
 	ctx.shuffle()
 	for k in ctx:
-		var pool: Array = Game.MUSINGS[k]
+		# nie każda rzecz ma komentarz (np. nowe gatunki): wtedy ją pomiń
+		var pool: Array = Game.MUSINGS.get(k, [])
 		for i in pool.size():
 			if Game.once("muse_%s_%d" % [k, i]):
 				Game.say(pool[i], "O-LIVE")
@@ -1583,9 +1625,9 @@ func _production(delta: float) -> void:
 	_disaster_tick(delta)
 	_muse(delta)
 	if Game.works("still"):
-		Game.stock["still"] = minf(4.0, float(Game.stock["still"]) + delta / 30.0 * _hydro())
+		Game.stock["still"] = minf(Game.stock_cap(), float(Game.stock["still"]) + delta / 30.0 * _hydro())
 	if Game.works("garden"):
-		Game.stock["garden"] = minf(4.0, float(Game.stock["garden"]) + delta / 45.0 * _hydro())
+		Game.stock["garden"] = minf(Game.stock_cap(), float(Game.stock["garden"]) + delta / 45.0 * _hydro())
 	_research_tick(delta)
 	_regrow(delta)
 	if Game.works("dryer") and float(Game.rack["t"]) > 0.0:
@@ -1605,11 +1647,16 @@ func _production(delta: float) -> void:
 
 
 func _hydro() -> float:
-	return 2.0 * Game.ta("hydro") if Game.knows("hydro") else 1.0
+	var k := 2.0 * Game.ta("hydro") if Game.knows("hydro") else 1.0
+	if companion.guarding():
+		k *= 1.5  # Pestka dogląda osady
+	return k
 
 
 func safe_zone() -> bool:
 	## Osada z suszarnią albo schronieniem: drapieżniki trzymają się z daleka.
+	if companion.guarding():
+		return crash.distance_to(player.position) < 150.0
 	if not (Game.works("dryer") or Game.works("shelter")):
 		return false
 	return crash.distance_to(player.position) < 140.0 * Game.tb("incense") * Game.ta("resonator")
@@ -1772,9 +1819,19 @@ func _survival(delta: float) -> void:
 		Game.unlock("repair")
 		_repair_self()
 
+	if Game.energy <= 0.0 and Game.bonded and not Game.wary and Game.pet_level() >= 5 and Game.pet_rescue_day != Game.day:
+		# Pestka dociąga bohatera do przytomności: raz dziennie
+		Game.pet_rescue_day = Game.day
+		Game.energy = 28.0
+		player.frozen = 2.0
+		companion.position = player.position + Vector2(6, 2)
+		Sfx.play("pestka_chirp")
+		Game.add_fragment("f_rescue")
+		Game.say("Zgasłeś na cztery sekundy. To nie ja cię obudziłam.")
 	if Game.energy <= 0.0 and Game.knows("converter") and Game.jerky > 0:
 		Game.jerky -= 1
 		Game.energy = 25.0 * Game.ta("converter")
+		Game.integrity = minf(100.0, Game.integrity + 100.0 * (Game.tb("converter") - 1.0))
 		Sfx.play("use_crystal")
 		if Game.once("converter_used"):
 			Game.say("Konwerter spalił porcję suszonego mięsa. Smakowało?")
@@ -1823,8 +1880,8 @@ func _repair_self() -> void:
 		Game.scrap -= 1
 		Game.integrity = minf(100.0, Game.integrity + 30.0)
 		Game.gain("tech")
-	elif Game.knows("balm") and Game.herbs >= 2:
-		Game.herbs -= 2
+	elif Game.knows("balm") and Game.herbs >= Game.balm_cost():
+		Game.herbs -= Game.balm_cost()
 		Game.integrity = minf(100.0, Game.integrity + 20.0 * Game.ta("balm"))
 		Game.gain("herb")
 	else:
@@ -1881,7 +1938,7 @@ func _weather(delta: float) -> void:
 		if not dry and Game.integrity > 25.0:
 			Game.integrity -= 0.3 * delta
 		if Game.works("still"):
-			Game.stock["still"] = minf(4.0, float(Game.stock["still"]) + delta / 12.0)
+			Game.stock["still"] = minf(Game.stock_cap(), float(Game.stock["still"]) + delta / 12.0)
 	else:
 		rain_next -= delta
 		if rain_next <= 0.0:
@@ -1900,6 +1957,16 @@ func _skills_input() -> void:
 		return
 	if Input.is_action_just_pressed("throw"):
 		_throw()
+	if Input.is_action_just_pressed("pet") and Game.bonded and not Game.wary:
+		if Game.pet_level() < 2:
+			Game.say("Pestka patrzy na twój gest i przekrzywia głowę. Jeszcze nie rozumie. Dajcie sobie czas.")
+		else:
+			var order := ["follow", "gather", "stay"]
+			Game.pet_mode = order[(order.find(Game.pet_mode) + 1) % 3]
+			companion.stay_pos = companion.position
+			Sfx.play("pestka_chirp")
+			if Game.once("pet_mode_" + Game.pet_mode):
+				Game.say(Game.PET_MODES[Game.pet_mode]["info"])
 	if Input.is_action_just_pressed("crystal") and Game.crystals > 0:
 		if Game.energy > Game.energy_cap() - 5.0:
 			Game.say("Ogniwa pełne. Zachowaj kryształ na noc.")
@@ -1924,7 +1991,7 @@ func _skills_input() -> void:
 
 func do_scan() -> void:
 	if Game.knows("lens"):
-		scan_t = 14.0 * Game.ta("lens")
+		scan_t = 14.0 * Game.ta("lens") * Game.tb("resonator")
 	else:
 		if Game.energy < 4.0:
 			return
@@ -2595,6 +2662,8 @@ func _update_darkness() -> void:
 	mat.set_shader_parameter("center", Vector2(sp.x / vs.x, sp.y / vs.y))
 	mat.set_shader_parameter("aspect", vs.x / vs.y)
 	var glow := 0.3 if (Game.bonded and not Game.wary) else 0.22
+	if Game.bonded and not Game.wary and Game.pet_level() >= 4:
+		glow += 0.06
 	if Game.knows("moss"):
 		glow += 0.08 * Game.ta("moss")
 	if Game.knows("lamp") and Game.oil > 0:

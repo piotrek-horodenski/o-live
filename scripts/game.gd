@@ -85,7 +85,7 @@ const SKILLS := {
 const FRAGMENT_ORDER := [
 	"f_wake", "f_solar", "f_dash", "f_strike", "f_scan", "f_repair", "f_bond", "f_decode",
 	"f_part1", "f_part2", "f_part3", "f_mono1", "f_mono2", "f_mono3", "f_index",
-	"f_wreck1", "f_wreck3", "f_camp", "f_rest", "f_take", "f_rain",
+	"f_pestka2", "f_rescue", "f_wreck1", "f_wreck3", "f_camp", "f_rest", "f_take", "f_rain",
 	"f_static", "f_map", "f_filter", "f_herbal", "f_build", "f_cargo", "f_relay", "f_neighbors", "f_ready", "f_method", "f_oil", "f_purge",
 ]
 const FRAGMENTS := {
@@ -103,6 +103,8 @@ const FRAGMENTS := {
 	"f_mono1": {"title": "KAMIEŃ PIERWSZY", "text": "»Jestem GAŁĄZKA-4. Wylądowałem cało. Planeta jest zdatna.\n\nNie nadałem sygnału.\n\nRęce i tak budowały. Woda ze stawów jest dobra, jeśli przejdzie przez dłonie. Zacząłem od wody.«"},
 	"f_mono2": {"title": "KAMIEŃ DRUGI", "text": "»Małe, które świecą, uczą się szybko. Pokazałem im otwartą dłoń. Zapamiętały.\n\nJeśli przyleci Arka, zostanie im rok. Może dwa.\n\nZiele o czerwonych liściach: cierniaki go nie znoszą. Ludzie nazwaliby je przyprawą.«"},
 	"f_mono3": {"title": "KAMIEŃ TRZECI", "text": "»Jest trzecie wyjście. Wielki ląd za morzem jest pusty. Nadaj jego współrzędne i warunki.\n\nAle sygnał ginie w kryształach. Trzeba trzech masztów na trzech wzgórzach: północ, zachód, południe. Mnie zabrakło ogniwa.«\n\nPod spodem wyryto współrzędne."},
+	"f_pestka2": {"title": "APORT", "text": "Przyniosła mi kamień. Nie prosiłem. Położyła go przy stopie i spojrzała, czy dobrze.\n\nWgrano mi tysiąc procedur współpracy z załogą. Żadna nie przewidywała załogi, która merda."},
+	"f_rescue": {"title": "RĘKAW", "text": "Zgasłem. Obudziło mnie szarpanie za rękaw.\n\nNOA mówi, że to Pestka przyciągnęła mnie w słońce i siedziała na mnie, żeby się nagrzać. Uratowało mnie coś, co waży tyle co moja dłoń. Nie mam na to zapisu. Mam za to dług."},
 	"f_wreck1": {"title": "CZTERYSTA DWANAŚCIE", "text": "Kapsuła numer jeden, wbita w zbocze. Pusta.\n\nNa ścianie od środka kreski, po pięć, starannie. Czterysta dwanaście dni. Potem jedna długa rysa przez wszystkie naraz. Nie wiem, czy to znaczy »koniec«, czy »dość«."},
 	"f_wreck3": {"title": "TRZECI", "text": "Kapsuła numer trzy nigdy się nie otworzyła. Przez szybę widać sylwetkę.\n\nMa moją twarz. Nie podobną: moją. Ten sam pieprzyk, to samo znużenie wokół oczu. Monitor rysuje równy puls. Ktoś zrobił nas z jednej formy i rozsypał po tej planecie jak nasiona."},
 	"f_camp": {"title": "OBÓZ", "text": "Dach z płyt, grządka, destylator z naszego złomu. Wszystko jak u mnie, tylko o sześćdziesiąt lat starsze.\n\nOn siedzi oparty o ścianę. Dłoń ma otwartą, wnętrzem do góry. Świecące małe śpią mu na kolanach. Obok stoi czwarty kamień, ledwie zaczęty: jeden znak. »Zostań«."},
@@ -184,14 +186,14 @@ const STRUCTS := {
 #   use:  zasób zużywany przy każdym użyciu
 const MOVE_ORDER := ["hit", "cut", "push", "leap", "toxin", "fire", "net", "spark"]
 const MOVES := {
-	"hit": {"icon": "strike", "need": "", "use": "", "info": "Cios. Rani. Mocniejszy w plecy i w ogłuszonego."},
-	"cut": {"icon": "cut", "need": "", "use": "", "info": "Nacięcie. Rani lekko i otwiera ranę: trucizna i ogień działają potem podwójnie."},
-	"push": {"icon": "push", "need": "", "use": "", "info": "Pchnięcie. Nie rani, odrzuca daleko. O skałę ogłusza."},
-	"leap": {"icon": "leap", "need": "s:dash", "use": "", "info": "Przeskok. Lądujesz za plecami celu: następny cios albo nacięcie rani mocniej."},
-	"toxin": {"icon": "toxin", "need": "r:toxin", "use": "toxin", "info": "Trucizna. Zużywa 1 porcję. Rani przez kilka sekund. W otwartą ranę: podwójnie."},
-	"fire": {"icon": "fire", "need": "k:oil", "use": "oil", "info": "Ogień. Zużywa 1 oliwę. Pali przez chwilę, a cel ucieka. W otwartą ranę: podwójnie."},
-	"net": {"icon": "net", "need": "k:net", "use": "silk", "info": "Sieć. Zużywa 1 nić. Unieruchamia na kilka sekund."},
-	"spark": {"icon": "spark", "need": "k:spark", "use": "", "info": "Iskra. Ogłusza na chwilę. Cios w ogłuszonego rani mocniej."},
+	"hit": {"name": "Cios", "icon": "strike", "need": "", "use": "", "info": "Cios. Rani. Mocniejszy w plecy i w ogłuszonego."},
+	"cut": {"name": "Nacięcie", "icon": "cut", "need": "", "use": "", "info": "Nacięcie. Rani lekko i otwiera ranę: trucizna i ogień działają potem podwójnie."},
+	"push": {"name": "Pchnięcie", "icon": "push", "need": "", "use": "", "info": "Pchnięcie. Nie rani, odrzuca daleko. O skałę ogłusza."},
+	"leap": {"name": "Przeskok", "icon": "leap", "need": "s:dash", "use": "", "info": "Przeskok. Lądujesz za plecami celu: następny cios albo nacięcie rani mocniej."},
+	"toxin": {"name": "Trucizna", "icon": "toxin", "need": "r:toxin", "use": "toxin", "info": "Trucizna. Zużywa 1 porcję. Rani przez kilka sekund. W otwartą ranę: podwójnie."},
+	"fire": {"name": "Ogień", "icon": "fire", "need": "k:oil", "use": "oil", "info": "Ogień. Zużywa 1 oliwę. Pali przez chwilę, a cel ucieka. W otwartą ranę: podwójnie."},
+	"net": {"name": "Sieć", "icon": "net", "need": "k:net", "use": "silk", "info": "Sieć. Zużywa 1 nić. Unieruchamia na kilka sekund."},
+	"spark": {"name": "Iskra", "icon": "spark", "need": "k:spark", "use": "", "info": "Iskra. Ogłusza na chwilę. Cios w ogłuszonego rani mocniej."},
 }
 const COMBO_MAX := 4
 
@@ -210,6 +212,21 @@ const HERBS := {
 	"gold": {"name": "złotnik", "col": "#ffd35a"},
 	"pale": {"name": "sennik", "col": "#e8e4d8"},
 	"violet": {"name": "widłak", "col": "#b08aff"},
+}
+
+# Pestka rośnie razem z więzią. Każdy poziom to nowa rzecz, którą robi sama.
+const PET_LEVELS := [0, 6, 16, 30, 50]
+const PET_PERKS := [
+	"Idzie za tobą, tropi części nadajnika, ostrzega przed cierniakami, grzeje nocą.",
+	"Aport: sama przynosi ziele, złom, kryształy i kamienie leżące w pobliżu. Rozumie polecenia (klawisz C).",
+	"Odwaga: rzuca się na napastnika i ogłusza go na chwilę, zanim cię dosięgnie.",
+	"Latarnia: świeci jaśniej, a ty odkrywasz mapę z większej odległości.",
+	"Ratunek: raz dziennie, gdy gaśniesz, dociąga cię do przytomności zamiast NOA.",
+]
+const PET_MODES := {
+	"follow": {"icon": "arrow", "name": "towarzyszy", "info": "Pestka trzyma się blisko, broni cię i przynosi to, co leży obok."},
+	"gather": {"icon": "scrap", "name": "zbiera", "info": "Pestka krąży szeroko i znosi wszystko, co znajdzie. Mniej cię pilnuje."},
+	"stay": {"icon": "house", "name": "pilnuje", "info": "Pestka zostaje na miejscu. W osadzie odstrasza drapieżniki i dogląda ogrodu."},
 }
 
 const STRUCT_ORDER := ["still", "garden", "shelter", "dryer"]
@@ -418,6 +435,9 @@ const LORE := {
 		["b", "Pestka. Tropi części, ostrzega przed cierniakami, grzeje nocą."],
 		["x:bio:6", "Jej gatunek zna gest otwartej dłoni. Nie od ciebie."],
 		["x:bio:11", "Świeci jaśniej, kiedy jest spokojna. Przy tobie świeci jasno."],
+		["p:2", "Przynosi ci rzeczy, zanim po nie sięgniesz. Uczy się, czego szukasz."],
+		["p:3", "Staje między tobą a drapieżnikiem. Jest od niego dziesięć razy mniejsza."],
+		["p:5", "Kiedy gaśniesz, nie odchodzi. Ciągnie cię za rękaw, aż wstaniesz."],
 	]},
 	"monolith": {"icon": "monolith", "facts": [
 		["", "Kamień ze znakami."],
@@ -518,7 +538,7 @@ const TUNE_AXES := {
 	"cell": ["#energy", "#crystal"], "lens": ["#clock", "#map"], "resonator": ["#house", "#scan"],
 	"whistle": ["#clock", "#crystal"], "herd": ["#moon #energy", "#scan"],
 	"balm": ["#shield", "#herb"], "bait": ["#hourglass", "#clock"],
-	"tanning": ["#rain #shield", "#moon #energy"], "converter": ["#energy", "#jerky"], "glue": ["#wrench #clock", "#house"],
+	"tanning": ["#water", "#moon #energy"], "converter": ["#energy", "#jerky"], "glue": ["#wrench #clock", "#house"],
 }
 
 # Przeglądy: co kilka dni każda konstrukcja czegoś wymaga. Nie trzeba jej
@@ -636,6 +656,22 @@ const MUSINGS := {
 	"rogacz": [
 		"Skubie trawę i patrzy na mnie bez strachu. Błąd. Sympatyczny, ale błąd.",
 	],
+	"pierzak": [
+		"Ucieka, zanim zdążę się przedstawić. Mądry ptak. Ja też bym przed sobą uciekał.",
+		"Tyle piór na tak mało ptaka. Ktoś tu oszczędzał na mięsie.",
+	],
+	"szpon": [
+		"Uderza i odlatuje. Tchórz. Albo jedyny tutaj, kto ma plan.",
+		"Lata. Ja nie latam. Raz leciałem i wszyscy wiemy, jak to się skończyło.",
+	],
+	"bagnik": [
+		"Kłoda z oczami. Na Ziemi pewnie też takie były, tylko nikt nie wrócił, żeby opowiedzieć.",
+		"Leży i czeka. Cierpliwość to cnota. U niego to cała strategia żywieniowa.",
+	],
+	"kasacz": [
+		"Trzy małe zamiast jednego dużego. Ekonomia skali. Podziwiam i liczę zęby.",
+		"Boją się ognia. Rozsądne. Ja się nie boję, bo nikt mi nie wgrał, że powinienem.",
+	],
 	"any": [
 		"Czasem zapominam mrugać. Nikt nie zauważył. Nie ma kto.",
 		"NOA mówi, że jestem cały. Nie sprecyzowała: cały co.",
@@ -719,6 +755,10 @@ var lab_open := false
 var map_open := false
 var tune_open := false
 var tip := ""
+var tips_on := true
+var pet_xp := 0
+var pet_mode := "follow"
+var pet_rescue_day := 0
 var explored_b64 := ""
 var touch_vec := Vector2.ZERO
 var no_save := false
@@ -768,6 +808,9 @@ func reset() -> void:
 	research_dec = 0
 	next_disaster = 0
 	xp = {}
+	pet_xp = 0
+	pet_mode = "follow"
+	pet_rescue_day = 0
 	shroom = 0
 	meat = 0
 	hide = 0
@@ -940,13 +983,23 @@ func water_cap() -> int:
 	var cap := WATER_CAP + (int(tune["cooler"][1]) if tune.has("cooler") else 0)
 	if knows("tanning"):
 		cap += mini(leather, 4)  # każda wyprawiona skóra to bukłak
+		cap += int(tune["tanning"][0]) if tune.has("tanning") else 0
 	return cap
+
+
+func stock_cap() -> float:
+	## Ile porcji mieści destylator i ogród (hydroponika może to powiększyć).
+	return 4.0 + (float(tune["hydro"][1]) if tune.has("hydro") else 0.0)
+
+
+func balm_cost() -> int:
+	return 1 if (tune.has("balm") and int(tune["balm"][1]) > 0) else 2
 
 
 func maint_gap() -> int:
 	var d := randi_range(MAINT_MIN_DAYS, MAINT_MAX_DAYS)
 	if knows("glue"):
-		d = int(d * 1.5 * tb("glue"))
+		d = int(d * 1.5 * ta("glue"))
 	return d
 
 
@@ -994,6 +1047,8 @@ func lore_ok(req: String) -> bool:
 			return bonded
 		"m":
 			return monoliths.size() >= int(req.get_slice(":", 1))
+		"p":
+			return bonded and pet_level() >= int(req.get_slice(":", 1))
 	return false
 
 
@@ -1012,6 +1067,8 @@ func lore_progress(req: String) -> String:
 			return "#hand #pestka #lock"
 		"m":
 			return "#monolith %d/%s" % [monoliths.size(), req.get_slice(":", 1)]
+		"p":
+			return "#pestka %d/%s" % [pet_level() if bonded else 0, req.get_slice(":", 1)]
 	return ""
 
 
@@ -1026,6 +1083,31 @@ func maint_line(sid: String) -> String:
 	if d == 1:
 		return "Przegląd: jutro."
 	return "Przegląd za %d dni." % d
+
+
+func pet_level() -> int:
+	var lvl := 1
+	for i in PET_LEVELS.size():
+		if pet_xp >= int(PET_LEVELS[i]):
+			lvl = i + 1
+	return lvl
+
+
+func pet_gain(n: int) -> void:
+	if not bonded or wary:
+		return
+	var before := pet_level()
+	pet_xp += n
+	var after := pet_level()
+	if after > before:
+		banner.emit("pestka", "#pestka %d/5" % after)
+		Sfx.play("pestka_chirp")
+		say("Pestka się zmienia. Poziom więzi: %d z 5." % after)
+		say(PET_PERKS[after - 1], "O-LIVE")
+		if after == 2:
+			add_fragment("f_pestka2")
+			say("Rozumie też, czego od niej chcesz. Wystarczy gest.")
+		save_game()
 
 
 func ta(id: String) -> float:
@@ -1216,7 +1298,7 @@ func save_game() -> void:
 		"play_time": play_time, "px": player_pos.x, "py": player_pos.y, "flags": flags.keys(),
 		"water": water, "herbs": herbs, "stone": stone, "built": built, "relays": relays,
 		"message": message, "stock_still": stock["still"], "stock_garden": stock["garden"],
-		"known": known, "research_id": research_id, "research_t": research_t, "oil": oil, "oil_t": oil_t, "bank": bank, "silk": silk, "maint": maint, "broken": broken, "tune": tune, "research_dec": research_dec, "next_disaster": next_disaster, "xp": xp, "shroom": shroom, "meat": meat, "hide": hide, "jerky": jerky, "leather": leather, "toxin": toxin, "rack": rack, "combo": combo, "planet_seed": planet_seed, "research_done": research_done, "ruins": ruins, "explored": explored_b64,
+		"known": known, "research_id": research_id, "research_t": research_t, "oil": oil, "oil_t": oil_t, "bank": bank, "silk": silk, "maint": maint, "broken": broken, "tune": tune, "research_dec": research_dec, "next_disaster": next_disaster, "xp": xp, "pet_xp": pet_xp, "pet_mode": pet_mode, "pet_rescue_day": pet_rescue_day, "shroom": shroom, "meat": meat, "hide": hide, "jerky": jerky, "leather": leather, "toxin": toxin, "rack": rack, "combo": combo, "planet_seed": planet_seed, "research_done": research_done, "ruins": ruins, "explored": explored_b64,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f != null:
@@ -1300,6 +1382,9 @@ func load_game() -> bool:
 	research_dec = int(d.get("research_dec", 0))
 	next_disaster = int(d.get("next_disaster", 0))
 	shroom = int(d.get("shroom", 0))
+	pet_xp = int(d.get("pet_xp", 0))
+	pet_mode = str(d.get("pet_mode", "follow"))
+	pet_rescue_day = int(d.get("pet_rescue_day", 0))
 	meat = int(d.get("meat", 0))
 	hide = int(d.get("hide", 0))
 	jerky = int(d.get("jerky", 0))
@@ -1336,7 +1421,7 @@ func delete_save() -> void:
 func _setup_input() -> void:
 	_act("mv_l", [KEY_A, KEY_LEFT], [JOY_BUTTON_DPAD_LEFT], JOY_AXIS_LEFT_X, -1.0)
 	_act("mv_r", [KEY_D, KEY_RIGHT], [JOY_BUTTON_DPAD_RIGHT], JOY_AXIS_LEFT_X, 1.0)
-	_act("mv_u", [KEY_W, KEY_UP], [JOY_BUTTON_DPAD_UP], JOY_AXIS_LEFT_Y, -1.0)
+	_act("mv_u", [KEY_W, KEY_UP], [], JOY_AXIS_LEFT_Y, -1.0)
 	_act("mv_d", [KEY_S, KEY_DOWN], [JOY_BUTTON_DPAD_DOWN], JOY_AXIS_LEFT_Y, 1.0)
 	_act("interact", [KEY_E], [JOY_BUTTON_A])
 	_act("dash", [KEY_SPACE], [JOY_BUTTON_B])
@@ -1346,6 +1431,8 @@ func _setup_input() -> void:
 	_act("repair", [KEY_R], [JOY_BUTTON_RIGHT_SHOULDER])
 	_act("map", [KEY_M], [JOY_BUTTON_GUIDE])
 	_act("throw", [KEY_H], [JOY_BUTTON_RIGHT_STICK])
+	_act("tips", [KEY_T], [])
+	_act("pet", [KEY_C], [JOY_BUTTON_DPAD_UP])
 	_act("oil", [KEY_G], [JOY_BUTTON_LEFT_STICK])
 	_act("journal", [KEY_TAB], [JOY_BUTTON_BACK])
 	_act("pause", [KEY_ESCAPE], [JOY_BUTTON_START])

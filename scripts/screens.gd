@@ -124,8 +124,8 @@ func _draw() -> void:
 				draw_rect(Rect2(op.x - 22, op.y - 22, 44, 44), Color(0.29, 0.88, 0.82, 0.18))
 				draw_rect(Rect2(op.x - 22, op.y - 22, 44, 44), Color("#49e0d0"), false, 1.0)
 			Icons.icon(self, options[i][1], op - Vector2(16, 16), 4.0, 1.0 if on else 0.5)
-		Icons.rich_c(self, font, c.x, c.y + 96, "@UD      @ENT #check", 8, 1.0, 0.6)
-		draw_string(font, Vector2(0, size.y - 10), "0.8", HORIZONTAL_ALIGNMENT_RIGHT, size.x - 10, 7, Color(1, 1, 1, 0.3))
+		Icons.rich_c(self, font, c.x, c.y + 96, "@UD      @ENT #check", 8, 2.0, 0.6)
+		draw_string(font, Vector2(0, size.y - 10), "0.9", HORIZONTAL_ALIGNMENT_RIGHT, size.x - 10, 7, Color(1, 1, 1, 0.3))
 	else:
 		var e: Dictionary = Game.ENDINGS[ending_id]
 		var a := clampf(t * 0.6, 0.0, 1.0)
@@ -135,10 +135,10 @@ func _draw() -> void:
 		var epi: String = Game.epilogue(ending_id)
 		if epi != "":
 			full += "\n\n" + epi
-		var shown := full.substr(0, int(maxf(0.0, t - 1.0) * 38.0))
-		draw_multiline_string(font, Vector2(c.x - 210, c.y - 92), shown, HORIZONTAL_ALIGNMENT_LEFT, 420, 10, -1, Color(0.92, 0.95, 1.0))
+		var shown := full.substr(0, int(maxf(0.0, t - 1.0) * 26.0))
+		draw_multiline_string(font, Vector2(c.x - 250, c.y - 90), shown, HORIZONTAL_ALIGNMENT_LEFT, 500, 12, -1, Color(0.92, 0.95, 1.0))
 		var stats := "#sun %d    #frag %d/%d    #skull %d    #house %d%%    #check %d/4" % [
 			Game.day, Game.fragments.size(), Game.FRAGMENT_ORDER.size(), Game.kills, Game.readiness(), Game.ENDINGS.keys().find(ending_id) + 1]
-		Icons.rich_c(self, font, c.x, size.y - 36, stats, 8, 1.0, a)
+		Icons.rich_c(self, font, c.x, size.y - 46, stats, 9, 2.0, a)
 		if t > 2.0:
-			Icons.rich_c(self, font, c.x, size.y - 18, "@ENT #back", 8, 1.0, 0.6)
+			Icons.rich_c(self, font, c.x, size.y - 24, "@ENT #back", 8, 2.0, 0.6)

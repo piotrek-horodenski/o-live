@@ -31,6 +31,71 @@ func shot(name_: String) -> void:
 
 
 func _run() -> void:
+	if args.has("--shots"):
+		# krótki przegląd wyglądu (kilka sekund): ekran gry, pracownia, zbrojownia
+		Game.quick_start()
+		Game.planet_seed = 4242
+		main.start_game()
+		await wait(1.0)
+		var sw: Node = main.world
+		var hud: Node = main.ui.get_child(0)
+		Game.msg_queue.clear()
+		Game.say("Planeta bez nazwy. Tyle widziałam, spadając. Na razie umiesz chodzić. Reszta sama się znajdzie.")
+		Game.built = ["still", "garden", "shelter", "dryer", "lab", "forge"]
+		Game.meat = 2
+		Game.hide = 1
+		Game.toxin = 3
+		Game.flags["had_toxin"] = true
+		Game.pet_xp = 20
+		Game.known = ["oil", "cooler"]
+		Game.oil = 2
+		await wait(2.5)
+		await shot("s1_hud")
+		sw.player.position = sw.crash + sw.SITE_OFFS["lab"] + Vector2(0, 12)
+		sw.cam.position = sw.player.position
+		Game.lab_open = true
+		hud.tsel = "leaf"
+		await wait(1.2)
+		await shot("s2_lab")
+		Game.lab_open = false
+		Game.combo = ["leap", "cut", "toxin"]
+		Game.forge_open = true
+		hud.fsel = 4
+		await wait(0.6)
+		await shot("s3_forge")
+		Game.forge_open = false
+		for cr in sw.creatures:
+			if ["szpon", "bagnik", "kasacz", "rogacz", "pierzak"].has(cr.kind):
+				cr.position = sw.player.position + Vector2(randf_range(-110, 110), randf_range(-60, 70))
+		await wait(0.5)
+		await shot("s4_creatures")
+		get_tree().quit()
+		return
+	if args.has("--dump"):
+		# zrzut danych gry do pliku: z niego powstaje dokumentacja drzewa rozwoju
+		var Icons = load("res://scripts/icons.gd")
+		var pal := {}
+		for k in Icons.PAL:
+			pal[k] = "#" + (Icons.PAL[k] as Color).to_html(false)
+		var paths := {}
+		for k in Game.PATH_COL:
+			paths[k] = "#" + (Game.PATH_COL[k] as Color).to_html(false)
+		var pos := {}
+		for k in Game.TREE_POS:
+			pos[k] = [Game.TREE_POS[k].x, Game.TREE_POS[k].y]
+		var data := {
+			"research": Game.RESEARCH, "order": Game.RESEARCH_ORDER, "pos": pos, "paths": paths, "axes": Game.TUNE_AXES,
+			"moves": Game.MOVES, "move_order": Game.MOVE_ORDER, "skills": Game.SKILLS, "skill_order": Game.SKILL_ORDER,
+			"skill_icon": Game.SKILL_ICON, "pet_perks": Game.PET_PERKS, "pet_levels": Game.PET_LEVELS, "pet_modes": Game.PET_MODES,
+			"structs": Game.STRUCTS, "maint": Game.MAINT, "res": Game.RES_NAMES, "herbs": Game.HERBS,
+			"art": Icons.ART, "art16": Icons.ART16, "pal": pal, "alias": Icons.ALIAS, "tune_step": Game.TUNE_STEP,
+		}
+		var f := FileAccess.open(out + "/game_data.json", FileAccess.WRITE)
+		f.store_string(JSON.stringify(data))
+		f.close()
+		print("dumped")
+		get_tree().quit()
+		return
 	if args.has("--maps"):
 		# podgląd generatora: pełne mapy kilku planet zapisane jako obrazki
 		for sd in [11, 222, 3333, 44444, 555555, 808]:
@@ -299,7 +364,7 @@ func _run() -> void:
 	Game.herbs = 5
 	Game.integrity = 50.0
 	w._repair_self()
-	assert(Game.integrity > 65.0 and Game.herbs == 3)
+	assert(Game.integrity > 65.0 and Game.herbs == 5 - Game.balm_cost())
 	# zbrojownia: własna sekwencja ataku
 	await go(w, w.crash + w.SITE_OFFS["forge"] + Vector2(0, 12))
 	await wait(0.4)
@@ -353,6 +418,45 @@ func _run() -> void:
 	w.regrow_t = 0.0
 	await wait(0.4)
 	assert(not w.items[hi]["taken"])
+	# Pestka: poziomy, aport, tryby, odwracanie uwagi
+	assert(Game.bonded and Game.pet_level() >= 1)
+	Game.pet_xp = 15
+	Game.pet_gain(1)
+	assert(Game.pet_level() == 3 and Game.lore_ok("p:3") and not Game.lore_ok("p:5"))
+	var tgt: Dictionary = {}
+	for it in w.items:
+		if it["kind"] == "stone" and not it["taken"]:
+			tgt = it
+			break
+	await go(w, (tgt["pos"] as Vector2) + Vector2(40, 0))
+	w.companion.position = w.player.position
+	w.companion.fetch_cd = 0.0
+	w.companion.fetch = {}
+	var tk0: int = Game.taken.size()
+	await wait(3.0)
+	# przyniosła cokolwiek z okolicy (niekoniecznie ten kamień: bierze to, co najbliżej)
+	assert(Game.taken.size() > tk0)
+	Game.pet_mode = "stay"
+	w.companion.stay_pos = w.crash + Vector2(10, 30)
+	w.companion.position = w.companion.stay_pos
+	await go(w, w.crash + Vector2(0, 40))
+	await wait(0.3)
+	assert(w.companion.guarding() and w.safe_zone())
+	Game.pet_mode = "follow"
+	Game.pet_xp = 60
+	assert(Game.pet_level() == 5)
+	# na chwilę bez odkryć: z nimi android ładuje się nawet w ruchu i nie gaśnie
+	var kn: Array = Game.known.duplicate()
+	Game.known = []
+	Game.raining = false
+	Game.energy = 0.3
+	Game.pet_rescue_day = 0
+	w.player.auto_dir = Vector2(1, 0)
+	await wait(2.6)
+	w.player.auto_dir = Vector2.ZERO
+	Game.known = kn
+	assert(Game.fragments.has("f_rescue") and Game.energy > 5.0)
+	await shot("19i_pestka")
 	# deszcz
 	w.rain_next = 0.0
 	await wait(0.6)

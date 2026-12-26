@@ -108,6 +108,9 @@ func _process(delta: float) -> void:
 	t += rd
 	banner_t = maxf(0.0, banner_t - rd)
 	frag_t = maxf(0.0, frag_t - rd)
+	if Input.is_action_just_pressed("tips") and not Game.journal_open and not Game.lab_open and not Game.forge_open:
+		Game.tips_on = not Game.tips_on
+		Sfx.play("ui_select")
 	lore_t = maxf(0.0, lore_t - rd)
 	deny_t = maxf(0.0, deny_t - rd)
 	if not Game.lab_open:
@@ -123,9 +126,10 @@ func _process(delta: float) -> void:
 			msg_t = 0.0
 			blip_n = 0
 			var txt: String = cur["text"]
-			msg_dur = 2.2 + txt.length() * 0.055
+			# czas na przeczytanie także dla młodszych graczy
+			msg_dur = 3.6 + txt.length() * 0.09
 			if Game.msg_queue.size() > 2:
-				msg_dur *= 0.75
+				msg_dur *= 0.9
 	else:
 		msg_t += rd
 		var shown := int(msg_t * 45.0)
@@ -279,64 +283,76 @@ func _combo_bonus(i: int) -> String:
 
 
 func _draw_forge(vs: Vector2) -> void:
-	draw_rect(Rect2(Vector2.ZERO, vs), Color(0.02, 0.03, 0.07, 0.94))
+	draw_rect(Rect2(Vector2.ZERO, vs), Color(0.02, 0.03, 0.07, 0.95))
 	var c := vs * 0.5
-	Icons.icon(self, "forge", Vector2(c.x - 12, c.y - 160), 3.0)
-	ric(c.x, c.y - 128, "@J  #arrow", 9)
+	Icons.icon(self, "forge", Vector2(c.x - 150, c.y - 172), 3.0)
+	txt(Vector2(c.x - 118, c.y - 156), "ZBROJOWNIA", 15, Color("#ffb04a"))
+	txt(Vector2(c.x - 150, c.y - 136), "Ułóż własny sposób ataku: do czterech ruchów. Wykonają się po kolei, gdy naciśniesz J.", 9, Color(0.85, 0.9, 0.95))
+	txt(Vector2(c.x - 150, c.y - 123), "Kolejność ma znaczenie: niektóre ruchy wzmacniają następne.", 9, Color(0.6, 0.66, 0.74))
 	# ułożona sekwencja: cztery miejsca
 	for i in Game.COMBO_MAX:
-		var bx := c.x - 118.0 + i * 62.0
-		var box := Rect2(bx, c.y - 104, 50, 50)
+		var bx := c.x - 122.0 + i * 64.0
+		var box := Rect2(bx, c.y - 112, 50, 50)
 		var filled: bool = i < Game.combo.size()
 		draw_rect(box, Color(0.05, 0.07, 0.11))
 		draw_rect(box, Color(1.0, 0.7, 0.3, 0.9) if filled else Color(0.3, 0.34, 0.42, 0.8), false, 1.0)
 		if filled:
-			Icons.icon(self, Game.MOVES[Game.combo[i]]["icon"], box.position + Vector2(9, 9), 4.0)
+			var mid: String = Game.combo[i]
+			Icons.icon(self, Game.MOVES[mid]["icon"], box.position + Vector2(9, 9), 4.0)
+			txt(Vector2(bx - 6, c.y - 51), "%d. %s" % [i + 1, Game.MOVES[mid]["name"]], 8, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, 62)
 			var bonus := _combo_bonus(i)
 			if bonus != "":
-				ric(bx + 25, c.y - 50, bonus, 9, 1.5)
+				var bw := "podwójnie" if bonus == "#x2" else "+1 do obrażeń"
+				txt(Vector2(bx - 6, c.y - 40), bw, 7, Color("#6fd06a"), HORIZONTAL_ALIGNMENT_CENTER, 62)
 		else:
-			txt(Vector2(bx, c.y - 74), str(i + 1), 12, Color(0.3, 0.34, 0.42), HORIZONTAL_ALIGNMENT_CENTER, 50)
+			txt(Vector2(bx, c.y - 82), str(i + 1), 12, Color(0.3, 0.34, 0.42), HORIZONTAL_ALIGNMENT_CENTER, 50)
 		if i < Game.COMBO_MAX - 1:
-			Icons.icon(self, "arrow", Vector2(bx + 52, c.y - 83), 1.0, 0.9 if i < Game.combo.size() - 1 else 0.25)
+			Icons.icon(self, "arrow", Vector2(bx + 51, c.y - 93), 1.5, 0.9 if i < Game.combo.size() - 1 else 0.25)
 	# dostępne ruchy
+	txt(Vector2(c.x - 180, c.y - 18), "Dostępne ruchy:", 8, Color(0.6, 0.66, 0.74))
 	var n: int = Game.MOVE_ORDER.size()
 	for i in n:
 		var id: String = Game.MOVE_ORDER[i]
-		var mx := c.x - (n * 40.0) * 0.5 + i * 40.0
-		var mbox := Rect2(mx, c.y - 6, 34, 34)
+		var mx := c.x - (n * 46.0) * 0.5 + i * 46.0
+		var mbox := Rect2(mx, c.y - 10, 38, 38)
 		var ok: bool = Game.move_ok(id)
 		draw_rect(mbox, Color(0.05, 0.07, 0.11))
 		if i == fsel:
 			draw_rect(mbox.grow(2.0), Color.WHITE, false, 1.0)
 			draw_rect(mbox, Color(0.49, 1.0, 0.82, 0.16))
-		Icons.icon(self, Game.MOVES[id]["icon"], mbox.position + Vector2(5, 5), 3.0, 1.0 if ok else 0.22)
+		Icons.icon(self, Game.MOVES[id]["icon"], mbox.position + Vector2(7, 7), 3.0, 1.0 if ok else 0.22)
 		if not ok:
-			Icons.icon(self, "lock", mbox.position + Vector2(13, 13), 1.0)
+			Icons.icon(self, "lock", mbox.position + Vector2(11, 11), 2.0)
+		txt(Vector2(mx - 4, c.y + 39), Game.MOVES[id]["name"], 7, Color.WHITE if ok else Color(0.4, 0.44, 0.52), HORIZONTAL_ALIGNMENT_CENTER, 46)
 		var use: String = Game.MOVES[id]["use"]
 		if use != "" and ok:
-			ric(mx + 17, c.y + 31, "#%s %d" % [use, Game.res_get(use)], 7)
+			txt(Vector2(mx - 4, c.y + 49), "%s: %d" % [Game.RES_NAMES[use], Game.res_get(use)], 6, Color("#ffd35a"), HORIZONTAL_ALIGNMENT_CENTER, 46)
 	# opis wybranego ruchu
-	var py := vs.y - 70.0
-	draw_rect(Rect2(0, py, vs.x, 70), Color(0.02, 0.03, 0.07, 0.9))
+	var ph := 84.0
+	var py := vs.y - ph
+	draw_rect(Rect2(0, py, vs.x, ph), Color(0.02, 0.03, 0.07, 0.94))
 	draw_rect(Rect2(0, py, vs.x, 1), Color(1.0, 0.7, 0.3, 0.6))
 	if deny_t > 0.0 and int(deny_t * 12.0) % 2 == 0:
-		draw_rect(Rect2(0, py, vs.x, 70), Color(1.0, 0.3, 0.25, 0.22))
+		draw_rect(Rect2(0, py, vs.x, ph), Color(1.0, 0.3, 0.25, 0.22))
 	var sid: String = Game.MOVE_ORDER[fsel]
+	var mv: Dictionary = Game.MOVES[sid]
+	txt(Vector2(20, py + 20), (mv["name"] as String).to_upper(), 14, Color("#ffb04a"))
 	if Game.move_ok(sid):
-		para(Vector2(c.x - 276, py + 22), Game.MOVES[sid]["info"], 552, 8, Color(0.9, 0.93, 1.0))
+		para(Vector2(20, py + 40), mv["info"], vs.x - 40.0, 11, Color(0.9, 0.93, 1.0))
+		if Game.combo.size() >= Game.COMBO_MAX:
+			txt(Vector2(20, py + 70), "Sekwencja pełna. R cofa ostatni ruch.", 9, Color("#ff9a3a"))
 	else:
-		var need: String = Game.MOVES[sid]["need"]
-		var nm := "#lock"
+		var need: String = mv["need"]
+		var why := "Jeszcze niedostępne."
 		match need.get_slice(":", 0):
 			"s":
-				nm += " #%s" % Game.SKILL_ICON[need.get_slice(":", 1)]
+				why = "Niedostępne. Wymaga umiejętności: %s." % Game.SKILLS[need.get_slice(":", 1)]["name"]
 			"k":
-				nm += " #flask #%s" % need.get_slice(":", 1)
+				why = "Niedostępne. Wymaga odkrycia w pracowni: %s." % Game.RESEARCH[need.get_slice(":", 1)]["name"]
 			"r":
-				nm += " #%s 0" % need.get_slice(":", 1)
-		ric(c.x, py + 12, nm, 9, 1.5)
-	ric(c.x, vs.y - 16, "@A @D      @ENT #check      @R #back      @ESC #x", 7, 1.0, 0.7)
+				why = "Niedostępne. Potrzebna trucizna: zerwij blade ziele (sennik) albo zdobądź jad cierniaka lub bagnika."
+		para(Vector2(20, py + 40), why, vs.x - 40.0, 11, Color("#ff9a3a"))
+	txt(Vector2(0, vs.y - 5), "A / D: wybór ruchu      ENTER: dodaj do sekwencji      R: cofnij ostatni      ESC: zamknij", 7, Color(0.55, 0.62, 0.7), HORIZONTAL_ALIGNMENT_RIGHT, vs.x - 10)
 
 
 func _tune_input() -> void:
@@ -445,7 +461,8 @@ func _choice_input() -> void:
 			Sfx.play("ui_confirm")
 			csel = 0
 			Game.world.choose_ending(o["id"])
-	if Game.world.choice_delay > 0.0:
+	# po wyborze zakończenia świat już nie istnieje
+	if Game.world != null and is_instance_valid(Game.world) and Game.world.choice_delay > 0.0:
 		Game.world.choice_delay -= get_process_delta_time()
 
 
@@ -466,26 +483,27 @@ func para(p: Vector2, s: String, w: float, fs: int = 10, col: Color = Color.WHIT
 
 
 func ri(p: Vector2, s: String, fs: int = 8, px: float = 1.0, a: float = 1.0) -> void:
-	Icons.rich(self, font, p, s, fs, px, a)
+	Icons.rich(self, font, p, s, fs, maxf(px, 2.0), a)
 
 
 func ric(cx: float, y: float, s: String, fs: int = 8, px: float = 1.0, a: float = 1.0) -> void:
-	Icons.rich_c(self, font, cx, y, s, fs, px, a)
+	Icons.rich_c(self, font, cx, y, s, fs, maxf(px, 2.0), a)
 
 
 func rir(rx: float, y: float, s: String, fs: int = 8, px: float = 1.0, a: float = 1.0) -> void:
-	Icons.rich_r(self, font, rx, y, s, fs, px, a)
+	Icons.rich_r(self, font, rx, y, s, fs, maxf(px, 2.0), a)
 
 
 func bar(p: Vector2, w: float, v: float, col: Color, icon_id: String) -> void:
-	Icons.icon(self, icon_id, p + Vector2(0, -1))
-	var bx := p.x + 12.0
-	draw_rect(Rect2(bx - 1, p.y - 1, w + 2, 8), Color(0, 0, 0, 0.6))
-	draw_rect(Rect2(bx, p.y, w, 6), Color(0.12, 0.13, 0.18))
+	Icons.icon(self, icon_id, p + Vector2(0, -4), 2.0)
+	var bx := p.x + 21.0
+	draw_rect(Rect2(bx - 1, p.y - 1, w + 2, 10), Color(0, 0, 0, 0.6))
+	draw_rect(Rect2(bx, p.y, w, 8), Color(0.12, 0.13, 0.18))
 	var c := col
 	if v < 25.0 and int(t * 4.0) % 2 == 0:
 		c = Color("#ff5a4a")
-	draw_rect(Rect2(bx, p.y, w * clampf(v / 100.0, 0.0, 1.0), 6), c)
+	draw_rect(Rect2(bx, p.y, w * clampf(v / 100.0, 0.0, 1.0), 8), c)
+	draw_rect(Rect2(bx, p.y, w * clampf(v / 100.0, 0.0, 1.0), 2), c.lightened(0.3))
 
 
 func who_markup(who: String) -> String:
@@ -506,16 +524,16 @@ func _draw() -> void:
 	# paski
 	var ecap: float = Game.energy_cap()
 	bar(Vector2(8, 9), 86.0 * ecap / 100.0, Game.energy / ecap * 100.0, Color("#ffd35a"), "energy")
-	bar(Vector2(8, 21), 86, Game.integrity, Color("#49e0d0"), "shield")
-	ri(Vector2(8, 33), "#scrap %d  #crystal %d  #part %d/3" % [Game.scrap, Game.crystals, Game.parts.size()])
+	bar(Vector2(8, 28), 86, Game.integrity, Color("#49e0d0"), "shield")
+	ri(Vector2(8, 44), "#scrap %d  #crystal %d  #part %d/3" % [Game.scrap, Game.crystals, Game.parts.size()])
 	# puste sloty: widać, że coś jeszcze śpi
 	var known := Game.skills.size()
 	for i in Game.SKILL_ORDER.size() - 1:
 		var filled := i < known
-		draw_rect(Rect2(8 + i * 8, 46, 6, 6), Color("#49e0d0") if filled else Color(0.2, 0.24, 0.3, 0.8))
+		draw_rect(Rect2(8 + i * 8, 64, 6, 6), Color("#49e0d0") if filled else Color(0.2, 0.24, 0.3, 0.8))
 		if not filled:
-			draw_rect(Rect2(10 + i * 8, 48, 2, 2), Color(0.05, 0.06, 0.1))
-	var sy := 57.0
+			draw_rect(Rect2(10 + i * 8, 66, 2, 2), Color(0.05, 0.06, 0.1))
+	var sy := 75.0
 	if Game.water + Game.herbs + Game.stone + Game.silk + Game.shroom > 0 or Game.built.size() > 0:
 		var res := "#water %d  #herb %d  #stone %d" % [Game.water, Game.herbs, Game.stone]
 		if Game.silk > 0:
@@ -525,35 +543,40 @@ func _draw() -> void:
 		if Game.knows("oil"):
 			res += "  #oil %d" % Game.oil
 		ri(Vector2(8, sy), res)
-		sy += 12.0
+		sy += 19.0
 	if Game.meat + Game.hide + Game.jerky + Game.leather + Game.toxin > 0:
 		var hunt := ""
 		for pair in [["meat", Game.meat], ["hide", Game.hide], ["jerky", Game.jerky], ["leather", Game.leather], ["toxin", Game.toxin]]:
 			if int(pair[1]) > 0:
 				hunt += "#%s %d  " % [pair[0], int(pair[1])]
 		ri(Vector2(8, sy), hunt)
-		sy += 12.0
+		sy += 19.0
+	if Game.bonded and not Game.wary:
+		ri(Vector2(8, sy), "#pestka %d/5  #%s" % [Game.pet_level(), Game.PET_MODES[Game.pet_mode]["icon"]])
+		var pw2 := Icons.rich_w(font, "#pestka %d/5  #%s" % [Game.pet_level(), Game.PET_MODES[Game.pet_mode]["icon"]], 8, 2.0)
+		txt(Vector2(8 + pw2 + 6, sy + 11), Game.PET_MODES[Game.pet_mode]["name"], 8, Color(0.94, 0.63, 0.29))
+		sy += 19.0
 	if Game.oil_t > 0.0:
 		ri(Vector2(8, sy), "#oil #clock %d" % int(Game.oil_t))
-		sy += 12.0
+		sy += 19.0
 	if Game.research_id != "":
 		if Game.research_done:
 			# gotowe: wyniki czekają w pracowni
 			ri(Vector2(8, sy), "#flask #%s #check  #arrow #flask" % Game.research_id, 8, 1.0, 0.55 + 0.45 * absf(sin(t * 3.0)))
 		else:
 			ri(Vector2(8, sy), "#flask #%s #clock %d" % [Game.research_id, int(ceil(Game.research_t))])
-		sy += 12.0
+		sy += 19.0
 	if Game.broken.size() > 0:
 		var bs := "#wrench"
 		for bid in Game.broken:
 			bs += " #%s" % bid
 		ri(Vector2(8, sy), bs, 8, 1.0, 0.6 + 0.4 * absf(sin(t * 3.0)))
-		sy += 12.0
+		sy += 19.0
 	if Game.knows("panels"):
 		ri(Vector2(8, sy), "#bank %d%%" % int(Game.bank))
 	_draw_minimap(vs, w)
 	# pora dnia i numer dnia
-	rir(vs.x - 8, 7, "%s%d #%s" % ["#rain  " if Game.raining else "", Game.day, "moon" if Game.is_night() else "sun"], 9)
+	rir(vs.x - 8, 5, "%s%d #%s" % ["#rain  " if Game.raining else "", Game.day, "moon" if Game.is_night() else "sun"], 9)
 	# cel
 	var goal := "#part %d/3" % Game.parts.size()
 	if Game.message == "silence":
@@ -564,9 +587,9 @@ func _draw() -> void:
 		goal = "#hill #arrow #mast %d/3" % Game.relays.size()
 	elif Game.parts.size() >= 3:
 		goal = "#part #arrow #capsule"
-	rir(vs.x - 8, 21, goal)
+	rir(vs.x - 8, 25, goal)
 	if Game.message != "" or Game.built.size() > 0:
-		rir(vs.x - 8, 34, "#signal %d%%  #house %d%%" % [Game.signal_pct(), Game.readiness()])
+		rir(vs.x - 8, 45, "#signal %d%%  #house %d%%" % [Game.signal_pct(), Game.readiness()])
 	# podpowiedzi klawiszy dla odkrytych umiejętności
 	var hints: Array = []
 	if Game.play_time < 45.0:
@@ -590,19 +613,21 @@ func _draw() -> void:
 		hints.append("@H #net")
 	elif Game.knows("sling") and Game.stone > 0:
 		hints.append("@H #sling")
+	if Game.bonded and not Game.wary and Game.pet_level() >= 2:
+		hints.append("@C #pestka")
 	if Game.has("map"):
 		hints.append("@M #map")
 	hints.append("@TAB #journal  @ESC #pause")
 	for i in hints.size():
 		var hs: String = hints[hints.size() - 1 - i]
-		rir(vs.x - 8, vs.y - 18 - i * 13, hs, 8, 1.0, 0.85)
+		rir(vs.x - 8, vs.y - 24 - i * 19, hs, 8, 1.0, 0.85)
 	# podpowiedź akcji
 	if Game.prompt != "" and not Game.journal_open and not Game.choice_open and not Game.lab_open:
-		var pw := Icons.rich_w(font, Game.prompt, 9, 1.0)
-		draw_rect(Rect2(vs.x * 0.5 - pw * 0.5 - 5, vs.y * 0.5 + 25, pw + 10, 16), Color(0.02, 0.03, 0.07, 0.6))
+		var pw := Icons.rich_w(font, Game.prompt, 9, 2.0)
+		draw_rect(Rect2(vs.x * 0.5 - pw * 0.5 - 6, vs.y * 0.5 + 25, pw + 12, 24), Color(0.02, 0.03, 0.07, 0.7))
 		ric(vs.x * 0.5, vs.y * 0.5 + 29, Game.prompt, 9)
 	if w.player.charging and int(t * 3.0) % 2 == 0:
-		Icons.icon(self, "spark", Vector2(vs.x * 0.5 - 4, vs.y * 0.5 - 52))
+		Icons.icon(self, "spark", Vector2(vs.x * 0.5 - 8, vs.y * 0.5 - 62), 2.0)
 	_draw_tip(vs)
 	if lore_t > 0.0 and banner_t <= 0.0 and frag_t <= 0.0:
 		ric(vs.x * 0.5, 60, "#scan #%s #check" % lore_icon, 8, 1.0, minf(1.0, lore_t))
@@ -641,11 +666,15 @@ func _draw_tip(vs: Vector2) -> void:
 	## stopniowo: znane czytelnie, następny jako szum z licznikiem postępu.
 	if tip_a <= 0.01 or tip_shown == "" or not Game.LORE.has(tip_shown):
 		return
+	if not Game.tips_on:
+		# schowany: zostaje mała zakładka z klawiszem, który go przywraca
+		rir(vs.x - 8, 66, "@T #scan", 8, 1.0, 0.5 * tip_a)
+		return
 	if Game.journal_open or Game.choice_open or Game.lab_open or Game.map_open or Game.tune_open or Game.forge_open:
 		return
 	var lore: Dictionary = Game.LORE[tip_shown]
 	var facts: Array = lore["facts"]
-	var bw := 168.0
+	var bw := 204.0
 	var lines: Array = []
 	var locked_req := ""
 	var hidden := 0
@@ -660,25 +689,26 @@ func _draw_tip(vs: Vector2) -> void:
 			hidden += 1
 			if locked_req == "":
 				locked_req = req
-	var hgt := 18.0
+	var hgt := 28.0
 	var heights: Array = []
 	for ln in lines:
-		var lh: float = font.get_multiline_string_size(ln, HORIZONTAL_ALIGNMENT_LEFT, bw - 20.0, 8).y
+		var lh: float = font.get_multiline_string_size(ln, HORIZONTAL_ALIGNMENT_LEFT, bw - 20.0, 10).y
 		heights.append(lh)
 		hgt += lh + 3.0
 	if hidden > 0:
 		hgt += 24.0
 	var x := vs.x - bw - 8.0
-	var y := 52.0
+	var y := 66.0
 	var a := tip_a
 	draw_rect(Rect2(x, y, bw, hgt), Color(0.03, 0.05, 0.09, 0.8 * a))
 	draw_rect(Rect2(x, y, bw, 1), Color(0.29, 0.88, 0.82, 0.7 * a))
-	Icons.icon(self, lore["icon"], Vector2(x + 5, y + 4), 1.0, a)
-	ri(Vector2(x + 17, y + 4), "#scan %d/%d" % [lines.size(), facts.size()], 7, 1.0, a * 0.8)
-	var cy := y + 17.0
+	Icons.icon(self, lore["icon"], Vector2(x + 5, y + 5), 2.0, a)
+	txt(Vector2(x + 27, y + 17), "%d/%d" % [lines.size(), facts.size()], 9, Color(0.7, 0.78, 0.86, a))
+	rir(x + bw - 5, y + 5, "@T #x", 7, 1.0, a * 0.7)
+	var cy := y + 27.0
 	for i in lines.size():
 		draw_rect(Rect2(x + 6, cy + 3, 2, 2), Color(0.29, 0.88, 0.82, a))
-		draw_multiline_string(font, Vector2(x + 13, cy + 8), lines[i], HORIZONTAL_ALIGNMENT_LEFT, bw - 20.0, 8, -1, Color(0.92, 0.95, 1.0, a))
+		draw_multiline_string(font, Vector2(x + 13, cy + 10), lines[i], HORIZONTAL_ALIGNMENT_LEFT, bw - 20.0, 10, -1, Color(0.92, 0.95, 1.0, a))
 		cy += float(heights[i]) + 3.0
 	if hidden > 0:
 		var noise := ""
@@ -694,15 +724,20 @@ func _draw_message(vs: Vector2) -> void:
 	var who: String = cur["who"]
 	var full: String = cur["text"]
 	var shown := full.substr(0, int(msg_t * 45.0))
-	var bw := minf(440.0, vs.x - 40.0)
-	var bx := (vs.x - bw) * 0.5
-	var by := vs.y - 66.0
+	# duże litery; okno rośnie z długością tekstu i mieści się między
+	# minimapą po lewej a podpowiedziami klawiszy po prawej
+	var fs := 13
+	var bx := 100.0
+	var bw := vs.x - bx - 128.0
+	var th: float = font.get_multiline_string_size(full, HORIZONTAL_ALIGNMENT_LEFT, bw - 18.0, fs).y
+	var bh := th + 36.0
+	var by := vs.y - 10.0 - bh
 	var a := clampf((msg_dur - msg_t) * 3.0, 0.0, 1.0)
-	draw_rect(Rect2(bx, by, bw, 44), Color(0.03, 0.05, 0.09, 0.82 * a))
+	draw_rect(Rect2(bx, by, bw, bh), Color(0.03, 0.05, 0.09, 0.88 * a))
 	var wc := Color("#49e0d0") if who == "NOA" else Color("#ffd9a0")
-	draw_rect(Rect2(bx, by, 2, 44), Color(wc.r, wc.g, wc.b, a))
-	ri(Vector2(bx + 8, by + 5), who_markup(who), 8, 1.0, a)
-	para(Vector2(bx + 8, by + 26), shown, bw - 16, 9, Color(0.92, 0.95, 1.0, a))
+	draw_rect(Rect2(bx, by, 3, bh), Color(wc.r, wc.g, wc.b, a))
+	ri(Vector2(bx + 9, by + 5), who_markup(who), 9, 1.0, a)
+	para(Vector2(bx + 9, by + 27.0 + fs), shown, bw - 18.0, fs, Color(0.94, 0.96, 1.0, a))
 
 
 func _draw_banner(vs: Vector2) -> void:
@@ -809,7 +844,7 @@ func _draw_journal(vs: Vector2) -> void:
 	if Game.fragments.has(sid):
 		var fr: Dictionary = Game.FRAGMENTS[sid]
 		txt(o + Vector2(392, 72), fr["title"], 11, Color("#b08aff"))
-		para(o + Vector2(392, 92), fr["text"], 224, 9, Color(0.92, 0.93, 1.0))
+		para(o + Vector2(392, 94), fr["text"], 228, 11, Color(0.92, 0.93, 1.0))
 	ric(o.x + 320, o.y + 344, "@UD #frag      @TAB #x", 8)
 
 
@@ -897,40 +932,57 @@ func _draw_lab(vs: Vector2) -> void:
 			draw_rect(Rect2(box.end.x - 3, box.position.y - 2, 5, 5), Color("#6fd06a") if afford else Color("#ff6a5a"))
 		if id == tsel:
 			draw_rect(box.grow(3.0), Color.WHITE, false, 1.0)
+		var nm: String = "pracownia" if id == "origin" else Game.RESEARCH[id]["name"]
+		txt(Vector2(p.x - 46, box.end.y + 15), nm, 7, Color(col.r, col.g, col.b, 1.0 if id == tsel else 0.75), HORIZONTAL_ALIGNMENT_CENTER, 92)
 	# górny pasek: zasoby
 	draw_rect(Rect2(0, 0, vs.x, 22), Color(0.02, 0.03, 0.07, 0.85))
 	ri(Vector2(10, 7), "#flask")
 	rir(vs.x - 10, 7, "#scrap %d  #crystal %d  #water %d  #herb %d  #stone %d  #silk %d" % [Game.scrap, Game.crystals, Game.water, Game.herbs, Game.stone, Game.silk])
-	# dolny panel: wybrany węzeł
-	var py := vs.y - 74.0
-	draw_rect(Rect2(0, py, vs.x, 74), Color(0.02, 0.03, 0.07, 0.9))
+	# dolny panel: nazwa, stan słowami, koszt, opis
+	var ph := 100.0
+	var py := vs.y - ph
+	draw_rect(Rect2(0, py, vs.x, ph), Color(0.02, 0.03, 0.07, 0.94))
 	draw_rect(Rect2(0, py, vs.x, 1), Color(0.49, 1.0, 0.82, 0.5))
 	if deny_t > 0.0 and int(deny_t * 12.0) % 2 == 0:
-		draw_rect(Rect2(0, py, vs.x, 74), Color(1.0, 0.3, 0.25, 0.22))
+		draw_rect(Rect2(0, py, vs.x, ph), Color(1.0, 0.3, 0.25, 0.22))
 		draw_rect(Rect2(0, py, vs.x, 2), Color("#ff6a5a"))
+	var lx := 20.0
 	if tsel == "origin":
-		ric(vs.x * 0.5, py + 12, "#face #arrow #flask #clock     @WASD", 9)
+		txt(Vector2(lx, py + 20), "PRACOWNIA", 14, Color("#7dffd0"))
+		para(Vector2(lx, py + 42), "Wybierz temat strzałkami albo WASD i zatwierdź ENTER-em. Badanie toczy się samo: ramię robota pracuje bez ciebie, więc możesz odejść. Po wyniki trzeba wrócić tutaj.", vs.x - 40.0, 10, Color(0.9, 0.93, 1.0))
 	else:
 		var sr: Dictionary = Game.RESEARCH[tsel]
 		var ss := Game.node_state(tsel)
-		var line := "#%s   " % tsel
+		var pcol: Color = Game.PATH_COL[sr["path"]]
+		var title: String = (sr["name"] as String).to_upper()
+		txt(Vector2(lx, py + 20), title, 14, pcol)
+		var tw := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
+		txt(Vector2(lx + tw + 12, py + 20), "ścieżka: %s" % (sr["path"] as String).to_lower(), 9, Color(0.6, 0.66, 0.74))
+		var words := ""
+		var marks := ""
 		if ss == "known":
-			line += "#check   %s" % Game.tune_markup(tsel)
+			words = "Zbadane."
+			marks = Game.tune_markup(tsel)
 			if tsel == "oil":
-				line += "   @ENT %s #arrow #oil %d" % [Game.cost_icons({"herbs": 2}), Game.oil]
+				words = "Zbadane. ENTER: wytłocz porcję oliwy."
+				marks = "%s  #arrow #oil %d   %s" % [Game.cost_icons({"herbs": 2}), Game.oil, marks]
 		elif ss == "running":
-			line += "#hourglass %d   %s" % [int(ceil(Game.research_t)), Game.tune_markup(tsel)]
+			words = "Badanie trwa: jeszcze %d s. Możesz odejść, wyniki odbierzesz tutaj." % int(ceil(Game.research_t))
+		elif Game.research_id != "":
+			words = "Pracownia zajęta: trwa badanie „%s”." % Game.RESEARCH[Game.research_id]["name"]
+			marks = Game.cost_icons(sr["cost"])
+		elif Game.can_pay(sr["cost"]):
+			words = "ENTER: rozpocznij badanie (%d s). Koszt:" % int(sr["time"])
+			marks = Game.cost_icons(sr["cost"])
 		else:
-			line += "%s   #clock %d" % [Game.cost_icons(sr["cost"]), int(sr["time"])]
-			if Game.research_id != "":
-				line += "   #%s #hourglass #lock" % Game.research_id
-			elif Game.can_pay(sr["cost"]):
-				line += "   @ENT #check"
-			else:
-				line += "   @ENT #x"
-		ric(vs.x * 0.5, py + 8, line, 9, 1.5)
-		para(Vector2(vs.x * 0.5 - 276, py + 36), sr["info"], 552, 8, Color(0.9, 0.93, 1.0))
-	rir(vs.x - 10, vs.y - 14, "@WASD #walk   @ESC #x", 7, 1.0, 0.6)
+			words = "Brakuje surowców (czerwone). Koszt:"
+			marks = Game.cost_icons(sr["cost"])
+		txt(Vector2(lx, py + 40), words, 10, Color("#fff0c0"))
+		if marks != "":
+			var ww := font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
+			ri(Vector2(lx + ww + 10, py + 28), marks, 9, 2.0)
+		para(Vector2(lx, py + 60), sr["info"], vs.x - 40.0, 10, Color(0.9, 0.93, 1.0))
+	txt(Vector2(0, vs.y - 5), "WASD / strzałki: poruszanie      ENTER: wybór      ESC: zamknij", 7, Color(0.55, 0.62, 0.7), HORIZONTAL_ALIGNMENT_RIGHT, vs.x - 10)
 
 
 func _draw_tune(vs: Vector2) -> void:
@@ -942,7 +994,7 @@ func _draw_tune(vs: Vector2) -> void:
 	draw_rect(Rect2(c.x - 150, c.y - 62, 300, 124), Color(0.03, 0.05, 0.09, 0.96))
 	draw_rect(Rect2(c.x - 150, c.y - 62, 300, 124), Color(0.49, 1.0, 0.82, 0.6), false, 1.0)
 	Icons.icon(self, Game.research_id, Vector2(c.x - 12, c.y - 54), 3.0)
-	ric(c.x, c.y - 24, "#flask #question   %d/2" % (Game.research_dec + 1), 8)
+	txt(Vector2(c.x - 150, c.y - 20), "Dostrój odkrycie: wybierz kierunek (%d z 2)" % (Game.research_dec + 1), 9, Color("#fff0c0"), HORIZONTAL_ALIGNMENT_CENTER, 300)
 	var ax: Array = Game.TUNE_AXES[Game.research_id]
 	var step := int(round(Game.TUNE_STEP * 100.0))
 	for i in 2:
@@ -993,8 +1045,8 @@ func _draw_map(vs: Vector2, w: Node) -> void:
 	var k: float = sc / w.TS
 	for m in _map_marks(w):
 		var mp: Vector2 = o + (m[0] as Vector2) * k
-		draw_rect(Rect2(mp.x - 6, mp.y - 6, 12, 12), Color(0, 0, 0, 0.55))
-		Icons.icon(self, m[2], mp - Vector2(4, 4))
+		draw_rect(Rect2(mp.x - 10, mp.y - 10, 20, 20), Color(0, 0, 0, 0.55))
+		Icons.icon(self, m[2], mp - Vector2(8, 8), 2.0)
 	if Game.bonded and w.companion.visible:
 		var cp: Vector2 = o + w.companion.position * k
 		draw_rect(Rect2(cp.x - 1, cp.y - 1, 3, 3), Color("#f0a04a"))

@@ -31,6 +31,13 @@ var near_still := 0.0
 var warn_cd := 0.0
 var gift_t := 0.0
 var chirp_cd := 0.0
+var xp_t := 0.0
+var fetch: Dictionary = {}
+var fetch_cd := 3.0
+var fetch_t := 0.0
+var distract_cd := 0.0
+var stay_pos := Vector2.ZERO
+var carry := 0.0
 
 
 func tick(delta: float) -> void:
@@ -84,15 +91,63 @@ func tick(delta: float) -> void:
 				_bond(pl)
 		S.FOLLOW:
 			visible = true
-			var keep := 62.0 if Game.wary else 22.0
-			if d > 420.0:
-				position = world.free_spot_near(p, 40.0)
-			elif d > keep:
-				_go((p - position).normalized(), 110.0 if d > 70.0 else 68.0, delta)
-			elif Game.wary and d < 40.0:
-				_go((position - p).normalized(), 70.0, delta)
+			var lvl: int = Game.pet_level()
+			var mode: String = "follow" if Game.wary else Game.pet_mode
+			fetch_cd = maxf(0.0, fetch_cd - delta)
+			distract_cd = maxf(0.0, distract_cd - delta)
+			carry = maxf(0.0, carry - delta)
+			xp_t += delta
+			if xp_t > 20.0:
+				xp_t = 0.0
+				Game.pet_gain(1)
+			if not fetch.is_empty():
+				# aport: biegnie po upatrzoną rzecz
+				fetch_t += delta
+				var fp: Vector2 = fetch["pos"]
+				if fetch["taken"] or fetch_t > 7.0:
+					fetch = {}
+					fetch_cd = 2.0
+				elif position.distance_to(fp) < 8.0:
+					world.take_item(fetch)
+					fetch = {}
+					fetch_cd = 1.2 if mode == "gather" else 3.0
+					carry = 0.8
+					if chirp_cd <= 0.0:
+						chirp_cd = 6.0
+						Sfx.play("pestka_chirp", -8.0)
+				else:
+					_go((fp - position).normalized(), 128.0, delta)
+			elif mode == "stay":
+				if position.distance_to(stay_pos) > 6.0:
+					_go((stay_pos - position).normalized(), 70.0, delta)
+			else:
+				var keep := 62.0 if Game.wary else (46.0 if mode == "gather" else 22.0)
+				if d > 420.0:
+					position = world.free_spot_near(p, 40.0)
+				elif d > keep:
+					_go((p - position).normalized(), 110.0 if d > 70.0 else 68.0, delta)
+				elif Game.wary and d < 40.0:
+					_go((position - p).normalized(), 70.0, delta)
 			if not Game.wary:
 				_warn()
+				if lvl >= 2 and fetch.is_empty() and fetch_cd <= 0.0 and mode != "stay":
+					var found: Dictionary = world.fetchable_near(position if mode == "gather" else p, 190.0 if mode == "gather" else 78.0)
+					if not found.is_empty():
+						fetch = found
+						fetch_t = 0.0
+				if lvl >= 3 and distract_cd <= 0.0 and mode != "stay":
+					for cr in world.creatures:
+						if cr.aggro and cr.position.distance_to(p) < 92.0:
+							# rzuca się na napastnika i ogłusza go na chwilę
+							cr.stun = maxf(cr.stun, 1.6 + 0.3 * lvl)
+							cr.flash = 0.25
+							position = cr.position + Vector2(randf_range(-6, 6), 4)
+							distract_cd = 11.0 - lvl
+							fetch = {}
+							Sfx.play("pestka_warn")
+							if Game.once("pestka_distract"):
+								Game.say("Pestka skoczyła mu na łeb. Ma tupet odwrotnie proporcjonalny do masy.")
+							break
 				gift_t += delta
 				var every := 35.0 / Game.ta("whistle") if Game.knows("whistle") else 75.0
 				if gift_t > every:
@@ -100,9 +155,10 @@ func tick(delta: float) -> void:
 					Sfx.play("pestka_chirp")
 					var n := 2 if (Game.knows("whistle") and randf() < 0.25 * Game.tb("whistle")) else 1
 					if Game.jerky > 0:
-						# poczęstowana suszonym mięsem przynosi więcej
+						# poczęstowana suszonym mięsem przynosi więcej i szybciej się przywiązuje
 						Game.jerky -= 1
 						n += 1
+						Game.pet_gain(3)
 					var roll := randi() % 4 if Game.knows("whistle") else 0
 					if roll == 1:
 						Game.herbs += n
@@ -115,6 +171,11 @@ func tick(delta: float) -> void:
 					if Game.once("pestka_gift"):
 						Game.say("Pestka położyła ci coś pod nogami. Skąd wiedziała, czego szukasz?")
 	queue_redraw()
+
+
+func guarding() -> bool:
+	## Pestka pilnuje osady: stoi w trybie "pilnuje" niedaleko kapsuły.
+	return state == S.FOLLOW and Game.bonded and not Game.wary and Game.pet_mode == "stay" and Game.pet_level() >= 2 and position.distance_to(world.crash) < 150.0
 
 
 func _bond(pl: Node2D) -> void:
@@ -162,6 +223,10 @@ func _draw() -> void:
 	if moving and int(anim * 10.0) % 2 == 0:
 		legs = LEGS_B
 	Pix.draw(self, legs, PAL, at + Vector2(0, 6 - bob), 1.0, not face_left)
+	if carry > 0.0:
+		draw_rect(Rect2(-1, -14 - (0.8 - carry) * 8.0, 3, 3), Color(1.0, 0.9, 0.5, carry / 0.8))
+	if state == S.FOLLOW and Game.pet_mode == "stay" and not Game.wary:
+		draw_rect(Rect2(-7, 3, 14, 1), Color(0.49, 1.0, 0.82, 0.5))
 	if state == S.CURIOUS and near_still > 0.5:
 		# znak zaciekawienia
 		draw_rect(Rect2(-1, -15, 2, 3), Color("#7dffd0"))

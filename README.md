@@ -32,6 +32,8 @@ albo A/D, potwierdzenie: ENTER.
 | Oliwa: nasmaruj stawy (po odkryciu) | G | wciśnięcie lewego drążka |
 | Rzut siecią albo z procy (po odkryciu) | H | wciśnięcie prawego drążka |
 | Mapa (po odkryciu) | M | przycisk Guide |
+| Polecenie dla Pestki: zmiana trybu (od 2. poziomu więzi) | C | krzyżak w górę |
+| Schowaj albo pokaż panel wiedzy | T | brak |
 | Dziennik | TAB | Back |
 | Pauza | ESC | Start |
 | Wyjście do menu (w pauzie) | Q | LB |
