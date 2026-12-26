@@ -1394,7 +1394,7 @@ func _site(sid: String, press: bool) -> void:
 				var rk: Dictionary = Game.rack
 				if int(rk["meat"]) + int(rk["hide"]) > 0:
 					if float(rk["t"]) <= 0.0:
-						Game.prompt = "@E #dryer #arrow #jerky %d #leather %d" % [int(rk["meat"]), int(rk["hide"])]
+						Game.prompt = "@E #dryer #arrow #%s %d #leather %d" % ["smoked" if Game.knows("incense") else "jerky", int(rk["meat"]), int(rk["hide"])]
 					else:
 						Game.prompt = "#dryer #meat %d #hide %d #hourglass %d" % [int(rk["meat"]), int(rk["hide"]), int(ceil(float(rk["t"])))]
 				elif Game.meat > 0 or (Game.hide > 0 and Game.knows("tanning")):
@@ -1596,7 +1596,13 @@ func _use_struct(sid: String) -> void:
 			var rk: Dictionary = Game.rack
 			if int(rk["meat"]) + int(rk["hide"]) > 0:
 				if float(rk["t"]) <= 0.0:
-					Game.jerky += int(rk["meat"])
+					if Game.knows("incense"):
+						# kadzidło przy suszarni: mięso wychodzi uwędzone i trwałe
+						Game.smoked += int(rk["meat"])
+						if Game.once("smoked_first"):
+							Game.say("Dym z ziela zrobił swoje. To już nie suszone, tylko wędzone mięso. Poleży, ile trzeba.")
+					else:
+						Game.jerky += int(rk["meat"])
 					Game.leather += int(rk["hide"])
 					Game.rack = {"meat": 0, "hide": 0, "t": 0.0}
 					Game.gain("build")
@@ -2123,8 +2129,8 @@ func _survival(delta: float) -> void:
 		var nb := int(Game.tune["regen"][1]) if Game.tune.has("regen") else 0
 		if player.still_t > 1.5:
 			Game.integrity = minf(100.0, Game.integrity + 0.5 * Game.ta("regen") * delta)
-		elif nb > 0:
-			Game.integrity = minf(100.0, Game.integrity + 0.15 * nb * delta)
+		elif nb > 0 or Game.knows("livearmor"):
+			Game.integrity = minf(100.0, Game.integrity + (0.15 * nb + (0.25 * Game.tb("livearmor") if Game.knows("livearmor") else 0.0)) * delta)
 	acid_cd = maxf(0.0, acid_cd - delta)
 	if tile_at(player.position) == T.ACID and player.dash_t <= 0.0 and not Game.knows("resin"):
 		if not Game.has("dash"):
@@ -2153,8 +2159,19 @@ func _survival(delta: float) -> void:
 		Sfx.play("pestka_chirp")
 		Game.add_fragment("f_rescue")
 		Game.say("Zgasłeś na cztery sekundy. To nie ja cię obudziłam.")
-	if Game.energy <= 0.0 and Game.knows("converter") and Game.jerky > 0:
-		Game.jerky -= 1
+	if Game.knows("enriched") and Game.smoked > 0 and Game.energy < 25.0 * Game.tb("enriched"):
+		# wędzone mięso pali się szybko: konwerter nie czeka, aż bohater zgaśnie
+		Game.smoked -= 1
+		Game.energy = minf(Game.energy_cap(), Game.energy + 45.0 * Game.ta("enriched"))
+		Sfx.play("use_crystal")
+		if Game.once("enriched_used"):
+			Game.say("Konwerter wziął porcję wędzonego mięsa, zanim zdążyłeś osłabnąć.")
+			Game.say("Pachnie jak ognisko. Podobno ludzie to lubią. Ja lubię, że działa.", "O-LIVE")
+	if Game.energy <= 0.0 and Game.knows("converter") and Game.jerky + Game.smoked > 0:
+		if Game.jerky > 0:
+			Game.jerky -= 1
+		else:
+			Game.smoked -= 1
 		Game.energy = 25.0 * Game.ta("converter")
 		Game.integrity = minf(100.0, Game.integrity + 100.0 * (Game.tb("converter") - 1.0))
 		Sfx.play("use_crystal")
@@ -2191,6 +2208,8 @@ func damage(amount: float) -> void:
 		inv *= Game.tb("armor")
 	if Game.knows("resin"):
 		amount *= 2.0 - Game.tb("resin")
+	if Game.knows("livearmor"):
+		amount *= 0.85 * (2.0 - Game.ta("livearmor"))
 	Game.integrity = maxf(0.0, Game.integrity - amount)
 	player.hurt_flash = 0.2
 	player.invuln = maxf(player.invuln, inv)
@@ -2396,6 +2415,12 @@ func creature_hits_player(c: Node2D) -> void:
 		player.start_attack()
 		Game.unlock("strike")
 		return
+	if Game.knows("steamarmor") and Game.water > 0:
+		# pancerz parowy: napastnik dostaje obłok pary
+		c.kb = -away * 210.0 * Game.tb("steamarmor")
+		c.stun = maxf(c.stun, 0.8 * Game.ta("steamarmor"))
+		c.flash = 0.2
+		Sfx.play("acid_sizzle", -8.0)
 	damage(c.dmg)
 	if Game.hits_taken == 1:
 		Game.say("Trafiło cię. Integralność spada. Uciekaj albo... nie wiem, co jeszcze umiesz.")
@@ -2421,7 +2446,7 @@ func start_combo() -> void:
 			bd = d.length()
 			best = c
 	combo_run = {"i": 0, "t": 0.0, "target": best, "behind": false}
-	player.atk_cd = (0.45 + 0.2 * (Game.combo.size() - 1)) / (Game.tb("blade") * Game.tb("acidblade"))
+	player.atk_cd = (0.45 + 0.2 * (Game.combo.size() - 1)) / (Game.tb("blade") * Game.tb("acidblade") * Game.tb("toxblade"))
 
 
 func _combo_tick(delta: float) -> void:
@@ -2459,6 +2484,8 @@ func _do_move(id: String) -> void:
 		"hit":
 			var dmg := _power() + (1 if behind else 0) + (1 if tg.stun > 0.0 else 0)
 			tg.hit(dmg, player.position)
+			if Game.knows("toxblade"):
+				tg.poison(2 + (int(Game.tune["toxblade"][0]) if Game.tune.has("toxblade") else 0), 1)
 			tg.kb *= Game.ta("blade") * Game.ta("acidblade")
 			combo_run["behind"] = false
 			Sfx.play("strike")

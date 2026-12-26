@@ -345,6 +345,7 @@ func _run() -> void:
 	w._use_struct("lab")
 	await wait(0.5)
 	assert(Game.node_state("oil") == "open" and Game.node_state("leaf") == "hint" and Game.node_state("parasol") == "hidden")
+	assert(Game.node_state("enriched") == "hidden")
 	main.ui.get_child(0).tsel = "oil"
 	await wait(0.8)
 	await shot("19b_lab")
@@ -358,6 +359,11 @@ func _run() -> void:
 		Game.shroom = 5
 		Game.meat = 5
 		Game.hide = 5
+		Game.jerky = 5
+		Game.smoked = 5
+		Game.toxin = 5
+		if rid == "enriched":
+			assert(Game.node_state("enriched") == "open" and Game.node_state("toxblade") == "open")
 		w.lab_pick(rid)
 		assert(Game.research_id == rid and not Game.lab_open)
 		if rid == "oil":
@@ -480,7 +486,8 @@ func _run() -> void:
 	Game.rack["t"] = 0.05
 	await wait(0.4)
 	w._use_struct("dryer")
-	assert(Game.jerky == m0 + 4 and Game.leather >= 2)
+	# z kadzidłem suszarnia wędzi: mięso wychodzi jako trwały zapas
+	assert(Game.knows("incense") and Game.smoked >= m0 + 4 and Game.leather >= 2)
 	# ziele odrasta w tym samym miejscu
 	var hi := -1
 	for it in w.items:
@@ -579,7 +586,7 @@ func _run() -> void:
 	var e0: float = Game.energy
 	assert(Game.load_game())
 	assert(Game.parts.size() == 3 and absf(Game.energy - e0) < 0.01)
-	assert(Game.built.size() == 6 and Game.relays.size() == 3 and Game.message == "land" and Game.knows("parasol") and Game.explored_b64 != "" and Game.planet_seed == 777 and Game.combo.size() == 3 and Game.jerky > 0)
+	assert(Game.built.size() == 6 and Game.relays.size() == 3 and Game.message == "land" and Game.knows("parasol") and Game.explored_b64 != "" and Game.planet_seed == 777 and Game.combo.size() == 3 and Game.smoked > 0)
 	Game.no_save = true
 	print("save ok")
 	# katastrofa: jedna konstrukcja znika i zostają gruzy

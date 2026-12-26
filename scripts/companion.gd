@@ -111,6 +111,8 @@ func tick(delta: float) -> void:
 					world.take_item(fetch)
 					fetch = {}
 					fetch_cd = 1.2 if mode == "gather" else 3.0
+					if Game.knows("collar"):
+						fetch_cd *= 0.5 / Game.tb("collar")
 					carry = 0.8
 					if chirp_cd <= 0.0:
 						chirp_cd = 6.0
@@ -131,7 +133,10 @@ func tick(delta: float) -> void:
 			if not Game.wary:
 				_warn()
 				if lvl >= 2 and fetch.is_empty() and fetch_cd <= 0.0 and mode != "stay":
-					var found: Dictionary = world.fetchable_near(position if mode == "gather" else p, 190.0 if mode == "gather" else 78.0)
+					var reach := 190.0 if mode == "gather" else 78.0
+					if Game.knows("collar"):
+						reach *= 2.0 * Game.ta("collar")
+					var found: Dictionary = world.fetchable_near(position if mode == "gather" else p, reach)
 					if not found.is_empty():
 						fetch = found
 						fetch_t = 0.0
@@ -154,9 +159,12 @@ func tick(delta: float) -> void:
 					gift_t = 0.0
 					Sfx.play("pestka_chirp")
 					var n := 2 if (Game.knows("whistle") and randf() < 0.25 * Game.tb("whistle")) else 1
-					if Game.jerky > 0:
-						# poczęstowana suszonym mięsem przynosi więcej i szybciej się przywiązuje
-						Game.jerky -= 1
+					if Game.jerky + Game.smoked > 0:
+						# poczęstowana suszonym albo wędzonym mięsem przynosi więcej i szybciej się przywiązuje
+						if Game.jerky > 0:
+							Game.jerky -= 1
+						else:
+							Game.smoked -= 1
 						n += 1
 						Game.pet_gain(3)
 					var roll := randi() % 4 if Game.knows("whistle") else 0

@@ -764,6 +764,31 @@ Kamień jest potrzebny do coraz większej liczby rzeczy, więc:
 - od odkrycia Budowy można **odłupać kamień z dowolnej skały** (E przy skale,
   4 energii za sztukę). To źródło się nie kończy.
 
+## 5n. Odkrycia łączące gałęzie i wędzenie [JEST]
+
+### Wędzone mięso
+
+Suszarnia suszy mięso. Odkąd bohater zna **Kadzidło**, dym z ziela wędzi je
+w trakcie leżakowania: zamiast suszonego wychodzi **wędzone mięso**, osobny,
+trwały zapas, który może czekać, aż konwerter zamieni go w energię. Pestka
+częstuje się jednym i drugim.
+
+### Pięć odkryć z dwoma poprzednikami
+
+Żeby je zbadać, trzeba znać oba poprzedniki z różnych ścieżek. W drzewie
+prowadzą do nich dwie gałęzie w kolorach obu ścieżek. Znając jedno z dwóch,
+gracz widzi urwany ślad; nie znając żadnego, nie widzi nic.
+
+| Odkrycie | Wymaga | Koszt | Co daje |
+|---|---|---|---|
+| **Wzbogacony konwerter biomasy** | Konwerter biomasy (Łowy) + Kadzidło (Osłona) | wędzone mięso 2, ziele 3, złom 2 | Konwerter sięga po wędzone mięso już przy niskiej energii, a porcja daje 45 zamiast 25 |
+| **Zatrute ostrze** | Ostrze krzemienne (Ostrze) + Maść zielna (Ziele) | trucizna 2, ziele 2, kamień 1 | Każdy Cios lekko zatruwa, bez zużywania trucizny |
+| **Pancerz parowy** | Pancerz kryształowy (Osłona) + Chłodzenie wodne (Woda) | woda 3, kryształy 2, złom 2 | Z wodą przy sobie: kto trafi bohatera, odskakuje w obłoku pary |
+| **Obroża z soczewką** | Gwizd (Więź) + Soczewka (Technika) | kryształy 2, nić 2, ziele 2 | Pestka widzi dwa razy dalej i przynosi dwa razy częściej |
+| **Żywy pancerz** | Samonaprawa (Naprawa) + Pancerz kryształowy (Osłona) | nić 2, kryształy 2, ziele 2 | Mniejsze obrażenia, poszycie zrasta się także w ruchu |
+
+Razem w drzewie jest teraz 35 odkryć.
+
 ## 6. Czym zachęcamy do dalszej gry
 
 - **Puste sloty.** Gracz zawsze widzi, ile umiejętności jeszcze śpi, i nigdy

@@ -265,7 +265,7 @@ const ICON_NAMES := {
 	"part": "Części nadajnika.", "water": "Woda.", "herb": "Ziele (wszystkie gatunki razem).",
 	"stone": "Kamień. Do budowy; można go odłupać ze skały.", "silk": "Pajęcza nić.", "oil": "Oliwa.",
 	"shroom": "Nocne grzyby.", "meat": "Surowe mięso. Ściąga cierniaki; ususz je.", "hide": "Surowa skóra.",
-	"jerky": "Suszone mięso.", "leather": "Wyprawiona skóra.", "toxin": "Trucizna do zbrojowni.",
+	"jerky": "Suszone mięso.", "smoked": "Wędzone mięso: trwały zapas energii dla konwertera.", "leather": "Wyprawiona skóra.", "toxin": "Trucizna do zbrojowni.",
 	"sun": "Dzień.", "moon": "Noc: zimno zabiera energię, drapieżniki wychodzą dalej.", "rain": "Pada.",
 	"signal": "Moc sygnału do Arki.", "house": "Osada albo kolonie.", "wrench": "Naprawa albo przegląd.",
 	"flask": "Pracownia i badania.", "clock": "Czas w sekundach.", "hourglass": "Trwa albo trzeba poczekać.",
@@ -295,6 +295,7 @@ const RESEARCH_ORDER := [
 	"balm", "bait",
 	"tanning", "converter", "glue",
 	"patch", "weld", "regen",
+	"enriched", "toxblade", "steamarmor", "collar", "livearmor",
 ]
 const RESEARCH := {
 	"oil": {"name": "Oliwa", "path": "CIAŁO", "cost": {"herbs": 2}, "time": 60.0, "req": "",
@@ -353,6 +354,16 @@ const RESEARCH := {
 		"info": "Rozładowany kryształ stapia pęknięcia od środka. Na stałe: gdy nie masz złomu, kamienia ani ziela, naprawa zużywa 1 kryształ i daje tyle, co złom."},
 	"regen": {"name": "Samonaprawa", "path": "NAPRAWA", "cost": {"herbs": 3, "silk": 2, "water": 2}, "time": 120.0, "req": "patch",
 		"info": "Pajęcza nić nasączona żywicą zrasta poszycie bez twojego udziału. Na stałe: gdy stoisz spokojnie i masz zapas energii, integralność powoli wraca sama."},
+	"enriched": {"name": "Wzbogacony konwerter biomasy", "path": "ŁOWY", "cost": {"smoked": 2, "herbs": 3, "scrap": 2}, "time": 120.0, "req": "converter", "req2": "incense",
+		"info": "Wędzone mięso pali się czyściej i szybciej niż suszone. Wymaga dwóch odkryć naraz: Konwertera biomasy i Kadzidła. Na stałe: konwerter nie czeka, aż zgaśniesz, tylko sięga po wędzone mięso już przy niskiej energii, a porcja daje prawie dwa razy więcej. Wędzone mięso robi suszarnia, odkąd znasz Kadzidło."},
+	"toxblade": {"name": "Zatrute ostrze", "path": "OSTRZE", "cost": {"toxin": 2, "herbs": 2, "stone": 1}, "time": 100.0, "req": "blade", "req2": "balm",
+		"info": "Maść zielna trzyma jad na krawędzi ostrza. Wymaga Ostrza krzemiennego i Maści zielnej. Na stałe: każdy Cios lekko zatruwa cel, bez zużywania trucizny."},
+	"steamarmor": {"name": "Pancerz parowy", "path": "OSŁONA", "cost": {"water": 3, "crystals": 2, "scrap": 2}, "time": 110.0, "req": "armor", "req2": "cooler",
+		"info": "Woda z chłodzenia pod kryształowymi łuskami. Wymaga Pancerza kryształowego i Chłodzenia wodnego. Na stałe: dopóki masz przy sobie wodę, każdy, kto cię trafi, dostaje obłok pary, odskakuje i na chwilę traci orientację."},
+	"collar": {"name": "Obroża z soczewką", "path": "WIĘŹ", "cost": {"crystals": 2, "silk": 2, "herbs": 2}, "time": 90.0, "req": "whistle", "req2": "lens",
+		"info": "Szlifowany kryształ na pajęczej nici, na szyi Pestki. Wymaga Gwizdu i Soczewki. Na stałe: Pestka widzi dwa razy dalej i przynosi rzeczy dwa razy częściej."},
+	"livearmor": {"name": "Żywy pancerz", "path": "NAPRAWA", "cost": {"silk": 2, "crystals": 2, "herbs": 2}, "time": 130.0, "req": "regen", "req2": "armor",
+		"info": "Kryształowe łuski wplecione w zrastającą się nić. Wymaga Samonaprawy i Pancerza kryształowego. Na stałe: obrażenia są jeszcze mniejsze, a poszycie zrasta się także w ruchu."},
 	"whistle": {"name": "Gwizd", "path": "WIĘŹ", "cost": {"herbs": 2, "silk": 1}, "time": 70.0, "req": "",
 		"info": "Ton, na który Pestka odwraca głowę. Na stałe: przynosi ci znaleziska dwa razy częściej i nie tylko kryształy."},
 	"herd": {"name": "Stado", "path": "WIĘŹ", "cost": {"herbs": 5, "water": 3}, "time": 120.0, "req": "whistle",
@@ -580,6 +591,7 @@ const TREE_POS := {
 	"balm": Vector2(-1, -1), "bait": Vector2(-2, -1),
 	"tanning": Vector2(1, -1), "converter": Vector2(2, -2), "glue": Vector2(2, -3),
 	"patch": Vector2(1, 2), "weld": Vector2(1, 3), "regen": Vector2(2, 3),
+	"enriched": Vector2(3, 0), "toxblade": Vector2(-2, 1), "steamarmor": Vector2(3, 2), "collar": Vector2(-1, 3), "livearmor": Vector2(2, 4),
 }
 const PATH_COL := {
 	"CIAŁO": Color("#ffd35a"), "OSŁONA": Color("#6fb4dc"), "OSTRZE": Color("#ff7a6a"),
@@ -617,6 +629,11 @@ const TUNE_WORDS := {
 	"tanning": ["+1 do noszonej wody", "noc zabiera mniej energii"],
 	"converter": ["więcej energii z porcji mięsa", "spalona porcja naprawia też poszycie"],
 	"glue": ["jeszcze rzadsze przeglądy", "katastrofy zdarzają się rzadziej"],
+	"enriched": ["więcej energii z porcji mięsa", "konwerter włącza się wcześniej"],
+	"toxblade": ["jad działa dłużej", "krótsza przerwa między atakami"],
+	"steamarmor": ["napastnik dłużej traci orientację", "para odrzuca dalej"],
+	"collar": ["Pestka widzi jeszcze dalej", "Pestka przynosi jeszcze częściej"],
+	"livearmor": ["jeszcze mniejsze obrażenia", "szybsze zrastanie w ruchu"],
 	"patch": ["łata naprawia więcej", "łata zużywa 1 kamień zamiast 2"],
 	"weld": ["spoina naprawia więcej", "każda spoina oddaje też trochę energii"],
 	"regen": ["szybsza samonaprawa na postoju", "samonaprawa działa też w ruchu"],
@@ -632,6 +649,8 @@ const TUNE_AXES := {
 	"cell": ["#energy", "#crystal"], "lens": ["#clock", "#map"], "resonator": ["#house", "#scan"],
 	"whistle": ["#clock", "#crystal"], "herd": ["#moon #energy", "#scan"],
 	"balm": ["#shield", "#herb"], "bait": ["#hourglass", "#clock"],
+	"enriched": ["#energy", "#clock"], "toxblade": ["#toxin", "#clock"], "steamarmor": ["#hourglass", "#push"],
+	"collar": ["#scan", "#clock"], "livearmor": ["#shield", "#walk"],
 	"patch": ["#shield", "#stone"], "weld": ["#shield", "#energy"], "regen": ["#shield", "#walk"],
 	"tanning": ["#water", "#moon #energy"], "converter": ["#energy", "#jerky"], "glue": ["#wrench #clock", "#house"],
 }
@@ -780,7 +799,7 @@ const NOA_REACTS := [
 	"Sprawdzam, czy mam uprawnienia, żeby cię wyciszyć. Nie mam.",
 	"...Dobrze. Idziemy dalej.",
 ]
-const RES_NAMES := {"scrap": "złom", "crystals": "kryształy", "water": "woda", "herbs": "ziele", "stone": "kamień", "silk": "nić", "oil": "oliwa", "shroom": "grzyb", "meat": "mięso", "hide": "skóra", "jerky": "suszone mięso", "leather": "wyprawiona skóra", "toxin": "trucizna"}
+const RES_NAMES := {"scrap": "złom", "crystals": "kryształy", "water": "woda", "herbs": "ziele", "stone": "kamień", "silk": "nić", "oil": "oliwa", "shroom": "grzyb", "meat": "mięso", "hide": "skóra", "jerky": "suszone mięso", "smoked": "wędzone mięso", "leather": "wyprawiona skóra", "toxin": "trucizna"}
 const WATER_CAP := 6
 
 # --- stan rozgrywki ---
@@ -826,6 +845,7 @@ var shroom := 0
 var meat := 0
 var hide := 0
 var jerky := 0
+var smoked := 0
 var leather := 0
 var toxin := 0
 var rack: Dictionary = {"meat": 0, "hide": 0, "t": 0.0}
@@ -930,6 +950,7 @@ func reset() -> void:
 	meat = 0
 	hide = 0
 	jerky = 0
+	smoked = 0
 	leather = 0
 	toxin = 0
 	rack = {"meat": 0, "hide": 0, "t": 0.0}
@@ -1427,6 +1448,14 @@ func node_state(id: String) -> String:
 	var req: String = RESEARCH[id]["req"]
 	if RESEARCH[id]["path"] == "WIĘŹ" and not bonded:
 		return "hidden"
+	# odkrycie łączące dwie gałęzie wymaga obu poprzedników
+	var req2: String = RESEARCH[id].get("req2", "")
+	if req2 != "":
+		if knows(req) and knows(req2):
+			return "open"
+		if knows(req) or knows(req2):
+			return "hint"
+		return "hidden"
 	if req == "" or knows(req):
 		return "open"
 	var rs := node_state(req)
@@ -1478,6 +1507,7 @@ func res_get(id: String) -> int:
 		"meat": return meat
 		"hide": return hide
 		"jerky": return jerky
+		"smoked": return smoked
 		"leather": return leather
 		"toxin": return toxin
 	return 0
@@ -1496,6 +1526,7 @@ func res_add(id: String, n: int) -> void:
 		"meat": meat += n
 		"hide": hide += n
 		"jerky": jerky += n
+		"smoked": smoked += n
 		"leather": leather += n
 		"toxin": toxin += n
 
@@ -1592,7 +1623,7 @@ func save_game() -> void:
 		"play_time": play_time, "px": player_pos.x, "py": player_pos.y, "flags": flags.keys(),
 		"water": water, "herbs": herbs, "stone": stone, "built": built, "relays": relays,
 		"message": message, "stock_still": stock["still"], "stock_garden": stock["garden"],
-		"known": known, "research_id": research_id, "research_t": research_t, "oil": oil, "oil_t": oil_t, "bank": bank, "silk": silk, "maint": maint, "broken": broken, "tune": tune, "research_dec": research_dec, "next_disaster": next_disaster, "xp": xp, "region": region, "regions": regions, "blueprint": blueprint, "brothers": brothers, "founded": founded, "pet_xp": pet_xp, "pet_mode": pet_mode, "pet_rescue_day": pet_rescue_day, "shroom": shroom, "meat": meat, "hide": hide, "jerky": jerky, "leather": leather, "toxin": toxin, "rack": rack, "combo": combo, "planet_seed": planet_seed, "research_done": research_done, "ruins": ruins, "explored": explored_b64,
+		"known": known, "research_id": research_id, "research_t": research_t, "oil": oil, "oil_t": oil_t, "bank": bank, "silk": silk, "maint": maint, "broken": broken, "tune": tune, "research_dec": research_dec, "next_disaster": next_disaster, "xp": xp, "region": region, "regions": regions, "blueprint": blueprint, "brothers": brothers, "founded": founded, "pet_xp": pet_xp, "pet_mode": pet_mode, "pet_rescue_day": pet_rescue_day, "shroom": shroom, "meat": meat, "hide": hide, "jerky": jerky, "smoked": smoked, "leather": leather, "toxin": toxin, "rack": rack, "combo": combo, "planet_seed": planet_seed, "research_done": research_done, "ruins": ruins, "explored": explored_b64,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f != null:
@@ -1692,6 +1723,7 @@ func load_game() -> bool:
 	meat = int(d.get("meat", 0))
 	hide = int(d.get("hide", 0))
 	jerky = int(d.get("jerky", 0))
+	smoked = int(d.get("smoked", 0))
 	leather = int(d.get("leather", 0))
 	toxin = int(d.get("toxin", 0))
 	var rk: Variant = d.get("rack", {})
