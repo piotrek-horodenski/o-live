@@ -78,6 +78,9 @@ var rain_t := 0.0
 var rain_next := 150.0
 var shot: Dictionary = {}
 var pending_kills: Array = []
+var last_press := false
+var press_fx := 0.0
+var sleep_cd := 0.0
 var herb_regrow: Dictionary = {}
 var regrow_t := 0.0
 var combo_run: Dictionary = {}
@@ -833,6 +836,9 @@ func _process(delta: float) -> void:
 
 	_pickups()
 	_interaction()
+	if last_press and Game.prompt == "":
+		deny("Tu nie ma nic do użycia.")
+	press_fx = maxf(0.0, press_fx - delta)
 	_survival(delta)
 	_skills_input()
 	_day_night()
@@ -998,6 +1004,11 @@ func _interaction() -> void:
 	Game.prompt = ""
 	var press: bool = (Input.is_action_just_pressed("interact") or force_press) and player.frozen <= 0.0
 	force_press = false
+	last_press = press
+	if press:
+		# widać, że klawisz zadziałał: android wyciąga rękę, podpowiedź się wciska
+		press_fx = 0.3
+		player.hand_out = maxf(player.hand_out, 0.35)
 	var mono := _near_item("monolith", 22.0)
 	if not mono.is_empty():
 		var mi: int = mono["data"]
@@ -1050,7 +1061,7 @@ func _interaction() -> void:
 			Game.prompt = "@E #water %d/%d" % [Game.water, Game.water_cap()]
 			if press:
 				if Game.water >= Game.water_cap():
-					Game.say("Zbiornik pełny.")
+					deny("Nie uniesiesz więcej wody.")
 				else:
 					Game.water += 1
 					Game.gain("water")
@@ -1124,6 +1135,22 @@ func _camp(press: bool) -> void:
 		Game.save_game()
 
 
+func deny(reason: String) -> void:
+	## Natychmiastowa odpowiedź na klawisz, który teraz nic nie da: krótki
+	## dźwięk i jedno zdanie pod podpowiedzią, dlaczego nie i co zrobić.
+	Game.why = reason
+	Game.why_t = 4.0
+	Sfx.play("deny")
+
+
+func asleep(what: String) -> void:
+	## Klawisz umiejętności, której ciało jeszcze nie pamięta.
+	if sleep_cd > 0.0:
+		return
+	sleep_cd = 5.0
+	deny("%s: ciało jeszcze tego nie pamięta. Ta umiejętność obudzi się sama, w odpowiedniej chwili." % what)
+
+
 func site_hidden(sid: String) -> bool:
 	## Pracownia pojawia się z Metodą, zbrojownia z Ciosem.
 	if Game.built.has(sid):
@@ -1143,7 +1170,7 @@ func _site(sid: String, press: bool) -> void:
 		Game.prompt = "@E #wrench #%s   %s" % [sid, Game.cost_icons(mc)]
 		if press:
 			if not Game.can_pay(mc):
-				Game.say("%s: %s. Potrzeba: %s." % [st["name"], Game.MAINT[sid]["what"], Game.cost_text(mc)])
+				deny("Do przeglądu brakuje: %s." % Game.cost_text(mc))
 			else:
 				Game.pay(mc)
 				Game.broken.erase(sid)
@@ -1191,13 +1218,13 @@ func _site(sid: String, press: bool) -> void:
 			player.frozen = 1.8
 			Game.unlock("build")
 		elif press:
-			Game.say("Znacznik geodezyjny. Kapsuła wystrzeliła cztery przy lądowaniu. Coś tu miało stanąć. Nie wiem co.")
+			deny("Jeszcze nie wiesz, co tu postawić. Przynieś tu 3 kamienie, a ręce same sobie przypomną.")
 		return
 	Game.prompt = "@E #build #%s   %s" % [sid, Game.cost_icons(cost)]
 	if not press:
 		return
 	if not Game.can_pay(cost):
-		Game.say("%s: brakuje surowców. Potrzeba: %s." % [st["name"], Game.cost_text(cost)])
+		deny("%s: brakuje surowców. Masz / potrzeba: %s." % [st["name"], Game.cost_text(cost)])
 		return
 	Game.pay(cost)
 	Game.built.append(sid)
@@ -1360,7 +1387,7 @@ func _use_struct(sid: String) -> void:
 		"still":
 			var n := mini(int(Game.stock["still"]), Game.water_cap() - Game.water)
 			if n <= 0:
-				Game.say("Nic do zebrania albo zbiornik pełny.")
+				deny("Destylator jeszcze nic nie zebrał albo nie uniesiesz więcej wody.")
 			else:
 				Game.water += n
 				Game.gain("water", n)
@@ -1369,7 +1396,7 @@ func _use_struct(sid: String) -> void:
 		"garden":
 			var g := int(Game.stock["garden"])
 			if g <= 0:
-				Game.say("Ziele jeszcze rośnie.")
+				deny("Ziele w ogrodzie jeszcze rośnie. Wróć za chwilę.")
 			else:
 				Game.herbs += g
 				Game.gain("herb", g)
@@ -1386,7 +1413,7 @@ func _use_struct(sid: String) -> void:
 				Game.say("Świt. Dzień %d. Przeczekałeś noc pod dachem." % Game.day)
 				Game.save_game()
 			else:
-				Game.say("Za dnia nie ma na co czekać.")
+				deny("Odpocząć można dopiero po zmroku.")
 
 
 func _relay(ri: int, press: bool) -> void:
@@ -1406,7 +1433,7 @@ func _relay(ri: int, press: bool) -> void:
 	if not press:
 		return
 	if not Game.can_pay(RELAY_COST):
-		Game.say("Na maszt potrzeba: %s." % Game.cost_text(RELAY_COST))
+		deny("Na maszt brakuje surowców. Masz / potrzeba: %s." % Game.cost_text(RELAY_COST))
 		return
 	Game.pay(RELAY_COST)
 	Game.gain("build", 2)
@@ -1677,7 +1704,7 @@ func _touch_monolith(mi: int) -> void:
 			Game.say("Współrzędne. Sprawdzam... tam naprawdę jest pusty ląd.")
 		Game.save_game()
 	else:
-		Game.say("Kamień milczy. Wszystko, co mówił, masz już w dzienniku.")
+		deny("Ten kamień już przeczytałeś. Treść jest w dzienniku (TAB).")
 
 
 func _use_capsule() -> void:
@@ -1687,10 +1714,10 @@ func _use_capsule() -> void:
 			Sfx.play("repair")
 			Game.unlock("repair")
 		else:
-			Game.say("Nadajnik milczy. Przynieś mi cokolwiek metalowego, chcę coś sprawdzić.")
+			deny("Kapsuła jeszcze nic nie zrobi. Przynieś kawałek złomu: leży w trawie niedaleko.")
 		return
 	if Game.parts.size() < 3:
-		Game.say("Części nadajnika: %d/3. Bez kompletu nic nie nadamy." % Game.parts.size())
+		deny("Brakuje części nadajnika: masz %d z 3. Szukaj ich w różnych stronach kotliny." % Game.parts.size())
 		return
 	if Game.once("transmitter_built"):
 		Sfx.play("repair")
@@ -1882,7 +1909,7 @@ func damage(amount: float) -> void:
 
 func _repair_self() -> void:
 	if Game.integrity >= 100.0:
-		Game.say("Integralność pełna. Szkoda materiału.")
+		deny("Jesteś cały. Nie ma czego naprawiać.")
 		return
 	# kolejność materiałów: złom, kamień (łata), ziele (maść), kryształ (spoina)
 	if Game.scrap > 0:
@@ -1906,7 +1933,7 @@ func _repair_self() -> void:
 		if Game.once("no_scrap_hint"):
 			Game.say("Brak złomu. W pracowni jest gałąź Naprawa: nauczysz się łatać poszycie kamieniem, zielem albo kryształem.")
 		else:
-			Game.say("Nie masz czym się naprawić.")
+			deny("Nie masz czym się naprawić. Poszukaj złomu albo zbadaj gałąź Naprawa w pracowni.")
 		return
 	Sfx.play("repair")
 
@@ -1980,7 +2007,7 @@ func _skills_input() -> void:
 		_throw()
 	if Input.is_action_just_pressed("pet") and Game.bonded and not Game.wary:
 		if Game.pet_level() < 2:
-			Game.say("Pestka patrzy na twój gest i przekrzywia głowę. Jeszcze nie rozumie. Dajcie sobie czas.")
+			deny("Pestka jeszcze nie rozumie poleceń. Potrzeba więzi 2. poziomu: spędzajcie razem czas.")
 		else:
 			var order := ["follow", "gather", "stay"]
 			Game.pet_mode = order[(order.find(Game.pet_mode) + 1) % 3]
@@ -1990,20 +2017,33 @@ func _skills_input() -> void:
 				Game.say(Game.PET_MODES[Game.pet_mode]["info"])
 	if Input.is_action_just_pressed("crystal") and Game.crystals > 0:
 		if Game.energy > Game.energy_cap() - 5.0:
-			Game.say("Ogniwa pełne. Zachowaj kryształ na noc.")
+			deny("Masz pełną energię. Zachowaj kryształ na później.")
 		else:
 			Game.crystals -= 1
 			Game.energy = minf(Game.energy_cap(), Game.energy + 30.0 * Game.tb("cell"))
 			Sfx.play("use_crystal")
 	if Input.is_action_just_pressed("oil") and Game.oil > 0:
 		if Game.oil_t > 30.0:
-			Game.say("Stawy jeszcze nasmarowane.")
+			deny("Stawy są jeszcze nasmarowane. Oliwa się nie zmarnuje, ale i nie zadziała mocniej.")
 		else:
 			Game.oil -= 1
 			Game.oil_t = Game.OIL_TIME * Game.tb("oil")
 			Sfx.play("oil")
 			if Game.once("oil_used"):
 				Game.say("Nic nie zgrzyta. Pierwszy raz, odkąd się obudziłeś.")
+	sleep_cd = maxf(0.0, sleep_cd - get_process_delta_time())
+	if Input.is_action_just_pressed("repair") and not Game.has("repair"):
+		asleep("Naprawa")
+	if Input.is_action_just_pressed("scan") and not Game.has("scan"):
+		asleep("Skan")
+	if Input.is_action_just_pressed("dash") and not Game.has("dash"):
+		asleep("Zryw")
+	if Input.is_action_just_pressed("attack") and not Game.has("strike"):
+		asleep("Cios")
+	if Input.is_action_just_pressed("map") and not Game.has("map"):
+		asleep("Mapa")
+	if Input.is_action_just_pressed("crystal") and Game.crystals <= 0:
+		deny("Nie masz kryształu. Kryształy leżą na ziemi; jeden przywraca sporo energii.")
 	if Input.is_action_just_pressed("repair") and Game.has("repair"):
 		_repair_self()
 	if Input.is_action_just_pressed("scan") and Game.has("scan"):

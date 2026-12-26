@@ -108,6 +108,7 @@ func _process(delta: float) -> void:
 	t += rd
 	banner_t = maxf(0.0, banner_t - rd)
 	frag_t = maxf(0.0, frag_t - rd)
+	Game.why_t = maxf(0.0, Game.why_t - rd)
 	if Input.is_action_just_pressed("tips") and not Game.journal_open and not Game.lab_open and not Game.forge_open:
 		Game.tips_on = not Game.tips_on
 		Sfx.play("ui_select")
@@ -624,8 +625,31 @@ func _draw() -> void:
 	# podpowiedź akcji
 	if Game.prompt != "" and not Game.journal_open and not Game.choice_open and not Game.lab_open:
 		var pw := Icons.rich_w(font, Game.prompt, 9, 2.0)
-		draw_rect(Rect2(vs.x * 0.5 - pw * 0.5 - 6, vs.y * 0.5 + 25, pw + 12, 24), Color(0.02, 0.03, 0.07, 0.7))
-		ric(vs.x * 0.5, vs.y * 0.5 + 29, Game.prompt, 9)
+		# wciśnięcie klawisza widać: podpowiedź opada, rozbłyska i ma jasną ramkę
+		var fx: float = clampf(w.press_fx / 0.3, 0.0, 1.0)
+		var dy := 3.0 * fx
+		var pbox := Rect2(vs.x * 0.5 - pw * 0.5 - 6, vs.y * 0.5 + 25 + dy, pw + 12, 24)
+		draw_rect(pbox, Color(0.02, 0.03, 0.07, 0.7))
+		if fx > 0.0:
+			draw_rect(pbox, Color(1, 1, 1, 0.35 * fx))
+			draw_rect(pbox.grow(2.0 * fx), Color(1, 1, 1, fx), false, 1.5)
+		ric(vs.x * 0.5, vs.y * 0.5 + 29 + dy, Game.prompt, 9)
+	if w.press_fx > 0.0:
+		# krąg wokół androida: "dotknąłem"
+		var pc: Vector2 = w.get_viewport().get_canvas_transform() * (w.player.position + Vector2(0, -7))
+		var k: float = 1.0 - w.press_fx / 0.3
+		draw_arc(pc, 10.0 + k * 22.0, 0.0, TAU, 28, Color(1, 1, 1, 0.7 * (1.0 - k)), 1.5)
+	if Game.why_t > 0.0 and not Game.journal_open and not Game.choice_open and not Game.lab_open and not Game.forge_open and not Game.map_open:
+		# dlaczego się nie udało i co zrobić: jedno zdanie, od razu
+		var wa := clampf(Game.why_t, 0.0, 1.0)
+		var shake := sin(t * 60.0) * 3.0 * clampf(Game.why_t - 3.6, 0.0, 0.4) / 0.4
+		var ww := minf(vs.x - 60.0, 460.0)
+		var wh: float = font.get_multiline_string_size(Game.why, HORIZONTAL_ALIGNMENT_CENTER, ww - 20.0, 11).y + 12.0
+		var wx := vs.x * 0.5 - ww * 0.5 + shake
+		var wy := vs.y * 0.5 + 56.0
+		draw_rect(Rect2(wx, wy, ww, wh), Color(0.12, 0.05, 0.03, 0.88 * wa))
+		draw_rect(Rect2(wx, wy, ww, 2), Color(1.0, 0.6, 0.23, wa))
+		draw_multiline_string(font, Vector2(wx + 10, wy + 16), Game.why, HORIZONTAL_ALIGNMENT_CENTER, ww - 20.0, 11, -1, Color(1.0, 0.86, 0.7, wa))
 	if w.player.charging and int(t * 3.0) % 2 == 0:
 		Icons.icon(self, "spark", Vector2(vs.x * 0.5 - 8, vs.y * 0.5 - 62), 2.0)
 	_draw_tip(vs)

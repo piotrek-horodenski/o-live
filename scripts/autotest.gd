@@ -69,6 +69,18 @@ func _run() -> void:
 				cr.position = sw.player.position + Vector2(randf_range(-110, 110), randf_range(-60, 70))
 		await wait(0.5)
 		await shot("s4_creatures")
+		# nowy gracz: klawisz E przy kapsule bez złomu
+		Game.reset()
+		Game.planet_seed = 4242
+		main.start_game()
+		await wait(1.2)
+		Game.msg_queue.clear()
+		main.ui.get_child(0).cur = {}
+		main.world.player.position = main.world.crash + Vector2(0, 22)
+		await wait(0.4)
+		main.world.force_press = true
+		await wait(0.12)
+		await shot("s5_deny")
 		get_tree().quit()
 		return
 	if args.has("--dump"):
@@ -150,6 +162,18 @@ func _run() -> void:
 	await wait(2.5)
 	var w: Node = main.world
 	await shot("08_start")
+	# klawisz, który jeszcze nic nie da: widać wciśnięcie i powód
+	await go(w, w.crash + Vector2(0, 22))
+	await press("interact")
+	assert(Game.why_t > 3.0 and Game.why.contains("złomu"))
+	await shot("08b_deny")
+	Game.why_t = 0.0
+	await go(w, w.crash + Vector2(0, 140))
+	await press("interact")
+	assert(Game.why != "")
+	w.asleep("Zryw")
+	assert(Game.why.contains("Zryw"))
+	Game.why_t = 0.0
 	w.player.auto_dir = Vector2(1, 0.3)
 	await wait(2.0)
 	w.player.auto_dir = Vector2.ZERO
