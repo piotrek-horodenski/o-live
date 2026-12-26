@@ -1,5 +1,5 @@
 extends Control
-## Intro: lot, kapsuła, kolizja, decyzja NOA, lądowanie. Około 42 sekund,
+## Intro: lot, kapsuła, kolizja, decyzja Łóżka, lądowanie. Około 42 sekund,
 ## do pominięcia klawiszem ENTER / SPACJA / dotknięciem.
 
 signal finished
@@ -10,11 +10,11 @@ const Icons = preload("res://scripts/icons.gd")
 const END := 42.0
 
 const NOA_LINES := [
-	[18.6, "NOA: Kolizja. Obiekt o masie 4 gramów."],
-	[20.4, "NOA: Uszkodzenie kapsuły. Uszkodzenie... jednostki."],
-	[22.4, "NOA: Zasoby: 4%. Szukam rozwiązania optymalnego."],
-	[24.4, "NOA: Najbliższe ciało zdatne do lądowania: znaleziono."],
-	[25.8, "NOA: Zmiana kursu."],
+	[18.6, "ŁÓŻKO: Kolizja. Obiekt o masie 4 gramów."],
+	[20.4, "ŁÓŻKO: Uszkodzenie kapsuły. Uszkodzenie... jednostki."],
+	[22.4, "ŁÓŻKO: Zasoby: 4%. Szukam rozwiązania optymalnego."],
+	[24.4, "ŁÓŻKO: Najbliższe ciało zdatne do lądowania: znaleziono."],
+	[25.8, "ŁÓŻKO: Zmiana kursu."],
 ]
 
 var t := 0.0
@@ -204,5 +204,5 @@ func _draw() -> void:
 		else:
 			draw_rect(Rect2(Vector2.ZERO, size), Color(1, 1, 1).lerp(Color.BLACK, clampf((k3 - 3.0) * 1.2, 0.0, 1.0)))
 			if k3 > 4.2:
-				cap("NOA: Lądowanie zakończone. Jednostko, odezwij się.", clampf((k3 - 4.2) * 2.0, 0.0, 1.0))
+				cap("ŁÓŻKO: Lądowanie zakończone. Jednostko, odezwij się.", clampf((k3 - 4.2) * 2.0, 0.0, 1.0))
 	Icons.rich_r(self, font, size.x - 10, size.y - 24, "@ENT #fast", 8, 2.0, 0.45)

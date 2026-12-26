@@ -48,7 +48,7 @@ Uwaga: cały dokument to spoilery.
 | Postać | Kim jest | Rola w rozgrywce |
 |---|---|---|
 | **O-LIVE** | Android-zwiadowca bez spisu treści | Gracz. Mówi rzadko, głównie w dzienniku. |
-| **NOA** | Pokładowa SI kapsuły | Głos w komunikatach. Podpowiada, nazywa odkryte umiejętności, sama nie zna prawdy o Oczyszczaniu. |
+| **Łóżko** (dawniej NOA) | Pokładowa SI kapsuły, w której bohater leżał w hibernacji | Głos w komunikatach. Podpowiada, nazywa odkryte umiejętności, samo nie zna prawdy o Oczyszczaniu. |
 | **Pestka** | Lokalne, sześcionożne, świecące stworzenie | Towarzysz. Tropi części, ostrzega przed drapieżnikami, świeci nocą, przynosi kryształy. Jej zaufanie otwiera najlepsze zakończenie. |
 | **Gałązka-4** | Poprzedni zwiadowca | Nieobecna. Mówi przez kamienie. **[PLAN]** jej szczątki i obozowisko do odnalezienia. |
 | **Skoczki** | Mała roślinożerna fauna | Za dnia niegroźne. Zabijanie ich to wybór gracza, nie konieczność. |
@@ -90,11 +90,11 @@ rzeczy na mapie ją podpowiada:
 
 | Etap | Typowy czas | Co się dzieje | Czego gracz się dowiaduje |
 |---|---|---|---|
-| Przebudzenie | 0–2 min | NOA tłumaczy sytuację, gracz umie tylko chodzić | Nie mam spisu treści. Trzeba trzech części. |
+| Przebudzenie | 0–2 min | Łóżko tłumaczy sytuację, gracz umie tylko chodzić | Nie mam spisu treści. Trzeba trzech części. |
 | Pierwsze odruchy | 1–5 min | Skóra słoneczna, zryw, pojawia się Pestka | Nie jestem człowiekiem. Moje ciało wie więcej niż ja. |
 | Pierwsza noc | ok. 2–4 min | Skan, zimno, drapieżniki | Ktoś zaprojektował mnie do oceniania tej planety. |
 | Wyprawy | 5–15 min | Trzy części w trzech krainach, kamienie po drodze | Arka, gałązki, cisza poprzedników. Gałązka-4 tu była i milczała z wyboru. |
-| Komplet części | ok. 15 min | NOA przyznaje, że w indeksie były rozkazy | Nie mam poleceń. Mam wybór. |
+| Komplet części | ok. 15 min | Łóżko przyznaje, że w indeksie były rozkazy | Nie mam poleceń. Mam wybór. |
 | Nadanie | koniec | Wybór jednego z czterech zakończeń | Cena każdej decyzji. |
 
 Ważne ujawnienia są rozłożone tak, żeby każde zmieniało sens poprzedniego:
@@ -107,7 +107,7 @@ Złożenie nadajnika nie kończy gry. To połowa.
 
 ### 4.1 Niepewność
 
-- Gracz wybiera wiadomość i nadaje. **Nic nie wraca.** NOA: pole kryształów
+- Gracz wybiera wiadomość i nadaje. **Nic nie wraca.** Łóżko: pole kryształów
   rozprasza sygnał, na orbitę dociera 10% mocy. Nie wiadomo, czy ktokolwiek
   słyszał.
 - Nadajnik nadaje w kółko, więc **wiadomość można zmienić** w każdej chwili,
@@ -335,7 +335,7 @@ bohatera**. Stąd pomysł na wszczepy i powłoki poniżej.
 
 Zbudowana osada nie jest wieczna. Co kilka dni (losowo 6–9 dni gry, czyli
 około 25–35 minut grania) każda konstrukcja czegoś wymaga. Nie trzeba jej
-pilnować stale: NOA mówi, gdy przyjdzie pora, a na ekranie pojawia się lista
+pilnować stale: Łóżko mówi, gdy przyjdzie pora, a na ekranie pojawia się lista
 „do przeglądu”. Zaniedbana konstrukcja przestaje działać, dopóki bohater do
 niej nie podejdzie i nie zapłaci drobnego kosztu.
 
@@ -353,18 +353,18 @@ długości rozgrywki gracz nigdy by przeglądu nie zobaczył.
 
 ## 5c. Głos bohatera: czarny humor [JEST]
 
-- **NOA mówi do androida, nie do gracza.** Nie wspomina klawiszy ani niczego,
+- **Łóżko mówi do androida, nie do gracza.** Nie wspomina klawiszy ani niczego,
   czego android nie mógłby wiedzieć. Podpowiedzi sterowania są wyłącznie
   w interfejsie (prawy dolny róg).
 - **O-LIVE ma niewytłumaczalny czarny humor.** Nikt mu go nie wgrał, nie ma
-  go w żadnym spisie, NOA jest nim szczerze zaniepokojona. Co 40–75 sekund
+  go w żadnym spisie, Łóżko jest nim szczerze zaniepokojone. Co 40–75 sekund
   komentuje to, na co akurat patrzy: skoczka, cierniaka, Pestkę, motyla nad
   zielem, kryształ, wodę, noc, kamień, kapsułę, źródło ciepła, osadę,
   pajęczynę, próbki w pracowni. Każda kwestia pada tylko raz.
 - Przykłady: „Motyl. Piękny. Ciekawe, jak wyglądałaby sekcja jego skrzydeł.
   Ciekawe, co ma w środku.” „Pestka patrzy na mnie z ufnością. Nikt jej nie
   powiedział, ile waży moja ręka.” „Lubię ją. To pewnie usterka.”
-- NOA czasem odpowiada: „Zapisuję to jako żart. Powiedz, że to był żart.”
+- Łóżko czasem odpowiada: „Zapisuję to jako żart. Powiedz, że to był żart.”
 - Fabularnie to poszlaka: humor jest jedyną rzeczą, której nie da się
   wytłumaczyć wgranymi zapisami. Albo jest naprawdę jego, albo ktoś wgrał mu
   coś, czego nie ma w rejestrze. Pasuje do logo (evil,0) i do Oczyszczania.
@@ -411,7 +411,7 @@ koszty (zielona liczba, gdy wystarczy, czerwona, gdy brakuje), podpowiedzi
 akcji, cel, menu nadajnika, drzewo badań, mapa, pauza, ekran tytułowy,
 przyciski dotykowe. Ikony są rysowane kodem w `scripts/icons.gd`.
 
-Słowami zostały na razie tylko treści fabularne: kwestie NOA i O-LIVE,
+Słowami zostały na razie tylko treści fabularne: kwestie Łóżka i O-LIVE,
 fragmenty pamięci w dzienniku, opisy odkryć, napisy w intro i zakończenia.
 
 **Szybki start.** Na ekranie tytułowym druga ikona (podwójna strzałka)
@@ -450,7 +450,7 @@ Docelowo gra ma być w **37 językach, z angielskim jako językiem zapasowym**
 (gdy brakuje tłumaczenia danej kwestii, pokazuje się angielska). Stan:
 
 - Interfejs nie wymaga tłumaczenia: jest zapisany ikonami i liczbami.
-- Do przetłumaczenia są treści fabularne: kwestie NOA i O-LIVE, fragmenty
+- Do przetłumaczenia są treści fabularne: kwestie Łóżka i O-LIVE, fragmenty
   pamięci, wpisy wiedzy, opisy odkryć, intro i zakończenia. Na razie są po
   polsku, wpisane w kodzie.
 - W ustawieniach projektu język zapasowy jest już ustawiony na angielski.
@@ -541,7 +541,7 @@ stworzeniu, gwiazdki nad ogłuszonym, animowany rzut.
   ruiny, bagna, puszcza, pojezierze, popielisko, solnisko. Daje to 1680
   układów. Na jednej planecie może nie być bagien ani kryształowych pól,
   a wtedy surowce i stworzenia rozkładają się inaczej.
-- NOA na początku mówi, co widziała, spadając: jaki biom leży w której stronie.
+- Łóżko na początku mówi, co widziało, spadając: jaki biom leży w której stronie.
 - Solnisko praży: za dnia ruch po nim kosztuje więcej energii (chyba że
   bohater ma chłodzenie wodne).
 - Generator jest sprawdzany automatycznie: test buduje osiem planet z różnych
@@ -591,7 +591,7 @@ Zerwane ziele **odrasta w tym samym miejscu** po 2–4 minutach (nie pod nogami)
 ### Badania w tle
 
 Badanie uruchamia się przy pracowni i **toczy się samo**: ramię robota
-pracuje nad próbkami, a bohater może odejść. Gdy czas minie, NOA daje znać,
+pracuje nad próbkami, a bohater może odejść. Gdy czas minie, Łóżko daje znać,
 a wyniki trzeba **odebrać przy pracowni**. Dopiero wtedy padają dwa wybory
 strojenia i odkrycie zaczyna działać.
 
@@ -690,7 +690,7 @@ Testerzy zgłaszali, że złomu jest za mało i nie ma się czym naprawiać.
 | **Samonaprawa** | ziele 3, nić 2, woda 2 | Integralność wraca sama na postoju, gdy jest zapas energii |
 
 - Naprawa sama wybiera materiał w kolejności: złom, kamień, ziele (maść
-  zielna ze ścieżki Ziele), kryształ. Gdy nie ma czym, NOA raz podpowiada,
+  zielna ze ścieżki Ziele), kryształ. Gdy nie ma czym, Łóżko raz podpowiada,
   że w pracowni jest gałąź Naprawa.
 - Inne sposoby, które już były: złotnik (żółte ziele) naprawia przy zerwaniu,
   kocioł parowy naprawia przy źródle ciepła, konwerter biomasy po dostrojeniu.
@@ -813,7 +813,7 @@ Razem w drzewie jest teraz 35 odkryć.
 - Możliwość nadania Pestce własnego imienia.
 - Młode Pestki, jeśli zaufanie jest wysokie.
 - Stado skoczków, które można oswoić zamiast przepędzać.
-- NOA, która z czasem zaczyna mieć własne zdanie o tym, co nadać.
+- Łóżko, które z czasem zaczyna mieć własne zdanie o tym, co nadać.
 - Druga planeta albo drugi kontynent jako rozdział drugi (po zakończeniu
   GAŁĄZKA: przygotowanie lądu dla Arki bez niszczenia tutejszego życia).
 - Nowa gra plus: rozgrywka z zachowanym dziennikiem i odblokowanym

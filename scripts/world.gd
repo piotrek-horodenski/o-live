@@ -209,7 +209,7 @@ func _ready() -> void:
 		Game.say("Twój indeks pamięci jest uszkodzony. Umiejętności są na miejscu. Spis treści - nie.")
 		Game.say("Nie wiem, co potrafisz. Ty też nie. Dowiemy się w praniu.")
 		Game.say("Nadajnik kapsuły nie działa. Brakuje trzech części: anteny, ogniwa i modulatora. Rozrzuciło je przy lądowaniu.")
-		Game.say("Planeta bez nazwy. Na północy %s, na południu %s, na zachodzie %s, na wschodzie %s. Tyle widziałam, spadając." % [
+		Game.say("Planeta bez nazwy. Na północy %s, na południu %s, na zachodzie %s, na wschodzie %s. Tyle widziałom, spadając." % [
 			Game.BIOME_NAMES[side_biome["N"]], Game.BIOME_NAMES[side_biome["S"]], Game.BIOME_NAMES[side_biome["W"]], Game.BIOME_NAMES[side_biome["E"]]])
 		Game.say("Na razie umiesz chodzić. To już coś. Reszta sama się znajdzie.")
 	else:
@@ -2136,7 +2136,7 @@ func _survival(delta: float) -> void:
 		if not Game.has("dash"):
 			player.start_dash(-player.facing)
 			Game.unlock("dash")
-			Game.say("Kwas. Odskoczyłeś, zanim zdążyłam ostrzec.")
+			Game.say("Kwas. Odskoczyłeś, zanim zdążyłom ostrzec.")
 		elif acid_cd <= 0.0:
 			acid_cd = 0.5
 			damage(4.0)
@@ -2158,7 +2158,7 @@ func _survival(delta: float) -> void:
 		companion.position = player.position + Vector2(6, 2)
 		Sfx.play("pestka_chirp")
 		Game.add_fragment("f_rescue")
-		Game.say("Zgasłeś na cztery sekundy. To nie ja cię obudziłam.")
+		Game.say("Zgasłeś na cztery sekundy. To nie ja cię obudziłom.")
 	if Game.knows("enriched") and Game.smoked > 0 and Game.energy < 25.0 * Game.tb("enriched"):
 		# wędzone mięso pali się szybko: konwerter nie czeka, aż bohater zgaśnie
 		Game.smoked -= 1
@@ -2179,14 +2179,14 @@ func _survival(delta: float) -> void:
 			Game.say("Konwerter spalił porcję suszonego mięsa. Smakowało?")
 			Game.say("Jak zwycięstwo. Lekko przypalone.", "O-LIVE")
 	if Game.energy <= 0.0:
-		_shutdown("Energia: zero. Hibernacja awaryjna. Przeciągnęłam cię do kapsuły. Nie pytaj jak.")
+		_shutdown("Energia: zero. Hibernacja awaryjna. Przeciągnęłom cię do kapsuły. Nie pytaj jak.")
 		Game.energy = 40.0
 		Game.tod = 0.02
 		Game.day += 1
 	elif Game.integrity <= 0.0:
 		var lost := int(ceil(Game.scrap / 2.0))
 		Game.scrap -= lost
-		_shutdown("Integralność krytyczna. Restart awaryjny przy kapsule. Zużyłam na to %d szt. złomu." % lost)
+		_shutdown("Integralność krytyczna. Restart awaryjny przy kapsule. Zużyłom na to %d szt. złomu." % lost)
 		Game.integrity = 50.0
 		Game.energy = maxf(Game.energy, 30.0)
 

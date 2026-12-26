@@ -13,7 +13,7 @@ const SKILLS := {
 	"dash": {
 		"name": "ZRYW", "hint": "SPACJA  zryw", "frag": "f_dash",
 		"desc": "Nagły unik w kierunku ruchu. Przez chwilę nic cię nie trafi.",
-		"noa": "Nie wydałam tego polecenia. Twoje ciało zrobiło to samo. Zapisuję: ZRYW.",
+		"noa": "Nie wydałom tego polecenia. Twoje ciało zrobiło to samo. Zapisuję: ZRYW.",
 	},
 	"strike": {
 		"name": "CIOS", "hint": "X  cios", "frag": "f_strike",
@@ -89,7 +89,7 @@ const FRAGMENT_ORDER := [
 	"f_static", "f_map", "f_filter", "f_herbal", "f_build", "f_cargo", "f_relay", "f_neighbors", "f_ready", "f_method", "f_oil", "f_purge",
 ]
 const FRAGMENTS := {
-	"f_wake": {"title": "PRZEBUDZENIE", "text": "Znam nazwę każdej kości w tej dłoni. Nie wiem, czyja to dłoń.\n\nGłos w głowie mówi, że nazywa się NOA i że mam się odezwać."},
+	"f_wake": {"title": "PRZEBUDZENIE", "text": "Znam nazwę każdej kości w tej dłoni. Nie wiem, czyja to dłoń.\n\nGłos w głowie mówi, że nazywa się Łóżko i że mam się odezwać."},
 	"f_solar": {"title": "SKÓRA", "text": "Moja skóra nie jest skórą. Otwiera się do słońca jak liść.\n\nPrzez pierwsze minuty na tej planecie miałem się za człowieka. Myliłem się."},
 	"f_dash": {"title": "TYSIĄC UPADKÓW", "text": "To nie wspomnienie. To zapis.\n\nKtoś wgrał mi tysiąc upadków w jedną sekundę. Żadnego nie przeżyłem. Wszystkie pamiętam."},
 	"f_strike": {"title": "OBRONA ŁADUNKU", "text": "Ręka uderzyła, zanim zdążyłem się przestraszyć.\n\nZapis nosi tytuł »Obrona ładunku«. Jakiego ładunku? Na pokładzie byłem tylko ja."},
@@ -125,7 +125,7 @@ const FRAGMENTS := {
 	"f_method": {"title": "WŁASNE", "text": "Woda, liść i kamień w jednej dłoni. Roztarłem, powąchałem, zważyłem. Żaden zapis się nie odezwał.\n\nTo pierwsza rzecz, której nikt mi nie wgrał. Jestem ciekaw. To moje."},
 	"f_oil": {"title": "OLIWA", "text": "Czerwone ziele po wytłoczeniu daje gęsty, złoty olej. Stawy przestały zgrzytać.\n\nNazwali mnie O-LIVE dla żartu o gołębiu. A ja właśnie zrobiłem oliwę. Ten żart jest teraz mój."},
 	"f_ready": {"title": "DOM", "text": "Woda kapie. Ziele schnie. Pod dachem jest sucho.\n\nPrzygotowałem dom dla kogoś, kogo nie znam, na rozkaz, którego nie pamiętam. Pestka śpi na progu. Może to dla niej."},
-	"f_index": {"title": "SPIS TREŚCI", "text": "NOA przyznała: indeks, który straciłem, zawierał też rozkazy.\n\nBez spisu treści nie mam poleceń. Mam tylko umiejętności. I wybór."},
+	"f_index": {"title": "SPIS TREŚCI", "text": "Łóżko przyznało: indeks, który straciłem, zawierał też rozkazy.\n\nBez spisu treści nie mam poleceń. Mam tylko umiejętności. I wybór."},
 	"f_purge": {"title": "ZAPIS BEZ TYTUŁU", "text": "Najwyższy priorytet: »Przed przybyciem Arki usuń zagrożenia biologiczne«.\n\nNie szukałem tego zapisu. Sam mnie znalazł, kiedy zabiłem dość razy."},
 }
 
@@ -225,7 +225,7 @@ const PET_PERKS := [
 	"Aport: sama przynosi ziele, złom, kryształy i kamienie leżące w pobliżu. Rozumie polecenia (klawisz C).",
 	"Odwaga: rzuca się na napastnika i ogłusza go na chwilę, zanim cię dosięgnie.",
 	"Latarnia: świeci jaśniej, a ty odkrywasz mapę z większej odległości.",
-	"Ratunek: raz dziennie, gdy gaśniesz, dociąga cię do przytomności zamiast NOA.",
+	"Ratunek: raz dziennie, gdy gaśniesz, dociąga cię do przytomności zamiast Łóżka.",
 ]
 const PET_MODES := {
 	"follow": {"icon": "arrow", "name": "towarzyszy", "info": "Pestka trzyma się blisko, broni cię i przynosi to, co leży obok."},
@@ -275,7 +275,7 @@ const ICON_NAMES := {
 	"pestka": "Pestka i poziom więzi z nią.", "journal": "Dziennik.", "frag": "Fragmenty pamięci.",
 	"map": "Mapa.", "dash": "Zryw.", "strike": "Cios.", "scan": "Skan albo wiedza.", "decode": "Dekodowanie.",
 	"hand": "Otwarta dłoń.", "build": "Budowa.", "skull": "Zabite stworzenia albo drapieżnik.",
-	"face": "Bracia albo ty.", "noa": "NOA, głos kapsuły.", "planet": "Planeta i jej okolice.",
+	"face": "Bracia albo ty.", "noa": "Łóżko, głos kapsuły.", "planet": "Planeta i jej okolice.",
 	"forge": "Zbrojownia.", "walk": "Ruch.", "pause": "Pauza.", "play": "Graj.", "cont": "Kontynuuj.",
 	"fast": "Szybki start albo pomiń.", "exit": "Wyjście.", "back": "Wróć.", "camp": "Obóz.",
 	"still": "Destylator.", "garden": "Ogród.", "shelter": "Schronienie.", "dryer": "Suszarnia.",
@@ -656,7 +656,7 @@ const TUNE_AXES := {
 }
 
 # Przeglądy: co kilka dni każda konstrukcja czegoś wymaga. Nie trzeba jej
-# pilnować stale; NOA da znać. Zaniedbana przestaje działać.
+# pilnować stale; Łóżko da znać. Zaniedbana przestaje działać.
 const MAINT_MIN_DAYS := 6
 const MAINT_MAX_DAYS := 9
 const MAINT := {
@@ -788,7 +788,7 @@ const MUSINGS := {
 	],
 	"any": [
 		"Czasem zapominam mrugać. Nikt nie zauważył. Nie ma kto.",
-		"NOA mówi, że jestem cały. Nie sprecyzowała: cały co.",
+		"Łóżko mówi, że jestem cały. Nie sprecyzowało: cały co.",
 		"Mam w sobie tysiąc cudzych wspomnień i ani jednego własnego dowcipu. Ten też jest pewnie kradziony.",
 	],
 }
@@ -1036,7 +1036,7 @@ func has(id: String) -> bool:
 	return skills.has(id)
 
 
-func say(text: String, who: String = "NOA") -> void:
+func say(text: String, who: String = "ŁÓŻKO") -> void:
 	msg_queue.append({"who": who, "text": text})
 
 
@@ -1054,7 +1054,7 @@ func unlock(id: String) -> bool:
 	skills[id] = true
 	var s: Dictionary = SKILLS[id]
 	banner.emit(SKILL_ICON[id], SKILL_KEYS[id])
-	msg_queue.push_front({"who": "NOA", "text": s["noa"]})
+	msg_queue.push_front({"who": "ŁÓŻKO", "text": s["noa"]})
 	Sfx.play("skill_unlock")
 	add_fragment(s["frag"])
 	# Krótkie spowolnienie czasu: ciało zadziałało szybciej niż myśl.

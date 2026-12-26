@@ -1,5 +1,5 @@
 extends Control
-## Interfejs w trakcie gry: paski, komunikaty NOA, baner odblokowanej
+## Interfejs w trakcie gry: paski, komunikaty Łóżka, baner odblokowanej
 ## umiejętności, wskaźniki skanu, dziennik i wybór zakończenia.
 
 const Icons = preload("res://scripts/icons.gd")
@@ -511,7 +511,7 @@ func bar(p: Vector2, w: float, v: float, col: Color, icon_id: String) -> void:
 
 
 func who_markup(who: String) -> String:
-	if who == "NOA":
+	if who == "ŁÓŻKO":
 		return "#noa"
 	if who == "O-LIVE":
 		return "#face"
@@ -803,7 +803,7 @@ func _draw_message(vs: Vector2) -> void:
 	var by := vs.y - 10.0 - bh
 	var a := clampf((msg_dur - msg_t) * 3.0, 0.0, 1.0)
 	draw_rect(Rect2(bx, by, bw, bh), Color(0.03, 0.05, 0.09, 0.88 * a))
-	var wc := Color("#49e0d0") if who == "NOA" else Color("#ffd9a0")
+	var wc := Color("#49e0d0") if who == "ŁÓŻKO" else Color("#ffd9a0")
 	draw_rect(Rect2(bx, by, 3, bh), Color(wc.r, wc.g, wc.b, a))
 	ri(Vector2(bx + 9, by + 5), who_markup(who), 9, 1.0, a)
 	para(Vector2(bx + 9, by + 27.0 + fs), shown, bw - 18.0, fs, Color(0.94, 0.96, 1.0, a))

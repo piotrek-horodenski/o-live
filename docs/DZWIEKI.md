@@ -22,7 +22,7 @@ slightly bitcrushed, warm analog synth, no voice, no music* (dla efektów).
 |---|---|---|---|
 | `skill_unlock.mp3` | Odblokowanie umiejętności | 1,5 s | Sudden digital memory unlocking: a glitchy data burst resolving into a bright rising synth chord, retro sci-fi, lo-fi, satisfying, no voice |
 | `fragment.mp3` | Nowy fragment pamięci | 1 s | Soft glassy two-note chime with a faint tape-rewind whisper underneath, melancholic, retro sci-fi, no voice |
-| `noa_blip.mp3` | Każde kilka liter tekstu NOA | 0,05 s | Single very short soft high-pitched computer text blip, clean sine, retro terminal |
+| `noa_blip.mp3` | Każde kilka liter tekstu Łóżka | 0,05 s | Single very short soft high-pitched computer text blip, clean sine, retro terminal |
 | `dash.mp3` | Zryw | 0,3 s | Quick airy whoosh with a short servo motor whine, fast dodge movement, retro sci-fi |
 | `strike.mp3` | Cios | 0,3 s | Short heavy mechanical punch swing, metallic arm whoosh ending in a dull thud, no voice |
 | `hurt.mp3` | Bohater dostaje obrażenia | 0,4 s | Metal body impact with a brief electrical glitch crackle, android taking damage, lo-fi |
@@ -98,9 +98,9 @@ z włączoną opcją pętli). Bez pliku gra jest w tym miejscu cicha.
 | `music_intro.mp3` | Intro (42 s) | 45 s | Cinematic retro synth piece: starts calm and drifting in space, sudden tension at 16 seconds, alarm-like pulsing, builds to a crash at 38 seconds, then silence |
 | `music_ending.mp3` | Ekrany zakończeń | 60–90 s | Seamless loop: bittersweet slow synth and soft piano theme, reflective, hopeful and sad at once, retro sci-fi |
 
-## Głos NOA (opcjonalnie, na później)
+## Głos Łóżka (opcjonalnie, na później)
 
-Kwestie NOA są w plikach `scripts/game.gd`, `scripts/world.gd`
+Kwestie Łóżka są w plikach `scripts/game.gd`, `scripts/world.gd`
 i `scripts/companion.gd`. Jeśli zechcesz je udźwiękowić głosem z ElevenLabs,
 trzeba będzie dopisać w kodzie odtwarzanie nagrań przy komunikatach — to
 osobne, niewielkie zadanie. Sugerowany głos: spokojny, kobiecy, lekko

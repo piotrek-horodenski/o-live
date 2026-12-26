@@ -5,6 +5,22 @@ Wersja 0.2 gry jest jednoosobowa; „sąsiednie gałązki” odzywające się pr
 nadajnik to na razie napisane z góry postacie. Są pomyślane tak, żeby później
 w ich miejsce mogli wejść prawdziwi gracze.
 
+## 0. Założenie główne: długie intro, potem inni gracze
+
+Docelowo O-LIVE jest grą **masowo wieloosobową z długim intrem, które trzeba
+przejść samemu**, zanim zacznie się właściwa gra.
+
+1. **Intro w pojedynkę (lokalnie).** Gracz odkrywa, czym jest i gdzie jest.
+   Nikt z graczy go nie atakuje; świat jest tylko jego. To jest obecna gra:
+   rozdział pierwszy i drugi.
+2. **Odkrycie.** W pewnej chwili okazuje się, że w okolicy jest wielu innych
+   graczy, każdy po takim samym „wypadku”.
+3. **Wolny wybór.** Z innymi można współpracować, można z nimi walczyć,
+   można też nie robić nic i dalej żyć po swojemu. Żadna z tych dróg nie jest
+   wymuszona ani karana.
+
+Wszystko poniżej rozwija to założenie.
+
 ## 1. Świat
 
 - **Serwer = galaktyka.** Na serwerze jest *n* układów planetarnych.
@@ -64,7 +80,7 @@ staje się **zagadką, którą gracze rozwiązują wspólnie**, bo prędzej czy
 później porównają swoje przebudzenia.
 
 - Wszyscy pamiętają **ten sam** wypadek, co do szczegółu: cztery gramy,
-  to samo miejsce uderzenia, te same słowa NOA.
+  to samo miejsce uderzenia, te same słowa Łóżka.
 - W jednym układzie wylądowało ich **zbyt wielu**, żeby to był przypadek.
 - Zostają dwa wyjaśnienia i gra powinna długo nie rozstrzygać, które jest
   prawdziwe:
