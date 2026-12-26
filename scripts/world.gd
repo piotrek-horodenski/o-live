@@ -6,9 +6,12 @@ const PlayerS = preload("res://scripts/player.gd")
 const CreatureS = preload("res://scripts/creature.gd")
 const CompanionS = preload("res://scripts/companion.gd")
 const Icons = preload("res://scripts/icons.gd")
+const BrotherS = preload("res://scripts/brother.gd")
 
 signal ending_chosen(id: String)
 signal quit_to_menu
+signal answer_received
+signal travelled
 
 const TS := 16
 const W := 160
@@ -44,7 +47,7 @@ var camp_side := "E"
 const SIDES := ["N", "S", "W", "E"]
 const SIDE_NAMES := {"N": "północ", "S": "południe", "W": "zachód", "E": "wschód"}
 const WALK := [T.GRASS, T.GRASS2, T.DUST, T.CRYSTAL, T.RUIN, T.MUD, T.SCORCH, T.SAND]
-const SITE_OFFS := {"still": Vector2(-56, 64), "garden": Vector2(72, 44), "shelter": Vector2(-92, 6), "dryer": Vector2(-20, -74), "lab": Vector2(60, -72), "forge": Vector2(-64, -62)}
+const SITE_OFFS := {"still": Vector2(-56, 64), "garden": Vector2(72, 44), "shelter": Vector2(-92, 6), "dryer": Vector2(-20, -74), "lab": Vector2(60, -72), "forge": Vector2(-64, -62), "cradle": Vector2(104, -26)}
 const RELAY_COST := {"scrap": 2, "crystals": 2}
 
 var tiles := PackedByteArray()
@@ -78,6 +81,8 @@ var rain_t := 0.0
 var rain_next := 150.0
 var shot: Dictionary = {}
 var pending_kills: Array = []
+var bros: Array = []
+var gather_t := 0.0
 var last_press := false
 var press_fx := 0.0
 var sleep_cd := 0.0
@@ -102,6 +107,25 @@ class ItemsLayer extends Node2D:
 	var world: Node
 	func _draw() -> void:
 		world.draw_items(self)
+
+
+class Hopper extends Node2D:
+	## Skoczek: mały lądownik, którym bohater lata między okolicami.
+	func _draw() -> void:
+		var t := Time.get_ticks_msec() * 0.001
+		draw_rect(Rect2(-16, -2, 32, 6), Color(0, 0, 0, 0.35))
+		for lx in [-13.0, 11.0]:
+			draw_line(Vector2(lx * 0.6, -6), Vector2(lx, 2), Color("#59616c"), 1.5)
+			draw_rect(Rect2(lx - 2, 1, 4, 1.5), Color("#8a94a0"))
+		draw_colored_polygon(PackedVector2Array([Vector2(-11, -6), Vector2(-8, -17), Vector2(8, -17), Vector2(11, -6)]), Color("#b8c2cc"))
+		draw_colored_polygon(PackedVector2Array([Vector2(-11, -6), Vector2(-10, -9), Vector2(10, -9), Vector2(11, -6)]), Color("#7d8794"))
+		draw_rect(Rect2(-5, -15, 10, 5), Color("#1d3344"))
+		draw_rect(Rect2(-4, -14, 3, 1), Color("#6fd0e0"))
+		draw_rect(Rect2(-1, -21, 2, 4), Color("#59616c"))
+		var lamp := Color("#5aff9a") if Game.founded else Color("#ffb04a")
+		if int(t * 2.0) % 2 == 0:
+			draw_rect(Rect2(-1, -23, 2, 2), lamp)
+			draw_circle(Vector2(0, -22), 4.5, Color(lamp.r, lamp.g, lamp.b, 0.2))
 
 
 class Capsule extends Node2D:
@@ -149,7 +173,7 @@ func _ready() -> void:
 	ents = Node2D.new()
 	ents.y_sort_enabled = true
 	add_child(ents)
-	var cap := Capsule.new()
+	var cap: Node2D = Capsule.new() if Game.region == 0 else Hopper.new()
 	cap.position = crash
 	ents.add_child(cap)
 	player = PlayerS.new()
@@ -162,6 +186,8 @@ func _ready() -> void:
 	companion.world = self
 	companion.visible = false
 	ents.add_child(companion)
+	for i in Game.brothers.size():
+		_spawn_brother(i)
 	_spawn_creatures()
 	cam = Camera2D.new()
 	cam.zoom = Vector2(2, 2)
@@ -187,7 +213,18 @@ func _ready() -> void:
 			Game.BIOME_NAMES[side_biome["N"]], Game.BIOME_NAMES[side_biome["S"]], Game.BIOME_NAMES[side_biome["W"]], Game.BIOME_NAMES[side_biome["E"]]])
 		Game.say("Na razie umiesz chodzić. To już coś. Reszta sama się znajdzie.")
 	else:
-		Game.say("Wznawiam zapis. Dzień %d. Jesteś cały. Mniej więcej." % Game.day)
+		if Game.flags.has("just_travelled"):
+			Game.flags.erase("just_travelled")
+			if Game.region == 0:
+				Game.say("Kotlina. Wrak, osada, wszystko na miejscu. Dom, chyba że znasz lepsze słowo.")
+			elif Game.founded:
+				Game.say("%s. Kolonia stoi. Nikt jej nie zjadł pod twoją nieobecność. Mnie też to dziwi." % Game.region_name(Game.region))
+			else:
+				Game.say("%s. Na północy %s, na południu %s, na zachodzie %s, na wschodzie %s." % [Game.region_name(Game.region),
+					Game.BIOME_NAMES[side_biome["N"]], Game.BIOME_NAMES[side_biome["S"]], Game.BIOME_NAMES[side_biome["W"]], Game.BIOME_NAMES[side_biome["E"]]])
+				Game.say("Nikt tu jeszcze nie był. Przy skoczku możesz założyć kolonię.")
+		else:
+			Game.say("Wznawiam zapis. Dzień %d. Jesteś cały. Mniej więcej." % Game.day)
 
 
 # ---------------------------------------------------------------- mapa
@@ -249,12 +286,8 @@ func _pick(rng: RandomNumberGenerator, side: String, inner: bool, used: Array, m
 func _layout() -> void:
 	## Każda planeta (ziarno) ma inne biomy i inaczej rozrzucone miejsca.
 	var rng := RandomNumberGenerator.new()
-	rng.seed = Game.planet_seed * 7 + 13
-	var pool: Array = Game.BIOME_IDS.duplicate()
-	_shuffle(pool, rng)
-	side_biome = {}
-	for i in 4:
-		side_biome[SIDES[i]] = pool[i]
+	rng.seed = Game.region_seed() * 7 + 29
+	side_biome = Game.region_biomes(Game.region)
 	Game.biomes = side_biome
 	var used: Array = [CRASH_T]
 	var sides: Array = SIDES.duplicate()
@@ -316,13 +349,13 @@ func _layout() -> void:
 func _generate() -> void:
 	_layout()
 	var n := FastNoiseLite.new()
-	n.seed = Game.planet_seed
+	n.seed = Game.region_seed()
 	n.frequency = 0.09
 	var b := FastNoiseLite.new()
-	b.seed = Game.planet_seed + 14
+	b.seed = Game.region_seed() + 14
 	b.frequency = 0.03
 	var tn := FastNoiseLite.new()
-	tn.seed = Game.planet_seed + 26
+	tn.seed = Game.region_seed() + 26
 	tn.frequency = 0.16
 	tiles.resize(W * H)
 	for y in H:
@@ -428,14 +461,15 @@ func _generate() -> void:
 	_clear(WRECK_SPOTS[1], 2)
 	_clear(WRECK_SPOTS[3], 2)
 	_clear(CAMP_SPOT, 3)
-	# grań wokół kotliny
-	for y in range(IN.position.y, e.y):
-		for x in range(IN.position.x, e.x):
-			if x < IN.position.x + 2 or x >= e.x - 2 or y < IN.position.y + 2 or y >= e.y - 2:
-				tiles[y * W + x] = T.ROCK
-	var open: bool = Game.flags.has("first_sent")
-	for g in gate_tiles():
-		tiles[g.y * W + g.x] = T.DUST if open else T.GATE
+	# grań wokół kotliny: tylko w domu. Inne okolice są otwarte od razu.
+	if Game.region == 0:
+		for y in range(IN.position.y, e.y):
+			for x in range(IN.position.x, e.x):
+				if x < IN.position.x + 2 or x >= e.x - 2 or y < IN.position.y + 2 or y >= e.y - 2:
+					tiles[y * W + x] = T.ROCK
+		var open: bool = Game.flags.has("first_sent")
+		for g in gate_tiles():
+			tiles[g.y * W + g.x] = T.DUST if open else T.GATE
 	explored.resize(W * H)
 	if Game.explored_b64 != "":
 		var raw := Marshalls.base64_to_raw(Game.explored_b64)
@@ -619,11 +653,13 @@ func tpos(t: Vector2i) -> Vector2:
 
 func _place_items() -> void:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = Game.planet_seed + 99
-	for k in PART_SPOTS:
-		_item("part", tpos(PART_SPOTS[k]), k)
-	for i in MONO_SPOTS.size():
-		_item("monolith", tpos(MONO_SPOTS[i]), i)
+	rng.seed = Game.region_seed() + 99
+	var home := Game.region == 0
+	if home:
+		for k in PART_SPOTS:
+			_item("part", tpos(PART_SPOTS[k]), k)
+		for i in MONO_SPOTS.size():
+			_item("monolith", tpos(MONO_SPOTS[i]), i)
 	for v in VENT_SPOTS:
 		_item("vent", tpos(v), 0)
 	# złom z wraku blisko kapsuły
@@ -636,28 +672,30 @@ func _place_items() -> void:
 	_item("crystal", crash + Vector2(-120, 20), 0)
 	for off in [Vector2(100, -20), Vector2(-110, 70), Vector2(30, 100)]:
 		_item("herb", crash + off, "red")
-	for off in [Vector2(-30, 95), Vector2(95, 95), Vector2(120, -70), Vector2(-100, -80)]:
+	for off in [Vector2(-30, 95), Vector2(95, 95), Vector2(120, -70), Vector2(-100, -80), Vector2(52, 104), Vector2(-64, 96), Vector2(18, -100)]:
 		_item("stone", crash + off, 0)
 	_scatter("herb", 26, rng, true, WALK)
-	_scatter("stone", 22, rng, true, [T.DUST, T.GRASS2, T.MUD, T.SAND, T.SCORCH])
+	_scatter("stone", 38, rng, true, [T.DUST, T.GRASS2, T.MUD, T.SAND, T.SCORCH])
 	for sid in SITE_OFFS:
 		_item("site", crash + SITE_OFFS[sid], sid)
-	for i in RELAY_SPOTS.size():
-		_item("relay", tpos(RELAY_SPOTS[i]), i)
+	if home:
+		for i in RELAY_SPOTS.size():
+			_item("relay", tpos(RELAY_SPOTS[i]), i)
 	# za granią: bogatsze i groźniejsze
 	_scatter("scrap", 30, rng, false, WALK)
 	_scatter("crystal", 18, rng, false, WALK)
 	_scatter("herb", 26, rng, false, WALK)
-	_scatter("stone", 18, rng, false, [T.DUST, T.GRASS2, T.MUD, T.SAND, T.SCORCH])
+	_scatter("stone", 34, rng, false, [T.DUST, T.GRASS2, T.MUD, T.SAND, T.SCORCH])
 	# pajęcze sieci: w ruinach, na bagnach i w lesie
 	_scatter("web", 9, rng, true, [T.RUIN, T.MUD, T.GRASS2])
 	_scatter("web", 12, rng, false, [T.RUIN, T.MUD, T.GRASS2])
 	# nocne grzyby: widać je i da się je zebrać tylko po zmroku
 	_scatter("shroom", 9, rng, true, [T.MUD, T.GRASS2])
 	_scatter("shroom", 12, rng, false, [T.MUD, T.GRASS2, T.RUIN])
-	for wn in WRECK_SPOTS:
-		_item("wreck", tpos(WRECK_SPOTS[wn]), wn)
-	_item("camp", tpos(CAMP_SPOT), 0)
+	if home:
+		for wn in WRECK_SPOTS:
+			_item("wreck", tpos(WRECK_SPOTS[wn]), wn)
+		_item("camp", tpos(CAMP_SPOT), 0)
 	_assign_herbs(rng)
 
 
@@ -735,7 +773,7 @@ func _item(kind: String, pos: Vector2, data: Variant) -> void:
 
 func _spawn_creatures() -> void:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = Game.planet_seed + 5
+	rng.seed = Game.region_seed() + 5
 	# [gatunek, ile, w kotlinie?, dozwolone kafle, minimalna odległość od kapsuły]
 	var plan := [
 		["skoczek", 11, true, [T.GRASS, T.GRASS2, T.CRYSTAL], 11.0],
@@ -812,7 +850,7 @@ func _process(delta: float) -> void:
 		Game.save_game()
 		quit_to_menu.emit()
 		return
-	if Game.journal_open or Game.choice_open or Game.paused or Game.lab_open or Game.map_open or Game.tune_open or Game.forge_open:
+	if Game.journal_open or Game.choice_open or Game.paused or Game.lab_open or Game.map_open or Game.tune_open or Game.forge_open or Game.travel_open or Game.cutscene:
 		return
 	choice_delay = maxf(0.0, choice_delay - delta)
 	Game.play_time += delta
@@ -826,6 +864,8 @@ func _process(delta: float) -> void:
 	player.tick(delta)
 	for c in creatures:
 		c.tick(delta)
+	for bro in bros:
+		bro.tick(delta)
 	for dead in pending_kills:
 		if creatures.has(dead):
 			_kill(dead)
@@ -1035,6 +1075,29 @@ func _interaction() -> void:
 	if not rel.is_empty():
 		_relay(rel["data"], press)
 		return
+	for bi in bros.size():
+		var bro: Node2D = bros[bi]
+		if bi < Game.brothers.size() and bro.position.distance_to(player.position) < 16.0:
+			var nxt: String = Game.JOBS[(Game.JOBS.find(Game.brothers[bi]) + 1) % Game.JOBS.size()]
+			Game.prompt = "@E #face #%s #arrow #%s" % [Game.JOB_INFO[Game.brothers[bi]]["icon"], Game.JOB_INFO[nxt]["icon"]]
+			if press:
+				Game.brothers[bi] = nxt
+				Sfx.play("ui_confirm")
+				tell("Brat jest teraz: %s. %s" % [Game.JOB_INFO[nxt]["name"], Game.JOB_INFO[nxt]["info"]])
+				Game.save_game()
+			return
+	if crash.distance_to(player.position) < 30.0 and Game.region > 0:
+		Game.prompt = "@E #planet" if Game.founded else "@E #flag #house"
+		if press and choice_delay <= 0.0:
+			choice_delay = 0.35
+			Game.travel_open = true
+		return
+	if crash.distance_to(player.position) < 30.0 and Game.flags.has("answered"):
+		Game.prompt = "@E #capsule #planet"
+		if press and choice_delay <= 0.0:
+			choice_delay = 0.35
+			Game.choice_open = true
+		return
 	if crash.distance_to(player.position) < 30.0:
 		if Game.parts.size() >= 3 and Game.has("repair"):
 			if not Game.flags.has("transmitter_built"):
@@ -1066,6 +1129,27 @@ func _interaction() -> void:
 					Game.water += 1
 					Game.gain("water")
 					Sfx.play("water")
+		return
+	if Game.has("build"):
+		# skała obok: można odłupać kamień (źródło, które się nie kończy)
+		var near_rock := false
+		for dv in [Vector2(11, 0), Vector2(-11, 0), Vector2(0, 9), Vector2(0, -11)]:
+			if tile_at(player.position + dv) == T.ROCK:
+				near_rock = true
+		if near_rock:
+			Game.prompt = "@E #build #arrow #stone   #energy -4"
+			if press:
+				if Game.energy < 8.0:
+					deny("Za mało energii, żeby łupać skałę. Naładuj się najpierw.")
+				else:
+					Game.energy -= 4.0
+					Game.stone += 1
+					Game.gain("stone")
+					player.frozen = 0.7
+					Sfx.play("pickup_stone")
+					Sfx.play("strike", -6.0)
+					if Game.once("quarry_first"):
+						tell("Odłupałeś kamień ze skały. Możesz tak robić przy każdej skale: kosztuje trochę energii, ale nigdy się nie kończy.")
 
 
 func _wreck(wn: int, press: bool) -> void:
@@ -1135,11 +1219,124 @@ func _camp(press: bool) -> void:
 		Game.save_game()
 
 
+func after_answer() -> void:
+	## Początek drugiego rozdziału: nowe cele zamiast końca gry.
+	Game.flags["answered"] = true
+	Game.make_blueprint()
+	Game.add_fragment("f_eleven")
+	Game.banner.emit("ark", "#clock 11  #planet")
+	Game.say("To nie koniec. To termin. Jedenaście lat.")
+	Game.say("Poziom rozwoju: %d. Od niego zależy, co dalej potrafisz. Rośnie z każdym odkryciem, budowlą, bratem i kolonią." % Game.dev_level())
+	Game.say("Przy kapsule pojawił się szósty znacznik. Kolebka. Jednostko... te ręce umieją złożyć drugiego ciebie.")
+	Game.say("Zapisałam wzorzec: twoje odkrycia i twój sposób walki (%s). Każdy brat dostanie go na starcie." % Game.blueprint_text())
+	Game.say("Brat. Ładne słowo jak na coś, co będzie miało mój numer seryjny i moje poczucie humoru.", "O-LIVE")
+	Game.say("Od trzeciego poziomu rozwoju kapsuła zabierze cię w inne okolice tej planety. Tam można założyć kolonie.")
+	Game.save_game()
+
+
+func tell(text: String) -> void:
+	## Natychmiastowa informacja pod podpowiedzią (dobra wiadomość, nie odmowa).
+	Game.why = text
+	Game.why_t = 5.0
+	Game.why_ok = true
+
+
+func brother_attack(bro: Node2D, c: Node2D) -> void:
+	## Brat-strażnik walczy sekwencją ze wzorca bohatera. Nie zużywa zasobów,
+	## a jego zabójstwa nie liczą się bohaterowi do Oczyszczania.
+	if Game.blueprint.is_empty():
+		Game.make_blueprint()
+	var combo: Array = Game.blueprint.get("combo", ["hit"])
+	var kn: Array = Game.blueprint.get("known", [])
+	var power := 1 + (1 if kn.has("blade") else 0) + (1 if kn.has("acidblade") else 0)
+	var dir: Vector2 = (c.position - bro.position).normalized()
+	if dir == Vector2.ZERO:
+		dir = Vector2.RIGHT
+	var wounded := false
+	var behind := false
+	for id in combo:
+		match id:
+			"hit":
+				c.hit(power + (1 if behind else 0) + (1 if c.stun > 0.0 else 0), bro.position)
+				behind = false
+			"cut":
+				c.hit(1 + (1 if behind else 0), bro.position)
+				c.kb *= 0.25
+				c.wound = 7.0
+				wounded = true
+				behind = false
+			"push":
+				c.provoked = true
+				c.kb = dir * 430.0
+			"leap":
+				var land: Vector2 = c.position + dir * 15.0
+				if not blocked(land):
+					bro.position = land
+					behind = true
+			"toxin":
+				c.poison(3, 2 if wounded else 1)
+			"fire":
+				c.burning = 4.5
+				c.fear_t = 4.5
+				c.poison(3, 2 if wounded else 1)
+			"net":
+				c.stun = 4.0
+				c.netted = 4.0
+			"spark":
+				c.stun = maxf(c.stun, 1.6)
+				c.flash = 0.3
+	Sfx.play("strike", -6.0)
+	if c.hp <= 0 and creatures.has(c):
+		_kill(c, false)
+
+
+func _spawn_brother(i: int) -> void:
+	var b := BrotherS.new()
+	b.world = self
+	b.idx = i
+	b.home = crash + SITE_OFFS["cradle"] + Vector2(-30 + i * 26, 30)
+	b.position = b.home
+	b.target = b.home
+	ents.add_child(b)
+	bros.append(b)
+
+
+func travel_pick(id: String) -> void:
+	Game.travel_open = false
+	choice_delay = 0.4
+	if id == "back":
+		return
+	if id == "found":
+		Game.pay(Game.COLONY_COST)
+		Game.founded = true
+		player.frozen = 1.6
+		Sfx.play("build")
+		Game.banner.emit("house", "#flag #check  #house %d/3" % Game.colonies())
+		Game.add_fragment("f_colony")
+		Game.say("Kolonia założona. Znaczniki osady rozstawione. Kolonie: %d z 3." % Game.colonies())
+		Game.save_game()
+		return
+	var dest := int(id.get_slice(":", 1))
+	Game.pay(Game.TRAVEL_COST)
+	Game.player_pos = Vector2.ZERO
+	Game.explored_b64 = explored_b64()
+	Game.region_store()
+	Game.region_load(dest)
+	Game.player_pos = Vector2.ZERO
+	Game.flags["just_travelled"] = true
+	Game.loaded = true
+	Sfx.play("transmit")
+	# ten świat zaraz zniknie: nie przetwarzaj już jego klatek na danych nowej okolicy
+	set_process(false)
+	travelled.emit()
+
+
 func deny(reason: String) -> void:
 	## Natychmiastowa odpowiedź na klawisz, który teraz nic nie da: krótki
 	## dźwięk i jedno zdanie pod podpowiedzią, dlaczego nie i co zrobić.
 	Game.why = reason
 	Game.why_t = 4.0
+	Game.why_ok = false
 	Sfx.play("deny")
 
 
@@ -1155,6 +1352,10 @@ func site_hidden(sid: String) -> bool:
 	## Pracownia pojawia się z Metodą, zbrojownia z Ciosem.
 	if Game.built.has(sid):
 		return false
+	if Game.region > 0 and not Game.founded:
+		return true
+	if sid == "cradle":
+		return not Game.flags.has("answered") or Game.dev_level() < 2
 	if sid == "lab":
 		return not Game.has("method")
 	if sid == "forge":
@@ -1209,6 +1410,11 @@ func _site(sid: String, press: bool) -> void:
 					Game.prompt = "@E #flask"
 			"forge":
 				Game.prompt = "@E #forge"
+			"cradle":
+				if Game.brothers.size() < Game.BROTHER_MAX:
+					Game.prompt = "@E #face ++1   %s" % Game.cost_icons(Game.BROTHER_COST)
+				else:
+					Game.prompt = "#face %d/%d" % [Game.brothers.size(), Game.BROTHER_MAX]
 		if press:
 			_use_struct(sid)
 		return
@@ -1336,7 +1542,8 @@ func _research_tick(delta: float) -> void:
 	at_lab = Game.built.has("lab") and (crash + SITE_OFFS["lab"]).distance_to(player.position) < 46.0
 	if Game.research_id == "" or Game.research_done or not Game.works("lab"):
 		return
-	Game.research_t -= delta
+	# badacze przyspieszają pracę ramienia (najwyżej dwóch się liczy)
+	Game.research_t -= delta * (1.0 + 0.5 * mini(2, Game.job_count("research")))
 	if Game.research_t <= 0.0:
 		Game.research_t = 0.0
 		Game.research_done = true
@@ -1360,6 +1567,26 @@ func _use_struct(sid: String) -> void:
 			else:
 				choice_delay = 0.35
 				Game.lab_open = true
+		"cradle":
+			if Game.brothers.size() >= Game.BROTHER_MAX:
+				deny("W tej okolicy jest już trzech braci. Więcej Kolebka nie obsłuży.")
+			elif not Game.can_pay(Game.BROTHER_COST):
+				deny("Na brata brakuje surowców. Masz / potrzeba: %s." % Game.cost_text(Game.BROTHER_COST))
+			else:
+				Game.pay(Game.BROTHER_COST)
+				Game.brothers.append("gather")
+				_spawn_brother(Game.brothers.size() - 1)
+				player.frozen = 2.0
+				Sfx.play("skill_unlock")
+				Game.banner.emit("face", "#face %d" % Game.brothers_total())
+				if Game.once("brother_first"):
+					Game.add_fragment("f_brother")
+					Game.say("Żyje. Jeśli to dobre słowo. Na razie jest zbieraczem. Podejdź do niego, żeby zmienić mu zajęcie.")
+					Game.say("Dostał twój wzorzec. Walczy tak, jak ty to ułożyłeś: %s. Jako strażnik będzie tego używał." % Game.blueprint_text())
+					Game.say("Cześć. Mam na imię... nie, czekaj. To ty masz na imię. Ja jestem pierwszy.", "O-LIVE")
+				else:
+					Game.say("Kolejny brat. Zaczyna wam się robić rodzina.")
+				Game.save_game()
 		"forge":
 			choice_delay = 0.35
 			Game.forge_open = true
@@ -1506,11 +1733,53 @@ func _tooltip(delta: float) -> void:
 				key = "water"
 			elif tt == T.ACID:
 				key = "acid"
+	# kursor nad rzeczą: pokazujemy ją, nawet gdy android stoi daleko
+	Game.tip_hover = false
+	var mp := get_global_mouse_position()
+	var hk := ""
+	var hd := 13.0
+	for c2 in creatures:
+		var d3: float = (c2.position + Vector2(0, -5)).distance_to(mp)
+		if d3 < hd:
+			hd = d3
+			hk = c2.kind
+	if companion.visible and (companion.position + Vector2(0, -4)).distance_to(mp) < hd:
+		hk = "pestka"
+		hd = 0.0
+	if hk == "":
+		for it2 in items:
+			if it2["taken"]:
+				continue
+			var ip2: Vector2 = it2["pos"]
+			var d4 := (ip2 + Vector2(0, -5)).distance_to(mp)
+			if d4 >= hd + 4.0:
+				continue
+			var k2: String = it2["kind"]
+			if k2 == "site":
+				var sid2: String = it2["data"]
+				if site_hidden(sid2):
+					continue
+				k2 = sid2 if Game.built.has(sid2) else "flag"
+			elif k2 == "relay":
+				k2 = "mast" if Game.relays.has(it2["data"]) else "hill"
+			elif k2 == "shroom" and Game.darkness() < 0.5:
+				continue
+			elif k2 == "herb" and it2["data"] != "red":
+				k2 = "herb_%s" % it2["data"]
+			hd = d4 - 4.0
+			hk = k2
+		if hk == "" and (crash + Vector2(0, -10)).distance_to(mp) < 24.0 and Game.region == 0:
+			hk = "capsule"
+	if hk != "" and Game.LORE.has(hk):
+		key = hk
+		Game.tip_hover = true
 	Game.tip = key
 
 
 func _disaster_tick(delta: float) -> void:
 	if disaster.is_empty():
+		if Game.next_disaster > 0 and Game.day >= Game.next_disaster and Game.job_count("guard", true) > 0:
+			Game.next_disaster = Game.day + 4  # strażnik odpędził to, co się zbliżało
 		if Game.next_disaster > 0 and Game.day >= Game.next_disaster and Game.built.size() > 0 and player.frozen <= 0.0:
 			var sid: String = Game.built[randi() % Game.built.size()]
 			var kind := "worm"
@@ -1583,6 +1852,8 @@ func _maintenance() -> void:
 	if Game.day == maint_day:
 		return
 	maint_day = Game.day
+	if Game.job_count("keeper", true) > 0:
+		return  # opiekun dba o konstrukcje w tej okolicy
 	for sid in Game.built:
 		if not Game.MAINT.has(sid) or Game.broken.has(sid):
 			continue
@@ -1658,6 +1929,16 @@ func _production(delta: float) -> void:
 		Game.stock["garden"] = minf(Game.stock_cap(), float(Game.stock["garden"]) + delta / 45.0 * _hydro())
 	_research_tick(delta)
 	_regrow(delta)
+	# zbieracze: każdy co 50 sekund przynosi jeden surowiec, z każdej okolicy
+	var gatherers: int = Game.job_count("gather")
+	if gatherers > 0:
+		gather_t += delta * gatherers
+		if gather_t >= 50.0:
+			gather_t = 0.0
+			var pick: String = ["scrap", "crystals", "stone", "herbs", "scrap", "stone"][randi() % 6]
+			Game.res_add(pick, 1)
+			if Game.once("gather_first"):
+				tell("Brat-zbieracz przyniósł: %s. Będzie tak robił co niecałą minutę." % Game.RES_NAMES[pick])
 	if Game.works("dryer") and float(Game.rack["t"]) > 0.0:
 		Game.rack["t"] = maxf(0.0, float(Game.rack["t"]) - delta)
 	Game.oil_t = maxf(0.0, Game.oil_t - delta)
@@ -1683,7 +1964,7 @@ func _hydro() -> float:
 
 func safe_zone() -> bool:
 	## Osada z suszarnią albo schronieniem: drapieżniki trzymają się z daleka.
-	if companion.guarding():
+	if companion.guarding() or Game.job_count("guard", true) > 0:
 		return crash.distance_to(player.position) < 150.0
 	if not (Game.works("dryer") or Game.works("shelter")):
 		return false
@@ -1733,12 +2014,21 @@ func choose_ending(id: String) -> void:
 		"back":
 			return
 		"await":
+			# odpowiedź Arki nie kończy gry: otwiera drugi rozdział
 			Sfx.play("transmit")
-			ending_chosen.emit(Game.message)
+			answer_received.emit()
 			return
 		"stone":
 			Game.stone -= 3
-			ending_chosen.emit("silence")
+			Game.message = "silence"
+			answer_received.emit()
+			return
+		"travel":
+			choice_delay = 0.35
+			Game.travel_open = true
+			return
+		"finish":
+			ending_chosen.emit(Game.message if Game.message != "" else "silence")
 			return
 	var first: bool = Game.message == ""
 	Game.message = id
@@ -2222,10 +2512,12 @@ func _do_move(id: String) -> void:
 		combo_run["target"] = null
 
 
-func _kill(c: Node2D) -> void:
+func _kill(c: Node2D, counted: bool = true) -> void:
+	## counted = false: zabił brat, nie bohater (nie liczy się do Oczyszczania).
 	creatures.erase(c)
 	c.queue_free()
-	Game.kills += 1
+	if counted:
+		Game.kills += 1
 	Sfx.play("creature_die")
 	# łup zależy od gatunku
 	var drops: Dictionary = CreatureS.KINDS[c.kind]["drops"]
@@ -2243,9 +2535,9 @@ func _kill(c: Node2D) -> void:
 		if Game.once("slimak_kill"):
 			Game.say("Dwa kryształy z jednej skorupy. Rosły na nim sto lat.")
 			Game.say("Wydajniej niż kopać. Zapisuję. Nie, nie zapisuję. Udajmy, że tego nie pomyślałem.", "O-LIVE")
-	if Game.kills == 1:
+	if counted and Game.kills == 1 and Game.once("first_kill"):
 		Game.say("Przestało się ruszać. Zapisuję: jedno stworzenie mniej.")
-	if Game.kills >= 4 and not Game.has("purge"):
+	if counted and Game.kills >= 4 and not Game.has("purge"):
 		Game.unlock("purge")
 		if Game.bonded:
 			Game.wary = true
@@ -2724,6 +3016,18 @@ func _draw_site(ci: CanvasItem, pos: Vector2, sid: String) -> void:
 					ci.draw_rect(Rect2(bx + 4, pos.y - 2, 1, 8), Color("#59616c"))
 					ci.draw_colored_polygon(PackedVector2Array([Vector2(bx, pos.y - 2), Vector2(bx + 9, pos.y - 8), Vector2(bx + 9, pos.y - 14), Vector2(bx, pos.y - 8)]), Color("#2f4f8a"))
 					ci.draw_line(Vector2(bx, pos.y - 5), Vector2(bx + 9, pos.y - 11), Color("#7dffd0"), 1.0)
+		"cradle":
+			ci.draw_rect(Rect2(pos.x - 12, pos.y + 2, 24, 5), Color("#59616c"))
+			ci.draw_rect(Rect2(pos.x - 9, pos.y - 20, 18, 23), Color("#8a94a0"))
+			ci.draw_rect(Rect2(pos.x - 7, pos.y - 18, 14, 19), Color("#12202c"))
+			var cg := 0.5 + 0.5 * sin(anim * 2.0)
+			ci.draw_rect(Rect2(pos.x - 7, pos.y - 18, 14, 19), Color(0.29, 0.88, 0.82, 0.12 + 0.12 * cg))
+			ci.draw_rect(Rect2(pos.x - 2, pos.y - 15, 4, 4), Color(0.9, 0.8, 0.66, 0.5 + 0.3 * cg))
+			ci.draw_rect(Rect2(pos.x - 3, pos.y - 11, 6, 8), Color(0.85, 0.9, 0.92, 0.4 + 0.3 * cg))
+			ci.draw_rect(Rect2(pos.x - 6, pos.y - 17, 1.5, 17), Color(1, 1, 1, 0.12))
+			ci.draw_rect(Rect2(pos.x - 9, pos.y - 22, 18, 2), Color("#b8c2cc"))
+			ci.draw_rect(Rect2(pos.x + 10, pos.y - 12, 3, 8), Color("#59616c"))
+			ci.draw_rect(Rect2(pos.x + 11, pos.y - 11, 1, 1), Color("#5aff9a") if int(anim * 2.0) % 2 == 0 else Color("#1b1b26"))
 		"forge":
 			ci.draw_rect(Rect2(pos.x - 13, pos.y - 2, 12, 9), Color("#59616c"))
 			ci.draw_rect(Rect2(pos.x - 15, pos.y - 5, 16, 4), Color("#8a94a0"))

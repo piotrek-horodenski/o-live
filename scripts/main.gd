@@ -34,6 +34,8 @@ func _ready() -> void:
 func _clear() -> void:
 	Engine.time_scale = 1.0
 	Game.paused = false
+	Game.cutscene = false
+	Game.travel_open = false
 	for ch in ui.get_children():
 		ch.queue_free()
 	if world != null and is_instance_valid(world):
@@ -85,10 +87,26 @@ func start_game() -> void:
 	world = WorldS.new()
 	world.ending_chosen.connect(show_ending)
 	world.quit_to_menu.connect(show_title)
+	world.answer_received.connect(show_answer)
+	world.travelled.connect(func() -> void: start_game.call_deferred())
 	add_child(world)
 	ui.add_child(HudS.new())
 	ui.add_child(TouchS.new())
 	current = world
+
+
+func show_answer() -> void:
+	## Odpowiedź Arki: plansza na tle gry, po której zaczyna się drugi rozdział.
+	Game.cutscene = true
+	var s := ScreensS.new()
+	s.mode = "answer"
+	s.ending_id = Game.message if Game.message != "" else "silence"
+	s.picked.connect(func(_x: String) -> void:
+		s.queue_free()
+		Game.cutscene = false
+		if world != null and is_instance_valid(world):
+			world.after_answer())
+	ui.add_child(s)
 
 
 func show_ending(id: String) -> void:

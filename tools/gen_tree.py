@@ -62,7 +62,24 @@ TRIG = {
  "method": "Woda, ziele i kamień przy sobie jednocześnie.",
  "purge": "Zabicie czterech stworzeń. Ukryta: nie widać jej w dzienniku, dopóki się nie obudzi.",
 }
-d["axw"] = AXW
+STAGES = [
+ ["1. Kotlina", "jest", "Przebudzenie, trzy części nadajnika, pierwsza wiadomość."],
+ ["2. Sygnał", "jest", "Maszty, osada, pracownia, zbrojownia, łowy. Kończy się odpowiedzią Arki."],
+ ["3. Jedenaście lat", "jest", "Bracia, trzy nowe okolice, kolonie. Gracz sam decyduje, kiedy zobaczyć zakończenie."],
+ ["4. Sieć kolonii", "plan", "Kolonie się specjalizują i wymieniają paczkami niesionymi przez braci-kurierów."],
+ ["5. Głębia", "plan", "Jaskinie pod kotliną i źródło prądu, od którego rosną kryształy."],
+ ["6. Morze", "plan", "Łódź, wyspy i „pusty ląd” obiecany Arce."],
+ ["7. Niebo", "plan", "Balon albo szybowiec, mapa planety z góry, trzy księżyce."],
+ ["8. Pierwszy sąsiad", "plan", "Lot do Gałązki-5: pierwszy inny świat i bot-handlarz."],
+ ["9. Układ", "plan", "Pozostałe planety układu, każda z własnymi zasobami i zadaniami."],
+ ["10. Prawda", "plan", "Wszyscy pamiętają ten sam wypadek. Wspólne śledztwo."],
+ ["11. Sojusze", "plan", "Zaprogramowana, bezgraniczna lojalność między androidami."],
+ ["12. Arka", "plan", "Przylot ludzi i ocena tego, co zastali."],
+ ["13. Po Arce", "plan", "Kto rządzi planetą: ludzie, bracia czy świecące stworzenia."],
+ ["14. Galaktyka", "plan", "Inne układy na serwerze; bohater sam wysyła zwiadowców."],
+]
+d["stages"] = STAGES
+d["axw"] = d.get("tune_words", AXW)
 d["pathw"] = PATHW
 d["trig"] = TRIG
 data = json.dumps(d, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
@@ -73,7 +90,7 @@ html = r'''<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>O-LIVE drzewo rozwoju</title>
-<meta name="claude:search" content="Interaktywne drzewo rozwoju gry O-LIVE po polsku. Klikasz węzły badań, żeby zobaczyć koszt, czas, wymagania, działanie i dwa kierunki strojenia; układasz też próbną sekwencję ataku w zbrojowni. Ciemna strona w stylu retro z pikselowymi ikonami; zawiera też umiejętności pamięci mięśniowej, poziomy Pestki i konstrukcje osady. Drzewko technologii, tech tree, skill tree.">
+<meta name="claude:search" content="Interaktywne drzewo rozwoju gry O-LIVE po polsku. Klikasz węzły badań, żeby zobaczyć koszt, czas, wymagania, działanie i dwa kierunki strojenia; układasz też próbną sekwencję ataku w zbrojowni. Ciemna strona w stylu retro z pikselowymi ikonami; zawiera też umiejętności pamięci mięśniowej, poziomy Pestki, konstrukcje osady, drugi rozdział z braćmi i koloniami oraz plan etapów. Drzewko technologii, tech tree, skill tree.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -157,7 +174,7 @@ th{color:var(--muted);font-weight:500}
 <div class="wrap">
 <header>
   <h1>O-LIVE: drzewo rozwoju</h1>
-  <p>Wszystko, co android może odkryć, zbudować i czego może się nauczyć w obecnej wersji gry. Dane pochodzą wprost z plików gry, więc koszty i czasy są takie same jak na ekranie.</p>
+  <p>Wszystko, co android może odkryć, zbudować i czego może się nauczyć w obecnej wersji gry, razem z drugim rozdziałem i planem kolejnych etapów. Dane pochodzą wprost z plików gry, więc koszty i czasy są takie same jak na ekranie.</p>
 </header>
 
 <h2>Pracownia: 30 odkryć w dziewięciu ścieżkach</h2>
@@ -194,8 +211,18 @@ th{color:var(--muted);font-weight:500}
 <div class="cards" id="pet"></div>
 <div class="cards" id="petmodes" style="margin-top:12px"></div>
 
-<h2>Osada: sześć konstrukcji</h2>
-<p>Stawiane przy znacznikach wokół kapsuły. Każda co kilka dni wymaga przeglądu, a katastrofa może ją zniszczyć.</p>
+<h2>Rozdział drugi: bracia, okolice, kolonie</h2>
+<p>Odpowiedź Arki nie kończy gry. Otwiera drugi rozdział: jedenaście lat na przygotowanie planety. O tym, co wolno, decyduje poziom rozwoju.</p>
+<div class="cards" id="ch2"></div>
+<h3 style="margin:22px 0 10px">Zajęcia braci</h3>
+<div class="cards" id="jobs"></div>
+
+<h2>Plan etapów</h2>
+<p>Każdy etap zaczyna się wtedy, gdy graczowi wydaje się, że osiągnął cel. Trzy pierwsze działają w grze; kolejne to plan.</p>
+<div class="tablewrap"><table id="stages"><thead><tr><th>Etap</th><th>Stan</th><th>O czym jest</th></tr></thead><tbody></tbody></table></div>
+
+<h2>Osada: siedem konstrukcji</h2>
+<p>Stawiane przy znacznikach wokół kapsuły (i w każdej kolonii). Większość co kilka dni wymaga przeglądu, a katastrofa może ją zniszczyć.</p>
 <div class="tablewrap"><table id="structs"><thead><tr><th>Konstrukcja</th><th>Koszt budowy</th><th>Co daje</th><th>Przegląd</th></tr></thead><tbody></tbody></table></div>
 </div>
 
@@ -325,9 +352,24 @@ D.pet_perks.forEach((txt,i) => { const c = el('div','card'); c.append(el('div','
 const pm = $('#petmodes');
 for (const k in D.pet_modes){ const m = D.pet_modes[k]; const c = el('div','card'); c.append(icon(m.icon,32)); const t = el('div'); t.append(el('h3',null,'Tryb: '+m.name), el('p',null,m.info)); c.append(t); pm.append(c); }
 
+/* ---- rozdział drugi */
+const costWords = c => Object.keys(c).map(k => c[k]+' × '+D.res[k]).join(', ');
+const ch2 = $('#ch2');
+[
+ ['ark','Poziom rozwoju','Punkty za umiejętności, odkrycia, konstrukcje, maszty, więź z Pestką, braci i kolonie. Poziom 2 otwiera Kolebkę, poziom 3 podróże.'],
+ ['face','Bracia','Duplikaty androida składane w Kolebce. Koszt: '+costWords(D.brother_cost)+'. Najwyżej '+D.brother_max+' w jednej okolicy. Każdy dziedziczy wzorzec bohatera: jego odkrycia i sekwencję ataku z pierwszego rozdziału.'],
+ ['planet','Okolice','Planeta ma '+D.region_count+' okolice: kotlinę i trzy inne. Każda to osobna losowa mapa z czterema z ośmiu biomów. Lot kosztuje '+costWords(D.travel_cost)+'. Plecak, odkrycia i Pestka lecą z bohaterem.'],
+ ['house','Kolonie','W nowej okolicy przy skoczku zakładasz kolonię: '+costWords(D.colony_cost)+'. Pojawiają się wtedy znaczniki osady. Każda okolica pamięta swoje budowle i braci.'],
+ ['hourglass','Zakończenie','Przy kapsule można przeczekać jedenaście lat. Tekst zakończenia zależy od wiadomości nadanej do Arki, liczby kolonii i braci, osady i tego, jak bohater traktował stworzenia.'],
+].forEach(([ic,name,txt]) => { const c = el('div','card'); c.append(icon(ic,32)); const t = el('div'); t.append(el('h3',null,name), el('p',null,txt)); c.append(t); ch2.append(c); });
+const jb = $('#jobs');
+for (const id of D.job_order){ const j = D.jobs[id]; const c = el('div','card'); c.style.borderLeft = '3px solid '+j.col; c.append(icon(j.icon,32)); const t = el('div'); t.append(el('h3',null,j.name.charAt(0).toUpperCase()+j.name.slice(1)), el('p',null,j.info)); c.append(t); jb.append(c); }
+const stb = $('#stages tbody');
+for (const [name, state, txt] of D.stages){ const tr = el('tr'); const n = el('td'); n.append(el('b',null,name)); const s = el('td',null, state=='jest' ? 'działa w grze' : 'plan'); s.style.color = state=='jest' ? 'var(--good)' : 'var(--muted)'; tr.append(n, s, el('td',null,txt)); stb.append(tr); }
+
 /* ---- osada */
 const tb = $('#structs tbody');
-for (const id of ['still','garden','shelter','dryer','lab','forge']){ const s = D.structs[id], m = D.maint[id]; const tr = el('tr');
+for (const id of ['still','garden','shelter','dryer','lab','forge','cradle']){ const s = D.structs[id], m = D.maint[id] || {what:'nie wymaga przeglądu', cost:{}}; const tr = el('tr');
   const n = el('td'); const w = el('div'); w.style.cssText='display:flex;gap:10px;align-items:center'; w.append(icon(id,16), el('b',null,s.name)); n.append(w); tr.append(n);
   const c = el('td'); c.append(costEl(s.cost)); tr.append(c); tr.append(el('td',null,s.info.charAt(0).toUpperCase()+s.info.slice(1)+'.'));
   const mt = el('td'); mt.append(el('div',null,m.what.charAt(0).toUpperCase()+m.what.slice(1)+'.'), costEl(m.cost)); tr.append(mt); tb.append(tr); }

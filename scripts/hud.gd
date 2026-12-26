@@ -20,6 +20,7 @@ var lsel := 0
 var tsel := "origin"
 var tcam := Vector2.ZERO
 var tune_sel := 0
+var trsel := 0
 var fsel := 0
 var lab_was_open := false
 var deny_t := 0.0
@@ -147,6 +148,8 @@ func _process(delta: float) -> void:
 		_choice_input()
 	elif Game.tune_open:
 		_tune_input()
+	elif Game.travel_open:
+		_travel_input()
 	elif Game.forge_open:
 		_forge_input()
 	elif Game.lab_open:
@@ -521,6 +524,34 @@ func _draw() -> void:
 	var w: Node = Game.world
 	if w == null or not is_instance_valid(w):
 		return
+	Icons.hot.clear()
+	Icons.track = true
+	_draw_all(vs, w)
+	Icons.track = false
+	_draw_icon_hint(vs)
+
+
+func _draw_icon_hint(vs: Vector2) -> void:
+	## Podpis ikony pod kursorem (na komputerze). Ostatnio narysowana wygrywa.
+	var mp := get_local_mouse_position()
+	for i in range(Icons.hot.size() - 1, -1, -1):
+		var r: Rect2 = Icons.hot[i][0]
+		if not r.grow(2.0).has_point(mp):
+			continue
+		var name_: String = Game.icon_name(Icons.hot[i][1])
+		if name_ == "":
+			return
+		var tw := minf(240.0, font.get_string_size(name_, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x + 4.0)
+		var th: float = font.get_multiline_string_size(name_, HORIZONTAL_ALIGNMENT_LEFT, tw, 10).y
+		var bx := clampf(mp.x + 12.0, 4.0, vs.x - tw - 16.0)
+		var by := clampf(mp.y + 16.0, 4.0, vs.y - th - 14.0)
+		draw_rect(Rect2(bx, by, tw + 12, th + 8), Color(0.02, 0.03, 0.07, 0.95))
+		draw_rect(Rect2(bx, by, tw + 12, th + 8), Color(0.49, 1.0, 0.82, 0.7), false, 1.0)
+		draw_multiline_string(font, Vector2(bx + 6, by + 13), name_, HORIZONTAL_ALIGNMENT_LEFT, tw, 10, -1, Color(0.94, 0.96, 1.0))
+		return
+
+
+func _draw_all(vs: Vector2, w: Node) -> void:
 	_draw_scan(vs, w)
 	# paski
 	var ecap: float = Game.energy_cap()
@@ -588,9 +619,15 @@ func _draw() -> void:
 		goal = "#hill #arrow #mast %d/3" % Game.relays.size()
 	elif Game.parts.size() >= 3:
 		goal = "#part #arrow #capsule"
-	rir(vs.x - 8, 25, goal)
-	if Game.message != "" or Game.built.size() > 0:
-		rir(vs.x - 8, 45, "#signal %d%%  #house %d%%" % [Game.signal_pct(), Game.readiness()])
+	if Game.flags.has("answered"):
+		# rozdział drugi: kolonie, bracia, poziom rozwoju
+		goal = "#house %d/3  #face %d" % [Game.colonies(), Game.brothers_total()]
+		rir(vs.x - 8, 25, goal)
+		txt(Vector2(vs.x - 208, 59), "%s  ·  poziom rozwoju %d" % [Game.region_name(Game.region), Game.dev_level()], 9, Color(0.44, 0.88, 1.0), HORIZONTAL_ALIGNMENT_RIGHT, 200)
+	else:
+		rir(vs.x - 8, 25, goal)
+		if Game.message != "" or Game.built.size() > 0:
+			rir(vs.x - 8, 45, "#signal %d%%  #house %d%%" % [Game.signal_pct(), Game.readiness()])
 	# podpowiedzi klawiszy dla odkrytych umiejętności
 	var hints: Array = []
 	if Game.play_time < 45.0:
@@ -618,7 +655,7 @@ func _draw() -> void:
 		hints.append("@C #pestka")
 	if Game.has("map"):
 		hints.append("@M #map")
-	hints.append("@TAB #journal  @ESC #pause")
+	hints.append("@T #scan  @TAB #journal  @ESC #pause")
 	for i in hints.size():
 		var hs: String = hints[hints.size() - 1 - i]
 		rir(vs.x - 8, vs.y - 24 - i * 19, hs, 8, 1.0, 0.85)
@@ -639,7 +676,7 @@ func _draw() -> void:
 		var pc: Vector2 = w.get_viewport().get_canvas_transform() * (w.player.position + Vector2(0, -7))
 		var k: float = 1.0 - w.press_fx / 0.3
 		draw_arc(pc, 10.0 + k * 22.0, 0.0, TAU, 28, Color(1, 1, 1, 0.7 * (1.0 - k)), 1.5)
-	if Game.why_t > 0.0 and not Game.journal_open and not Game.choice_open and not Game.lab_open and not Game.forge_open and not Game.map_open:
+	if Game.why_t > 0.0 and not Game.journal_open and not Game.choice_open and not Game.lab_open and not Game.forge_open and not Game.map_open and not Game.travel_open:
 		# dlaczego się nie udało i co zrobić: jedno zdanie, od razu
 		var wa := clampf(Game.why_t, 0.0, 1.0)
 		var shake := sin(t * 60.0) * 3.0 * clampf(Game.why_t - 3.6, 0.0, 0.4) / 0.4
@@ -647,9 +684,14 @@ func _draw() -> void:
 		var wh: float = font.get_multiline_string_size(Game.why, HORIZONTAL_ALIGNMENT_CENTER, ww - 20.0, 11).y + 12.0
 		var wx := vs.x * 0.5 - ww * 0.5 + shake
 		var wy := vs.y * 0.5 + 56.0
-		draw_rect(Rect2(wx, wy, ww, wh), Color(0.12, 0.05, 0.03, 0.88 * wa))
-		draw_rect(Rect2(wx, wy, ww, 2), Color(1.0, 0.6, 0.23, wa))
-		draw_multiline_string(font, Vector2(wx + 10, wy + 16), Game.why, HORIZONTAL_ALIGNMENT_CENTER, ww - 20.0, 11, -1, Color(1.0, 0.86, 0.7, wa))
+		if Game.why_ok:
+			draw_rect(Rect2(wx - shake, wy, ww, wh), Color(0.03, 0.1, 0.1, 0.88 * wa))
+			draw_rect(Rect2(wx - shake, wy, ww, 2), Color(0.29, 0.88, 0.82, wa))
+			draw_multiline_string(font, Vector2(wx - shake + 10, wy + 16), Game.why, HORIZONTAL_ALIGNMENT_CENTER, ww - 20.0, 11, -1, Color(0.8, 1.0, 0.96, wa))
+		else:
+			draw_rect(Rect2(wx, wy, ww, wh), Color(0.12, 0.05, 0.03, 0.88 * wa))
+			draw_rect(Rect2(wx, wy, ww, 2), Color(1.0, 0.6, 0.23, wa))
+			draw_multiline_string(font, Vector2(wx + 10, wy + 16), Game.why, HORIZONTAL_ALIGNMENT_CENTER, ww - 20.0, 11, -1, Color(1.0, 0.86, 0.7, wa))
 	if w.player.charging and int(t * 3.0) % 2 == 0:
 		Icons.icon(self, "spark", Vector2(vs.x * 0.5 - 8, vs.y * 0.5 - 62), 2.0)
 	_draw_tip(vs)
@@ -677,6 +719,8 @@ func _draw() -> void:
 		_draw_tune(vs)
 	if Game.forge_open:
 		_draw_forge(vs)
+	if Game.travel_open:
+		_draw_travel(vs)
 	if Game.map_open:
 		_draw_map(vs, w)
 	if Game.paused and not Game.journal_open:
@@ -690,10 +734,8 @@ func _draw_tip(vs: Vector2) -> void:
 	## stopniowo: znane czytelnie, następny jako szum z licznikiem postępu.
 	if tip_a <= 0.01 or tip_shown == "" or not Game.LORE.has(tip_shown):
 		return
-	if not Game.tips_on:
-		# schowany: zostaje mała zakładka z klawiszem, który go przywraca
-		rir(vs.x - 8, 66, "@T #scan", 8, 1.0, 0.5 * tip_a)
-		return
+	if not Game.tips_on and not Game.tip_hover:
+		return  # schowany, dopóki gracz nie najedzie kursorem albo nie przypnie go klawiszem T
 	if Game.journal_open or Game.choice_open or Game.lab_open or Game.map_open or Game.tune_open or Game.forge_open:
 		return
 	var lore: Dictionary = Game.LORE[tip_shown]
@@ -728,7 +770,10 @@ func _draw_tip(vs: Vector2) -> void:
 	draw_rect(Rect2(x, y, bw, 1), Color(0.29, 0.88, 0.82, 0.7 * a))
 	Icons.icon(self, lore["icon"], Vector2(x + 5, y + 5), 2.0, a)
 	txt(Vector2(x + 27, y + 17), "%d/%d" % [lines.size(), facts.size()], 9, Color(0.7, 0.78, 0.86, a))
-	rir(x + bw - 5, y + 5, "@T #x", 7, 1.0, a * 0.7)
+	if Game.tips_on:
+		rir(x + bw - 5, y + 5, "@T #x", 7, 1.0, a * 0.7)
+	else:
+		rir(x + bw - 5, y + 5, "@T #lock", 7, 1.0, a * 0.7)
 	var cy := y + 27.0
 	for i in lines.size():
 		draw_rect(Rect2(x + 6, cy + 3, 2, 2), Color(0.29, 0.88, 0.82, a))
@@ -872,28 +917,74 @@ func _draw_journal(vs: Vector2) -> void:
 	ric(o.x + 320, o.y + 344, "@UD #frag      @TAB #x", 8)
 
 
-func _draw_choice(vs: Vector2) -> void:
-	draw_rect(Rect2(Vector2.ZERO, vs), Color(0.02, 0.03, 0.07, 0.88))
-	var o := Vector2((vs.x - 640.0) * 0.5, (vs.y - 360.0) * 0.5)
-	Icons.icon(self, "signal", o + Vector2(308, 30), 3.0)
-	var sub := "#capsule #signal #arrow #ark #question"
-	if Game.signal_pct() >= 100:
-		sub = "#signal 100%  #ark #check"
-	elif Game.message != "" and Game.message != "silence":
-		sub = "#signal %d%%  #ark #question" % Game.signal_pct()
-	ric(o.x + 320, o.y + 66, sub, 9)
-	var opts: Array = Game.ending_options()
-	for i in opts.size():
+func _draw_menu(vs: Vector2, opts: Array, sel: int, icon_id: String, title: String, sub: String) -> void:
+	## Wspólny wygląd menu wyboru: ikona, nazwa słowami, lista opcji z opisem.
+	draw_rect(Rect2(Vector2.ZERO, vs), Color(0.02, 0.03, 0.07, 0.92))
+	var c := vs * 0.5
+	var rows := opts.size()
+	var top := c.y - 150.0
+	Icons.icon(self, icon_id, Vector2(c.x - 250, top), 3.0)
+	txt(Vector2(c.x - 216, top + 17), title, 15, Color("#49e0d0"))
+	para(Vector2(c.x - 250, top + 42), sub, 500, 10, Color(0.8, 0.85, 0.92))
+	var y0 := top + 78.0
+	var rh := minf(30.0, (vs.y - y0 - 34.0) / maxf(1.0, rows))
+	for i in rows:
 		var op: Dictionary = opts[i]
-		var y := 100.0 + i * 34.0
+		var y := y0 + i * rh
 		var ok: bool = op["ok"]
-		if i == csel:
-			draw_rect(Rect2(o.x + 200, o.y + y - 5, 240, 26), Color(0.29, 0.88, 0.82, 0.18))
-			draw_rect(Rect2(o.x + 200, o.y + y - 5, 2, 26), Color("#49e0d0"))
+		if i == sel:
+			draw_rect(Rect2(c.x - 254, y - 3, 508, rh - 4), Color(0.29, 0.88, 0.82, 0.18))
+			draw_rect(Rect2(c.x - 254, y - 3, 3, rh - 4), Color("#49e0d0"))
 		if op.get("cur", false):
-			draw_rect(Rect2(o.x + 208, o.y + y + 5, 5, 5), Color("#ffd35a"))
-		ric(o.x + 320, o.y + y, op["label"], 10, 2.0, 1.0 if ok else 0.4)
-	ric(o.x + 320, o.y + 338, "@UD      @ENT #check      @ESC #back", 8)
+			draw_rect(Rect2(c.x - 262, y + 5, 5, 5), Color("#ffd35a"))
+		ri(Vector2(c.x - 244, y), op["label"], 9, 2.0, 1.0 if ok else 0.35)
+		var lw := Icons.rich_w(font, op["label"], 9, 2.0)
+		txt(Vector2(c.x - 244 + maxf(lw, 96.0) + 12, y + 13), op.get("text", ""), 11, Color.WHITE if ok else Color(0.5, 0.54, 0.62))
+	txt(Vector2(0, vs.y - 8), "W / S: wybór      ENTER: zatwierdź      ESC: wróć", 8, Color(0.55, 0.62, 0.7), HORIZONTAL_ALIGNMENT_CENTER, vs.x)
+
+
+func _draw_choice(vs: Vector2) -> void:
+	if Game.flags.has("answered"):
+		_draw_menu(vs, Game.ending_options(), csel, "capsule", "KAPSUŁA",
+			"Rozdział drugi. Poziom rozwoju: %d. Kolonie: %d z 3. Bracia: %d." % [Game.dev_level(), Game.colonies(), Game.brothers_total()])
+		return
+	var sub := "Co ma usłyszeć Arka Siódma? Czterdzieści tysięcy ludzi czeka na jedno słowo."
+	if Game.signal_pct() >= 100:
+		sub = "Sygnał się przebił i Arka odpowiada. Wiadomość możesz jeszcze zmienić."
+	elif Game.message != "" and Game.message != "silence":
+		sub = "Moc sygnału: %d%%. Nikt nie potwierdził odbioru. Postaw maszty na wzgórzach. Wiadomość możesz zmienić." % Game.signal_pct()
+	_draw_menu(vs, Game.ending_options(), csel, "signal", "NADAJNIK", sub)
+
+
+func _draw_travel(vs: Vector2) -> void:
+	_draw_menu(vs, Game.travel_options(), trsel, "planet", "OKOLICE PLANETY",
+		"Lot kosztuje %s. W nowej okolicy możesz założyć kolonię: własną osadę i własnych braci. Plecak, odkrycia i Pestka lecą z tobą." % Game.cost_text(Game.TRAVEL_COST))
+
+
+func _travel_input() -> void:
+	var w: Node = Game.world
+	if w.choice_delay > 0.0:
+		w.choice_delay -= get_process_delta_time()
+		return
+	var opts: Array = Game.travel_options()
+	trsel = clampi(trsel, 0, opts.size() - 1)
+	if Input.is_action_just_pressed("mv_d"):
+		trsel = posmod(trsel + 1, opts.size())
+		Sfx.play("ui_select")
+	elif Input.is_action_just_pressed("mv_u"):
+		trsel = posmod(trsel - 1, opts.size())
+		Sfx.play("ui_select")
+	elif Input.is_action_just_pressed("pause"):
+		w.travel_pick("back")
+	elif Input.is_action_just_pressed("accept"):
+		var o: Dictionary = opts[trsel]
+		if o["ok"]:
+			Sfx.play("ui_confirm")
+			trsel = 0
+			w.travel_pick(o["id"])
+		else:
+			deny_t = 0.6
+			Sfx.play("deny")
 
 
 func _draw_lab(vs: Vector2) -> void:
@@ -1010,24 +1101,34 @@ func _draw_lab(vs: Vector2) -> void:
 
 
 func _draw_tune(vs: Vector2) -> void:
-	## Wybór w trakcie badania: dwie strony, każda przesuwa wynik o kilka procent.
+	## Wybór przy odbiorze wyników: dwie strony, każda przesuwa wynik o kilka
+	## procent. Każda opcja ma ikonę, procent i opis słowami.
 	if Game.research_id == "":
 		return
 	draw_rect(Rect2(Vector2.ZERO, vs), Color(0.02, 0.03, 0.07, 0.6))
 	var c := vs * 0.5
-	draw_rect(Rect2(c.x - 150, c.y - 62, 300, 124), Color(0.03, 0.05, 0.09, 0.96))
-	draw_rect(Rect2(c.x - 150, c.y - 62, 300, 124), Color(0.49, 1.0, 0.82, 0.6), false, 1.0)
-	Icons.icon(self, Game.research_id, Vector2(c.x - 12, c.y - 54), 3.0)
-	txt(Vector2(c.x - 150, c.y - 20), "Dostrój odkrycie: wybierz kierunek (%d z 2)" % (Game.research_dec + 1), 9, Color("#fff0c0"), HORIZONTAL_ALIGNMENT_CENTER, 300)
+	var pw := 420.0
+	var ph := 190.0
+	var box := Rect2(c.x - pw * 0.5, c.y - ph * 0.5, pw, ph)
+	draw_rect(box, Color(0.03, 0.05, 0.09, 0.97))
+	draw_rect(box, Color(0.49, 1.0, 0.82, 0.6), false, 1.0)
+	var r: Dictionary = Game.RESEARCH[Game.research_id]
+	Icons.icon(self, Game.research_id, box.position + Vector2(14, 12), 3.0)
+	txt(box.position + Vector2(46, 26), (r["name"] as String).to_upper(), 13, Game.PATH_COL[r["path"]])
+	txt(box.position + Vector2(46, 42), "Dostrój odkrycie: wybierz kierunek (%d z 2)" % (Game.research_dec + 1), 10, Color("#fff0c0"))
 	var ax: Array = Game.TUNE_AXES[Game.research_id]
+	var words: Array = Game.TUNE_WORDS[Game.research_id]
 	var step := int(round(Game.TUNE_STEP * 100.0))
 	for i in 2:
-		var bx := c.x - 135.0 + i * 140.0
+		var bx := box.position.x + 14.0 + i * 200.0
 		var on := i == tune_sel
-		draw_rect(Rect2(bx, c.y - 6, 130, 44), Color(0.49, 1.0, 0.82, 0.2 if on else 0.05))
-		draw_rect(Rect2(bx, c.y - 6, 130, 44), Color(1, 1, 1, 0.9 if on else 0.25), false, 1.0)
-		ric(bx + 65, c.y + 4, "%s ++%d%%" % [ax[i], step], 10, 2.0, 1.0 if on else 0.6)
-	ric(c.x, c.y + 46, "@A @D      @ENT #check", 8)
+		var ob := Rect2(bx, box.position.y + 56, 192, 98)
+		draw_rect(ob, Color(0.49, 1.0, 0.82, 0.2 if on else 0.05))
+		draw_rect(ob, Color(1, 1, 1, 0.9 if on else 0.25), false, 1.0)
+		ric(bx + 96, ob.position.y + 10, "%s ++%d%%" % [ax[i], step], 10, 2.0, 1.0 if on else 0.6)
+		var wc := Color(0.94, 0.96, 1.0) if on else Color(0.62, 0.68, 0.76)
+		draw_multiline_string(font, Vector2(bx + 8, ob.position.y + 48), words[i], HORIZONTAL_ALIGNMENT_CENTER, 176, 11, -1, wc)
+	txt(Vector2(box.position.x, box.end.y - 10), "A / D: zmiana kierunku      ENTER: wybierz", 8, Color(0.55, 0.62, 0.7), HORIZONTAL_ALIGNMENT_CENTER, pw)
 
 
 func _map_marks(w: Node) -> Array:

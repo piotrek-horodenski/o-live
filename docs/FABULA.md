@@ -712,6 +712,58 @@ ikony interfejsu (dwa razy gęściej niż wcześniej):
   w interfejsie, więc od razu wiadomo, co się podnosi. Gatunki ziół to ta
   sama ikona w kolorze gatunku.
 
+## 5m. Wersja 0.11: drugi rozdział, bracia, kolonie [JEST]
+
+**Cel gry przestał być końcem gry.** Odpowiedź Arki (albo ustawienie
+czwartego kamienia) pokazuje planszę „Rozdział drugi: jedenaście lat”
+i oddaje sterowanie. Dotychczasowe zakończenia zostają jako finał, do
+którego gracz dochodzi, wybierając przy kapsule „Przeczekaj jedenaście lat”.
+
+Pełny plan kolejnych etapów (czternaście plus poboczne): [ETAPY.md](ETAPY.md).
+
+### Poziom rozwoju
+
+Liczony z umiejętności, odkryć, konstrukcji, masztów, więzi z Pestką, braci
+i kolonii. Widać go na ekranie i w menu kapsuły. Poziom 2 otwiera Kolebkę,
+poziom 3 podróże.
+
+### Bracia
+
+- Nowa konstrukcja **Kolebka** (kamień 5, złom 4, kryształy 2).
+- Brat kosztuje złom 6, kryształy 4, nić 2. W jednej okolicy może ich być
+  trzech. Ma twarz bohatera i kombinezon w kolorze zajęcia.
+- Zajęcie zmienia się, podchodząc do brata i naciskając E:
+
+| Zajęcie | Co robi |
+|---|---|
+| Zbieracz | Co niecałą minutę przynosi jeden surowiec, gdziekolwiek jest bohater |
+| Strażnik | Drapieżniki omijają osadę, katastrofy jej nie niszczą |
+| Badacz | Badania idą o połowę szybciej (liczy się najwyżej dwóch) |
+| Opiekun | Konstrukcje w tej okolicy nie wymagają przeglądów |
+
+- Fabularnie: bohater daje bratu to, czego sam nie dostał, czyli spis
+  treści, jedno słowo. I nie wie, czy to dar, czy to samo, co zrobiono jemu.
+
+### Okolice i kolonie
+
+- Planeta ma cztery okolice: kotlinę (dom) i trzy inne. Każda to osobna
+  losowa mapa z własnymi czterema biomami, bez grani i bez wątków fabularnych
+  kotliny (części, kamieni, wraków).
+- Lot z kapsuły kosztuje 2 kryształy. Plecak, odkrycia, umiejętności
+  i Pestka lecą z bohaterem; osada, bracia i stan mapy zostają w okolicy
+  i czekają na powrót.
+- W nowej okolicy przy skoczku można **założyć kolonię** (kamień 6, złom 4,
+  woda 2). Dopiero wtedy pojawiają się znaczniki osady.
+- Liczba kolonii i braci zmienia tekst zakończenia.
+
+### Kamień
+
+Kamień jest potrzebny do coraz większej liczby rzeczy, więc:
+
+- na mapie jest go więcej (w kotlinie 45 zamiast 26, za granią 34 zamiast 18),
+- od odkrycia Budowy można **odłupać kamień z dowolnej skały** (E przy skale,
+  4 energii za sztukę). To źródło się nie kończy.
+
 ## 6. Czym zachęcamy do dalszej gry
 
 - **Puste sloty.** Gracz zawsze widzi, ile umiejętności jeszcze śpi, i nigdy

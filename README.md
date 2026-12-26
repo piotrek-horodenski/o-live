@@ -53,6 +53,7 @@ Na urządzeniach z ekranem dotykowym pojawia się drążek i przyciski.
 | `scripts/icons.gd` | Ikony interfejsu i zapis obrazkowy (ikony, klawisze, liczby zamiast słów) |
 | `scripts/pix.gd` | Rysowanie sprite'ów z tablic tekstu (gra nie ma plików graficznych) |
 | `docs/FABULA.md` | Fabuła, plan jej odkrywania, zakończenia, pomysły (spoilery) |
+| `docs/ETAPY.md` | Plan czternastu etapów gry i poziom rozwoju jako bramka między nimi |
 | `docs/WIZJA_SIECIOWA.md` | Docelowa wizja: galaktyka, układy, handel paczkami, sojusze (jeszcze nie zaprogramowane) |
 | `docs/DZWIEKI.md` | Lista dźwięków z opisami do wygenerowania w ElevenLabs |
 

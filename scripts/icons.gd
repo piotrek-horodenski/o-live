@@ -138,6 +138,10 @@ const ART16 := {
 }
 
 static var _grid_cache: Dictionary = {}
+# Gdy track jest włączone, każda narysowana ikona zapisuje swój prostokąt:
+# interfejs pokazuje potem podpis tej, nad którą jest kursor.
+static var track := false
+static var hot: Array = []
 
 
 static func has_icon(id: String) -> bool:
@@ -189,6 +193,8 @@ static func icon(ci: CanvasItem, id: String, pos: Vector2, px: float = 1.0, a: f
 	var key: String = ALIAS.get(id, id)
 	if not ART.has(key) and not ART16.has(key):
 		key = "question"
+	if track:
+		hot.append([Rect2(pos, Vector2(8.0 * px, 8.0 * px)), id])
 	var g := _grid(key)
 	var q := px * 0.5
 	var edge := minf(1.0, q)

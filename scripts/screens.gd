@@ -52,7 +52,7 @@ func _process(delta: float) -> void:
 		elif Input.is_action_just_pressed("accept") and t > 0.3:
 			_pick(sel)
 	elif t > 2.0 and Input.is_action_just_pressed("accept"):
-		picked.emit("title")
+		picked.emit("title" if mode == "ending" else "continue")
 	queue_redraw()
 
 
@@ -65,7 +65,7 @@ func _input(event: InputEvent) -> void:
 				_pick(i)
 				return
 	elif t > 2.0:
-		picked.emit("title")
+		picked.emit("title" if mode == "ending" else "continue")
 
 
 func _pick(i: int) -> void:
@@ -101,6 +101,18 @@ func _draw() -> void:
 		var st: Vector2 = s
 		var tw := 0.4 + 0.3 * sin(t * 1.5 + st.x * 40.0)
 		draw_rect(Rect2(st.x * size.x, st.y * size.y, 1, 1), Color(1, 1, 1, tw))
+	if mode == "answer":
+		# odpowiedź Arki: krótka plansza między rozdziałami
+		var av := clampf(t * 0.7, 0.0, 1.0)
+		Icons.icon(self, "ark", Vector2(c.x - 24, c.y - 150), 6.0, av)
+		draw_string(font, Vector2(0, c.y - 78), "ODPOWIEDŹ" if ending_id != "silence" else "CZWARTY KAMIEŃ", HORIZONTAL_ALIGNMENT_CENTER, size.x, 12, Color(0.6, 0.66, 0.74, av))
+		var atxt: String = Game.ANSWERS[ending_id]
+		var ashown := atxt.substr(0, int(maxf(0.0, t - 0.8) * 26.0))
+		draw_multiline_string(font, Vector2(c.x - 240, c.y - 46), ashown, HORIZONTAL_ALIGNMENT_LEFT, 480, 13, -1, Color(0.94, 0.96, 1.0))
+		draw_string(font, Vector2(0, size.y - 62), "ROZDZIAŁ DRUGI: JEDENAŚCIE LAT", HORIZONTAL_ALIGNMENT_CENTER, size.x, 14, Color(0.29, 0.88, 0.82, clampf(t - 4.0, 0.0, 1.0)))
+		if t > 2.0:
+			Icons.rich_c(self, font, c.x, size.y - 30, "@ENT #play", 8, 2.0, 0.7)
+		return
 	if mode == "title":
 		var pr := 210.0
 		var pc := Vector2(c.x, size.y + 150.0)
@@ -125,7 +137,7 @@ func _draw() -> void:
 				draw_rect(Rect2(op.x - 22, op.y - 22, 44, 44), Color("#49e0d0"), false, 1.0)
 			Icons.icon(self, options[i][1], op - Vector2(16, 16), 4.0, 1.0 if on else 0.5)
 		Icons.rich_c(self, font, c.x, c.y + 96, "@UD      @ENT #check", 8, 2.0, 0.6)
-		draw_string(font, Vector2(0, size.y - 10), "0.10", HORIZONTAL_ALIGNMENT_RIGHT, size.x - 10, 7, Color(1, 1, 1, 0.3))
+		draw_string(font, Vector2(0, size.y - 10), "0.11", HORIZONTAL_ALIGNMENT_RIGHT, size.x - 10, 7, Color(1, 1, 1, 0.3))
 	else:
 		var e: Dictionary = Game.ENDINGS[ending_id]
 		var a := clampf(t * 0.6, 0.0, 1.0)
@@ -137,8 +149,8 @@ func _draw() -> void:
 			full += "\n\n" + epi
 		var shown := full.substr(0, int(maxf(0.0, t - 1.0) * 26.0))
 		draw_multiline_string(font, Vector2(c.x - 250, c.y - 90), shown, HORIZONTAL_ALIGNMENT_LEFT, 500, 12, -1, Color(0.92, 0.95, 1.0))
-		var stats := "#sun %d    #frag %d/%d    #skull %d    #house %d%%    #check %d/4" % [
-			Game.day, Game.fragments.size(), Game.FRAGMENT_ORDER.size(), Game.kills, Game.readiness(), Game.ENDINGS.keys().find(ending_id) + 1]
+		var stats := "#sun %d    #frag %d/%d    #skull %d    #house %d/3    #face %d    #check %d/4" % [
+			Game.day, Game.fragments.size(), Game.FRAGMENT_ORDER.size(), Game.kills, Game.colonies(), Game.brothers_total(), Game.ENDINGS.keys().find(ending_id) + 1]
 		Icons.rich_c(self, font, c.x, size.y - 46, stats, 9, 2.0, a)
 		if t > 2.0:
 			Icons.rich_c(self, font, c.x, size.y - 24, "@ENT #back", 8, 2.0, 0.6)

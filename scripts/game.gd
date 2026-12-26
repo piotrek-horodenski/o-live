@@ -85,7 +85,7 @@ const SKILLS := {
 const FRAGMENT_ORDER := [
 	"f_wake", "f_solar", "f_dash", "f_strike", "f_scan", "f_repair", "f_bond", "f_decode",
 	"f_part1", "f_part2", "f_part3", "f_mono1", "f_mono2", "f_mono3", "f_index",
-	"f_pestka2", "f_rescue", "f_wreck1", "f_wreck3", "f_camp", "f_rest", "f_take", "f_rain",
+	"f_eleven", "f_brother", "f_colony", "f_pestka2", "f_rescue", "f_wreck1", "f_wreck3", "f_camp", "f_rest", "f_take", "f_rain",
 	"f_static", "f_map", "f_filter", "f_herbal", "f_build", "f_cargo", "f_relay", "f_neighbors", "f_ready", "f_method", "f_oil", "f_purge",
 ]
 const FRAGMENTS := {
@@ -103,6 +103,9 @@ const FRAGMENTS := {
 	"f_mono1": {"title": "KAMIEŃ PIERWSZY", "text": "»Jestem GAŁĄZKA-4. Wylądowałem cało. Planeta jest zdatna.\n\nNie nadałem sygnału.\n\nRęce i tak budowały. Woda ze stawów jest dobra, jeśli przejdzie przez dłonie. Zacząłem od wody.«"},
 	"f_mono2": {"title": "KAMIEŃ DRUGI", "text": "»Małe, które świecą, uczą się szybko. Pokazałem im otwartą dłoń. Zapamiętały.\n\nJeśli przyleci Arka, zostanie im rok. Może dwa.\n\nZiele o czerwonych liściach: cierniaki go nie znoszą. Ludzie nazwaliby je przyprawą.«"},
 	"f_mono3": {"title": "KAMIEŃ TRZECI", "text": "»Jest trzecie wyjście. Wielki ląd za morzem jest pusty. Nadaj jego współrzędne i warunki.\n\nAle sygnał ginie w kryształach. Trzeba trzech masztów na trzech wzgórzach: północ, zachód, południe. Mnie zabrakło ogniwa.«\n\nPod spodem wyryto współrzędne."},
+	"f_eleven": {"title": "JEDENAŚCIE LAT", "text": "Myślałem, że nadanie sygnału to koniec. To był spis treści. Rozdziały dopiero się zaczynają.\n\nJedenaście lat. Jedna osada przy wraku. Jedna para rąk. Ten rachunek się nie zgadza i wiem, jak go poprawić."},
+	"f_brother": {"title": "BRAT", "text": "Złożyłem go z tego, co leżało. Otworzył oczy i spojrzał na swoje dłonie tak samo, jak ja kiedyś.\n\nMa moją twarz i ani jednego mojego wspomnienia. Dałem mu to, czego mnie zabrakło: spis treści. Krótki. Jedno słowo. Nie wiem, czy to dar, czy to samo, co zrobiono mnie."},
+	"f_colony": {"title": "DRUGI OGIEŃ", "text": "Z tej okolicy nie widać kapsuły. Pierwszy raz buduję coś, co nie stoi w cieniu wraku.\n\nTam byłem rozbitkiem. Tu jestem tym, kto przyszedł pierwszy. Podobno to różnica."},
 	"f_pestka2": {"title": "APORT", "text": "Przyniosła mi kamień. Nie prosiłem. Położyła go przy stopie i spojrzała, czy dobrze.\n\nWgrano mi tysiąc procedur współpracy z załogą. Żadna nie przewidywała załogi, która merda."},
 	"f_rescue": {"title": "RĘKAW", "text": "Zgasłem. Obudziło mnie szarpanie za rękaw.\n\nNOA mówi, że to Pestka przyciągnęła mnie w słońce i siedziała na mnie, żeby się nagrzać. Uratowało mnie coś, co waży tyle co moja dłoń. Nie mam na to zapisu. Mam za to dług."},
 	"f_wreck1": {"title": "CZTERYSTA DWANAŚCIE", "text": "Kapsuła numer jeden, wbita w zbocze. Pusta.\n\nNa ścianie od środka kreski, po pięć, starannie. Czterysta dwanaście dni. Potem jedna długa rysa przez wszystkie naraz. Nie wiem, czy to znaczy »koniec«, czy »dość«."},
@@ -179,6 +182,7 @@ const STRUCTS := {
 	"shelter": {"name": "Schronienie", "cost": {"stone": 8, "scrap": 2}, "info": "bezpieczna noc, odpoczynek do świtu"},
 	"dryer": {"name": "Suszarnia", "cost": {"herbs": 4, "stone": 4}, "info": "zapas przypraw, cierniaki omijają osadę"},
 	"lab": {"name": "Pracownia", "cost": {"stone": 4, "scrap": 2}, "info": "tu prowadzisz badania i wytwarzasz preparaty"},
+	"cradle": {"name": "Kolebka", "cost": {"stone": 5, "scrap": 4, "crystals": 2}, "info": "tu składasz swoich braci"},
 	"forge": {"name": "Zbrojownia", "cost": {"stone": 4, "scrap": 3}, "info": "tu składasz własny sposób ataku z pojedynczych ruchów"},
 }
 # Zbrojownia: atak to sekwencja ruchów, którą gracz układa sam.
@@ -227,6 +231,55 @@ const PET_MODES := {
 	"follow": {"icon": "arrow", "name": "towarzyszy", "info": "Pestka trzyma się blisko, broni cię i przynosi to, co leży obok."},
 	"gather": {"icon": "scrap", "name": "zbiera", "info": "Pestka krąży szeroko i znosi wszystko, co znajdzie. Mniej cię pilnuje."},
 	"stay": {"icon": "house", "name": "pilnuje", "info": "Pestka zostaje na miejscu. W osadzie odstrasza drapieżniki i dogląda ogrodu."},
+}
+
+# ---- Rozdział drugi: jedenaście lat do przylotu Arki ----
+# Planeta ma kilka okolic. Każda to osobna mapa z własnymi biomami, osadą
+# i braćmi; umiejętności, odkrycia i plecak są wspólne.
+const REGION_COUNT := 4
+const TRAVEL_COST := {"crystals": 2}
+const COLONY_COST := {"stone": 6, "scrap": 4, "water": 2}
+# Bracia: duplikaty androida składane w Kolebce. Każdy ma jedno zajęcie.
+const BROTHER_COST := {"scrap": 6, "crystals": 4, "silk": 2}
+const BROTHER_MAX := 3
+const JOBS := ["gather", "guard", "research", "keeper"]
+const JOB_INFO := {
+	"gather": {"name": "zbieracz", "icon": "scrap", "col": "#ffb04a", "info": "Co niecałą minutę przynosi jeden surowiec, gdziekolwiek jesteś."},
+	"guard": {"name": "strażnik", "icon": "shield", "col": "#6fb4dc", "info": "Drapieżniki omijają tę osadę, a katastrofy jej nie niszczą."},
+	"research": {"name": "badacz", "icon": "flask", "col": "#7dffd0", "info": "Badania w pracowni idą o połowę szybciej (najwyżej dwóch badaczy)."},
+	"keeper": {"name": "opiekun", "icon": "wrench", "col": "#b08aff", "info": "Konstrukcje w tej okolicy nie wymagają przeglądów."},
+}
+const ANSWERS := {
+	"land": "PRZYJĘTO. LECIMY.\n\nArka Siódma potwierdza kurs. Czterdzieści tysięcy uśpionych, jedenaście lat lotu.\n\nMasz jedenaście lat, żeby ta planeta była gotowa. Jedna osada przy wraku to za mało.",
+	"flood": "PRZYJĘTO. ŻEGNAJ.\n\nArka Siódma zmienia kurs. Nikt tu nie przyleci.\n\nZostajesz. Ty, Pestka i planeta, którą ocaliłeś kłamstwem. Masz dużo czasu. Możesz go spędzić sam albo nie.",
+	"branch": "WARUNKI PRZYJĘTE.\n\nArka Siódma wyląduje za morzem, za jedenaście lat.\n\nObiecałeś im pusty ląd i dobre sąsiedztwo. Sąsiedztwo trzeba dopiero zbudować.",
+	"silence": "Cisza.\n\nCzwarty kamień stoi obok trzech starych. Nikt nie przyleci, bo nikogo nie wezwałeś.\n\nGałązka-4 przeżył tu sześćdziesiąt lat sam. Ty nie musisz być sam.",
+}
+
+# Podpisy ikon: pokazują się po najechaniu kursorem.
+const ICON_NAMES := {
+	"energy": "Energia. Spada z czasem; wraca w słońcu, przy źródle ciepła i z kryształów.",
+	"bank": "Bank energii: zapas z paneli słonecznych na noc.",
+	"shield": "Integralność, czyli stan poszycia. Naprawiasz ją klawiszem R.",
+	"scrap": "Złom. Do napraw i budowy.", "crystal": "Kryształy. Energia w kieszeni, paliwo do lotów.",
+	"part": "Części nadajnika.", "water": "Woda.", "herb": "Ziele (wszystkie gatunki razem).",
+	"stone": "Kamień. Do budowy; można go odłupać ze skały.", "silk": "Pajęcza nić.", "oil": "Oliwa.",
+	"shroom": "Nocne grzyby.", "meat": "Surowe mięso. Ściąga cierniaki; ususz je.", "hide": "Surowa skóra.",
+	"jerky": "Suszone mięso.", "leather": "Wyprawiona skóra.", "toxin": "Trucizna do zbrojowni.",
+	"sun": "Dzień.", "moon": "Noc: zimno zabiera energię, drapieżniki wychodzą dalej.", "rain": "Pada.",
+	"signal": "Moc sygnału do Arki.", "house": "Osada albo kolonie.", "wrench": "Naprawa albo przegląd.",
+	"flask": "Pracownia i badania.", "clock": "Czas w sekundach.", "hourglass": "Trwa albo trzeba poczekać.",
+	"check": "Gotowe.", "x": "Zamknij albo nie.", "lock": "Jeszcze niedostępne.", "question": "Nieznane.",
+	"capsule": "Kapsuła.", "ark": "Arka Siódma.", "mast": "Maszt przekaźnikowy.", "hill": "Wzgórze pod maszt.",
+	"flag": "Znacznik osady.", "monolith": "Kamień ze znakami.", "vent": "Źródło ciepła.",
+	"pestka": "Pestka i poziom więzi z nią.", "journal": "Dziennik.", "frag": "Fragmenty pamięci.",
+	"map": "Mapa.", "dash": "Zryw.", "strike": "Cios.", "scan": "Skan albo wiedza.", "decode": "Dekodowanie.",
+	"hand": "Otwarta dłoń.", "build": "Budowa.", "skull": "Zabite stworzenia albo drapieżnik.",
+	"face": "Bracia albo ty.", "noa": "NOA, głos kapsuły.", "planet": "Planeta i jej okolice.",
+	"forge": "Zbrojownia.", "walk": "Ruch.", "pause": "Pauza.", "play": "Graj.", "cont": "Kontynuuj.",
+	"fast": "Szybki start albo pomiń.", "exit": "Wyjście.", "back": "Wróć.", "camp": "Obóz.",
+	"still": "Destylator.", "garden": "Ogród.", "shelter": "Schronienie.", "dryer": "Suszarnia.",
+	"cradle": "Kolebka.", "arrow": "",
 }
 
 const STRUCT_ORDER := ["still", "garden", "shelter", "dryer"]
@@ -535,6 +588,39 @@ const PATH_COL := {
 # Strojenie: w trakcie badania padają dwa wybory. Każdy przesuwa wynik
 # o kilka procent w jedną z dwóch stron (ikona pokazuje, w którą).
 const TUNE_STEP := 0.06
+# Kierunki strojenia słowami (to samo, co ikony w TUNE_AXES).
+const TUNE_WORDS := {
+	"oil": ["szybszy ruch po nasmarowaniu", "porcja oliwy działa dłużej"],
+	"leaf": ["mocniejsze ładowanie w ruchu", "mocniejsze ładowanie na postoju"],
+	"parasol": ["więcej energii za dnia", "więcej energii nocą"],
+	"panels": ["szybsze ładowanie w osadzie", "bank energii napełnia się szybciej"],
+	"moss": ["większy krąg światła nocą", "noc zabiera mniej energii"],
+	"resin": ["szybszy ruch w błocie i wodzie", "mniejsze obrażenia"],
+	"lamp": ["większy krąg światła", "cierniaki wyczuwają cię z jeszcze mniejszej odległości"],
+	"cooler": ["większa oszczędność energii w ruchu", "+1 do noszonej wody"],
+	"hydro": ["jeszcze szybszy plon", "+1 porcja pojemności ogrodu i destylatora"],
+	"steam": ["źródła ciepła ładują mocniej", "źródła ciepła szybciej naprawiają poszycie"],
+	"armor": ["mniejsze obrażenia", "dłuższa nietykalność po trafieniu"],
+	"incense": ["cierniaki wyczuwają cię z mniejszej odległości", "większa bezpieczna strefa wokół osady"],
+	"spark": ["dłuższe ogłuszenie", "krótsza przerwa między iskrami"],
+	"net": ["dłuższe unieruchomienie", "większy zasięg rzutu"],
+	"blade": ["mocniejsze odrzucenie", "krótsza przerwa między atakami"],
+	"acidblade": ["mocniejsze odrzucenie", "krótsza przerwa między atakami"],
+	"sling": ["mocniejsze odrzucenie", "większy zasięg rzutu"],
+	"cell": ["jeszcze większa pojemność energii", "kryształy oddają więcej energii"],
+	"lens": ["dłuższy skan", "mapa odkrywa się z większej odległości"],
+	"resonator": ["większa bezpieczna strefa wokół osady", "dłuższy skan"],
+	"whistle": ["Pestka przynosi znaleziska częściej", "większa szansa na podwójne znalezisko"],
+	"herd": ["skoczki grzeją mocniej", "szybciej poznajesz stworzenia"],
+	"balm": ["maść naprawia więcej", "maść zużywa 1 ziele zamiast 2"],
+	"bait": ["napastnik kicha dłużej", "przynęta działa częściej"],
+	"tanning": ["+1 do noszonej wody", "noc zabiera mniej energii"],
+	"converter": ["więcej energii z porcji mięsa", "spalona porcja naprawia też poszycie"],
+	"glue": ["jeszcze rzadsze przeglądy", "katastrofy zdarzają się rzadziej"],
+	"patch": ["łata naprawia więcej", "łata zużywa 1 kamień zamiast 2"],
+	"weld": ["spoina naprawia więcej", "każda spoina oddaje też trochę energii"],
+	"regen": ["szybsza samonaprawa na postoju", "samonaprawa działa też w ruchu"],
+}
 const TUNE_AXES := {
 	"oil": ["#walk", "#clock"], "leaf": ["#walk #energy", "#pause #energy"], "parasol": ["#sun", "#moon"],
 	"panels": ["#house #energy", "#bank"], "resin": ["#water #walk", "#shield"], "armor": ["#shield", "#clock"],
@@ -764,7 +850,18 @@ var lab_open := false
 var map_open := false
 var tune_open := false
 var tip := ""
-var tips_on := true
+# Doktryna: informacje są schowane, dopóki gracz nie okaże zainteresowania
+# (kursor nad rzeczą albo klawisz T, który przypina panel na stałe).
+var tips_on := false
+var tip_hover := false
+var region := 0
+var regions: Dictionary = {}
+var brothers: Array = []
+var founded := true
+var travel_open := false
+var cutscene := false
+var why_ok := false
+var blueprint: Dictionary = {}
 var why := ""
 var why_t := 0.0
 var pet_xp := 0
@@ -819,6 +916,13 @@ func reset() -> void:
 	research_dec = 0
 	next_disaster = 0
 	xp = {}
+	region = 0
+	regions = {}
+	blueprint = {}
+	brothers = []
+	founded = true
+	travel_open = false
+	cutscene = false
 	pet_xp = 0
 	pet_mode = "follow"
 	pet_rescue_day = 0
@@ -875,6 +979,20 @@ func quick_start() -> void:
 	for f in ["transmitter_built", "first_sent", "first_scrap", "first_crystal", "first_herb", "first_stone", "first_vent", "pestka_seen", "pestka_hint", "acid_warn"]:
 		flags[f] = true
 	loaded = true
+
+
+func icon_name(id: String) -> String:
+	## Podpis ikony: własny, a jak go nie ma, to nazwa odkrycia, ruchu albo konstrukcji.
+	if ICON_NAMES.has(id):
+		return ICON_NAMES[id]
+	if RESEARCH.has(id):
+		return "Odkrycie: %s." % RESEARCH[id]["name"]
+	for m in MOVES:
+		if MOVES[m]["icon"] == id:
+			return "Ruch: %s." % MOVES[m]["name"]
+	if STRUCTS.has(id):
+		return "%s." % STRUCTS[id]["name"]
+	return ""
 
 
 func move_ok(id: String) -> bool:
@@ -948,19 +1066,169 @@ func is_night() -> bool:
 	return darkness() > 0.5
 
 
+func make_blueprint() -> void:
+	## Wzorzec: to, co bohater wypracował w pierwszym rozdziale. Każdy brat
+	## złożony później dostaje go na starcie.
+	blueprint = {"combo": combo.duplicate(), "known": known.duplicate()}
+
+
+func blueprint_text() -> String:
+	var names: Array = []
+	for m in blueprint.get("combo", ["hit"]):
+		if MOVES.has(m):
+			names.append(MOVES[m]["name"])
+	return ", ".join(names)
+
+
+func region_seed(i: int = -1) -> int:
+	return planet_seed + (region if i < 0 else i) * 7919
+
+
+func region_biomes(i: int) -> Dictionary:
+	## Biomy okolicy: cztery z ośmiu, po jednym na stronę świata (z ziarna).
+	var rng := RandomNumberGenerator.new()
+	rng.seed = region_seed(i) * 7 + 13
+	var pool: Array = BIOME_IDS.duplicate()
+	for k in range(pool.size() - 1, 0, -1):
+		var j := rng.randi_range(0, k)
+		var tmp: Variant = pool[k]
+		pool[k] = pool[j]
+		pool[j] = tmp
+	return {"N": pool[0], "S": pool[1], "W": pool[2], "E": pool[3]}
+
+
+func region_name(i: int) -> String:
+	return "Kotlina (dom)" if i == 0 else "Okolica %d" % i
+
+
+func region_store() -> void:
+	## Zapamiętuje stan okolicy, którą bohater opuszcza.
+	regions[str(region)] = {
+		"taken": taken.duplicate(), "built": built.duplicate(), "maint": maint.duplicate(), "broken": broken.duplicate(),
+		"ruins": ruins.duplicate(), "stock": stock.duplicate(), "rack": rack.duplicate(), "explored": explored_b64,
+		"px": player_pos.x, "py": player_pos.y, "next_disaster": next_disaster, "brothers": brothers.duplicate(), "founded": founded,
+	}
+
+
+func region_load(i: int) -> void:
+	var d: Dictionary = regions.get(str(i), {})
+	region = i
+	taken = []
+	for k in d.get("taken", []):
+		taken.append(int(k))
+	built = []
+	for k in d.get("built", []):
+		built.append(str(k))
+	maint = {}
+	var md: Dictionary = d.get("maint", {})
+	for k in md:
+		maint[str(k)] = int(md[k])
+	broken = []
+	for k in d.get("broken", []):
+		broken.append(str(k))
+	ruins = []
+	for k in d.get("ruins", []):
+		ruins.append(str(k))
+	var sd: Dictionary = d.get("stock", {})
+	stock = {"still": float(sd.get("still", 0.0)), "garden": float(sd.get("garden", 0.0))}
+	var rk: Dictionary = d.get("rack", {})
+	rack = {"meat": int(rk.get("meat", 0)), "hide": int(rk.get("hide", 0)), "t": float(rk.get("t", 0.0))}
+	explored_b64 = str(d.get("explored", ""))
+	player_pos = Vector2(float(d.get("px", 0.0)), float(d.get("py", 0.0)))
+	next_disaster = int(d.get("next_disaster", 0))
+	brothers = []
+	for k in d.get("brothers", []):
+		brothers.append(str(k))
+	founded = bool(d.get("founded", i == 0))
+
+
+func job_count(job: String, local: bool = false) -> int:
+	## Ilu braci ma dane zajęcie: tylko w tej okolicy albo na całej planecie.
+	var n := brothers.count(job)
+	if not local:
+		for k in regions:
+			if str(k) != str(region):
+				n += (regions[k].get("brothers", []) as Array).count(job)
+	return n
+
+
+func brothers_total() -> int:
+	var n := brothers.size()
+	for k in regions:
+		if str(k) != str(region):
+			n += (regions[k].get("brothers", []) as Array).size()
+	return n
+
+
+func colonies() -> int:
+	var n := 0
+	for i in range(1, REGION_COUNT):
+		if i == region:
+			n += 1 if founded else 0
+		elif bool(regions.get(str(i), {}).get("founded", false)):
+			n += 1
+	return n
+
+
+func built_total() -> int:
+	var n := built.size()
+	for k in regions:
+		if str(k) != str(region):
+			n += (regions[k].get("built", []) as Array).size()
+	return n
+
+
+func dev_points() -> int:
+	return skills.size() + known.size() + built_total() * 2 + relays.size() * 2 + (pet_level() if bonded else 0) + brothers_total() * 2 + colonies() * 4
+
+
+func dev_level() -> int:
+	## Poziom rozwoju: od niego zależy, co odblokowuje drugi rozdział.
+	return 1 + dev_points() / 12
+
+
+func travel_options() -> Array:
+	var out: Array = []
+	if region > 0 and not founded:
+		out.append({"id": "found", "label": "#flag #house", "text": "Załóż tu kolonię  (%s)" % cost_text(COLONY_COST), "ok": can_pay(COLONY_COST)})
+	for i in REGION_COUNT:
+		var b := region_biomes(i)
+		var names: Array = []
+		for sd in ["N", "S", "W", "E"]:
+			names.append(BIOME_NAMES[b[sd]])
+		var here := i == region
+		var fd: bool = founded if here else bool(regions.get(str(i), {}).get("founded", i == 0))
+		var text := "%s: %s" % [region_name(i), ", ".join(names)]
+		if fd and i > 0:
+			text += "  ·  kolonia"
+		if here:
+			text += "  ·  tu jesteś"
+		out.append({"id": "go:%d" % i, "label": "#planet", "text": text, "ok": not here and can_pay(TRAVEL_COST)})
+	out.append({"id": "back", "label": "#back", "text": "Zostań tutaj", "ok": true})
+	return out
+
+
 func ending_options() -> Array:
+	if flags.has("answered"):
+		# rozdział drugi: kapsuła służy do podróży i do zakończenia gry
+		var lvl := dev_level()
+		return [
+			{"id": "travel", "label": "#arrow #planet", "text": "Leć do innej okolicy" if lvl >= 3 else "Leć do innej okolicy  (wymaga 3. poziomu rozwoju, masz %d)" % lvl, "ok": lvl >= 3},
+			{"id": "finish", "label": "#hourglass #ark", "text": "Przeczekaj jedenaście lat (zakończenie gry)", "ok": true},
+			{"id": "back", "label": "#back", "text": "Jeszcze nie teraz", "ok": true},
+		]
 	var third_ok: bool = monoliths.size() >= 3 and bonded and not wary
 	var out: Array = [
-		{"id": "land", "label": "#signal #planet #check", "ok": true},
-		{"id": "flood", "label": "#signal #planet #x", "ok": true},
-		{"id": "branch", "label": "#signal #planet #arrow #planet #hand" if third_ok else "#lock #question", "ok": third_ok},
-		{"id": "silence", "label": "#signal #off", "ok": true},
-		{"id": "back", "label": "#back", "ok": true},
+		{"id": "land", "label": "#signal #planet #check", "text": "Nadawaj: planeta ZDATNA", "ok": true},
+		{"id": "flood", "label": "#signal #planet #x", "text": "Nadawaj: planeta NIEZDATNA", "ok": true},
+		{"id": "branch", "label": "#signal #planet #arrow #planet #hand" if third_ok else "#lock #question", "text": "Nadawaj współrzędne pustego lądu i warunki" if third_ok else "???  (czegoś ci jeszcze brakuje)", "ok": third_ok},
+		{"id": "silence", "label": "#signal #off", "text": "Wyłącz nadajnik", "ok": true},
+		{"id": "back", "label": "#back", "text": "Zostaw, jak jest", "ok": true},
 	]
 	if signal_pct() >= 100:
-		out.insert(0, {"id": "await", "label": "#ark #arrow #capsule", "ok": true})
+		out.insert(0, {"id": "await", "label": "#ark #arrow #capsule", "text": "Odbierz odpowiedź Arki", "ok": true})
 	elif message == "silence":
-		out.insert(0, {"id": "stone", "label": "#monolith #monolith #monolith  #stone %s%d/3" % ["+" if stone >= 3 else "!", stone], "ok": stone >= 3})
+		out.insert(0, {"id": "stone", "label": "#monolith #monolith #monolith  #stone %s%d/3" % ["+" if stone >= 3 else "!", stone], "text": "Ustaw czwarty kamień (kamień %d/3)" % stone, "ok": stone >= 3})
 	for o in out:
 		if o["id"] == message:
 			o["cur"] = true
@@ -1284,6 +1552,17 @@ func epilogue(id: String) -> String:
 		"silence":
 			if n >= 1:
 				s = "Osada, którą zbudowałeś, nie jest już dla nikogo z gwiazd. Świecące małe zaczynają sypiać pod twoim dachem."
+	# to, co bohater zbudował przez jedenaście lat
+	var col := colonies()
+	var bro := brothers_total()
+	if col >= 3:
+		s += "\n\nCztery osady w czterech stronach planety. Z orbity widać je nocą jak cztery ogniska."
+	elif col >= 1:
+		s += "\n\nPoza kotliną stoi jeszcze %d %s. Kto tu wyląduje, zastanie więcej niż jeden dach." % [col, "kolonia" if col == 1 else "kolonie"]
+	if bro >= 6:
+		s += "\n\n%d braci o twojej twarzy wita gwiazdy razem z tobą. Nikt z nich nie pamięta wypadku. Opowiadasz im o nim jak bajkę." % bro
+	elif bro >= 1:
+		s += "\n\nNie czekasz sam. Obok stoi %s, o twojej twarzy i z własnymi myślami." % ("brat" if bro == 1 else "%d braci" % bro)
 	if flags.has("g4_left"):
 		s += "\n\nW obozie za granią ktoś wciąż siedzi oparty o ścianę, z otwartą dłonią. Zaglądasz tam czasem. Nic nie zabierasz."
 	elif flags.has("g4_taken"):
@@ -1313,7 +1592,7 @@ func save_game() -> void:
 		"play_time": play_time, "px": player_pos.x, "py": player_pos.y, "flags": flags.keys(),
 		"water": water, "herbs": herbs, "stone": stone, "built": built, "relays": relays,
 		"message": message, "stock_still": stock["still"], "stock_garden": stock["garden"],
-		"known": known, "research_id": research_id, "research_t": research_t, "oil": oil, "oil_t": oil_t, "bank": bank, "silk": silk, "maint": maint, "broken": broken, "tune": tune, "research_dec": research_dec, "next_disaster": next_disaster, "xp": xp, "pet_xp": pet_xp, "pet_mode": pet_mode, "pet_rescue_day": pet_rescue_day, "shroom": shroom, "meat": meat, "hide": hide, "jerky": jerky, "leather": leather, "toxin": toxin, "rack": rack, "combo": combo, "planet_seed": planet_seed, "research_done": research_done, "ruins": ruins, "explored": explored_b64,
+		"known": known, "research_id": research_id, "research_t": research_t, "oil": oil, "oil_t": oil_t, "bank": bank, "silk": silk, "maint": maint, "broken": broken, "tune": tune, "research_dec": research_dec, "next_disaster": next_disaster, "xp": xp, "region": region, "regions": regions, "blueprint": blueprint, "brothers": brothers, "founded": founded, "pet_xp": pet_xp, "pet_mode": pet_mode, "pet_rescue_day": pet_rescue_day, "shroom": shroom, "meat": meat, "hide": hide, "jerky": jerky, "leather": leather, "toxin": toxin, "rack": rack, "combo": combo, "planet_seed": planet_seed, "research_done": research_done, "ruins": ruins, "explored": explored_b64,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f != null:
@@ -1398,6 +1677,16 @@ func load_game() -> bool:
 	next_disaster = int(d.get("next_disaster", 0))
 	shroom = int(d.get("shroom", 0))
 	pet_xp = int(d.get("pet_xp", 0))
+	region = int(d.get("region", 0))
+	var bp: Variant = d.get("blueprint", {})
+	blueprint = bp if typeof(bp) == TYPE_DICTIONARY else {}
+	var rg: Variant = d.get("regions", {})
+	regions = rg if typeof(rg) == TYPE_DICTIONARY else {}
+	brothers = []
+	for k in d.get("brothers", []):
+		if JOBS.has(k):
+			brothers.append(str(k))
+	founded = bool(d.get("founded", region == 0))
 	pet_mode = str(d.get("pet_mode", "follow"))
 	pet_rescue_day = int(d.get("pet_rescue_day", 0))
 	meat = int(d.get("meat", 0))

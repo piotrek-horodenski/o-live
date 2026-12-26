@@ -64,6 +64,29 @@ func _run() -> void:
 		await wait(0.6)
 		await shot("s3_forge")
 		Game.forge_open = false
+		Game.research_id = "oil"
+		Game.tune_open = true
+		await wait(0.5)
+		await shot("s6_tune")
+		Game.tune_open = false
+		Game.research_id = ""
+		Game.flags["answered"] = true
+		Game.brothers = ["gather", "guard"]
+		sw._spawn_brother(0)
+		sw._spawn_brother(1)
+		Game.built.append("cradle")
+		Game.choice_open = true
+		await wait(0.5)
+		await shot("s7_capsule_menu")
+		Game.choice_open = false
+		Game.travel_open = true
+		await wait(0.5)
+		await shot("s8_travel")
+		Game.travel_open = false
+		sw.player.position = sw.crash + sw.SITE_OFFS["cradle"] + Vector2(-10, 34)
+		sw.cam.position = sw.player.position
+		await wait(1.0)
+		await shot("s9_brothers")
 		for cr in sw.creatures:
 			if ["szpon", "bagnik", "kasacz", "rogacz", "pierzak"].has(cr.kind):
 				cr.position = sw.player.position + Vector2(randf_range(-110, 110), randf_range(-60, 70))
@@ -100,6 +123,8 @@ func _run() -> void:
 			"moves": Game.MOVES, "move_order": Game.MOVE_ORDER, "skills": Game.SKILLS, "skill_order": Game.SKILL_ORDER,
 			"skill_icon": Game.SKILL_ICON, "pet_perks": Game.PET_PERKS, "pet_levels": Game.PET_LEVELS, "pet_modes": Game.PET_MODES,
 			"structs": Game.STRUCTS, "maint": Game.MAINT, "res": Game.RES_NAMES, "herbs": Game.HERBS,
+			"tune_words": Game.TUNE_WORDS, "jobs": Game.JOB_INFO, "job_order": Game.JOBS, "brother_cost": Game.BROTHER_COST, "brother_max": Game.BROTHER_MAX,
+			"colony_cost": Game.COLONY_COST, "travel_cost": Game.TRAVEL_COST, "region_count": Game.REGION_COUNT, "biome_names": Game.BIOME_NAMES,
 			"art": Icons.ART, "art16": Icons.ART16, "pal": pal, "alias": Icons.ALIAS, "tune_step": Game.TUNE_STEP,
 		}
 		var f := FileAccess.open(out + "/game_data.json", FileAccess.WRITE)
@@ -288,6 +313,8 @@ func _run() -> void:
 			break
 	await wait(0.6)
 	assert(Game.tip != "" and Game.LORE.has(Game.tip))
+	assert(Game.icon_name("energy") != "" and Game.icon_name("oil").begins_with("Oliwa") and Game.icon_name("cut").begins_with("Ruch"))
+	assert(not Game.tips_on)
 	await shot("18b_tooltip")
 	# budowa osady
 	Game.scrap = 20
@@ -400,6 +427,21 @@ func _run() -> void:
 	Game.integrity = 20.0
 	w._repair_self()
 	assert(Game.integrity > 50.0 and Game.crystals == 1)
+	# kamień ze skały: odnawialne źródło
+	var rock_at := Vector2.ZERO
+	for ty in range(w.CRASH_T.y - 20, w.CRASH_T.y + 20):
+		for tx in range(w.CRASH_T.x - 20, w.CRASH_T.x + 20):
+			if w.tiles[ty * w.W + tx] == w.T.ROCK and not w.blocked(w.tpos(Vector2i(tx, ty + 1)) + Vector2(0, -1)) and rock_at == Vector2.ZERO:
+				rock_at = w.tpos(Vector2i(tx, ty + 1)) + Vector2(0, -1)
+	assert(rock_at != Vector2.ZERO)
+	await go(w, rock_at)
+	var st1: int = Game.stone
+	Game.energy = 80.0
+	await wait(0.2)
+	if Game.prompt.contains("#stone"):
+		await press("interact")
+		assert(Game.stone == st1 + 1)
+	await wait(1.0)
 	# zbrojownia: własna sekwencja ataku
 	await go(w, w.crash + w.SITE_OFFS["forge"] + Vector2(0, 12))
 	await wait(0.4)
@@ -555,9 +597,93 @@ func _run() -> void:
 	await wait(0.6)
 	await shot("22_answer_menu")
 	assert(Game.ending_options()[0]["id"] == "await")
+	# odpowiedź Arki nie kończy gry: otwiera drugi rozdział
 	w.choose_ending("await")
+	await wait(0.5)
+	assert(Game.cutscene and main.world == w)
+	await shot("23_answer")
+	main.ui.get_child(main.ui.get_child_count() - 1).picked.emit("continue")
+	await wait(0.5)
+	assert(not Game.cutscene and Game.flags.has("answered") and Game.fragments.has("f_eleven"))
+	assert(Game.dev_level() >= 3 and Game.ending_options()[0]["id"] == "travel" and Game.ending_options()[0]["ok"])
+	# Kolebka i bracia
+	Game.scrap = 30
+	Game.crystals = 30
+	Game.stone = 30
+	Game.silk = 10
+	Game.water = 6
+	await go(w, w.crash + w.SITE_OFFS["cradle"] + Vector2(0, 12))
+	await wait(0.4)
+	await press("interact")
+	await wait(1.8)
+	assert(Game.built.has("cradle"))
+	w._use_struct("cradle")
+	await wait(2.4)
+	assert(Game.brothers == ["gather"] and w.bros.size() == 1 and Game.fragments.has("f_brother"))
+	w._use_struct("cradle")
+	await wait(2.4)
+	Game.brothers[1] = "research"
+	assert(Game.job_count("research") == 1 and Game.job_count("gather", true) == 1 and Game.brothers_total() == 2)
+	w.gather_t = 49.9
+	await wait(0.6)
+	assert(Game.flags.has("gather_first") and w.gather_t < 5.0)
+	w.bros[0].position = w.crash + Vector2(10, 130)
+	w.bros[0].target = w.bros[0].position
+	w.bros[0].timer = 30.0
+	await go(w, w.bros[0].position)
+	await press("interact")
+	assert(Game.brothers[0] == "guard" and w.safe_zone())
+	# brat dziedziczy wzorzec bohatera i walczy jego sekwencją
+	assert(Game.blueprint.get("combo", []) == Game.combo and Game.blueprint_text() != "")
+	var prey: Node2D = null
+	for cr in w.creatures:
+		if cr.kind == "cierniak":
+			prey = cr
+	assert(prey != null)
+	prey.position = w.bros[0].position + Vector2(10, 0)
+	var k0: int = Game.kills
+	var ph: int = prey.hp
+	w.brother_attack(w.bros[0], prey)
+	assert((not w.creatures.has(prey) or prey.hp < ph) and Game.kills == k0)
+	await shot("24_brothers")
+	# podróż do innej okolicy i założenie kolonii
+	var home_built: int = Game.built.size()
+	var home_biomes: String = str(Game.region_biomes(0))
+	w.travel_pick("go:1")
+	await wait(1.0)
+	var w2: Node = main.world
+	assert(w2 != w and Game.region == 1 and not Game.founded and Game.built.is_empty() and Game.brothers.is_empty())
+	assert(str(Game.biomes) != home_biomes and w2.unreachable().is_empty())
+	assert(w2.tile_at(w2.tpos(Vector2i(80, 24))) != w2.T.GATE and Game.brothers_total() == 2)
+	assert(w2.site_hidden("still"))
+	await shot("25_new_region")
+	Game.travel_open = true
+	await wait(0.4)
+	await shot("26_travel_menu")
+	assert(Game.travel_options()[0]["id"] == "found")
+	w2.travel_pick("found")
+	await wait(2.0)
+	assert(Game.founded and Game.colonies() == 1 and Game.fragments.has("f_colony") and not w2.site_hidden("still"))
+	await go(w2, w2.crash + w2.SITE_OFFS["still"] + Vector2(0, 12))
+	await wait(0.4)
+	await press("interact")
+	await wait(1.8)
+	assert(Game.built == ["still"])
+	# zapis w kolonii i powrót do domu: każda okolica pamięta swój stan
+	Game.no_save = false
+	Game.save_game()
+	assert(Game.load_game() and Game.region == 1 and Game.founded and Game.built == ["still"] and Game.regions.has("0"))
+	Game.no_save = true
+	w2.travel_pick("go:0")
+	await wait(1.0)
+	var w3: Node = main.world
+	assert(Game.region == 0 and Game.built.size() == home_built and Game.brothers.size() == 2 and w3.bros.size() == 2 and Game.colonies() == 1)
+	assert(Game.built_total() == home_built + 1 and w3.tile_at(w3.tpos(Vector2i(80, 24))) == w3.T.DUST)
+	# finał: przeczekanie jedenastu lat
+	await go(w3, w3.crash + Vector2(0, 22))
+	w3.choose_ending("finish")
 	await wait(3.0)
-	await shot("23_ending")
+	await shot("27_ending")
 	Game.delete_save()
 	print("AUTOTEST OK")
 	get_tree().quit()
