@@ -99,6 +99,10 @@ func tick(delta: float) -> void:
 					gift_t = 0.0
 					Sfx.play("pestka_chirp")
 					var n := 2 if (Game.knows("whistle") and randf() < 0.25 * Game.tb("whistle")) else 1
+					if Game.jerky > 0:
+						# poczęstowana suszonym mięsem przynosi więcej
+						Game.jerky -= 1
+						n += 1
 					var roll := randi() % 4 if Game.knows("whistle") else 0
 					if roll == 1:
 						Game.herbs += n

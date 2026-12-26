@@ -40,6 +40,25 @@ func _run() -> void:
 	await wait(1.5)
 	assert(Game.has("map") and Game.parts.size() == 3 and main.world.tile_at(main.world.tpos(Vector2i(80, 24))) == main.world.T.DUST)
 	await shot("01b_quickstart")
+	# wyjście z gry do menu
+	main.world.quit_to_menu.emit()
+	await wait(0.4)
+	assert(main.world == null)
+	# generator: różne ziarna dają różne planety, a wszystko jest osiągalne
+	var seen_biomes: Dictionary = {}
+	for sd in [11, 222, 3333, 44444, 555555, 6, 77, 808]:
+		Game.reset()
+		Game.planet_seed = sd
+		main.start_game()
+		await wait(0.35)
+		var bad: Array = main.world.unreachable()
+		if bad.size() > 0:
+			print("UNREACHABLE seed ", sd, " ", bad)
+		assert(bad.is_empty())
+		seen_biomes[str(Game.biomes)] = true
+		assert(main.world.creatures.size() > 40)
+	print("planets: ", seen_biomes.size(), " different biome layouts of 8")
+	assert(seen_biomes.size() >= 6)
 	main.show_intro()
 	var intro: Node = main.current
 	for st in [[3.0, "02_intro_ship"], [10.0, "03_intro_pod"], [16.1, "04_intro_impact"], [23.5, "05_intro_alarm"], [31.0, "06_intro_planet"], [36.5, "07_intro_entry"]]:
@@ -206,20 +225,30 @@ func _run() -> void:
 		Game.water = 6
 		Game.silk = 5
 		Game.shroom = 5
+		Game.meat = 5
+		Game.hide = 5
 		w.lab_pick(rid)
-		assert(Game.research_id == rid)
+		assert(Game.research_id == rid and not Game.lab_open)
 		if rid == "oil":
-			# pierwszy wybór w trakcie badania
-			Game.research_t = float(Game.RESEARCH[rid]["time"]) * 0.6
-			await wait(0.5)
-			assert(Game.tune_open)
-			await shot("19b2_tune")
-			w.tune_pick(1)
-			assert(not Game.tune_open and int(Game.tune["oil"][1]) == 1 and Game.tb("oil") > 1.05)
-		Game.research_dec = 2
+			# badanie toczy się w tle: android odchodzi daleko od pracowni
+			await go(w, w.crash + Vector2(0, 200))
 		Game.research_t = 0.2
-		await wait(0.9)
-		assert(Game.knows(rid))
+		await wait(0.6)
+		assert(Game.research_done and not Game.knows(rid))
+		if rid == "oil":
+			await go(w, w.crash + w.SITE_OFFS["lab"] + Vector2(0, 12))
+			await wait(0.3)
+		# odbiór wyników: dwa wybory strojenia, potem odkrycie
+		w._use_struct("lab")
+		assert(Game.tune_open)
+		if rid == "oil":
+			await wait(0.5)
+			await shot("19b2_tune")
+		w.tune_pick(1)
+		assert(Game.tune_open)
+		w.tune_pick(0)
+		assert(not Game.tune_open and Game.knows(rid) and Game.tb(rid) > 1.05)
+		await wait(0.1)
 	assert(Game.oil == 1 and Game.fragments.has("f_oil"))
 	Game.herbs = 4
 	w.lab_pick("craft_oil")
@@ -256,6 +285,59 @@ func _run() -> void:
 	Game.integrity = 50.0
 	w._repair_self()
 	assert(Game.integrity > 65.0 and Game.herbs == 3)
+	# zbrojownia: własna sekwencja ataku
+	await go(w, w.crash + w.SITE_OFFS["forge"] + Vector2(0, 12))
+	await wait(0.4)
+	Game.scrap = 10
+	Game.stone = 10
+	await press("interact")
+	await wait(1.8)
+	assert(Game.built.has("forge"))
+	w._use_struct("forge")
+	await wait(0.3)
+	Game.toxin = 2
+	Game.flags["had_toxin"] = true
+	Game.combo = ["leap", "cut", "toxin"]
+	await shot("19h_forge")
+	w.forge_close()
+	var foe: Node2D = null
+	for cr in w.creatures:
+		if cr.kind == "rogacz":
+			foe = cr
+	assert(foe != null)
+	await go(w, w.crash + Vector2(0, 60))
+	foe.position = w.player.position + Vector2(36, 0)
+	foe.fear_t = 0.0
+	w.player.facing = Vector2.RIGHT
+	var hp0: int = foe.hp
+	w.start_combo()
+	await wait(0.9)
+	assert(foe.hp < hp0 and foe.wound > 0.0 and foe.dot_n > 0 and foe.dot_dmg == 2 and Game.toxin == 1)
+	assert(w.player.position.x > foe.position.x - 40.0)
+	# łup i suszarnia
+	var m0: int = Game.meat
+	w._kill(foe)
+	assert(Game.meat == m0 + 4 and Game.hide >= 2)
+	w._use_struct("dryer")
+	assert(int(Game.rack["meat"]) == m0 + 4 and Game.meat == 0)
+	Game.rack["t"] = 0.05
+	await wait(0.4)
+	w._use_struct("dryer")
+	assert(Game.jerky == m0 + 4 and Game.leather >= 2)
+	# ziele odrasta w tym samym miejscu
+	var hi := -1
+	for it in w.items:
+		if it["kind"] == "herb" and not it["taken"]:
+			hi = it["idx"]
+			await go(w, it["pos"])
+			break
+	await wait(0.3)
+	assert(w.items[hi]["taken"] and w.herb_regrow.has(hi))
+	w.herb_regrow[hi] = 0.0
+	await go(w, w.crash + Vector2(0, 30))
+	w.regrow_t = 0.0
+	await wait(0.4)
+	assert(not w.items[hi]["taken"])
 	# deszcz
 	w.rain_next = 0.0
 	await wait(0.6)
@@ -301,7 +383,7 @@ func _run() -> void:
 	var e0: float = Game.energy
 	assert(Game.load_game())
 	assert(Game.parts.size() == 3 and absf(Game.energy - e0) < 0.01)
-	assert(Game.built.size() == 5 and Game.relays.size() == 3 and Game.message == "land" and Game.knows("parasol") and Game.explored_b64 != "")
+	assert(Game.built.size() == 6 and Game.relays.size() == 3 and Game.message == "land" and Game.knows("parasol") and Game.explored_b64 != "" and Game.planet_seed == 777 and Game.combo.size() == 3 and Game.jerky > 0)
 	Game.no_save = true
 	print("save ok")
 	# katastrofa: jedna konstrukcja znika i zostają gruzy

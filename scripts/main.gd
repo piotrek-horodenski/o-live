@@ -20,6 +20,7 @@ func _ready() -> void:
 	for a in args:
 		if a.begins_with("--autotest"):
 			Game.no_save = true
+			Game.fixed_seed = 777
 			Game.SAVE_PATH = "user://autotest_save.json"
 			Sfx.muted = true
 			var at: Node = load("res://scripts/autotest.gd").new()
@@ -83,6 +84,7 @@ func start_game() -> void:
 	Sfx.music("")
 	world = WorldS.new()
 	world.ending_chosen.connect(show_ending)
+	world.quit_to_menu.connect(show_title)
 	add_child(world)
 	ui.add_child(HudS.new())
 	ui.add_child(TouchS.new())

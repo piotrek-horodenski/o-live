@@ -177,7 +177,41 @@ const STRUCTS := {
 	"shelter": {"name": "Schronienie", "cost": {"stone": 8, "scrap": 2}, "info": "bezpieczna noc, odpoczynek do świtu"},
 	"dryer": {"name": "Suszarnia", "cost": {"herbs": 4, "stone": 4}, "info": "zapas przypraw, cierniaki omijają osadę"},
 	"lab": {"name": "Pracownia", "cost": {"stone": 4, "scrap": 2}, "info": "tu prowadzisz badania i wytwarzasz preparaty"},
+	"forge": {"name": "Zbrojownia", "cost": {"stone": 4, "scrap": 3}, "info": "tu składasz własny sposób ataku z pojedynczych ruchów"},
 }
+# Zbrojownia: atak to sekwencja ruchów, którą gracz układa sam.
+#   need: warunek dostępności ("" zawsze, "s:x" umiejętność, "k:x" odkrycie, "r:x" trzeba mieć zasób)
+#   use:  zasób zużywany przy każdym użyciu
+const MOVE_ORDER := ["hit", "cut", "push", "leap", "toxin", "fire", "net", "spark"]
+const MOVES := {
+	"hit": {"icon": "strike", "need": "", "use": "", "info": "Cios. Rani. Mocniejszy w plecy i w ogłuszonego."},
+	"cut": {"icon": "cut", "need": "", "use": "", "info": "Nacięcie. Rani lekko i otwiera ranę: trucizna i ogień działają potem podwójnie."},
+	"push": {"icon": "push", "need": "", "use": "", "info": "Pchnięcie. Nie rani, odrzuca daleko. O skałę ogłusza."},
+	"leap": {"icon": "leap", "need": "s:dash", "use": "", "info": "Przeskok. Lądujesz za plecami celu: następny cios albo nacięcie rani mocniej."},
+	"toxin": {"icon": "toxin", "need": "r:toxin", "use": "toxin", "info": "Trucizna. Zużywa 1 porcję. Rani przez kilka sekund. W otwartą ranę: podwójnie."},
+	"fire": {"icon": "fire", "need": "k:oil", "use": "oil", "info": "Ogień. Zużywa 1 oliwę. Pali przez chwilę, a cel ucieka. W otwartą ranę: podwójnie."},
+	"net": {"icon": "net", "need": "k:net", "use": "silk", "info": "Sieć. Zużywa 1 nić. Unieruchamia na kilka sekund."},
+	"spark": {"icon": "spark", "need": "k:spark", "use": "", "info": "Iskra. Ogłusza na chwilę. Cios w ogłuszonego rani mocniej."},
+}
+const COMBO_MAX := 4
+
+# Biomy: każda planeta losuje cztery z ośmiu i rozkłada je na cztery strony świata.
+const BIOME_IDS := ["canyon", "crystal", "ruins", "swamp", "forest", "lakes", "ash", "dunes"]
+const BIOME_NAMES := {
+	"canyon": "kanion", "crystal": "pola kryształów", "ruins": "ruiny", "swamp": "bagna",
+	"forest": "puszcza", "lakes": "pojezierze", "ash": "popielisko", "dunes": "solnisko",
+}
+
+# Gatunki ziół. Każde liczy się jako ziele, a przy zerwaniu robi coś swojego.
+const HERB_KINDS := ["red", "blue", "gold", "pale", "violet"]
+const HERBS := {
+	"red": {"name": "ognik", "col": "#e0504a"},
+	"blue": {"name": "chłodnik", "col": "#6fb4dc"},
+	"gold": {"name": "złotnik", "col": "#ffd35a"},
+	"pale": {"name": "sennik", "col": "#e8e4d8"},
+	"violet": {"name": "widłak", "col": "#b08aff"},
+}
+
 const STRUCT_ORDER := ["still", "garden", "shelter", "dryer"]
 
 # Badania: jedyna wiedza, którą bohater zdobywa świadomie. Trzy ścieżki.
@@ -189,6 +223,7 @@ const RESEARCH_ORDER := [
 	"cell", "lens", "resonator",
 	"whistle", "herd",
 	"balm", "bait",
+	"tanning", "converter", "glue",
 ]
 const RESEARCH := {
 	"oil": {"name": "Oliwa", "path": "CIAŁO", "cost": {"herbs": 2}, "time": 60.0, "req": "",
@@ -235,6 +270,12 @@ const RESEARCH := {
 		"info": "Roztarte ziele z wodą zasklepia pęknięcia poszycia. Na stałe: naprawa działa także bez złomu, zużywa wtedy 2 ziela."},
 	"bait": {"name": "Ostra przynęta", "path": "ZIELE", "cost": {"herbs": 4, "stone": 1}, "time": 90.0, "req": "balm",
 		"info": "Garść zmielonego ziela w pysk. Na stałe: gdy coś cię atakuje, a masz ziele, tracisz 1 ziele zamiast integralności, a napastnik przez chwilę kicha i nic nie widzi."},
+	"tanning": {"name": "Garbowanie", "path": "ŁOWY", "cost": {"hide": 2, "herbs": 2}, "time": 80.0, "req": "",
+		"info": "Skóra moczona w wywarze z ziela przestaje gnić. Na stałe: suszarnia wyprawia skóry, a ty nosisz płaszcz, pod którym deszcz i nocny chłód mniej ci szkodzą. Każda wyprawiona skóra to bukłak: +1 do zapasu wody."},
+	"converter": {"name": "Konwerter biomasy", "path": "ŁOWY", "cost": {"meat": 2, "scrap": 2}, "time": 100.0, "req": "tanning",
+		"info": "Android, który udaje, że je. Na stałe: gdy energia spada do zera, samo spala się jedna porcja suszonego mięsa i wracasz do pracy."},
+	"glue": {"name": "Klej kostny", "path": "ŁOWY", "cost": {"hide": 1, "water": 2}, "time": 90.0, "req": "tanning",
+		"info": "Gotowane ścięgna trzymają lepiej niż nity. Na stałe: konstrukcje wymagają przeglądu o połowę rzadziej."},
 	"whistle": {"name": "Gwizd", "path": "WIĘŹ", "cost": {"herbs": 2, "silk": 1}, "time": 70.0, "req": "",
 		"info": "Ton, na który Pestka odwraca głowę. Na stałe: przynosi ci znaleziska dwa razy częściej i nie tylko kryształy."},
 	"herd": {"name": "Stado", "path": "WIĘŹ", "cost": {"herbs": 5, "water": 3}, "time": 120.0, "req": "whistle",
@@ -295,6 +336,55 @@ const LORE := {
 		["", "Grzyb. Świeci."],
 		["x:herb:6", "Widać go tylko po zmroku. Za dnia chowa się pod ziemię."],
 		["x:herb:12", "Zarodniki przyjmują się na metalu. Na tobie też by się przyjęły."],
+	]},
+	"herb_blue": {"icon": "herb", "facts": [
+		["", "Niebieskie ziele. Rośnie przy wodzie."],
+		["x:herb:4", "Chłodnik. Sok przewodzi prąd: zerwany oddaje ci trochę energii."],
+		["x:herb:11", "Otwiera się tylko, gdy jest mokro. Po deszczu jest go dwa razy więcej."],
+	]},
+	"herb_gold": {"icon": "herb", "facts": [
+		["", "Żółte ziele. Lubi sucho."],
+		["x:herb:4", "Złotnik. Żywica zasklepia drobne pęknięcia poszycia."],
+		["x:herb:11", "Zwierzęta trą się o nie ranami. Uczyły się tego dłużej niż ty."],
+	]},
+	"herb_pale": {"icon": "toxin", "facts": [
+		["", "Blade ziele. Nic przy nim nie rośnie."],
+		["x:herb:5", "Sennik. Sok usypia mięśnie. Każda roślina to porcja trucizny."],
+		["x:herb:12", "Skoczki omijają je szerokim łukiem. Cierniaki nie. Stąd cierniaki mają jad."],
+	]},
+	"herb_violet": {"icon": "herb", "facts": [
+		["", "Fioletowe ziele. Pachnie słodko."],
+		["x:herb:4", "Widłak. Pestka za nim przepada: po zerwaniu szybciej coś ci przyniesie."],
+		["x:bio:9", "Jej gatunek sadzi go przy gniazdach. To jedyna rzecz, jaką uprawiają."],
+	]},
+	"szpon": {"icon": "skull", "facts": [
+		["", "Szybkie, lata nisko."],
+		["x:bio:3", "Szpon. Uderza i odlatuje, zanim zdążysz oddać."],
+		["x:bio:8", "Poluje wzrokiem. Nocą śpi na skałach i nic go nie budzi."],
+	]},
+	"bagnik": {"icon": "skull", "facts": [
+		["", "Kłoda. Chyba kłoda."],
+		["x:bio:4", "Bagnik. Leży w błocie i czeka. Wolny, ale gryzie mocno."],
+		["x:bio:10", "Nie wychodzi na suchy grunt. Wystarczy zejść z błota."],
+	]},
+	"kasacz": {"icon": "skull", "facts": [
+		["", "Małe. Jest ich kilka."],
+		["x:bio:3", "Kąsacze. Polują stadem i tylko nocą."],
+		["x:bio:8", "Boją się ognia. Lampa oliwna trzyma je na dystans."],
+	]},
+	"rogacz": {"icon": "herd", "facts": [
+		["", "Duże. Skubie trawę."],
+		["x:bio:3", "Rogacz. Łagodny. Uderzony ucieka, nie oddaje."],
+		["x:bio:8", "Dużo mięsa i dwie skóry. Stado pamięta myśliwego przez wiele dni."],
+	]},
+	"pierzak": {"icon": "herd", "facts": [
+		["", "Ptak? Coś w rodzaju."],
+		["x:bio:4", "Pierzak. Zrywa się, gdy podejdziesz. Niegroźny."],
+		["x:bio:9", "Siada tam, gdzie pod ziemią jest woda. Dobry wskaźnik pod studnię."],
+	]},
+	"forge": {"icon": "forge", "facts": [
+		["", "Zbrojownia. Tu układasz własny sposób walki."],
+		["x:build:3", "{maint}"],
 	]},
 	"slimak": {"icon": "slimak", "facts": [
 		["", "Powolne. Niesie coś błyszczącego."],
@@ -408,10 +498,11 @@ const TREE_POS := {
 	"cell": Vector2(-2, 0), "lens": Vector2(-3, 0), "resonator": Vector2(-4, 0),
 	"whistle": Vector2(0, 1), "herd": Vector2(0, 2),
 	"balm": Vector2(-1, -1), "bait": Vector2(-2, -1),
+	"tanning": Vector2(1, -1), "converter": Vector2(2, -2), "glue": Vector2(2, -3),
 }
 const PATH_COL := {
 	"CIAŁO": Color("#ffd35a"), "OSŁONA": Color("#6fb4dc"), "OSTRZE": Color("#ff7a6a"),
-	"WODA": Color("#49e0d0"), "TECHNIKA": Color("#b08aff"), "WIĘŹ": Color("#f0a04a"), "ZIELE": Color("#6fd06a"),
+	"WODA": Color("#49e0d0"), "TECHNIKA": Color("#b08aff"), "WIĘŹ": Color("#f0a04a"), "ZIELE": Color("#6fd06a"), "ŁOWY": Color("#c87850"),
 }
 # Strojenie: w trakcie badania padają dwa wybory. Każdy przesuwa wynik
 # o kilka procent w jedną z dwóch stron (ikona pokazuje, w którą).
@@ -427,6 +518,7 @@ const TUNE_AXES := {
 	"cell": ["#energy", "#crystal"], "lens": ["#clock", "#map"], "resonator": ["#house", "#scan"],
 	"whistle": ["#clock", "#crystal"], "herd": ["#moon #energy", "#scan"],
 	"balm": ["#shield", "#herb"], "bait": ["#hourglass", "#clock"],
+	"tanning": ["#rain #shield", "#moon #energy"], "converter": ["#energy", "#jerky"], "glue": ["#wrench #clock", "#house"],
 }
 
 # Przeglądy: co kilka dni każda konstrukcja czegoś wymaga. Nie trzeba jej
@@ -442,6 +534,8 @@ const MAINT := {
 		"done": "Dach załatany. Jeśli runie, to przynajmniej szybko."},
 	"dryer": {"cost": {"herbs": 1}, "what": "suszone ziele ściągnęło chmarę owadów",
 		"done": "Okadzone. Owady odleciały. Te, które nie zdążyły, też się ususzą. Będzie chrupiąco."},
+	"forge": {"cost": {"scrap": 1}, "what": "kowadło pękło, ostrzałka się stępiła",
+		"done": "Naostrzone. Sprawdziłem na palcu. Palec odrośnie. Chyba."},
 	"lab": {"cost": {"water": 1}, "what": "szkło zarosło osadem, próbki zaczęły żyć własnym życiem",
 		"done": "Sprzęt czysty. Jedna próbka próbowała uciec. Doceniam ambicję."},
 }
@@ -531,6 +625,17 @@ const MUSINGS := {
 		"Świeci tylko nocą. Za dnia udaje, że go nie ma. Mądrzejszy od większości rzeczy, które tu spotkałem.",
 		"Grzyb rośnie na tym, co umarło. Dobrze tu ma. Dużo tu umarło.",
 	],
+	"meat": [
+		"Mięso. Ludzie to jedzą. Ja to tylko noszę i ściągam drapieżniki. Jestem dostawcą.",
+		"Ususzone trzyma się rok. Świeże trzyma się, dopóki coś go nie wywęszy.",
+	],
+	"forge": [
+		"Najpierw nacięcie, potem trucizna. Układam to jak przepis. Na końcu ktoś zawsze jest gotowy.",
+		"Zaprojektowałem cios, którego nikt mi nie wgrał. Dumny jestem. To chyba niedobrze.",
+	],
+	"rogacz": [
+		"Skubie trawę i patrzy na mnie bez strachu. Błąd. Sympatyczny, ale błąd.",
+	],
 	"any": [
 		"Czasem zapominam mrugać. Nikt nie zauważył. Nie ma kto.",
 		"NOA mówi, że jestem cały. Nie sprecyzowała: cały co.",
@@ -544,7 +649,7 @@ const NOA_REACTS := [
 	"Sprawdzam, czy mam uprawnienia, żeby cię wyciszyć. Nie mam.",
 	"...Dobrze. Idziemy dalej.",
 ]
-const RES_NAMES := {"scrap": "złom", "crystals": "kryształy", "water": "woda", "herbs": "ziele", "stone": "kamień", "silk": "nić", "oil": "oliwa", "shroom": "grzyb"}
+const RES_NAMES := {"scrap": "złom", "crystals": "kryształy", "water": "woda", "herbs": "ziele", "stone": "kamień", "silk": "nić", "oil": "oliwa", "shroom": "grzyb", "meat": "mięso", "hide": "skóra", "jerky": "suszone mięso", "leather": "wyprawiona skóra", "toxin": "trucizna"}
 const WATER_CAP := 6
 
 # --- stan rozgrywki ---
@@ -587,6 +692,18 @@ var research_dec := 0
 var next_disaster := 0
 var xp: Dictionary = {}
 var shroom := 0
+var meat := 0
+var hide := 0
+var jerky := 0
+var leather := 0
+var toxin := 0
+var rack: Dictionary = {"meat": 0, "hide": 0, "t": 0.0}
+var combo: Array = ["hit"]
+var planet_seed := 0
+var fixed_seed := 0
+var biomes: Dictionary = {}
+var research_done := false
+var forge_open := false
 var raining := false
 var ruins: Array = []
 var broken: Array = []
@@ -652,6 +769,17 @@ func reset() -> void:
 	next_disaster = 0
 	xp = {}
 	shroom = 0
+	meat = 0
+	hide = 0
+	jerky = 0
+	leather = 0
+	toxin = 0
+	rack = {"meat": 0, "hide": 0, "t": 0.0}
+	combo = ["hit"]
+	planet_seed = fixed_seed if fixed_seed != 0 else (randi() % 900000 + 1)
+	biomes = {}
+	research_done = false
+	forge_open = false
 	raining = false
 	tip = ""
 	ruins = []
@@ -689,9 +817,26 @@ func quick_start() -> void:
 	stone = 6
 	day = 3
 	play_time = 600.0
+	planet_seed = fixed_seed if fixed_seed != 0 else (randi() % 900000 + 1)
 	for f in ["transmitter_built", "first_sent", "first_scrap", "first_crystal", "first_herb", "first_stone", "first_vent", "pestka_seen", "pestka_hint", "acid_warn"]:
 		flags[f] = true
 	loaded = true
+
+
+func move_ok(id: String) -> bool:
+	## Czy ruch jest dostępny w zbrojowni.
+	var need: String = MOVES[id]["need"]
+	if need == "":
+		return true
+	var what := need.get_slice(":", 1)
+	match need.get_slice(":", 0):
+		"s":
+			return has(what)
+		"k":
+			return knows(what)
+		"r":
+			return res_get(what) > 0 or flags.has("had_" + what)
+	return false
 
 
 func has(id: String) -> bool:
@@ -792,7 +937,17 @@ func energy_cap() -> float:
 
 
 func water_cap() -> int:
-	return WATER_CAP + (int(tune["cooler"][1]) if tune.has("cooler") else 0)
+	var cap := WATER_CAP + (int(tune["cooler"][1]) if tune.has("cooler") else 0)
+	if knows("tanning"):
+		cap += mini(leather, 4)  # każda wyprawiona skóra to bukłak
+	return cap
+
+
+func maint_gap() -> int:
+	var d := randi_range(MAINT_MIN_DAYS, MAINT_MAX_DAYS)
+	if knows("glue"):
+		d = int(d * 1.5 * tb("glue"))
+	return d
 
 
 func works(sid: String) -> bool:
@@ -955,6 +1110,11 @@ func res_get(id: String) -> int:
 		"silk": return silk
 		"oil": return oil
 		"shroom": return shroom
+		"meat": return meat
+		"hide": return hide
+		"jerky": return jerky
+		"leather": return leather
+		"toxin": return toxin
 	return 0
 
 
@@ -968,6 +1128,11 @@ func res_add(id: String, n: int) -> void:
 		"silk": silk += n
 		"oil": oil += n
 		"shroom": shroom += n
+		"meat": meat += n
+		"hide": hide += n
+		"jerky": jerky += n
+		"leather": leather += n
+		"toxin": toxin += n
 
 
 func cost_icons(cost: Dictionary) -> String:
@@ -1051,7 +1216,7 @@ func save_game() -> void:
 		"play_time": play_time, "px": player_pos.x, "py": player_pos.y, "flags": flags.keys(),
 		"water": water, "herbs": herbs, "stone": stone, "built": built, "relays": relays,
 		"message": message, "stock_still": stock["still"], "stock_garden": stock["garden"],
-		"known": known, "research_id": research_id, "research_t": research_t, "oil": oil, "oil_t": oil_t, "bank": bank, "silk": silk, "maint": maint, "broken": broken, "tune": tune, "research_dec": research_dec, "next_disaster": next_disaster, "xp": xp, "shroom": shroom, "ruins": ruins, "explored": explored_b64,
+		"known": known, "research_id": research_id, "research_t": research_t, "oil": oil, "oil_t": oil_t, "bank": bank, "silk": silk, "maint": maint, "broken": broken, "tune": tune, "research_dec": research_dec, "next_disaster": next_disaster, "xp": xp, "shroom": shroom, "meat": meat, "hide": hide, "jerky": jerky, "leather": leather, "toxin": toxin, "rack": rack, "combo": combo, "planet_seed": planet_seed, "research_done": research_done, "ruins": ruins, "explored": explored_b64,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f != null:
@@ -1135,6 +1300,22 @@ func load_game() -> bool:
 	research_dec = int(d.get("research_dec", 0))
 	next_disaster = int(d.get("next_disaster", 0))
 	shroom = int(d.get("shroom", 0))
+	meat = int(d.get("meat", 0))
+	hide = int(d.get("hide", 0))
+	jerky = int(d.get("jerky", 0))
+	leather = int(d.get("leather", 0))
+	toxin = int(d.get("toxin", 0))
+	var rk: Variant = d.get("rack", {})
+	if typeof(rk) == TYPE_DICTIONARY:
+		rack = {"meat": int(rk.get("meat", 0)), "hide": int(rk.get("hide", 0)), "t": float(rk.get("t", 0.0))}
+	combo = []
+	for k in d.get("combo", ["hit"]):
+		if MOVES.has(k):
+			combo.append(str(k))
+	if combo.is_empty():
+		combo = ["hit"]
+	planet_seed = int(d.get("planet_seed", 7))
+	research_done = bool(d.get("research_done", false))
 	var xd: Variant = d.get("xp", {})
 	if typeof(xd) == TYPE_DICTIONARY:
 		for k in xd:

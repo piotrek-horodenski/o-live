@@ -20,6 +20,7 @@ var lsel := 0
 var tsel := "origin"
 var tcam := Vector2.ZERO
 var tune_sel := 0
+var fsel := 0
 var lab_was_open := false
 var deny_t := 0.0
 var lore_icon := ""
@@ -141,6 +142,8 @@ func _process(delta: float) -> void:
 		_choice_input()
 	elif Game.tune_open:
 		_tune_input()
+	elif Game.forge_open:
+		_forge_input()
 	elif Game.lab_open:
 		_lab_input()
 	if Game.has("map") and Game.world != null and is_instance_valid(Game.world):
@@ -235,6 +238,107 @@ func _lab_input() -> void:
 			Sfx.play("hurt", -8.0)
 
 
+func _forge_input() -> void:
+	## Zbrojownia: układanie własnej sekwencji ataku z dostępnych ruchów.
+	var w: Node = Game.world
+	if w.choice_delay > 0.0:
+		w.choice_delay -= get_process_delta_time()
+		return
+	var n: int = Game.MOVE_ORDER.size()
+	if Input.is_action_just_pressed("mv_r"):
+		fsel = posmod(fsel + 1, n)
+		Sfx.play("ui_select")
+	elif Input.is_action_just_pressed("mv_l"):
+		fsel = posmod(fsel - 1, n)
+		Sfx.play("ui_select")
+	elif Input.is_action_just_pressed("repair"):
+		if Game.combo.size() > 0:
+			Game.combo.pop_back()
+			Sfx.play("ui_select")
+	elif Input.is_action_just_pressed("accept"):
+		var id: String = Game.MOVE_ORDER[fsel]
+		if Game.move_ok(id) and Game.combo.size() < Game.COMBO_MAX:
+			Game.combo.append(id)
+			Sfx.play("ui_confirm")
+		else:
+			deny_t = 0.6
+			Sfx.play("hurt", -8.0)
+
+
+func _combo_bonus(i: int) -> String:
+	## Zapis obrazkowy tego, co dany ruch zyskuje dzięki wcześniejszym.
+	var id: String = Game.combo[i]
+	var prev: String = Game.combo[i - 1] if i > 0 else ""
+	if (id == "toxin" or id == "fire") and Game.combo.slice(0, i).has("cut"):
+		return "#x2"
+	if (id == "hit" or id == "cut") and prev == "leap":
+		return "++1"
+	if id == "hit" and (prev == "spark" or prev == "net"):
+		return "++1"
+	return ""
+
+
+func _draw_forge(vs: Vector2) -> void:
+	draw_rect(Rect2(Vector2.ZERO, vs), Color(0.02, 0.03, 0.07, 0.94))
+	var c := vs * 0.5
+	Icons.icon(self, "forge", Vector2(c.x - 12, c.y - 160), 3.0)
+	ric(c.x, c.y - 128, "@J  #arrow", 9)
+	# ułożona sekwencja: cztery miejsca
+	for i in Game.COMBO_MAX:
+		var bx := c.x - 118.0 + i * 62.0
+		var box := Rect2(bx, c.y - 104, 50, 50)
+		var filled: bool = i < Game.combo.size()
+		draw_rect(box, Color(0.05, 0.07, 0.11))
+		draw_rect(box, Color(1.0, 0.7, 0.3, 0.9) if filled else Color(0.3, 0.34, 0.42, 0.8), false, 1.0)
+		if filled:
+			Icons.icon(self, Game.MOVES[Game.combo[i]]["icon"], box.position + Vector2(9, 9), 4.0)
+			var bonus := _combo_bonus(i)
+			if bonus != "":
+				ric(bx + 25, c.y - 50, bonus, 9, 1.5)
+		else:
+			txt(Vector2(bx, c.y - 74), str(i + 1), 12, Color(0.3, 0.34, 0.42), HORIZONTAL_ALIGNMENT_CENTER, 50)
+		if i < Game.COMBO_MAX - 1:
+			Icons.icon(self, "arrow", Vector2(bx + 52, c.y - 83), 1.0, 0.9 if i < Game.combo.size() - 1 else 0.25)
+	# dostępne ruchy
+	var n: int = Game.MOVE_ORDER.size()
+	for i in n:
+		var id: String = Game.MOVE_ORDER[i]
+		var mx := c.x - (n * 40.0) * 0.5 + i * 40.0
+		var mbox := Rect2(mx, c.y - 6, 34, 34)
+		var ok: bool = Game.move_ok(id)
+		draw_rect(mbox, Color(0.05, 0.07, 0.11))
+		if i == fsel:
+			draw_rect(mbox.grow(2.0), Color.WHITE, false, 1.0)
+			draw_rect(mbox, Color(0.49, 1.0, 0.82, 0.16))
+		Icons.icon(self, Game.MOVES[id]["icon"], mbox.position + Vector2(5, 5), 3.0, 1.0 if ok else 0.22)
+		if not ok:
+			Icons.icon(self, "lock", mbox.position + Vector2(13, 13), 1.0)
+		var use: String = Game.MOVES[id]["use"]
+		if use != "" and ok:
+			ric(mx + 17, c.y + 31, "#%s %d" % [use, Game.res_get(use)], 7)
+	# opis wybranego ruchu
+	var py := vs.y - 70.0
+	draw_rect(Rect2(0, py, vs.x, 70), Color(0.02, 0.03, 0.07, 0.9))
+	draw_rect(Rect2(0, py, vs.x, 1), Color(1.0, 0.7, 0.3, 0.6))
+	if deny_t > 0.0 and int(deny_t * 12.0) % 2 == 0:
+		draw_rect(Rect2(0, py, vs.x, 70), Color(1.0, 0.3, 0.25, 0.22))
+	var sid: String = Game.MOVE_ORDER[fsel]
+	if Game.move_ok(sid):
+		para(Vector2(c.x - 276, py + 22), Game.MOVES[sid]["info"], 552, 8, Color(0.9, 0.93, 1.0))
+	else:
+		var need: String = Game.MOVES[sid]["need"]
+		var nm := "#lock"
+		match need.get_slice(":", 0):
+			"s":
+				nm += " #%s" % Game.SKILL_ICON[need.get_slice(":", 1)]
+			"k":
+				nm += " #flask #%s" % need.get_slice(":", 1)
+			"r":
+				nm += " #%s 0" % need.get_slice(":", 1)
+		ric(c.x, py + 12, nm, 9, 1.5)
+	ric(c.x, vs.y - 16, "@A @D      @ENT #check      @R #back      @ESC #x", 7, 1.0, 0.7)
+
+
 func _tune_input() -> void:
 	var w: Node = Game.world
 	if w.choice_delay > 0.0:
@@ -259,7 +363,7 @@ func _glitch_tick(rd: float) -> void:
 	## W dzienniku często i mocno, w trakcie gry rzadko i słabiej. Zwykle
 	## pojedynczy trzask, czasem rytm "dom, do-dom": jeden, pauza, dwa szybko.
 	var in_journal: bool = Game.journal_open
-	if Game.paused or Game.lab_open or Game.map_open or Game.choice_open or Game.tune_open:
+	if Game.paused or Game.lab_open or Game.map_open or Game.choice_open or Game.tune_open or Game.forge_open:
 		glitch.visible = false
 		glitch_t = 0.0
 		glitch_seq = []
@@ -422,14 +526,22 @@ func _draw() -> void:
 			res += "  #oil %d" % Game.oil
 		ri(Vector2(8, sy), res)
 		sy += 12.0
+	if Game.meat + Game.hide + Game.jerky + Game.leather + Game.toxin > 0:
+		var hunt := ""
+		for pair in [["meat", Game.meat], ["hide", Game.hide], ["jerky", Game.jerky], ["leather", Game.leather], ["toxin", Game.toxin]]:
+			if int(pair[1]) > 0:
+				hunt += "#%s %d  " % [pair[0], int(pair[1])]
+		ri(Vector2(8, sy), hunt)
+		sy += 12.0
 	if Game.oil_t > 0.0:
 		ri(Vector2(8, sy), "#oil #clock %d" % int(Game.oil_t))
 		sy += 12.0
 	if Game.research_id != "":
-		var rs := "#flask #%s #clock %d" % [Game.research_id, int(ceil(Game.research_t))]
-		if not w.at_lab:
-			rs = "#pause #%s !%d  #arrow #flask" % [Game.research_id, int(ceil(Game.research_t))]
-		ri(Vector2(8, sy), rs)
+		if Game.research_done:
+			# gotowe: wyniki czekają w pracowni
+			ri(Vector2(8, sy), "#flask #%s #check  #arrow #flask" % Game.research_id, 8, 1.0, 0.55 + 0.45 * absf(sin(t * 3.0)))
+		else:
+			ri(Vector2(8, sy), "#flask #%s #clock %d" % [Game.research_id, int(ceil(Game.research_t))])
 		sy += 12.0
 	if Game.broken.size() > 0:
 		var bs := "#wrench"
@@ -462,7 +574,10 @@ func _draw() -> void:
 	if Game.has("dash"):
 		hints.append("@SPC #dash")
 	if Game.has("strike"):
-		hints.append("@J #strike")
+		var ch := "@J"
+		for mv in Game.combo:
+			ch += " #%s" % Game.MOVES[mv]["icon"]
+		hints.append(ch)
 	if Game.has("scan"):
 		hints.append("@Q #scan")
 	if Game.has("repair"):
@@ -511,12 +626,14 @@ func _draw() -> void:
 		_draw_lab(vs)
 	if Game.tune_open:
 		_draw_tune(vs)
+	if Game.forge_open:
+		_draw_forge(vs)
 	if Game.map_open:
 		_draw_map(vs, w)
 	if Game.paused and not Game.journal_open:
 		draw_rect(Rect2(Vector2.ZERO, vs), Color(0.02, 0.03, 0.07, 0.8))
 		Icons.icon(self, "pause", Vector2(vs.x * 0.5 - 22, vs.y * 0.5 - 40), 6.0)
-		ric(vs.x * 0.5, vs.y * 0.5 + 22, "@ESC #play    @TAB #journal", 9)
+		ric(vs.x * 0.5, vs.y * 0.5 + 22, "@ESC #play    @TAB #journal    @Q #exit", 9)
 
 
 func _draw_tip(vs: Vector2) -> void:
@@ -524,7 +641,7 @@ func _draw_tip(vs: Vector2) -> void:
 	## stopniowo: znane czytelnie, następny jako szum z licznikiem postępu.
 	if tip_a <= 0.01 or tip_shown == "" or not Game.LORE.has(tip_shown):
 		return
-	if Game.journal_open or Game.choice_open or Game.lab_open or Game.map_open or Game.tune_open:
+	if Game.journal_open or Game.choice_open or Game.lab_open or Game.map_open or Game.tune_open or Game.forge_open:
 		return
 	var lore: Dictionary = Game.LORE[tip_shown]
 	var facts: Array = lore["facts"]

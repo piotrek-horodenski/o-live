@@ -34,6 +34,7 @@ albo A/D, potwierdzenie: ENTER.
 | Mapa (po odkryciu) | M | przycisk Guide |
 | Dziennik | TAB | Back |
 | Pauza | ESC | Start |
+| Wyjście do menu (w pauzie) | Q | LB |
 
 Na urządzeniach z ekranem dotykowym pojawia się drążek i przyciski.
 

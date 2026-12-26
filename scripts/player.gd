@@ -112,9 +112,7 @@ func start_dash(dir: Vector2) -> void:
 
 func start_attack() -> void:
 	atk_t = 0.22
-	atk_cd = 0.45 / (Game.tb("blade") * Game.tb("acidblade"))
-	Sfx.play("strike")
-	world.player_strike(position + Vector2(0, -6) + facing * 13.0, 19.0)
+	world.start_combo()
 
 
 func _draw() -> void:

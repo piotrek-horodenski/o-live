@@ -528,6 +528,105 @@ Ciemne kontury postaci i stworzeń, mruganie bohatera, cienie pod skałami
 i murami, jaśniejsza linia brzegu przy wodzie, rysunek sieci na złapanym
 stworzeniu, gwiazdki nad ogłuszonym, animowany rzut.
 
+## 5j. Wersja 0.8: losowe planety, łowy, zbrojownia [JEST]
+
+### Każda planeta jest inna
+
+- Nowa gra losuje **ziarno planety**. Z niego powstaje teren, rozmieszczenie
+  części nadajnika, kamieni, stawów, źródeł ciepła, wzgórz pod maszty, wraków
+  i obozu Gałązki-4. Zapis pamięta ziarno, więc po wczytaniu planeta jest ta
+  sama.
+- Planeta losuje **cztery z ośmiu biomów** i rozkłada je na cztery strony
+  świata (środek to zawsze spokojna łąka z kapsułą): kanion, pola kryształów,
+  ruiny, bagna, puszcza, pojezierze, popielisko, solnisko. Daje to 1680
+  układów. Na jednej planecie może nie być bagien ani kryształowych pól,
+  a wtedy surowce i stworzenia rozkładają się inaczej.
+- NOA na początku mówi, co widziała, spadając: jaki biom leży w której stronie.
+- Solnisko praży: za dnia ruch po nim kosztuje więcej energii (chyba że
+  bohater ma chłodzenie wodne).
+- Generator jest sprawdzany automatycznie: test buduje osiem planet z różnych
+  ziaren i pilnuje, żeby do każdego kluczowego miejsca dało się dojść.
+
+### Zioła: pięć gatunków, odrastają
+
+Każde zerwane ziele liczy się do wspólnego zapasu „ziele”, a do tego robi
+coś swojego:
+
+| Gatunek | Gdzie rośnie | Co daje przy zerwaniu |
+|---|---|---|
+| **Ognik** (czerwony) | łąki | nic dodatkowego; to on odstrasza cierniaki |
+| **Chłodnik** (niebieski) | błoto, okolice wody | +6 energii (sok przewodzi prąd) |
+| **Złotnik** (żółty) | skały, pył, solnisko | +5 integralności (żywica zasklepia) |
+| **Sennik** (blady) | ruiny, bagna | 1 porcja trucizny do zbrojowni |
+| **Widłak** (fioletowy) | zarośla | Pestka szybciej coś przyniesie |
+
+Zerwane ziele **odrasta w tym samym miejscu** po 2–4 minutach (nie pod nogami).
+
+### Stworzenia: osiem gatunków
+
+| Gatunek | Charakter | Łup |
+|---|---|---|
+| Skoczek | groźny tylko nocą albo sprowokowany | mięso 1 |
+| Rogacz | duży, łagodny; uderzony ucieka | mięso 4, skóra 2 |
+| Pierzak | zrywa się, gdy podejść | mięso 1 |
+| Ślimak kryształowy | powolny, niegroźny | kryształy 2 |
+| Cierniak | drapieżnik pilnujący terenu | mięso 2, skóra 1, trucizna 1 |
+| Szpon | za dnia uderza z powietrza i odlatuje | mięso 1 |
+| Bagnik | udaje kłodę w błocie i wodzie; nie wychodzi na suche | mięso 2, skóra 2, trucizna 1 |
+| Kąsacze | trójkami, tylko nocą; boją się lampy oliwnej | mięso 1 |
+
+### Łowy: mięso, skóry, suszenie
+
+- **Surowe mięso** czuć z daleka: dopóki bohater je niesie, cierniaki
+  wyczuwają go z większej odległości.
+- **Suszarnia** przyjmuje mięso (i skóry, po odkryciu Garbowania) i po 45
+  sekundach oddaje **suszone mięso** i **wyprawione skóry**.
+- Suszone mięso: Pestka poczęstowana przynosi więcej; z Konwerterem biomasy
+  ratuje bohatera, gdy energia spada do zera.
+- Wyprawiona skóra: każda to bukłak, czyli +1 do noszonej wody (do czterech).
+- Nowa ścieżka badań **Łowy**: Garbowanie (płaszcz chroni przed deszczem
+  i chłodem), Konwerter biomasy, Klej kostny (przeglądy o połowę rzadziej).
+  Razem jest 27 odkryć w ośmiu ścieżkach.
+
+### Badania w tle
+
+Badanie uruchamia się przy pracowni i **toczy się samo**: ramię robota
+pracuje nad próbkami, a bohater może odejść. Gdy czas minie, NOA daje znać,
+a wyniki trzeba **odebrać przy pracowni**. Dopiero wtedy padają dwa wybory
+strojenia i odkrycie zaczyna działać.
+
+### Zbrojownia: własny sposób walki
+
+Szósta konstrukcja (kamień 4, złom 3; znacznik pojawia się, gdy bohater
+odkryje Cios). Atak przestaje być jednym ciosem: to **sekwencja do czterech
+ruchów**, którą gracz układa sam i która wykonuje się po naciśnięciu ataku.
+
+| Ruch | Wymaga | Działanie |
+|---|---|---|
+| Cios | zawsze | rani; mocniej w plecy i w ogłuszonego |
+| Nacięcie | zawsze | rani lekko i otwiera ranę |
+| Pchnięcie | zawsze | odrzuca daleko; o skałę ogłusza |
+| Przeskok | umiejętność Zryw | bohater ląduje za plecami celu |
+| Trucizna | mieć truciznę | rani przez kilka sekund, zużywa 1 porcję |
+| Ogień | odkrycie Oliwa | pali, cel ucieka, zużywa 1 oliwę |
+| Sieć | odkrycie Sieć | unieruchamia, zużywa 1 nić |
+| Iskra | odkrycie Tarcza iskrowa | ogłusza |
+
+Kolejność ma znaczenie, a zbrojownia pokazuje premie ikonami:
+
+- nacięcie przed trucizną albo ogniem: działają **podwójnie**,
+- przeskok przed ciosem albo nacięciem: **+1** (atak w plecy),
+- iskra albo sieć przed ciosem: **+1** (cios w ogłuszonego).
+
+Przykłady: „nacięcie, trucizna” (to, o czym mówiłeś), „pchnięcie, przeskok,
+cios” (odepchnąć, przeskoczyć, uderzyć z drugiej strony), „sieć, iskra”
+(sekwencja, która nikogo nie rani). Dłuższa sekwencja to dłuższa przerwa
+między atakami. Zabijanie nadal liczy się do Oczyszczania.
+
+### Wyjście do menu
+
+W pauzie (ESC) klawisz Q zapisuje grę i wraca do ekranu tytułowego.
+
 ## 6. Czym zachęcamy do dalszej gry
 
 - **Puste sloty.** Gracz zawsze widzi, ile umiejętności jeszcze śpi, i nigdy
