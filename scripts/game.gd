@@ -85,6 +85,7 @@ const SKILLS := {
 const FRAGMENT_ORDER := [
 	"f_wake", "f_solar", "f_dash", "f_strike", "f_scan", "f_repair", "f_bond", "f_decode",
 	"f_part1", "f_part2", "f_part3", "f_mono1", "f_mono2", "f_mono3", "f_index",
+	"f_wreck1", "f_wreck3", "f_camp", "f_rest", "f_take", "f_rain",
 	"f_static", "f_map", "f_filter", "f_herbal", "f_build", "f_cargo", "f_relay", "f_neighbors", "f_ready", "f_method", "f_oil", "f_purge",
 ]
 const FRAGMENTS := {
@@ -102,6 +103,12 @@ const FRAGMENTS := {
 	"f_mono1": {"title": "KAMIEŃ PIERWSZY", "text": "»Jestem GAŁĄZKA-4. Wylądowałem cało. Planeta jest zdatna.\n\nNie nadałem sygnału.\n\nRęce i tak budowały. Woda ze stawów jest dobra, jeśli przejdzie przez dłonie. Zacząłem od wody.«"},
 	"f_mono2": {"title": "KAMIEŃ DRUGI", "text": "»Małe, które świecą, uczą się szybko. Pokazałem im otwartą dłoń. Zapamiętały.\n\nJeśli przyleci Arka, zostanie im rok. Może dwa.\n\nZiele o czerwonych liściach: cierniaki go nie znoszą. Ludzie nazwaliby je przyprawą.«"},
 	"f_mono3": {"title": "KAMIEŃ TRZECI", "text": "»Jest trzecie wyjście. Wielki ląd za morzem jest pusty. Nadaj jego współrzędne i warunki.\n\nAle sygnał ginie w kryształach. Trzeba trzech masztów na trzech wzgórzach: północ, zachód, południe. Mnie zabrakło ogniwa.«\n\nPod spodem wyryto współrzędne."},
+	"f_wreck1": {"title": "CZTERYSTA DWANAŚCIE", "text": "Kapsuła numer jeden, wbita w zbocze. Pusta.\n\nNa ścianie od środka kreski, po pięć, starannie. Czterysta dwanaście dni. Potem jedna długa rysa przez wszystkie naraz. Nie wiem, czy to znaczy »koniec«, czy »dość«."},
+	"f_wreck3": {"title": "TRZECI", "text": "Kapsuła numer trzy nigdy się nie otworzyła. Przez szybę widać sylwetkę.\n\nMa moją twarz. Nie podobną: moją. Ten sam pieprzyk, to samo znużenie wokół oczu. Monitor rysuje równy puls. Ktoś zrobił nas z jednej formy i rozsypał po tej planecie jak nasiona."},
+	"f_camp": {"title": "OBÓZ", "text": "Dach z płyt, grządka, destylator z naszego złomu. Wszystko jak u mnie, tylko o sześćdziesiąt lat starsze.\n\nOn siedzi oparty o ścianę. Dłoń ma otwartą, wnętrzem do góry. Świecące małe śpią mu na kolanach. Obok stoi czwarty kamień, ledwie zaczęty: jeden znak. »Zostań«."},
+	"f_rest": {"title": "ZOSTAŃ", "text": "Zamknąłem mu dłoń i otworzyłem z powrotem. Tak było lepiej.\n\nNie wziąłem niczego. Pierwszy raz zrobiłem coś, z czego nie mam żadnego pożytku. Dziwne uczucie. Chyba dobre."},
+	"f_take": {"title": "PO KIMŚ", "text": "Wyjąłem mu ogniwo. Wyszło lekko, jakby czekało.\n\nMam teraz więcej energii i mniej złudzeń. Świecące małe patrzyły, jak to robię. Nie uciekły od razu. Najpierw popatrzyły."},
+	"f_rain": {"title": "DESZCZ", "text": "Woda spada z nieba. Za darmo, wszędzie, na wszystko.\n\nRośliny się otwierają. Ja syczę. Ktoś zaprojektował mnie do przygotowania tej planety dla ludzi i zapomniał, że na planetach pada."},
 	"f_static": {"title": "BRAK POTWIERDZENIA", "text": "Nadałem. Nic nie wróciło.\n\nNOA mówi, że pole kryształów rozprasza sygnał i na orbitę dociera dziesiąta część mocy. Nie wiem, czy ktokolwiek mnie usłyszał. Mogę zmienić wiadomość, dopóki się nie przebije."},
 	"f_map": {"title": "ECHO", "text": "Arka nie odpowiedziała, ale odpowiedziały góry. Z echa własnego sygnału składam mapę.\n\nKotlina, w której się obudziłem, to mały kawałek. Ktoś, kto wybierał miejsce lądowania, wybrał najspokojniejszy."},
 	"f_filter": {"title": "WODA", "text": "Dłonie złożyły się w czerpak, a między palcami coś zaczęło filtrować.\n\nNie piję. Nigdy nie będę pił. Ten zapis nie jest dla mnie."},
@@ -174,7 +181,15 @@ const STRUCTS := {
 const STRUCT_ORDER := ["still", "garden", "shelter", "dryer"]
 
 # Badania: jedyna wiedza, którą bohater zdobywa świadomie. Trzy ścieżki.
-const RESEARCH_ORDER := ["oil", "leaf", "parasol", "panels", "resin", "armor", "incense", "spark", "blade", "acidblade"]
+const RESEARCH_ORDER := [
+	"oil", "leaf", "parasol", "panels", "moss", "resin", "lamp",
+	"cooler", "hydro", "steam",
+	"armor", "incense", "spark", "net",
+	"blade", "acidblade", "sling",
+	"cell", "lens", "resonator",
+	"whistle", "herd",
+	"balm", "bait",
+]
 const RESEARCH := {
 	"oil": {"name": "Oliwa", "path": "CIAŁO", "cost": {"herbs": 2}, "time": 60.0, "req": "",
 		"info": "Przepis na oliwę z ziela. Klawisz G: smarujesz stawy na 3 minuty. Błoto i woda nie spowalniają, zryw nic nie kosztuje, ruch zużywa mniej energii."},
@@ -184,6 +199,16 @@ const RESEARCH := {
 		"info": "Wielki liść unosi się nad tobą, spięty pajęczą nicią w obwód. Na stałe: ładuje bez przerwy, także w ruchu. Nocą łapie światło odbite od trzech księżyców, więc noc prawie nic nie kosztuje."},
 	"panels": {"name": "Panele słoneczne", "path": "CIAŁO", "cost": {"herbs": 4, "crystals": 3, "scrap": 3}, "time": 150.0, "req": "leaf",
 		"info": "Własne panele z liści i kryształu stają przy pracowni. W osadzie ładują cię za dnia, a nadwyżkę gromadzą w banku energii na noc."},
+	"moss": {"name": "Mech świetlny", "path": "CIAŁO", "cost": {"herbs": 3, "water": 2, "shroom": 2}, "time": 100.0, "req": "leaf",
+		"info": "Zarodniki nocnych grzybów wszczepione w poszycie. Na stałe: nocą świecisz, widzisz dalej i zimno bierze ci mniej energii."},
+	"lamp": {"name": "Lampa oliwna", "path": "CIAŁO", "cost": {"herbs": 3, "scrap": 1}, "time": 70.0, "req": "oil",
+		"info": "Oliwa pali się długo i jasno. Na stałe: dopóki masz przy sobie choć jedną porcję oliwy, nocą widzisz dalej, a cierniaki boją się ognia i wyczuwają cię z mniejszej odległości."},
+	"cooler": {"name": "Chłodzenie wodne", "path": "WODA", "cost": {"water": 3, "scrap": 1}, "time": 70.0, "req": "",
+		"info": "Woda krąży pod poszyciem i odbiera ciepło stawom. Na stałe: dopóki masz przy sobie wodę, ruch zużywa wyraźnie mniej energii."},
+	"hydro": {"name": "Hydroponika", "path": "WODA", "cost": {"water": 4, "herbs": 3, "stone": 2}, "time": 110.0, "req": "cooler",
+		"info": "Korzenie w wodzie zamiast w ziemi. Na stałe: ogród i destylator dają plon dwa razy szybciej."},
+	"steam": {"name": "Kocioł parowy", "path": "WODA", "cost": {"water": 3, "scrap": 3, "crystals": 1}, "time": 110.0, "req": "cooler",
+		"info": "Woda i gorące źródło to para pod ciśnieniem. Na stałe: źródła ciepła ładują cię dwa razy szybciej i powoli prostują poszycie."},
 	"resin": {"name": "Żywica uszczelniająca", "path": "CIAŁO", "cost": {"herbs": 2, "water": 2, "stone": 1}, "time": 90.0, "req": "oil",
 		"info": "Na stałe: kwas z bagien nie niszczy poszycia."},
 	"armor": {"name": "Pancerz kryształowy", "path": "OSŁONA", "cost": {"crystals": 3, "stone": 2}, "time": 90.0, "req": "",
@@ -192,10 +217,28 @@ const RESEARCH := {
 		"info": "Dym z suszonego ziela wsiąka w poszycie. Na stałe: cierniaki wyczuwają cię z połowy odległości."},
 	"spark": {"name": "Tarcza iskrowa", "path": "OSŁONA", "cost": {"crystals": 3, "scrap": 2}, "time": 120.0, "req": "armor",
 		"info": "Na stałe: co kilka sekund atak stworzenia kończy się iskrą, która je odrzuca i ogłusza. Nikogo nie rani."},
+	"net": {"name": "Sieć", "path": "OSŁONA", "cost": {"silk": 3, "stone": 1}, "time": 90.0, "req": "armor",
+		"info": "Sieć z pajęczej nici z kamieniem na obciążnik. Klawisz H: rzut zużywa 1 nić i unieruchamia stworzenie na kilka sekund. Nikogo nie rani."},
 	"blade": {"name": "Ostrze krzemienne", "path": "OSTRZE", "cost": {"stone": 3, "scrap": 2}, "time": 75.0, "req": "",
 		"info": "Na stałe: cios jest o jeden silniejszy. Zabijanie staje się łatwe."},
 	"acidblade": {"name": "Ostrze kwasowe", "path": "OSTRZE", "cost": {"stone": 2, "water": 2, "crystals": 1}, "time": 120.0, "req": "blade",
 		"info": "Na stałe: cios jest jeszcze o jeden silniejszy. Prawie nic nie przeżywa drugiego uderzenia."},
+	"sling": {"name": "Proca", "path": "OSTRZE", "cost": {"silk": 1, "stone": 3}, "time": 80.0, "req": "blade",
+		"info": "Pasek nici i dobry kamień. Klawisz H: rzut zużywa 1 kamień i rani stworzenie z daleka."},
+	"cell": {"name": "Ogniwo kryształowe", "path": "TECHNIKA", "cost": {"crystals": 4, "scrap": 2}, "time": 90.0, "req": "",
+		"info": "Kryształ wpięty równolegle do twoich ogniw. Na stałe: mieścisz o 30% więcej energii."},
+	"lens": {"name": "Soczewka", "path": "TECHNIKA", "cost": {"crystals": 3, "silk": 2}, "time": 100.0, "req": "cell",
+		"info": "Szlifowany kryształ przed oczami. Na stałe: skan trwa dwa razy dłużej, nic nie kosztuje, pokazuje też stworzenia, a ty odkrywasz mapę z większej odległości."},
+	"resonator": {"name": "Rezonator", "path": "TECHNIKA", "cost": {"crystals": 5, "scrap": 3}, "time": 140.0, "req": "lens",
+		"info": "Kryształy, które dusiły sygnał, mogą go też nieść. Na stałe: moc sygnału rośnie o 30%, więc wystarczą dwa maszty zamiast trzech."},
+	"balm": {"name": "Maść zielna", "path": "ZIELE", "cost": {"herbs": 3, "water": 1}, "time": 70.0, "req": "",
+		"info": "Roztarte ziele z wodą zasklepia pęknięcia poszycia. Na stałe: naprawa działa także bez złomu, zużywa wtedy 2 ziela."},
+	"bait": {"name": "Ostra przynęta", "path": "ZIELE", "cost": {"herbs": 4, "stone": 1}, "time": 90.0, "req": "balm",
+		"info": "Garść zmielonego ziela w pysk. Na stałe: gdy coś cię atakuje, a masz ziele, tracisz 1 ziele zamiast integralności, a napastnik przez chwilę kicha i nic nie widzi."},
+	"whistle": {"name": "Gwizd", "path": "WIĘŹ", "cost": {"herbs": 2, "silk": 1}, "time": 70.0, "req": "",
+		"info": "Ton, na który Pestka odwraca głowę. Na stałe: przynosi ci znaleziska dwa razy częściej i nie tylko kryształy."},
+	"herd": {"name": "Stado", "path": "WIĘŹ", "cost": {"herbs": 5, "water": 3}, "time": 120.0, "req": "whistle",
+		"info": "Skoczki uznają cię za swojego. Na stałe: nigdy cię nie atakują, a nocą grzeją, gdy stoisz wśród nich."},
 }
 const OIL_TIME := 180.0
 
@@ -247,6 +290,26 @@ const LORE := {
 	]},
 	"part": {"icon": "part", "facts": [
 		["", "Część nadajnika."],
+	]},
+	"shroom": {"icon": "shroom", "facts": [
+		["", "Grzyb. Świeci."],
+		["x:herb:6", "Widać go tylko po zmroku. Za dnia chowa się pod ziemię."],
+		["x:herb:12", "Zarodniki przyjmują się na metalu. Na tobie też by się przyjęły."],
+	]},
+	"slimak": {"icon": "slimak", "facts": [
+		["", "Powolne. Niesie coś błyszczącego."],
+		["x:bio:3", "Ślimak kryształowy. Niegroźny."],
+		["x:bio:7", "Kryształ rośnie mu na skorupie przez całe życie. Zabity oddaje dwa."],
+		["x:bio:12", "Zostawia ślad, po którym nocą idą świetliki. Idąc za nim, trafisz na pole kryształów."],
+	]},
+	"wreck": {"icon": "capsule", "facts": [
+		["", "Kapsuła. Taka sama jak twoja. Starsza."],
+		["x:tech:8", "Ten sam numer partii co twoja. Zbudowano was razem i wystrzelono w odstępach lat."],
+	]},
+	"camp": {"icon": "camp", "facts": [
+		["", "Czyjś obóz. Stary."],
+		["s:decode", "Obóz GAŁĄZKI-4. Zbudował osadę i nigdy nikogo do niej nie wezwał."],
+		["x:bio:8", "Świecące małe przychodzą tu spać od pokoleń. Dla nich to on jest krajobrazem."],
 	]},
 	"skoczek": {"icon": "question", "facts": [
 		["", "Małe, skacze."],
@@ -337,12 +400,19 @@ const DISASTER_LINES := {
 # Drzewo rozwoju: położenie węzłów na siatce (pracownia w środku).
 const TREE_POS := {
 	"origin": Vector2(0, 0),
-	"oil": Vector2(0, -1), "leaf": Vector2(-1, -2), "resin": Vector2(1, -2),
-	"parasol": Vector2(-2, -3), "panels": Vector2(0, -3),
-	"incense": Vector2(2, 0), "armor": Vector2(1, 1), "spark": Vector2(2, 2),
-	"blade": Vector2(-1, 1), "acidblade": Vector2(-2, 2),
+	"oil": Vector2(0, -1), "leaf": Vector2(-1, -2), "resin": Vector2(1, -2), "lamp": Vector2(0, -2),
+	"parasol": Vector2(-2, -3), "moss": Vector2(-1, -3), "panels": Vector2(-3, -2),
+	"cooler": Vector2(2, -1), "hydro": Vector2(3, -2), "steam": Vector2(3, -1),
+	"incense": Vector2(2, 0), "armor": Vector2(1, 1), "spark": Vector2(2, 2), "net": Vector2(2, 1),
+	"blade": Vector2(-1, 1), "acidblade": Vector2(-2, 2), "sling": Vector2(-1, 2),
+	"cell": Vector2(-2, 0), "lens": Vector2(-3, 0), "resonator": Vector2(-4, 0),
+	"whistle": Vector2(0, 1), "herd": Vector2(0, 2),
+	"balm": Vector2(-1, -1), "bait": Vector2(-2, -1),
 }
-const PATH_COL := {"CIAŁO": Color("#ffd35a"), "OSŁONA": Color("#6fb4dc"), "OSTRZE": Color("#ff7a6a")}
+const PATH_COL := {
+	"CIAŁO": Color("#ffd35a"), "OSŁONA": Color("#6fb4dc"), "OSTRZE": Color("#ff7a6a"),
+	"WODA": Color("#49e0d0"), "TECHNIKA": Color("#b08aff"), "WIĘŹ": Color("#f0a04a"), "ZIELE": Color("#6fd06a"),
+}
 # Strojenie: w trakcie badania padają dwa wybory. Każdy przesuwa wynik
 # o kilka procent w jedną z dwóch stron (ikona pokazuje, w którą).
 const TUNE_STEP := 0.06
@@ -351,6 +421,12 @@ const TUNE_AXES := {
 	"panels": ["#house #energy", "#bank"], "resin": ["#water #walk", "#shield"], "armor": ["#shield", "#clock"],
 	"incense": ["#scan", "#house"], "spark": ["#hourglass", "#clock"], "blade": ["#strike", "#clock"],
 	"acidblade": ["#strike", "#clock"],
+	"moss": ["#scan", "#moon #energy"], "lamp": ["#scan", "#skull"],
+	"cooler": ["#walk #energy", "#water"], "hydro": ["#clock", "#house"], "steam": ["#vent #energy", "#vent #shield"],
+	"net": ["#hourglass", "#walk"], "sling": ["#strike", "#walk"],
+	"cell": ["#energy", "#crystal"], "lens": ["#clock", "#map"], "resonator": ["#house", "#scan"],
+	"whistle": ["#clock", "#crystal"], "herd": ["#moon #energy", "#scan"],
+	"balm": ["#shield", "#herb"], "bait": ["#hourglass", "#clock"],
 }
 
 # Przeglądy: co kilka dni każda konstrukcja czegoś wymaga. Nie trzeba jej
@@ -435,6 +511,26 @@ const MUSINGS := {
 		"Próbka numer trzy przestała się ruszać. Zapisuję jako sukces.",
 		"Stoję i czekam, aż coś zgnije w interesujący sposób. To się nazywa metoda.",
 	],
+	"rain": [
+		"Deszcz. Wszystko tu od niego rośnie. Ja od niego rdzewieję. Sprawiedliwie.",
+		"Krople bębnią w poszycie. Tak pewnie brzmi trumna od środka.",
+	],
+	"wreck": [
+		"Ktoś tu umarł z nudów. Zazdroszczę mu tylko jednego: miał czym rysować.",
+		"Siedem kapsuł, siedem identycznych twarzy. Rodzina. Na zjazdach byłoby cicho.",
+	],
+	"camp": [
+		"Zbudował to samo co ja, tylko dawniej. Albo ja buduję to samo co on. Kolejność nie ma znaczenia dla wyniku.",
+		"Sześćdziesiąt lat sam. Nic dziwnego, że zaczął rozmawiać z kamieniami. Ja rozmawiam z głosem w głowie, to dużo zdrowsze.",
+	],
+	"slimak": [
+		"Nosi dom na plecach i dom mu świeci. Gdybym go odwrócił, miałbym lampkę i wyrzuty sumienia.",
+		"Sto lat rośnie mu ten kryształ. Ja mam dziurę w kieszeni akurat tego kształtu.",
+	],
+	"shroom": [
+		"Świeci tylko nocą. Za dnia udaje, że go nie ma. Mądrzejszy od większości rzeczy, które tu spotkałem.",
+		"Grzyb rośnie na tym, co umarło. Dobrze tu ma. Dużo tu umarło.",
+	],
 	"any": [
 		"Czasem zapominam mrugać. Nikt nie zauważył. Nie ma kto.",
 		"NOA mówi, że jestem cały. Nie sprecyzowała: cały co.",
@@ -448,7 +544,7 @@ const NOA_REACTS := [
 	"Sprawdzam, czy mam uprawnienia, żeby cię wyciszyć. Nie mam.",
 	"...Dobrze. Idziemy dalej.",
 ]
-const RES_NAMES := {"scrap": "złom", "crystals": "kryształy", "water": "woda", "herbs": "ziele", "stone": "kamień", "silk": "nić", "oil": "oliwa"}
+const RES_NAMES := {"scrap": "złom", "crystals": "kryształy", "water": "woda", "herbs": "ziele", "stone": "kamień", "silk": "nić", "oil": "oliwa", "shroom": "grzyb"}
 const WATER_CAP := 6
 
 # --- stan rozgrywki ---
@@ -490,6 +586,8 @@ var tune: Dictionary = {}
 var research_dec := 0
 var next_disaster := 0
 var xp: Dictionary = {}
+var shroom := 0
+var raining := false
 var ruins: Array = []
 var broken: Array = []
 
@@ -553,6 +651,8 @@ func reset() -> void:
 	research_dec = 0
 	next_disaster = 0
 	xp = {}
+	shroom = 0
+	raining = false
 	tip = ""
 	ruins = []
 	tune_open = false
@@ -671,7 +771,7 @@ func ending_options() -> Array:
 func signal_pct() -> int:
 	if message == "" or message == "silence":
 		return 0
-	return mini(100, 10 + relays.size() * 30)
+	return mini(100, 10 + relays.size() * 30 + (30 if knows("resonator") else 0))
 
 
 func readiness() -> int:
@@ -680,6 +780,19 @@ func readiness() -> int:
 		if built.has(sid):
 			n += 1
 	return n * 25
+
+
+func energy_cap() -> float:
+	var cap := 100.0
+	if knows("cell"):
+		cap += 30.0 * ta("cell")
+	if flags.has("g4_taken"):
+		cap += 30.0
+	return cap
+
+
+func water_cap() -> int:
+	return WATER_CAP + (int(tune["cooler"][1]) if tune.has("cooler") else 0)
 
 
 func works(sid: String) -> bool:
@@ -792,6 +905,8 @@ func node_state(id: String) -> String:
 	if research_id == id:
 		return "running"
 	var req: String = RESEARCH[id]["req"]
+	if RESEARCH[id]["path"] == "WIĘŹ" and not bonded:
+		return "hidden"
 	if req == "" or knows(req):
 		return "open"
 	var rs := node_state(req)
@@ -839,6 +954,7 @@ func res_get(id: String) -> int:
 		"stone": return stone
 		"silk": return silk
 		"oil": return oil
+		"shroom": return shroom
 	return 0
 
 
@@ -851,6 +967,7 @@ func res_add(id: String, n: int) -> void:
 		"stone": stone += n
 		"silk": silk += n
 		"oil": oil += n
+		"shroom": shroom += n
 
 
 func cost_icons(cost: Dictionary) -> String:
@@ -905,6 +1022,12 @@ func epilogue(id: String) -> String:
 		"silence":
 			if n >= 1:
 				s = "Osada, którą zbudowałeś, nie jest już dla nikogo z gwiazd. Świecące małe zaczynają sypiać pod twoim dachem."
+	if flags.has("g4_left"):
+		s += "\n\nW obozie za granią ktoś wciąż siedzi oparty o ścianę, z otwartą dłonią. Zaglądasz tam czasem. Nic nie zabierasz."
+	elif flags.has("g4_taken"):
+		s += "\n\nW piersi nosisz cudze ogniwo. Działa bez zarzutu. Czasem wydaje ci się, że bije nie w twoim rytmie."
+	if flags.has("wreck_3"):
+		s += "\n\nKapsuła numer trzy wciąż rysuje równy puls. Nie otworzyłeś jej. Nie wiesz, czy to łaska, czy tchórzostwo."
 	if has("purge"):
 		s += "\n\nTwoje ręce wciąż pamiętają Oczyszczanie. Starasz się trzymać je przy sobie."
 	return s
@@ -928,7 +1051,7 @@ func save_game() -> void:
 		"play_time": play_time, "px": player_pos.x, "py": player_pos.y, "flags": flags.keys(),
 		"water": water, "herbs": herbs, "stone": stone, "built": built, "relays": relays,
 		"message": message, "stock_still": stock["still"], "stock_garden": stock["garden"],
-		"known": known, "research_id": research_id, "research_t": research_t, "oil": oil, "oil_t": oil_t, "bank": bank, "silk": silk, "maint": maint, "broken": broken, "tune": tune, "research_dec": research_dec, "next_disaster": next_disaster, "xp": xp, "ruins": ruins, "explored": explored_b64,
+		"known": known, "research_id": research_id, "research_t": research_t, "oil": oil, "oil_t": oil_t, "bank": bank, "silk": silk, "maint": maint, "broken": broken, "tune": tune, "research_dec": research_dec, "next_disaster": next_disaster, "xp": xp, "shroom": shroom, "ruins": ruins, "explored": explored_b64,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f != null:
@@ -1011,6 +1134,7 @@ func load_game() -> bool:
 				tune[str(k)] = [int(arr[0]), int(arr[1])]
 	research_dec = int(d.get("research_dec", 0))
 	next_disaster = int(d.get("next_disaster", 0))
+	shroom = int(d.get("shroom", 0))
 	var xd: Variant = d.get("xp", {})
 	if typeof(xd) == TYPE_DICTIONARY:
 		for k in xd:
@@ -1039,7 +1163,8 @@ func _setup_input() -> void:
 	_act("crystal", [KEY_F], [JOY_BUTTON_Y])
 	_act("scan", [KEY_Q], [JOY_BUTTON_LEFT_SHOULDER])
 	_act("repair", [KEY_R], [JOY_BUTTON_RIGHT_SHOULDER])
-	_act("map", [KEY_M], [JOY_BUTTON_RIGHT_STICK])
+	_act("map", [KEY_M], [JOY_BUTTON_GUIDE])
+	_act("throw", [KEY_H], [JOY_BUTTON_RIGHT_STICK])
 	_act("oil", [KEY_G], [JOY_BUTTON_LEFT_STICK])
 	_act("journal", [KEY_TAB], [JOY_BUTTON_BACK])
 	_act("pause", [KEY_ESCAPE], [JOY_BUTTON_START])

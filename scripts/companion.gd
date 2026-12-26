@@ -94,11 +94,22 @@ func tick(delta: float) -> void:
 			if not Game.wary:
 				_warn()
 				gift_t += delta
-				if gift_t > 75.0:
+				var every := 35.0 / Game.ta("whistle") if Game.knows("whistle") else 75.0
+				if gift_t > every:
 					gift_t = 0.0
-					Game.crystals += 1
 					Sfx.play("pestka_chirp")
-					Game.say("Pestka położyła ci coś pod nogami. Kryształ. Skąd wiedziała?")
+					var n := 2 if (Game.knows("whistle") and randf() < 0.25 * Game.tb("whistle")) else 1
+					var roll := randi() % 4 if Game.knows("whistle") else 0
+					if roll == 1:
+						Game.herbs += n
+					elif roll == 2:
+						Game.silk += n
+					elif roll == 3 and Game.is_night():
+						Game.shroom += n
+					else:
+						Game.crystals += n
+					if Game.once("pestka_gift"):
+						Game.say("Pestka położyła ci coś pod nogami. Skąd wiedziała, czego szukasz?")
 	queue_redraw()
 
 
@@ -142,7 +153,7 @@ func _draw() -> void:
 	if not moving:
 		bob = roundf(sin(anim * 3.0) * 0.6)
 	var at := Vector2(-6, -8 + bob)
-	Pix.draw(self, BODY, PAL, at, 1.0, not face_left)
+	Pix.draw(self, BODY, PAL, at, 1.0, not face_left, Color.WHITE, true)
 	var legs: Array = LEGS_A
 	if moving and int(anim * 10.0) % 2 == 0:
 		legs = LEGS_B

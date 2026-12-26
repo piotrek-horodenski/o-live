@@ -157,8 +157,16 @@ func _draw() -> void:
 
 func _sprite(off: Vector2, tint: Color) -> void:
 	var at := off + Vector2(-5, -14)
-	Pix.draw(self, BODY, PAL, at, 1.0, face_left, tint)
-	var legs: Array = LEGS_A
+	var ol: bool = tint.a > 0.9
+	Pix.draw(self, legs_now(), PAL, at + Vector2(0, 11), 1.0, face_left, tint, ol)
+	Pix.draw(self, BODY, PAL, at, 1.0, face_left, tint, ol)
+	# mrugnięcie
+	if ol and fmod(Time.get_ticks_msec() * 0.001, 3.7) < 0.12:
+		draw_rect(Rect2(at.x + 2, at.y + 3, 6, 1), PAL["s"])
+	Pix.draw(self, legs_now(), PAL, at + Vector2(0, 11), 1.0, face_left, tint)
+
+
+func legs_now() -> Array:
 	if moving and dash_t <= 0.0:
-		legs = LEGS_B if int(walk_t * 8.0) % 2 == 0 else LEGS_C
-	Pix.draw(self, legs, PAL, at + Vector2(0, 11), 1.0, face_left, tint)
+		return LEGS_B if int(walk_t * 8.0) % 2 == 0 else LEGS_C
+	return LEGS_A

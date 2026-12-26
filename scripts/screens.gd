@@ -125,7 +125,7 @@ func _draw() -> void:
 				draw_rect(Rect2(op.x - 22, op.y - 22, 44, 44), Color("#49e0d0"), false, 1.0)
 			Icons.icon(self, options[i][1], op - Vector2(16, 16), 4.0, 1.0 if on else 0.5)
 		Icons.rich_c(self, font, c.x, c.y + 96, "@UD      @ENT #check", 8, 1.0, 0.6)
-		draw_string(font, Vector2(0, size.y - 10), "0.6", HORIZONTAL_ALIGNMENT_RIGHT, size.x - 10, 7, Color(1, 1, 1, 0.3))
+		draw_string(font, Vector2(0, size.y - 10), "0.7", HORIZONTAL_ALIGNMENT_RIGHT, size.x - 10, 7, Color(1, 1, 1, 0.3))
 	else:
 		var e: Dictionary = Game.ENDINGS[ending_id]
 		var a := clampf(t * 0.6, 0.0, 1.0)

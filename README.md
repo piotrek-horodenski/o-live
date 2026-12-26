@@ -30,7 +30,8 @@ albo A/D, potwierdzenie: ENTER.
 | Skan (po odkryciu) | Q | LB |
 | Naprawa złomem (po odkryciu) | R | RB |
 | Oliwa: nasmaruj stawy (po odkryciu) | G | wciśnięcie lewego drążka |
-| Mapa (po odkryciu) | M | wciśnięcie prawego drążka |
+| Rzut siecią albo z procy (po odkryciu) | H | wciśnięcie prawego drążka |
+| Mapa (po odkryciu) | M | przycisk Guide |
 | Dziennik | TAB | Back |
 | Pauza | ESC | Start |
 

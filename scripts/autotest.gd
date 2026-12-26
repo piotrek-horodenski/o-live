@@ -205,6 +205,7 @@ func _run() -> void:
 		Game.herbs = 10
 		Game.water = 6
 		Game.silk = 5
+		Game.shroom = 5
 		w.lab_pick(rid)
 		assert(Game.research_id == rid)
 		if rid == "oil":
@@ -242,12 +243,48 @@ func _run() -> void:
 	Game.msg_queue.clear()
 	await wait(0.4)
 	assert(Game.msg_queue.size() > 0 or main.ui.get_child(0).cur.size() > 0)
+	# nowe odkrycia działają: pojemność, rzut siecią, maść
+	assert(Game.energy_cap() > 125.0 and Game.signal_pct() >= 40)
+	var sk: Node2D = w.creatures[0]
+	sk.position = w.player.position + Vector2(40, 0)
+	w.player.facing = Vector2.RIGHT
+	Game.silk = 3
+	w._throw()
+	assert(sk.netted > 0.0 and Game.silk == 2)
+	Game.scrap = 0
+	Game.herbs = 5
+	Game.integrity = 50.0
+	w._repair_self()
+	assert(Game.integrity > 65.0 and Game.herbs == 3)
+	# deszcz
+	w.rain_next = 0.0
+	await wait(0.6)
+	assert(Game.raining and Game.fragments.has("f_rain"))
+	await shot("19e_rain")
+	w.rain_t = 0.0
+	await wait(0.3)
+	# wrak i obóz
+	await go(w, w.tpos(w.WRECK_SPOTS[3]) + Vector2(0, 16))
+	await press("interact")
+	await wait(2.0)
+	assert(Game.fragments.has("f_wreck3"))
+	await shot("19f_wreck")
+	await go(w, w.tpos(w.CAMP_SPOT) + Vector2(0, 18))
+	await press("interact")
+	await wait(2.2)
+	assert(Game.flags.has("camp_seen"))
+	await shot("19g_camp")
+	await press("interact")
+	await wait(2.0)
+	assert(Game.flags.has("g4_left") and Game.fragments.has("f_rest"))
 	# pauza
 	Game.paused = true
 	await wait(0.3)
 	await shot("20_pause")
 	Game.paused = false
 	# maszty
+	Game.scrap = 20
+	Game.crystals = 20
 	for i in w.RELAY_SPOTS.size():
 		await go(w, w.tpos(w.RELAY_SPOTS[i]) + Vector2(0, 10))
 		await wait(2.2)

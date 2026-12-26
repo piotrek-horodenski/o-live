@@ -80,7 +80,9 @@ slightly bitcrushed, warm analog synth, no voice, no music* (dla efektów).
 | Plik | Kiedy gra | Czas | Prompt |
 |---|---|---|---|
 | `oil.mp3` | Wytłoczenie albo użycie oliwy | 0,8 s | Thick oil being poured and rubbed into a mechanical joint, smooth squelch then a quiet satisfied servo hum |
-| `glitch.mp3` | Zakłócenie obrazu w dzienniku | 0,4 s | Short harsh digital glitch: corrupted data burst, bitcrushed static tearing, damaged memory, lo-fi |
+| `glitch.mp3` | Zakłócenie obrazu w dzienniku (pojedynczo albo w rytmie: jeden, pauza, dwa szybko; plik powinien być krótki, żeby trzy odtworzenia się nie zlewały) | 0,4 s | Short harsh digital glitch: corrupted data burst, bitcrushed static tearing, damaged memory, lo-fi |
+| `rain.mp3` | Zaczyna padać | 3 s | Rain starting on an alien grassland, soft patter building, a few drops hitting metal, calm |
+| `throw.mp3` | Rzut siecią albo kamieniem | 0,3 s | Quick sling throw whoosh, light whip of a cord, short |
 | `spark.mp3` | Tarcza iskrowa odrzuca napastnika | 0,5 s | Sharp electric spark discharge with a short crackling zap and a soft thump, non-lethal stun |
 
 ## Muzyka i tła — folder `audio/music/` (5 plików, zapętlane)
@@ -106,4 +108,4 @@ syntetyczny, bez emocjonalnej przesady; polski.
 
 ---
 
-Razem: 37 efektów i 5 utworów. Pierwsze 10 pozycji daje największą różnicę.
+Razem: 39 efektów i 5 utworów. Pierwsze 10 pozycji daje największą różnicę.

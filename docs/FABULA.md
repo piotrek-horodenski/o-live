@@ -460,12 +460,80 @@ Docelowo gra ma być w **37 językach, z angielskim jako językiem zapasowym**
   nie tłumaczyć zdań, które zaraz wypadną.
 - Czarny humor O-LIVE będzie wymagał tłumaczy, nie automatu.
 
+## 5i. Rozbudowa wersji 0.7: więcej dróg na tym samym etapie [JEST]
+
+Założenie: nie wydłużać gry w głąb, tylko poszerzyć. Na każdym etapie ma być
+kilka sensownych sposobów radzenia sobie i żaden nie jest obowiązkowy.
+
+### Drzewo badań: 24 odkrycia w siedmiu ścieżkach
+
+Do Ciała, Osłony i Ostrza doszły cztery nowe ścieżki i kilka węzłów:
+
+| Ścieżka | Odkrycie | Koszt | Co daje |
+|---|---|---|---|
+| Ciało | **Lampa oliwna** | ziele 3, złom 1 | Z oliwą przy sobie: nocą widać dalej, cierniaki boją się ognia |
+| Ciało | **Mech świetlny** | ziele 3, woda 2, grzyb 2 | Nocą android świeci, widzi dalej, zimno kosztuje mniej |
+| Woda | **Chłodzenie wodne** | woda 3, złom 1 | Z wodą przy sobie ruch zużywa mniej energii |
+| Woda | **Hydroponika** | woda 4, ziele 3, kamień 2 | Ogród i destylator dają plon dwa razy szybciej |
+| Woda | **Kocioł parowy** | woda 3, złom 3, kryształ 1 | Źródła ciepła ładują dwa razy szybciej i naprawiają poszycie |
+| Ziele | **Maść zielna** | ziele 3, woda 1 | Naprawa działa bez złomu, za 2 ziela |
+| Ziele | **Ostra przynęta** | ziele 4, kamień 1 | Atak kosztuje 1 ziele zamiast integralności, napastnik kicha |
+| Osłona | **Sieć** | nić 3, kamień 1 | Klawisz H: rzut siecią unieruchamia stworzenie, nie raniąc |
+| Ostrze | **Proca** | nić 1, kamień 3 | Klawisz H: rzut kamieniem rani z daleka |
+| Technika | **Ogniwo kryształowe** | kryształy 4, złom 2 | Pojemność energii +30% |
+| Technika | **Soczewka** | kryształy 3, nić 2 | Darmowy, dwa razy dłuższy skan; pokazuje stworzenia; mapa odkrywa się z dalsza |
+| Technika | **Rezonator** | kryształy 5, złom 3 | Sygnał +30%: wystarczą dwa maszty zamiast trzech |
+| Więź | **Gwizd** | ziele 2, nić 1 | Pestka przynosi znaleziska dwa razy częściej i różne |
+| Więź | **Stado** | ziele 5, woda 3 | Skoczki nigdy nie atakują, nocą grzeją |
+
+Ścieżka **Więź** jest w drzewie niewidoczna, dopóki bohater nie zdobędzie
+zaufania Pestki. Każde odkrycie ma dwa kierunki strojenia.
+
+Ten sam problem ma teraz kilka rozwiązań. Noc: parasol, mech, lampa, panele,
+schronienie albo stado. Cierniaki: kadzidło, lampa, sieć, przynęta, pancerz,
+tarcza, proca albo ostrze. Energia: ogniwo, chłodzenie, kocioł, powłoka.
+
+### Świat
+
+- **Drzewa.** Kolorowe (fioletowe, turkusowe, różowe) zagajniki na trawie;
+  blokują przejście i łamią płaskość mapy.
+- **Deszcz.** Co kilka minut pada przez 35–60 sekund. Destylator napełnia się
+  wtedy dużo szybciej, ale słońce nie ładuje, a nieszczelne poszycie powoli
+  traci integralność. Chroni: dach schronienia, żywica albo liść-parasol
+  (który wreszcie jest parasolem).
+- **Nocne grzyby.** Widać je i da się je zebrać tylko po zmroku. Potrzebne
+  do mchu świetlnego; powód, żeby wyjść nocą.
+- **Ślimaki kryształowe.** Powolne, niegroźne, noszą kryształ na skorupie.
+  Zabity ślimak daje dwa kryształy, ale liczy się do Oczyszczania.
+- **Pyłki za dnia i świetliki nocą**, ciepły odcień o zmierzchu i świcie.
+
+### Fabuła: trzy znaleziska za granią
+
+| Miejsce | Co tam jest | Co wnosi |
+|---|---|---|
+| **Wrak Gałązki-1** (południowy zachód) | Pusta kapsuła, 412 kresek na ścianie | Rejestr kłamie: „utracone” gałązki żyły tu latami |
+| **Wrak Gałązki-3** (północny wschód) | Zamknięta kapsuła, w środku sylwetka z twarzą bohatera | Wszystkie gałązki zrobiono z jednej formy |
+| **Obóz Gałązki-4** (wschód) | Stara osada, on sam siedzi z otwartą dłonią, czwarty kamień z jednym znakiem: „Zostań” | Bohater widzi własną przyszłość |
+
+Przy obozie jest **wybór bez dobrej odpowiedzi**: zostawić go w spokoju
+(nic się nie zyskuje poza drobnym darem od świecących stworzeń) albo wyjąć
+mu ogniwo (pojemność energii +30% na stałe, Pestka długo nic nie przynosi).
+Oba wybory mają własny fragment pamięci i własne zdanie w zakończeniu.
+
+Wraki dają też złom i kryształy, więc warto do nich iść nawet bez ciekawości.
+
+### Grafika
+
+Ciemne kontury postaci i stworzeń, mruganie bohatera, cienie pod skałami
+i murami, jaśniejsza linia brzegu przy wodzie, rysunek sieci na złapanym
+stworzeniu, gwiazdki nad ogłuszonym, animowany rzut.
+
 ## 6. Czym zachęcamy do dalszej gry
 
 - **Puste sloty.** Gracz zawsze widzi, ile umiejętności jeszcze śpi, i nigdy
   nie wie, jaka sytuacja obudzi następną. Zachęca to do próbowania dziwnych
   rzeczy: wejść w kwas, postać przy zwierzęciu, dotknąć kamienia.
-- **Fragmenty pamięci jako kolekcja** (27 w wersji 0.3) z licznikiem
+- **Fragmenty pamięci jako kolekcja** (33 w wersji 0.7) z licznikiem
   w dzienniku i na ekranie zakończenia.
 - **Zagadka poprzednika.** Trzy kamienie w trzech różnych krainach.
 - **Widoczne, zamknięte zakończenie.**

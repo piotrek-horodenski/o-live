@@ -32,6 +32,7 @@ var glitch: ColorRect
 var glitch_cd := 3.0
 var glitch_t := 0.0
 var glitch_len := 0.4
+var glitch_seq: Array = []
 var t := 0.0
 
 
@@ -244,10 +245,20 @@ func _tune_input() -> void:
 		w.tune_pick(tune_sel)
 
 
+func _glitch_start(length: float) -> void:
+	glitch_len = length
+	glitch_t = length
+	(glitch.material as ShaderMaterial).set_shader_parameter("seed", randf() * 10.0)
+	Sfx.play("glitch", -8.0)
+
+
 func _glitch_tick(rd: float) -> void:
+	## Zakłócenia w dzienniku. Zwykle pojedynczy trzask, a co jakiś czas rytm
+	## "dom, do-dom": jeden, pauza i dwa blisko siebie.
 	if not Game.journal_open:
 		glitch.visible = false
 		glitch_t = 0.0
+		glitch_seq = []
 		glitch_cd = minf(glitch_cd, 2.5)
 		return
 	if glitch_t > 0.0:
@@ -259,13 +270,24 @@ func _glitch_tick(rd: float) -> void:
 			mat.set_shader_parameter("seed", randf() * 10.0)
 		glitch.visible = glitch_t > 0.0
 		return
+	glitch.visible = false
+	if glitch_seq.size() > 0:
+		# ciąg dalszy rytmu: odczekaj przerwę, potem kolejny trzask
+		glitch_seq[0] = float(glitch_seq[0]) - rd
+		if float(glitch_seq[0]) <= 0.0:
+			glitch_seq.pop_front()
+			_glitch_start(0.16)
+		return
 	glitch_cd -= rd
 	if glitch_cd <= 0.0:
 		var hurt := 1.0 - clampf(Game.integrity / 100.0, 0.0, 1.0)
 		glitch_cd = randf_range(4.0, 9.0) * (1.0 - 0.6 * hurt)
-		glitch_len = randf_range(0.25, 0.55) + 0.4 * hurt
-		glitch_t = glitch_len
-		Sfx.play("glitch", -8.0)
+		if randf() < 0.35:
+			# przerwy przed drugim i trzecim trzaskiem
+			glitch_seq = [0.5, 0.11]
+			_glitch_start(0.18)
+		else:
+			_glitch_start(randf_range(0.25, 0.55) + 0.4 * hurt)
 
 
 func _journal_input() -> void:
@@ -358,7 +380,8 @@ func _draw() -> void:
 		return
 	_draw_scan(vs, w)
 	# paski
-	bar(Vector2(8, 9), 86, Game.energy, Color("#ffd35a"), "energy")
+	var ecap: float = Game.energy_cap()
+	bar(Vector2(8, 9), 86.0 * ecap / 100.0, Game.energy / ecap * 100.0, Color("#ffd35a"), "energy")
 	bar(Vector2(8, 21), 86, Game.integrity, Color("#49e0d0"), "shield")
 	ri(Vector2(8, 33), "#scrap %d  #crystal %d  #part %d/3" % [Game.scrap, Game.crystals, Game.parts.size()])
 	# puste sloty: widać, że coś jeszcze śpi
@@ -369,10 +392,12 @@ func _draw() -> void:
 		if not filled:
 			draw_rect(Rect2(10 + i * 8, 48, 2, 2), Color(0.05, 0.06, 0.1))
 	var sy := 57.0
-	if Game.water + Game.herbs + Game.stone + Game.silk > 0 or Game.built.size() > 0:
+	if Game.water + Game.herbs + Game.stone + Game.silk + Game.shroom > 0 or Game.built.size() > 0:
 		var res := "#water %d  #herb %d  #stone %d" % [Game.water, Game.herbs, Game.stone]
 		if Game.silk > 0:
 			res += "  #silk %d" % Game.silk
+		if Game.shroom > 0:
+			res += "  #shroom %d" % Game.shroom
 		if Game.knows("oil"):
 			res += "  #oil %d" % Game.oil
 		ri(Vector2(8, sy), res)
@@ -396,7 +421,7 @@ func _draw() -> void:
 		ri(Vector2(8, sy), "#bank %d%%" % int(Game.bank))
 	_draw_minimap(vs, w)
 	# pora dnia i numer dnia
-	rir(vs.x - 8, 7, "%d #%s" % [Game.day, "moon" if Game.is_night() else "sun"], 9)
+	rir(vs.x - 8, 7, "%s%d #%s" % ["#rain  " if Game.raining else "", Game.day, "moon" if Game.is_night() else "sun"], 9)
 	# cel
 	var goal := "#part %d/3" % Game.parts.size()
 	if Game.message == "silence":
@@ -426,6 +451,10 @@ func _draw() -> void:
 		hints.append("@F #crystal #arrow #energy")
 	if Game.oil > 0:
 		hints.append("@G #oil")
+	if Game.knows("net") and Game.silk > 0:
+		hints.append("@H #net")
+	elif Game.knows("sling") and Game.stone > 0:
+		hints.append("@H #sling")
 	if Game.has("map"):
 		hints.append("@M #map")
 	hints.append("@TAB #journal  @ESC #pause")
@@ -446,6 +475,12 @@ func _draw() -> void:
 	_draw_banner(vs)
 	if frag_t > 0.0 and banner_t <= 0.0:
 		ric(vs.x * 0.5, 60, "#frag @TAB", 8, 1.0, minf(1.0, frag_t))
+	if Game.raining:
+		# ukośne strugi deszczu
+		for i in 46:
+			var rx := fposmod(i * 71.3 - t * 90.0, vs.x + 60.0) - 30.0
+			var ry := fposmod(i * 37.9 + t * (520.0 + (i % 5) * 60.0), vs.y + 40.0) - 20.0
+			draw_line(Vector2(rx, ry), Vector2(rx - 4, ry + 13), Color(0.7, 0.85, 1.0, 0.3), 1.0)
 	if w.fade > 0.0:
 		draw_rect(Rect2(Vector2.ZERO, vs), Color(0, 0, 0, w.fade))
 	if Game.journal_open:
@@ -617,9 +652,17 @@ func _draw_journal(vs: Vector2) -> void:
 			txt(o + Vector2(46, y + 11), noise, 9, Color(0.3, 0.34, 0.42))
 	# fragmenty
 	ri(o + Vector2(226, 44), "#frag %d/%d" % [Game.fragments.size(), Game.FRAGMENT_ORDER.size()])
-	for i in Game.FRAGMENT_ORDER.size():
+	# lista jest dłuższa niż ekran: okno przesuwa się za zaznaczeniem
+	var rows := 26
+	var total_f: int = Game.FRAGMENT_ORDER.size()
+	var first := clampi(jsel - rows / 2, 0, maxi(0, total_f - rows))
+	if first > 0:
+		txt(o + Vector2(360, 62), "^", 8, Color(0.6, 0.66, 0.74))
+	if first + rows < total_f:
+		txt(o + Vector2(360, 68.0 + rows * 10.4), "v", 7, Color(0.6, 0.66, 0.74))
+	for i in range(first, mini(total_f, first + rows)):
 		var fid: String = Game.FRAGMENT_ORDER[i]
-		var fy := 68.0 + i * 10.4
+		var fy := 68.0 + (i - first) * 10.4
 		var found: bool = Game.fragments.has(fid)
 		if i == jsel and found:
 			draw_rect(Rect2(o.x + 222, o.y + fy - 7, 150, 10), Color(0.69, 0.54, 1.0, 0.22))
@@ -794,6 +837,10 @@ func _map_marks(w: Node) -> Array:
 			out.append([pos, Color("#ff7a4a"), "vent"])
 		elif kind == "part":
 			out.append([pos, Color("#ffd35a"), "part"])
+		elif kind == "wreck":
+			out.append([pos, Color("#8a94a0"), "capsule"])
+		elif kind == "camp":
+			out.append([pos, Color("#b8c2cc"), "camp"])
 	return out
 
 
