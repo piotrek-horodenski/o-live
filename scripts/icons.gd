@@ -15,7 +15,7 @@ const PAL := {
 	"n": Color("#8a5a3a"), "e": Color("#e8c9a8"),
 }
 
-const ALIAS := {"lab": "flask", "solar": "sun", "repair": "wrench", "filter": "water", "herbal": "herb", "relay": "mast", "method": "flask", "purge": "skull", "bond": "hand", "crystals": "crystal", "herbs": "herb", "tanning": "leather", "converter": "jerky", "glue": "resin", "patch": "stone", "weld": "crystal", "regen": "shield", "enriched": "fire", "smoked": "jerky", "toxblade": "toxin", "steamarmor": "armor", "collar": "pestka", "livearmor": "shield"}
+const ALIAS := {"lab": "flask", "solar": "sun", "repair": "wrench", "filter": "water", "herbal": "herb", "relay": "mast", "method": "flask", "purge": "skull", "bond": "hand", "crystals": "crystal", "herbs": "herb", "tanning": "leather", "converter": "jerky", "glue": "resin", "patch": "stone", "weld": "crystal", "regen": "shield", "enriched": "fire", "smoked": "jerky", "toxblade": "toxin", "steamarmor": "armor", "collar": "pestka", "livearmor": "shield", "alembic": "still", "detergent": "spirit", "preserve": "spirit", "scope": "scan", "observatory": "planet", "skymap": "signal"}
 
 const ART := {
 	"energy": ["...ss...", ".ssssss.", ".s..y.s.", ".s.yy.s.", ".syyyys.", ".s.yy.s.", ".s.y..s.", ".ssssss."],
@@ -92,6 +92,8 @@ const ART := {
 	"lamp": ["...y....", "..yoy...", "..yoy...", "...y....", "..dddd..", ".dyyyyd.", ".dyyyyd.", "..dddd.."],
 	"sling": ["n.....n.", ".n...n..", "..n.n...", "..nvn...", ".nvvvn..", ".nvvvn..", "..nnn...", "........"],
 	"net": ["w.w.w.w.", ".w.w.w.w", "w.w.w.w.", ".w.w.w.w", "w.w.w.w.", ".w.w.w.w", "w.w.w.w.", "........"],
+	"fruit": ["....gg..", "...g....", ".pp.pp..", "pppppwp.", "pppppppp", ".pppppp.", "..pppp..", "........"],
+	"spirit": ["...dd...", "...ss...", "..swws..", ".swllws.", ".sllwls.", ".slllls.", ".slllls.", "..ssss.."],
 	"shroom": ["..mmmm..", ".mmwmmm.", "mmmmmwmm", "mmmmmmmm", "...ss...", "...ss...", "..sss...", "........"],
 	"tree": ["..pppp..", ".pppppp.", "pppmpppp", "pppppmpp", ".pppppp.", "...nn...", "...nn...", "..nnnn.."],
 	"camp": ["...s....", "..sss...", ".ss.ss..", "ss...ss.", "s.....s.", "sssssss.", "...o....", "..ooo..."],

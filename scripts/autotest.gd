@@ -64,6 +64,17 @@ func _run() -> void:
 		await wait(0.6)
 		await shot("s3_forge")
 		Game.forge_open = false
+		var skills_keep: Dictionary = Game.skills.duplicate()
+		Game.skills.erase("map")
+		Game.flags["homing"] = true
+		var keep_pos: Vector2 = sw.player.position
+		sw.player.position = sw.crash + Vector2(260, -170)
+		sw.cam.position = sw.player.position
+		await wait(0.6)
+		await shot("s5b_home_arrow")
+		sw.player.position = keep_pos
+		sw.cam.position = keep_pos
+		Game.skills = skills_keep
 		Game.research_id = "oil"
 		Game.tune_open = true
 		await wait(0.5)
@@ -362,6 +373,8 @@ func _run() -> void:
 		Game.jerky = 5
 		Game.smoked = 5
 		Game.toxin = 5
+		Game.fruit = 5
+		Game.spirit = 5
 		if rid == "enriched":
 			assert(Game.node_state("enriched") == "open" and Game.node_state("toxblade") == "open")
 		w.lab_pick(rid)
@@ -394,6 +407,14 @@ func _run() -> void:
 	Game.lab_open = false
 	await wait(2.0)
 	await shot("19c_panels")
+	# konserwacja: ze spirytusem w zapasie przegląd robi się sam
+	assert(Game.knows("preserve") and Game.knows("scope") and Game.fragments.has("f_sky3") and w.explored[0] == 1)
+	Game.spirit = 1
+	Game.maint["dryer"] = Game.day
+	w.maint_day = -1
+	await wait(0.5)
+	assert(not Game.broken.has("dryer") and Game.spirit <= 1 and int(Game.maint["dryer"]) > Game.day)
+	Game.spirit = 0
 	# przegląd konstrukcji
 	Game.maint["dryer"] = Game.day
 	w.maint_day = -1

@@ -86,7 +86,7 @@ const FRAGMENT_ORDER := [
 	"f_wake", "f_solar", "f_dash", "f_strike", "f_scan", "f_repair", "f_bond", "f_decode",
 	"f_part1", "f_part2", "f_part3", "f_mono1", "f_mono2", "f_mono3", "f_index",
 	"f_eleven", "f_brother", "f_colony", "f_pestka2", "f_rescue", "f_wreck1", "f_wreck3", "f_camp", "f_rest", "f_take", "f_rain",
-	"f_static", "f_map", "f_filter", "f_herbal", "f_build", "f_cargo", "f_relay", "f_neighbors", "f_ready", "f_method", "f_oil", "f_purge",
+	"f_static", "f_map", "f_filter", "f_herbal", "f_build", "f_cargo", "f_relay", "f_neighbors", "f_ready", "f_method", "f_oil", "f_sky1", "f_sky2", "f_sky3", "f_purge",
 ]
 const FRAGMENTS := {
 	"f_wake": {"title": "PRZEBUDZENIE", "text": "Znam nazwę każdej kości w tej dłoni. Nie wiem, czyja to dłoń.\n\nGłos w głowie mówi, że nazywa się Łóżko i że mam się odezwać."},
@@ -126,6 +126,9 @@ const FRAGMENTS := {
 	"f_oil": {"title": "OLIWA", "text": "Czerwone ziele po wytłoczeniu daje gęsty, złoty olej. Stawy przestały zgrzytać.\n\nNazwali mnie O-LIVE dla żartu o gołębiu. A ja właśnie zrobiłem oliwę. Ten żart jest teraz mój."},
 	"f_ready": {"title": "DOM", "text": "Woda kapie. Ziele schnie. Pod dachem jest sucho.\n\nPrzygotowałem dom dla kogoś, kogo nie znam, na rozkaz, którego nie pamiętam. Pestka śpi na progu. Może to dla niej."},
 	"f_index": {"title": "SPIS TREŚCI", "text": "Łóżko przyznało: indeks, który straciłem, zawierał też rozkazy.\n\nBez spisu treści nie mam poleceń. Mam tylko umiejętności. I wybór."},
+	"f_sky1": {"title": "PANORAMA", "text": "Pierwszy raz widzę całą okolicę naraz. Kotlina, grań, cztery przełęcze, a za nimi więcej tego samego.\n\nMiejsce uderzenia kapsuły leży dokładnie pośrodku. Za dokładnie jak na wypadek."},
+	"f_sky2": {"title": "ŚWIATŁA", "text": "Trzy księżyce. Na każdym, po nocnej stronie, pali się kilka punktów. Na sąsiedniej planecie też.\n\nTo nie gwiazdy. Migają tak jak mój nadajnik. Ktoś tam nadaje. Wielu ktosiów."},
+	"f_sky3": {"title": "GDZIE JESTEM", "text": "Policzyłem gwiazdy i porównałem z tym, co zostało w pamięci. To nie jest układ, do którego leciała Arka. To układ obok.\n\nŁóżko mówi, że kurs zmieniło samo. Nie umie powiedzieć, kto mu podał ten cel."},
 	"f_purge": {"title": "ZAPIS BEZ TYTUŁU", "text": "Najwyższy priorytet: »Przed przybyciem Arki usuń zagrożenia biologiczne«.\n\nNie szukałem tego zapisu. Sam mnie znalazł, kiedy zabiłem dość razy."},
 }
 
@@ -264,7 +267,7 @@ const ICON_NAMES := {
 	"scrap": "Złom. Do napraw i budowy.", "crystal": "Kryształy. Energia w kieszeni, paliwo do lotów.",
 	"part": "Części nadajnika.", "water": "Woda.", "herb": "Ziele (wszystkie gatunki razem).",
 	"stone": "Kamień. Do budowy; można go odłupać ze skały.", "silk": "Pajęcza nić.", "oil": "Oliwa.",
-	"shroom": "Nocne grzyby.", "meat": "Surowe mięso. Ściąga cierniaki; ususz je.", "hide": "Surowa skóra.",
+	"shroom": "Nocne grzyby.", "fruit": "Kwaśnice: owoce z krzaków. Odrastają.", "spirit": "Spirytus: czyści i konserwuje konstrukcje.", "meat": "Surowe mięso. Ściąga cierniaki; ususz je.", "hide": "Surowa skóra.",
 	"jerky": "Suszone mięso.", "smoked": "Wędzone mięso: trwały zapas energii dla konwertera.", "leather": "Wyprawiona skóra.", "toxin": "Trucizna do zbrojowni.",
 	"sun": "Dzień.", "moon": "Noc: zimno zabiera energię, drapieżniki wychodzą dalej.", "rain": "Pada.",
 	"signal": "Moc sygnału do Arki.", "house": "Osada albo kolonie.", "wrench": "Naprawa albo przegląd.",
@@ -296,6 +299,8 @@ const RESEARCH_ORDER := [
 	"tanning", "converter", "glue",
 	"patch", "weld", "regen",
 	"enriched", "toxblade", "steamarmor", "collar", "livearmor",
+	"alembic", "detergent", "preserve",
+	"scope", "observatory", "skymap",
 ]
 const RESEARCH := {
 	"oil": {"name": "Oliwa", "path": "CIAŁO", "cost": {"herbs": 2}, "time": 60.0, "req": "",
@@ -316,6 +321,12 @@ const RESEARCH := {
 		"info": "Korzenie w wodzie zamiast w ziemi. Na stałe: ogród i destylator dają plon dwa razy szybciej."},
 	"steam": {"name": "Kocioł parowy", "path": "WODA", "cost": {"water": 3, "scrap": 3, "crystals": 1}, "time": 110.0, "req": "cooler",
 		"info": "Woda i gorące źródło to para pod ciśnieniem. Na stałe: źródła ciepła ładują cię dwa razy szybciej i powoli prostują poszycie."},
+	"alembic": {"name": "Alembik", "path": "WODA", "cost": {"scrap": 3, "crystals": 1, "fruit": 2}, "time": 100.0, "req": "steam",
+		"info": "Ulepszony destylator: wężownica i szczelny kocioł. Destyluje nie tylko wodę, ale też owoce i ziele. Przy destylatorze (E): 2 owoce dają 1 porcję spirytusu; gdy owoców brak, a ziela masz co najmniej 6, to 3 ziela dają 1 porcję. Owoce (kwaśnice) rosną na krzakach i odrastają."},
+	"detergent": {"name": "Spirytus do czyszczenia", "path": "WODA", "cost": {"spirit": 2, "water": 2}, "time": 90.0, "req": "alembic",
+		"info": "Spirytus rozpuszcza osad, kamień i wszystko, co zdążyło zamieszkać w sprzęcie. Na stałe: przegląd dowolnej konstrukcji można zrobić 1 porcją spirytusu zamiast zwykłego kosztu, a po takim czyszczeniu następny przegląd wypada o połowę później."},
+	"preserve": {"name": "Konserwacja obozu", "path": "WODA", "cost": {"spirit": 3, "water": 2, "silk": 1}, "time": 130.0, "req": "detergent",
+		"info": "Wszystko w obozie przetarte spirytusem. Na stałe: dopóki masz spirytus w zapasie, konstrukcja, której minął termin przeglądu, nie staje, tylko sama zużywa 1 porcję i działa dalej."},
 	"resin": {"name": "Żywica uszczelniająca", "path": "CIAŁO", "cost": {"herbs": 2, "water": 2, "stone": 1}, "time": 90.0, "req": "oil",
 		"info": "Na stałe: kwas z bagien nie niszczy poszycia."},
 	"armor": {"name": "Pancerz kryształowy", "path": "OSŁONA", "cost": {"crystals": 3, "stone": 2}, "time": 90.0, "req": "",
@@ -338,6 +349,12 @@ const RESEARCH := {
 		"info": "Szlifowany kryształ przed oczami. Na stałe: skan trwa dwa razy dłużej, nic nie kosztuje, pokazuje też stworzenia, a ty odkrywasz mapę z większej odległości."},
 	"resonator": {"name": "Rezonator", "path": "TECHNIKA", "cost": {"crystals": 5, "scrap": 3}, "time": 140.0, "req": "lens",
 		"info": "Kryształy, które dusiły sygnał, mogą go też nieść. Na stałe: moc sygnału rośnie o 30%, więc wystarczą dwa maszty zamiast trzech."},
+	"scope": {"name": "Teleskop liściowy", "path": "TECHNIKA", "cost": {"crystals": 3, "silk": 3, "herbs": 2}, "time": 130.0, "req": "parasol", "req2": "lens",
+		"info": "Liść-parasol napięty na nici jako czasza, w ognisku szlifowany kryształ. Wymaga Liścia-parasola i Soczewki. Na stałe: z kapsuły widać całą okolicę, więc mapa okolicy odsłania się w całości, także po każdym locie do nowej."},
+	"observatory": {"name": "Obserwatorium", "path": "TECHNIKA", "cost": {"crystals": 4, "stone": 4, "scrap": 2}, "time": 150.0, "req": "scope",
+		"info": "Teleskop na kamiennej podstawie, wycelowany poza horyzont. Na stałe: znasz drogę do każdej okolicy planety, więc lot kosztuje o połowę mniej kryształów. W dzienniku pojawia się zapis tego, co widać wokół."},
+	"skymap": {"name": "Mapa nieba", "path": "TECHNIKA", "cost": {"crystals": 5, "silk": 2, "scrap": 3}, "time": 170.0, "req": "observatory", "req2": "resonator",
+		"info": "Obserwatorium sprzężone z rezonatorem: wiesz, gdzie jest Arka, i celujesz sygnałem prosto w nią. Wymaga Obserwatorium i Rezonatora. Na stałe: moc sygnału rośnie o 20%. W dzienniku pojawia się zapis tego, gdzie naprawdę jesteś."},
 	"balm": {"name": "Maść zielna", "path": "ZIELE", "cost": {"herbs": 3, "water": 1}, "time": 70.0, "req": "",
 		"info": "Roztarte ziele z wodą zasklepia pęknięcia poszycia. Na stałe: naprawa działa także bez złomu, zużywa wtedy 2 ziela."},
 	"bait": {"name": "Ostra przynęta", "path": "ZIELE", "cost": {"herbs": 4, "stone": 1}, "time": 90.0, "req": "balm",
@@ -419,6 +436,11 @@ const LORE := {
 	]},
 	"part": {"icon": "part", "facts": [
 		["", "Część nadajnika."],
+	]},
+	"fruit": {"icon": "fruit", "facts": [
+		["", "Krzak z owocami. Kwaśnice."],
+		["x:herb:6", "Zerwane owoce odrastają na tym samym krzaku po kilku minutach."],
+		["x:herb:12", "Sok fermentuje sam z siebie. W destylatorze dałoby się z niego coś wyciągnąć."],
 	]},
 	"shroom": {"icon": "shroom", "facts": [
 		["", "Grzyb. Świeci."],
@@ -590,8 +612,10 @@ const TREE_POS := {
 	"whistle": Vector2(0, 1), "herd": Vector2(0, 2),
 	"balm": Vector2(-1, -1), "bait": Vector2(-2, -1),
 	"tanning": Vector2(1, -1), "converter": Vector2(2, -2), "glue": Vector2(2, -3),
-	"patch": Vector2(1, 2), "weld": Vector2(1, 3), "regen": Vector2(2, 3),
-	"enriched": Vector2(3, 0), "toxblade": Vector2(-2, 1), "steamarmor": Vector2(3, 2), "collar": Vector2(-1, 3), "livearmor": Vector2(2, 4),
+	"patch": Vector2(1, 2), "weld": Vector2(1, 3), "regen": Vector2(2, 4),
+	"enriched": Vector2(3, -3), "toxblade": Vector2(-2, 1), "steamarmor": Vector2(3, 0), "collar": Vector2(-3, 3), "livearmor": Vector2(2, 3),
+	"alembic": Vector2(4, -1), "detergent": Vector2(4, 0), "preserve": Vector2(4, 1),
+	"scope": Vector2(-4, -2), "observatory": Vector2(-5, -2), "skymap": Vector2(-5, -1),
 }
 const PATH_COL := {
 	"CIAŁO": Color("#ffd35a"), "OSŁONA": Color("#6fb4dc"), "OSTRZE": Color("#ff7a6a"),
@@ -634,6 +658,12 @@ const TUNE_WORDS := {
 	"steamarmor": ["napastnik dłużej traci orientację", "para odrzuca dalej"],
 	"collar": ["Pestka widzi jeszcze dalej", "Pestka przynosi jeszcze częściej"],
 	"livearmor": ["jeszcze mniejsze obrażenia", "szybsze zrastanie w ruchu"],
+	"scope": ["odkrywasz mapę z większej odległości", "dłuższy skan"],
+	"observatory": ["czasem lot nie zużywa kryształów", "większa bezpieczna strefa wokół osady"],
+	"skymap": ["jeszcze mocniejszy sygnał", "większa bezpieczna strefa wokół osady"],
+	"alembic": ["czasem wychodzi dodatkowa porcja spirytusu", "przy destylacji czasem zostaje porcja wody"],
+	"detergent": ["jeszcze dłuższa przerwa do następnego przeglądu", "czasem porcja spirytusu się nie zużywa"],
+	"preserve": ["dłuższa przerwa po samoczynnej konserwacji", "czasem porcja spirytusu się nie zużywa"],
 	"patch": ["łata naprawia więcej", "łata zużywa 1 kamień zamiast 2"],
 	"weld": ["spoina naprawia więcej", "każda spoina oddaje też trochę energii"],
 	"regen": ["szybsza samonaprawa na postoju", "samonaprawa działa też w ruchu"],
@@ -651,6 +681,8 @@ const TUNE_AXES := {
 	"balm": ["#shield", "#herb"], "bait": ["#hourglass", "#clock"],
 	"enriched": ["#energy", "#clock"], "toxblade": ["#toxin", "#clock"], "steamarmor": ["#hourglass", "#push"],
 	"collar": ["#scan", "#clock"], "livearmor": ["#shield", "#walk"],
+	"scope": ["#map", "#scan"], "observatory": ["#crystal", "#planet"], "skymap": ["#signal", "#house"],
+	"alembic": ["#spirit", "#water"], "detergent": ["#clock", "#spirit"], "preserve": ["#clock", "#spirit"],
 	"patch": ["#shield", "#stone"], "weld": ["#shield", "#energy"], "regen": ["#shield", "#walk"],
 	"tanning": ["#water", "#moon #energy"], "converter": ["#energy", "#jerky"], "glue": ["#wrench #clock", "#house"],
 }
@@ -799,7 +831,7 @@ const NOA_REACTS := [
 	"Sprawdzam, czy mam uprawnienia, żeby cię wyciszyć. Nie mam.",
 	"...Dobrze. Idziemy dalej.",
 ]
-const RES_NAMES := {"scrap": "złom", "crystals": "kryształy", "water": "woda", "herbs": "ziele", "stone": "kamień", "silk": "nić", "oil": "oliwa", "shroom": "grzyb", "meat": "mięso", "hide": "skóra", "jerky": "suszone mięso", "smoked": "wędzone mięso", "leather": "wyprawiona skóra", "toxin": "trucizna"}
+const RES_NAMES := {"scrap": "złom", "crystals": "kryształy", "water": "woda", "herbs": "ziele", "stone": "kamień", "silk": "nić", "oil": "oliwa", "shroom": "grzyb", "meat": "mięso", "hide": "skóra", "jerky": "suszone mięso", "smoked": "wędzone mięso", "fruit": "owoce", "spirit": "spirytus", "leather": "wyprawiona skóra", "toxin": "trucizna"}
 const WATER_CAP := 6
 
 # --- stan rozgrywki ---
@@ -833,6 +865,8 @@ var known: Array = []
 var research_id := ""
 var research_t := 0.0
 var oil := 0
+var fruit := 0
+var spirit := 0
 var oil_t := 0.0
 var bank := 0.0
 var silk := 0
@@ -928,6 +962,8 @@ func reset() -> void:
 	research_id = ""
 	research_t = 0.0
 	oil = 0
+	fruit = 0
+	spirit = 0
 	oil_t = 0.0
 	bank = 0.0
 	silk = 0
@@ -1224,7 +1260,7 @@ func travel_options() -> Array:
 			text += "  ·  kolonia"
 		if here:
 			text += "  ·  tu jesteś"
-		out.append({"id": "go:%d" % i, "label": "#planet", "text": text, "ok": not here and can_pay(TRAVEL_COST)})
+		out.append({"id": "go:%d" % i, "label": "#planet", "text": text, "ok": not here and can_pay(travel_cost())})
 	out.append({"id": "back", "label": "#back", "text": "Zostań tutaj", "ok": true})
 	return out
 
@@ -1259,7 +1295,14 @@ func ending_options() -> Array:
 func signal_pct() -> int:
 	if message == "" or message == "silence":
 		return 0
-	return mini(100, 10 + relays.size() * 30 + (30 if knows("resonator") else 0))
+	return mini(100, 10 + relays.size() * 30 + (30 if knows("resonator") else 0) + (int(20 * ta("skymap")) if knows("skymap") else 0))
+
+
+func travel_cost() -> Dictionary:
+	## Obserwatorium zna drogę: lot kosztuje o połowę mniej.
+	if knows("observatory"):
+		return {"crystals": maxi(1, int(TRAVEL_COST["crystals"]) / 2)}
+	return TRAVEL_COST
 
 
 func readiness() -> int:
@@ -1314,6 +1357,8 @@ func works(sid: String) -> bool:
 
 func maint_cost(sid: String) -> Dictionary:
 	var m: Dictionary = MAINT[sid]
+	if knows("detergent") and spirit > 0:
+		return {"spirit": 1}
 	if m.has("cost_oil") and knows("oil"):
 		return m["cost_oil"]
 	return m["cost"]
@@ -1504,6 +1549,8 @@ func res_get(id: String) -> int:
 		"silk": return silk
 		"oil": return oil
 		"shroom": return shroom
+		"fruit": return fruit
+		"spirit": return spirit
 		"meat": return meat
 		"hide": return hide
 		"jerky": return jerky
@@ -1523,6 +1570,8 @@ func res_add(id: String, n: int) -> void:
 		"silk": silk += n
 		"oil": oil += n
 		"shroom": shroom += n
+		"fruit": fruit += n
+		"spirit": spirit += n
 		"meat": meat += n
 		"hide": hide += n
 		"jerky": jerky += n
@@ -1623,7 +1672,7 @@ func save_game() -> void:
 		"play_time": play_time, "px": player_pos.x, "py": player_pos.y, "flags": flags.keys(),
 		"water": water, "herbs": herbs, "stone": stone, "built": built, "relays": relays,
 		"message": message, "stock_still": stock["still"], "stock_garden": stock["garden"],
-		"known": known, "research_id": research_id, "research_t": research_t, "oil": oil, "oil_t": oil_t, "bank": bank, "silk": silk, "maint": maint, "broken": broken, "tune": tune, "research_dec": research_dec, "next_disaster": next_disaster, "xp": xp, "region": region, "regions": regions, "blueprint": blueprint, "brothers": brothers, "founded": founded, "pet_xp": pet_xp, "pet_mode": pet_mode, "pet_rescue_day": pet_rescue_day, "shroom": shroom, "meat": meat, "hide": hide, "jerky": jerky, "smoked": smoked, "leather": leather, "toxin": toxin, "rack": rack, "combo": combo, "planet_seed": planet_seed, "research_done": research_done, "ruins": ruins, "explored": explored_b64,
+		"known": known, "research_id": research_id, "research_t": research_t, "fruit": fruit, "spirit": spirit, "oil": oil, "oil_t": oil_t, "bank": bank, "silk": silk, "maint": maint, "broken": broken, "tune": tune, "research_dec": research_dec, "next_disaster": next_disaster, "xp": xp, "region": region, "regions": regions, "blueprint": blueprint, "brothers": brothers, "founded": founded, "pet_xp": pet_xp, "pet_mode": pet_mode, "pet_rescue_day": pet_rescue_day, "shroom": shroom, "meat": meat, "hide": hide, "jerky": jerky, "smoked": smoked, "leather": leather, "toxin": toxin, "rack": rack, "combo": combo, "planet_seed": planet_seed, "research_done": research_done, "ruins": ruins, "explored": explored_b64,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f != null:
@@ -1688,6 +1737,8 @@ func load_game() -> bool:
 		research_id = ""
 	research_t = float(d.get("research_t", 0.0))
 	oil = int(d.get("oil", 0))
+	fruit = int(d.get("fruit", 0))
+	spirit = int(d.get("spirit", 0))
 	oil_t = float(d.get("oil_t", 0.0))
 	explored_b64 = str(d.get("explored", ""))
 	bank = float(d.get("bank", 0.0))

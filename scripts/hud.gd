@@ -551,8 +551,28 @@ func _draw_icon_hint(vs: Vector2) -> void:
 		return
 
 
+func _draw_home_arrow(vs: Vector2, w: Node) -> void:
+	## Wczesna forma mapy: strzałka w stronę kapsuły. Tylko osiem kierunków,
+	## bo bohater pamięta drogę "mniej więcej". Znika, gdy pojawia się mapa.
+	if not Game.flags.has("homing") or Game.has("map") or Game.journal_open or Game.choice_open or Game.lab_open or Game.forge_open:
+		return
+	var to: Vector2 = w.crash - w.player.position
+	var dist := to.length()
+	if dist < 110.0:
+		return
+	var ang := snappedf(to.angle(), PI / 4.0)
+	var dir := Vector2.from_angle(ang)
+	var side := dir.orthogonal()
+	var c := vs * 0.5 + dir * 70.0
+	var a := clampf((dist - 110.0) / 60.0, 0.0, 1.0) * (0.8 + 0.2 * sin(Time.get_ticks_msec() * 0.004))
+	var col := Color(0.49, 1.0, 0.82, a)
+	draw_colored_polygon(PackedVector2Array([c + dir * 14.0, c - dir * 7.0 + side * 10.0, c - dir * 2.0, c - dir * 7.0 - side * 10.0]), col)
+	Icons.icon(self, "capsule", c - dir * 18.0 - Vector2(8, 8), 2.0, a)
+
+
 func _draw_all(vs: Vector2, w: Node) -> void:
 	_draw_scan(vs, w)
+	_draw_home_arrow(vs, w)
 	# paski
 	var ecap: float = Game.energy_cap()
 	bar(Vector2(8, 9), 86.0 * ecap / 100.0, Game.energy / ecap * 100.0, Color("#ffd35a"), "energy")
@@ -572,6 +592,10 @@ func _draw_all(vs: Vector2, w: Node) -> void:
 			res += "  #silk %d" % Game.silk
 		if Game.shroom > 0:
 			res += "  #shroom %d" % Game.shroom
+		if Game.fruit > 0:
+			res += "  #fruit %d" % Game.fruit
+		if Game.spirit > 0 or Game.knows("alembic"):
+			res += "  #spirit %d" % Game.spirit
 		if Game.knows("oil"):
 			res += "  #oil %d" % Game.oil
 		ri(Vector2(8, sy), res)
@@ -958,7 +982,7 @@ func _draw_choice(vs: Vector2) -> void:
 
 func _draw_travel(vs: Vector2) -> void:
 	_draw_menu(vs, Game.travel_options(), trsel, "planet", "OKOLICE PLANETY",
-		"Lot kosztuje %s. W nowej okolicy możesz założyć kolonię: własną osadę i własnych braci. Plecak, odkrycia i Pestka lecą z tobą." % Game.cost_text(Game.TRAVEL_COST))
+		"Lot kosztuje %s. W nowej okolicy możesz założyć kolonię: własną osadę i własnych braci. Plecak, odkrycia i Pestka lecą z tobą." % Game.cost_text(Game.travel_cost()))
 
 
 func _travel_input() -> void:

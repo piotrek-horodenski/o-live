@@ -787,7 +787,45 @@ gracz widzi urwany ślad; nie znając żadnego, nie widzi nic.
 | **Obroża z soczewką** | Gwizd (Więź) + Soczewka (Technika) | kryształy 2, nić 2, ziele 2 | Pestka widzi dwa razy dalej i przynosi dwa razy częściej |
 | **Żywy pancerz** | Samonaprawa (Naprawa) + Pancerz kryształowy (Osłona) | nić 2, kryształy 2, ziele 2 | Mniejsze obrażenia, poszycie zrasta się także w ruchu |
 
-Razem w drzewie jest teraz 35 odkryć.
+Razem w drzewie było wtedy 35 odkryć (po gałęzi destylacji: 38).
+
+## 5o. Pamięć drogi: wczesna forma mapy [JEST]
+
+Zanim bohater dostanie mapę (Kartografia, po pierwszym nadaniu sygnału),
+budzi się w nim prostsza rzecz: po około stu sekundach gry, gdy pierwszy raz
+odejdzie daleko od kapsuły, zaczyna **pamiętać, z której strony przyszedł**.
+Wokół bohatera pojawia się strzałka z ikoną kapsuły. Pokazuje tylko jeden
+z ośmiu kierunków („mniej więcej”), widać ją dopiero z dala od kapsuły
+i znika, gdy pojawia się prawdziwa mapa.
+
+## 5p. Destylacja: owoce, spirytus, konserwacja [JEST]
+
+Nowy surowiec roślinny: **kwaśnice**, owoce zbierane z krzaków (23 krzaki na
+okolicę, odrastają po 2–3 minutach, Pestka też je przynosi). Nowy produkt:
+**spirytus**. Gałąź w ścieżce Woda, za Kotłem parowym:
+
+| Odkrycie | Koszt | Co daje |
+|---|---|---|
+| **Alembik** | złom 3, kryształ 1, owoce 2 | Destylator destyluje też owoce i ziele: 2 owoce to 1 spirytus; bez owoców, przy zapasie co najmniej 6 ziela, 3 ziela to 1 spirytus |
+| **Spirytus do czyszczenia** | spirytus 2, woda 2 | Przegląd dowolnej konstrukcji 1 porcją spirytusu zamiast zwykłego kosztu; następny przegląd o połowę później |
+| **Konserwacja obozu** | spirytus 3, woda 2, nić 1 | Dopóki jest spirytus w zapasie, konstrukcja po terminie sama zużywa porcję i działa dalej |
+
+Pomysły na później: warzywa z ogrodu jako drugi wsad, nalewki zielne
+(spirytus + gatunek ziela), spirytus jako paliwo i środek odkażający rany.
+
+## 5q. Teleskopy: gdzie jesteśmy [JEST]
+
+Gałąź łącząca Ciało (liść, parasol) z Techniką (soczewka, rezonator).
+Służy do zbadania, gdzie bohater trafił i co jest wokół.
+
+| Odkrycie | Wymaga | Koszt | Co daje |
+|---|---|---|---|
+| **Teleskop liściowy** | Liść-parasol + Soczewka | kryształy 3, nić 3, ziele 2 | Mapa całej okolicy odsłonięta, także po każdym locie. Fragment „Panorama”: miejsce uderzenia leży za dokładnie pośrodku |
+| **Obserwatorium** | Teleskop liściowy | kryształy 4, kamień 4, złom 2 | Lot do innej okolicy za połowę kryształów. Fragment „Światła”: na księżycach i sąsiedniej planecie migają cudze nadajniki |
+| **Mapa nieba** | Obserwatorium + Rezonator | kryształy 5, nić 2, złom 3 | Moc sygnału +20%. Fragment „Gdzie jestem”: to nie jest układ, do którego leciała Arka |
+
+Trzy fragmenty prowadzą do wizji sieciowej: inni rozbitkowie wokół i wypadek,
+który wypadkiem nie był.
 
 ## 6. Czym zachęcamy do dalszej gry
 

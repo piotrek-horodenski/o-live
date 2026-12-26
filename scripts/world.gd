@@ -542,12 +542,20 @@ func open_gates() -> void:
 	map_dirty = true
 
 
+func reveal_all() -> void:
+	## Teleskop: cała okolica widoczna na mapie.
+	explored.fill(1)
+	map_dirty = true
+
+
 func explore() -> void:
 	var c := Vector2i(int(player.position.x / TS), int(player.position.y / TS))
 	if c == last_cell:
 		return
 	last_cell = c
 	var see := 9.5 + (3.0 * Game.tb("lens") if Game.knows("lens") else 0.0)
+	if Game.knows("scope") and explored[0] == 0:
+		reveal_all()  # nowa okolica: teleskop od razu pokazuje całość
 	if Game.bonded and not Game.wary and Game.pet_level() >= 4:
 		see += 3.0
 	for y in range(maxi(0, c.y - 14), mini(H, c.y + 15)):
@@ -697,6 +705,11 @@ func _place_items() -> void:
 			_item("wreck", tpos(WRECK_SPOTS[wn]), wn)
 		_item("camp", tpos(CAMP_SPOT), 0)
 	_assign_herbs(rng)
+	# krzaki z owocami: osobne losowanie na końcu, żeby nie przesunąć reszty mapy
+	var frng := RandomNumberGenerator.new()
+	frng.seed = rng.seed ^ 0x51F7
+	_scatter("fruit", 7, frng, true, [T.GRASS2, T.MUD, T.GRASS])
+	_scatter("fruit", 16, frng, false, [T.GRASS2, T.MUD, T.GRASS])
 
 
 func _assign_herbs(rng: RandomNumberGenerator) -> void:
@@ -918,7 +931,7 @@ func fetchable_near(center: Vector2, r: float) -> Dictionary:
 		if it["taken"]:
 			continue
 		var kind: String = it["kind"]
-		if not (kind == "herb" or kind == "scrap" or kind == "crystal" or kind == "stone" or kind == "web" or (kind == "shroom" and night)):
+		if not (kind == "herb" or kind == "fruit" or kind == "scrap" or kind == "crystal" or kind == "stone" or kind == "web" or (kind == "shroom" and night)):
 			continue
 		var d: float = (it["pos"] as Vector2).distance_to(center)
 		if d < bd:
@@ -957,6 +970,14 @@ func take_item(it: Dictionary) -> void:
 				if Game.herbs >= 3 and not Game.has("herbal"):
 					player.frozen = 1.5
 					Game.unlock("herbal")
+			"fruit":
+				herb_regrow[it["idx"]] = Game.play_time + randf_range(120.0, 200.0)
+				Game.fruit += 1
+				Game.gain("herb")
+				Sfx.play("pickup_herb")
+				if Game.once("first_fruit"):
+					Game.say("Owoce. Kwaśne, sądząc po tym, jak wykrzywiło ci twarz. Nie wiedziałom, że umiesz wykrzywiać twarz.")
+					Game.say("Nie jem. Ale ręka sama zerwała i sama podniosła do ust. Ciekawe, kto mnie tego uczył.", "O-LIVE")
 			"shroom":
 				Game.shroom += 1
 				Game.gain("herb")
@@ -1317,7 +1338,8 @@ func travel_pick(id: String) -> void:
 		Game.save_game()
 		return
 	var dest := int(id.get_slice(":", 1))
-	Game.pay(Game.TRAVEL_COST)
+	if not (Game.knows("observatory") and randf() < (Game.ta("observatory") - 1.0) * 3.0):
+		Game.pay(Game.travel_cost())
 	Game.player_pos = Vector2.ZERO
 	Game.explored_b64 = explored_b64()
 	Game.region_store()
@@ -1373,10 +1395,12 @@ func _site(sid: String, press: bool) -> void:
 			if not Game.can_pay(mc):
 				deny("Do przeglądu brakuje: %s." % Game.cost_text(mc))
 			else:
-				Game.pay(mc)
+				var with_spirit: bool = mc.has("spirit")
+				if not (with_spirit and randf() < (Game.tb("detergent") - 1.0) * 3.0):
+					Game.pay(mc)
 				Game.broken.erase(sid)
 				Game.gain("build")
-				Game.maint[sid] = Game.day + Game.maint_gap()
+				Game.maint[sid] = Game.day + (int(Game.maint_gap() * 1.5 * Game.ta("detergent")) if with_spirit else Game.maint_gap())
 				player.frozen = 1.4
 				Sfx.play("repair")
 				Game.say(Game.MAINT[sid]["done"], "O-LIVE")
@@ -1386,6 +1410,8 @@ func _site(sid: String, press: bool) -> void:
 		match sid:
 			"still":
 				Game.prompt = "@E #still #arrow #water %d" % int(Game.stock["still"])
+				if Game.knows("alembic"):
+					Game.prompt += "   #fruit %d #arrow #spirit" % Game.fruit
 			"garden":
 				Game.prompt = "@E #garden #arrow #herb %d" % int(Game.stock["garden"])
 			"shelter":
@@ -1522,6 +1548,13 @@ func _finish_research() -> void:
 	Game.banner.emit(id, "#flask #check")
 	Game.msg_queue.push_front({"who": "O-LIVE", "text": r["info"]})
 	match id:
+		"scope":
+			reveal_all()
+			Game.add_fragment("f_sky1")
+		"observatory":
+			Game.add_fragment("f_sky2")
+		"skymap":
+			Game.add_fragment("f_sky3")
 		"oil":
 			Game.add_fragment("f_oil")
 			Game.oil += 1
@@ -1619,8 +1652,33 @@ func _use_struct(sid: String) -> void:
 				Sfx.play("build")
 		"still":
 			var n := mini(int(Game.stock["still"]), Game.water_cap() - Game.water)
-			if n <= 0:
-				deny("Destylator jeszcze nic nie zebrał albo nie uniesiesz więcej wody.")
+			var made := 0
+			if Game.knows("alembic"):
+				# alembik: owoce, a przy dużym zapasie także ziele, idą na spirytus
+				if Game.fruit >= 2:
+					made = Game.fruit / 2
+					Game.fruit -= made * 2
+				elif Game.herbs >= 6:
+					made = 1
+					Game.herbs -= 3
+				if made > 0:
+					if randf() < (Game.ta("alembic") - 1.0) * 3.0:
+						made += 1
+					if randf() < (Game.tb("alembic") - 1.0) * 3.0:
+						Game.water = mini(Game.water_cap(), Game.water + 1)
+					Game.spirit += made
+					Game.gain("water", made)
+					Sfx.play("water")
+					player.frozen = 0.8
+					if Game.once("first_spirit"):
+						Game.say("Spirytus. Czysty, ostry, lotny. Rozpuszcza osad, tłuszcz i złudzenia.")
+						Game.say("Ludzie to podobno piją. To by wiele wyjaśniało.", "O-LIVE")
+					else:
+						Game.say("Alembik oddał spirytus: %d." % made)
+			if n <= 0 and made > 0:
+				pass
+			elif n <= 0:
+				deny("Destylator jeszcze nic nie zebrał albo nie uniesiesz więcej wody." + (" Na spirytus trzeba 2 owoców albo co najmniej 6 ziela." if Game.knows("alembic") else ""))
 			else:
 				Game.water += n
 				Game.gain("water", n)
@@ -1770,6 +1828,8 @@ func _tooltip(delta: float) -> void:
 				k2 = "mast" if Game.relays.has(it2["data"]) else "hill"
 			elif k2 == "shroom" and Game.darkness() < 0.5:
 				continue
+			elif k2 == "stone" or k2 == "scrap":
+				pass
 			elif k2 == "herb" and it2["data"] != "red":
 				k2 = "herb_%s" % it2["data"]
 			hd = d4 - 4.0
@@ -1865,6 +1925,12 @@ func _maintenance() -> void:
 			continue
 		if not Game.maint.has(sid):
 			Game.maint[sid] = Game.day + Game.maint_gap()
+		elif Game.day >= int(Game.maint[sid]) and Game.knows("preserve") and Game.spirit > 0:
+			# konserwacja: spirytus z zapasu robi przegląd za bohatera
+			if randf() >= (Game.tb("preserve") - 1.0) * 3.0:
+				Game.spirit -= 1
+			Game.maint[sid] = Game.day + int(Game.maint_gap() * Game.ta("preserve"))
+			Game.say("%s: termin przeglądu minął, spirytus zrobił swoje. Zostało porcji: %d." % [Game.STRUCTS[sid]["name"], Game.spirit])
 		elif Game.day >= int(Game.maint[sid]):
 			Game.broken.append(sid)
 			Game.say("%s wymaga przeglądu: %s. Do tego czasu nie działa." % [Game.STRUCTS[sid]["name"], Game.MAINT[sid]["what"]])
@@ -2063,6 +2129,12 @@ func choose_ending(id: String) -> void:
 
 func _survival(delta: float) -> void:
 	var night := Game.is_night()
+	# wczesna forma mapy: po pewnym czasie ciało pamięta, z której strony przyszło
+	if not Game.flags.has("homing") and Game.play_time > 100.0 and player.position.distance_to(crash) > 200.0:
+		Game.flags["homing"] = true
+		Sfx.play("fragment", -6.0)
+		Game.say("Odszedłeś daleko, a mimo to wiesz, w którą stronę jest kapsuła. Mniej więcej. Nikt ci tego nie mówił.")
+		Game.say("Wygodne. Zgubić się mogę teraz tylko w przybliżeniu.", "O-LIVE")
 	var drain := 0.5 if player.moving else 0.3
 	if Game.oil_t > 0.0 and player.moving:
 		drain = 0.33
@@ -2879,6 +2951,16 @@ func draw_items(ci: CanvasItem) -> void:
 					ci.draw_rect(Rect2(bp.x + 0.5, bp.y, fl, 1.5), Color("#ffb04a"))
 					ci.draw_rect(Rect2(bp.x - fl, bp.y + 0.5, fl * 0.5, 0.5), Color("#fff6d0"))
 					ci.draw_rect(Rect2(bp.x, bp.y - 0.5, 0.5, 2.5), Color("#1b1b26"))
+			"fruit":
+				# krzak z kwaśnicami
+				ci.draw_rect(Rect2(pos.x - 7, pos.y - 1, 14, 3), Color(0, 0, 0, 0.3))
+				ci.draw_rect(Rect2(pos.x - 6, pos.y - 9, 12, 9), Color("#2e7a4a"))
+				ci.draw_rect(Rect2(pos.x - 4, pos.y - 12, 8, 4), Color("#3c9a5c"))
+				ci.draw_rect(Rect2(pos.x - 7, pos.y - 6, 2, 4), Color("#256a3e"))
+				ci.draw_rect(Rect2(pos.x + 5, pos.y - 7, 2, 5), Color("#256a3e"))
+				for fo in [Vector2(-4, -7), Vector2(1, -10), Vector2(3, -4), Vector2(-1, -3)]:
+					ci.draw_rect(Rect2(pos.x + fo.x, pos.y + fo.y, 3, 3), Color("#b08aff"))
+					ci.draw_rect(Rect2(pos.x + fo.x, pos.y + fo.y, 1, 1), Color("#e6d8ff"))
 			"shroom":
 				var na := clampf((Game.darkness() - 0.4) * 2.5, 0.0, 1.0)
 				if na > 0.0:
