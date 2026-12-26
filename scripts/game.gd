@@ -303,6 +303,7 @@ const RESEARCH_ORDER := [
 	"scope", "observatory", "skymap",
 	"pickle", "cultures", "scent", "stinkjar", "pen", "shearing",
 	"bow", "volley", "reflex", "sentry",
+	"drone", "dronefab", "guarddrone", "strikedrone",
 ]
 const RESEARCH := {
 	"oil": {"name": "Oliwa", "path": "CIAŁO", "cost": {"herbs": 2}, "time": 60.0, "req": "",
@@ -351,6 +352,14 @@ const RESEARCH := {
 		"info": "Szlifowany kryształ przed oczami. Na stałe: skan trwa dwa razy dłużej, nic nie kosztuje, pokazuje też stworzenia, a ty odkrywasz mapę z większej odległości."},
 	"resonator": {"name": "Rezonator", "path": "TECHNIKA", "cost": {"crystals": 5, "scrap": 3}, "time": 140.0, "req": "lens",
 		"info": "Kryształy, które dusiły sygnał, mogą go też nieść. Na stałe: moc sygnału rośnie o 30%, więc wystarczą dwa maszty zamiast trzech."},
+	"drone": {"name": "Dron zwiadowczy", "path": "TECHNIKA", "cost": {"scrap": 4, "crystals": 3, "silk": 1}, "time": 130.0, "req": "lens",
+		"info": "Soczewka, ogniwo i cztery śmigła ze złomu. Dron krąży nad tobą i patrzy dalej niż ty. Na stałe: odkrywasz mapę z dużo większej odległości. To podstawa pod drony strażnicze i bojowe."},
+	"dronefab": {"name": "Wytwórnia dronów", "path": "TECHNIKA", "cost": {"scrap": 5, "crystals": 4, "stone": 2}, "time": 160.0, "req": "drone",
+		"info": "Forma, w której dron odlewa się prawie sam. Na stałe: latają trzy drony zamiast jednego. Widzą jeszcze dalej, a co nieco ponad minutę jeden przynosi znaleziony surowiec. Drony bojowe strzelają dwa razy częściej."},
+	"guarddrone": {"name": "Dron strażniczy", "path": "TECHNIKA", "cost": {"scrap": 3, "crystals": 3, "silk": 2}, "time": 140.0, "req": "drone", "req2": "collar",
+		"info": "Dron z obrożą Pestki: patroluje osadę razem z nią. Wymaga Drona zwiadowczego i Obroży z soczewką. Obrona: to, co zbliża się do osady (robak, ogień), jest wykrywane i przepędzane, zanim narobi szkód."},
+	"strikedrone": {"name": "Dron bojowy", "path": "TECHNIKA", "cost": {"scrap": 4, "crystals": 4, "stone": 3}, "time": 150.0, "req": "drone", "req2": "bow",
+		"info": "Dron z grotem i cięciwą z Łuku. Wymaga Drona zwiadowczego i Łuku. Atak: co trzy sekundy sam razi najbliższe stworzenie, które rusza na ciebie. Każdy strzał kosztuje odrobinę energii."},
 	"scope": {"name": "Teleskop liściowy", "path": "TECHNIKA", "cost": {"crystals": 3, "silk": 3, "herbs": 2}, "time": 130.0, "req": "parasol", "req2": "lens",
 		"info": "Liść-parasol napięty na nici jako czasza, w ognisku szlifowany kryształ. Wymaga Liścia-parasola i Soczewki. Na stałe: z kapsuły widać całą okolicę, więc mapa okolicy odsłania się w całości, także po każdym locie do nowej."},
 	"observatory": {"name": "Obserwatorium", "path": "TECHNIKA", "cost": {"crystals": 4, "stone": 4, "scrap": 2}, "time": 150.0, "req": "scope",
@@ -641,6 +650,7 @@ const TREE_POS := {
 	"pickle": Vector2(-3, -1), "cultures": Vector2(-4, -1), "scent": Vector2(-5, 0), "stinkjar": Vector2(-4, 1),
 	"pen": Vector2(0, 3), "shearing": Vector2(0, 4),
 	"bow": Vector2(-1, 3), "volley": Vector2(-1, 4), "reflex": Vector2(3, 1), "sentry": Vector2(3, 2),
+	"drone": Vector2(-4, 2), "dronefab": Vector2(-5, 2), "guarddrone": Vector2(-4, 3), "strikedrone": Vector2(-2, 3),
 }
 const PATH_COL := {
 	"CIAŁO": Color("#ffd35a"), "OSŁONA": Color("#6fb4dc"), "OSTRZE": Color("#ff7a6a"),
@@ -693,6 +703,10 @@ const TUNE_WORDS := {
 	"sentry": ["dłuższe ogłuszenie", "odruch sięga jeszcze dalej"],
 	"pen": ["czasem zwierzę daje podwójnie", "czasem oswojenie nic nie kosztuje"],
 	"shearing": ["czasem dodatkowa wełna", "częściej zrzucona skóra"],
+	"drone": ["dron widzi jeszcze dalej", "dłuższy skan"],
+	"dronefab": ["drony częściej przynoszą surowce", "drony widzą jeszcze dalej"],
+	"guarddrone": ["większa bezpieczna strefa wokół osady", "rzadsze zagrożenia dla osady"],
+	"strikedrone": ["dron bojowy strzela częściej", "dron bojowy sięga dalej"],
 	"scope": ["odkrywasz mapę z większej odległości", "dłuższy skan"],
 	"observatory": ["czasem lot nie zużywa kryształów", "większa bezpieczna strefa wokół osady"],
 	"skymap": ["jeszcze mocniejszy sygnał", "większa bezpieczna strefa wokół osady"],
@@ -719,6 +733,7 @@ const TUNE_AXES := {
 	"pickle": ["#pickle", "#water"], "cultures": ["#pickle", "#herb"], "scent": ["#skull", "#hand"], "stinkjar": ["#toxin", "#clock"],
 	"pen": ["#house", "#herb"], "shearing": ["#silk", "#hide"],
 	"bow": ["#scan", "#push"], "volley": ["#strike", "#stone"], "reflex": ["#clock", "#scan"], "sentry": ["#hourglass", "#scan"],
+	"drone": ["#map", "#scan"], "dronefab": ["#clock", "#map"], "guarddrone": ["#house", "#clock"], "strikedrone": ["#clock", "#scan"],
 	"scope": ["#map", "#scan"], "observatory": ["#crystal", "#planet"], "skymap": ["#signal", "#house"],
 	"alembic": ["#spirit", "#water"], "detergent": ["#clock", "#spirit"], "preserve": ["#clock", "#spirit"],
 	"patch": ["#shield", "#stone"], "weld": ["#shield", "#energy"], "regen": ["#shield", "#walk"],
@@ -967,6 +982,7 @@ var pet_mode := "follow"
 var pet_rescue_day := 0
 var explored_b64 := ""
 var touch_vec := Vector2.ZERO
+var touch_point := Vector2.INF   # ostatnie stuknięcie w wolne miejsce (zastępuje kursor)
 var no_save := false
 
 
@@ -1342,6 +1358,12 @@ func signal_pct() -> int:
 	if message == "" or message == "silence":
 		return 0
 	return mini(100, 10 + relays.size() * 30 + (30 if knows("resonator") else 0) + (int(20 * ta("skymap")) if knows("skymap") else 0))
+
+
+func drones() -> int:
+	if not knows("drone"):
+		return 0
+	return 3 if knows("dronefab") else 1
 
 
 func travel_cost() -> Dictionary:

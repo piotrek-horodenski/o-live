@@ -448,6 +448,30 @@ func _run() -> void:
 	w.herd_day = Game.day - 1
 	w._livestock_day()
 	assert(Game.silk > silk0)
+	# obrona na odległość: odruchowy rzut w to, co rusza do ataku
+	assert(Game.knows("bow") and Game.knows("volley") and Game.knows("reflex") and Game.knows("sentry"))
+	assert(Game.drones() == 3 and Game.knows("guarddrone") and Game.knows("strikedrone"))
+	var foe2: Node2D = null
+	for cr1 in w.creatures:
+		if cr1.kind == "cierniak":
+			foe2 = cr1
+			break
+	assert(foe2 != null)
+	foe2.position = w.player.position + Vector2(50, 0)
+	foe2.aggro = true
+	foe2.stun = 0.0
+	Game.stone = 3
+	w.reflex_cd = 0.0
+	w.player.frozen = 0.0
+	var hp1: int = foe2.hp
+	w._reflex(0.016)
+	if is_instance_valid(foe2) and w.creatures.has(foe2):
+		foe2.aggro = true
+		w.drone_cd = 0.0
+		var hp2: int = foe2.hp
+		w._drones(0.016)
+		assert(not w.creatures.has(foe2) or foe2.hp < hp2)
+	assert(Game.stone == 2 and (not is_instance_valid(foe2) or foe2.hp < hp1 or not w.creatures.has(foe2)))
 	# konserwacja: ze spirytusem w zapasie przegląd robi się sam
 	assert(Game.knows("preserve") and Game.knows("scope") and Game.fragments.has("f_sky3") and w.explored[0] == 1)
 	Game.spirit = 1
@@ -653,6 +677,13 @@ func _run() -> void:
 	print("save ok")
 	# katastrofa: jedna konstrukcja znika i zostają gruzy
 	var before: int = Game.built.size()
+	# dron strażniczy przepędza zagrożenie, zanim cokolwiek zniszczy
+	assert(Game.knows("guarddrone"))
+	Game.next_disaster = Game.day
+	await wait(0.4)
+	assert(Game.built.size() == before and Game.next_disaster > Game.day)
+	Game.known.erase("guarddrone")
+	Game.pickle = 0
 	Game.next_disaster = Game.day
 	await go(w, w.crash + Vector2(0, 40))
 	await wait(1.2)

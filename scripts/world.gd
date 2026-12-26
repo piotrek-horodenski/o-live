@@ -85,6 +85,8 @@ var bros: Array = []
 var gather_t := 0.0
 var herd_day := -1
 var reflex_cd := 0.0
+var drone_cd := 0.0
+var drone_haul_t := 0.0
 var last_press := false
 var press_fx := 0.0
 var sleep_cd := 0.0
@@ -572,6 +574,8 @@ func explore() -> void:
 		return
 	last_cell = c
 	var see := 9.5 + (3.0 * Game.tb("lens") if Game.knows("lens") else 0.0)
+	if Game.drones() > 0:
+		see += 4.0 * Game.ta("drone") + (2.0 * Game.tb("dronefab") if Game.knows("dronefab") else 0.0)
 	if Game.knows("scope") and explored[0] == 0:
 		reveal_all()  # nowa okolica: teleskop od razu pokazuje całość
 	if Game.bonded and not Game.wary and Game.pet_level() >= 4:
@@ -1934,6 +1938,8 @@ func _tooltip(delta: float) -> void:
 	# kursor nad rzeczą: pokazujemy ją, nawet gdy android stoi daleko
 	Game.tip_hover = false
 	var mp := get_global_mouse_position()
+	if Game.touch_point != Vector2.INF:
+		mp = get_viewport().get_canvas_transform().affine_inverse() * Game.touch_point
 	var hk := ""
 	var hd := 13.0
 	for c2 in creatures:
@@ -1980,6 +1986,9 @@ func _disaster_tick(delta: float) -> void:
 	if disaster.is_empty():
 		if Game.next_disaster > 0 and Game.day >= Game.next_disaster and Game.job_count("guard", true) > 0:
 			Game.next_disaster = Game.day + 4  # strażnik odpędził to, co się zbliżało
+		if Game.next_disaster > 0 and Game.day >= Game.next_disaster and Game.knows("guarddrone"):
+			Game.next_disaster = Game.day + int(4 * Game.tb("guarddrone"))
+			Game.say("Dron strażniczy wykrył coś przy osadzie i przepędził to, zanim podeszło.")
 		if Game.next_disaster > 0 and Game.day >= Game.next_disaster and Game.built.size() > 0 and player.frozen <= 0.0:
 			var sid: String = Game.built[randi() % Game.built.size()]
 			var kind := "worm"
@@ -2133,6 +2142,7 @@ func _muse(delta: float) -> void:
 func _production(delta: float) -> void:
 	_tooltip(delta)
 	_reflex(delta)
+	_drones(delta)
 	_livestock_day()
 	_maintenance()
 	_disaster_tick(delta)
@@ -2459,6 +2469,50 @@ func _repair_self() -> void:
 			deny("Nie masz czym się naprawić. Poszukaj złomu albo zbadaj gałąź Naprawa w pracowni.")
 		return
 	Sfx.play("repair")
+
+
+func _drones(delta: float) -> void:
+	## Drony: bojowy razi to, co atakuje; z wytwórni jeden co jakiś czas coś przynosi.
+	var n: int = Game.drones()
+	if n == 0:
+		return
+	if Game.knows("dronefab"):
+		drone_haul_t += delta * Game.ta("dronefab")
+		if drone_haul_t >= 70.0:
+			drone_haul_t = 0.0
+			var pick: String = ["scrap", "crystals", "stone", "herbs", "fruit", "silk"][randi() % 6]
+			Game.res_add(pick, 1)
+			if Game.once("drone_haul"):
+				tell("Dron przyniósł: %s. Będzie tak robił co nieco ponad minutę." % Game.RES_NAMES[pick])
+	if not Game.knows("strikedrone"):
+		return
+	drone_cd = maxf(0.0, drone_cd - delta)
+	if drone_cd > 0.0 or Game.energy < 6.0:
+		return
+	var reach := 90.0 * Game.tb("strikedrone")
+	var foe: Node2D = null
+	var fd := reach
+	for c7 in creatures:
+		if not c7.aggro or c7.tame:
+			continue
+		var dd: float = c7.position.distance_to(player.position)
+		if dd < fd:
+			fd = dd
+			foe = c7
+	if foe == null:
+		return
+	drone_cd = (1.5 if n > 1 else 3.0) / Game.ta("strikedrone")
+	Game.energy -= 1.0
+	shot = {"a": drone_pos(0) , "b": foe.position + Vector2(0, -5), "t": 0.0, "kind": "stone"}
+	Sfx.play("throw", -6.0)
+	foe.hit(1, player.position)
+	foe.kb *= 0.4
+	if foe.hp <= 0:
+		_kill(foe)
+
+
+func drone_pos(i: int) -> Vector2:
+	return player.position + Vector2(cos(anim * 1.6 + i * 2.09) * 22.0, -27.0 + sin(anim * 2.3 + i) * 4.0)
 
 
 func _reflex(delta: float) -> void:
@@ -3109,6 +3163,12 @@ func _draw_tree(ci: CanvasItem, px: float, py: float, h: int) -> void:
 
 func draw_items(ci: CanvasItem) -> void:
 	var p: Vector2 = cam.position
+	for di in Game.drones():
+		var dp := drone_pos(di)
+		ci.draw_rect(Rect2(dp.x - 4, player.position.y + 1, 8, 2), Color(0, 0, 0, 0.18))
+		Icons.icon(ci, "drone", dp - Vector2(5, 5), 1.25)
+		if int(anim * 6.0 + di) % 2 == 0:
+			ci.draw_rect(Rect2(dp.x - 0.5, dp.y - 0.5, 1.5, 1.5), Color("#ff5a4a") if Game.knows("strikedrone") else Color("#7dffd0"))
 	for it in items:
 		if it["taken"]:
 			continue

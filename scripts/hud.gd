@@ -534,6 +534,8 @@ func _draw() -> void:
 func _draw_icon_hint(vs: Vector2) -> void:
 	## Podpis ikony pod kursorem (na komputerze). Ostatnio narysowana wygrywa.
 	var mp := get_local_mouse_position()
+	if Game.touch_point != Vector2.INF:
+		mp = Game.touch_point
 	for i in range(Icons.hot.size() - 1, -1, -1):
 		var r: Rect2 = Icons.hot[i][0]
 		if not r.grow(2.0).has_point(mp):

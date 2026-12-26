@@ -866,6 +866,20 @@ Razem z Siecią, Procą i Słojem fermentacyjnym daje to pełną linię walki
 z dystansu. Pomysły na później: strzały z truciną i ogniem, wieżyczki przy
 osadzie, wrogowie, którzy sami strzelają.
 
+## 5t. Drony [JEST]
+
+Gałąź w Technice, za Soczewką, spięta z Więzią (obroża Pestki) i Ostrzem (łuk).
+
+| Odkrycie | Wymaga | Co daje |
+|---|---|---|
+| **Dron zwiadowczy** | Soczewka | Zwiad: dron krąży nad bohaterem, mapa odkrywa się z dużo większej odległości |
+| **Wytwórnia dronów** | Dron zwiadowczy | Produkcja: trzy drony zamiast jednego, widzą dalej, co nieco ponad minutę jeden przynosi surowiec |
+| **Dron strażniczy** | Dron zwiadowczy + Obroża z soczewką | Obrona: zagrożenia dla osady (robak, ogień) są przepędzane, zanim narobią szkód |
+| **Dron bojowy** | Dron zwiadowczy + Łuk | Atak: co 3 sekundy razi najbliższe stworzenie ruszające na bohatera; strzał kosztuje 1 energii |
+
+Pomysły na później: drony budowane pojedynczo z części, rozkazy dla dronów,
+dron przenoszący paczki między okolicami (pod wizję sieciową).
+
 ## 6. Czym zachęcamy do dalszej gry
 
 - **Puste sloty.** Gracz zawsze widzi, ile umiejętności jeszcze śpi, i nigdy
