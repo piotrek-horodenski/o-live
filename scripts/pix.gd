@@ -44,52 +44,54 @@ static func _up(rows: Array) -> Array:
 	return out
 
 
+static var _tex: Dictionary = {}
+
+
 static func draw(ci: CanvasItem, rows: Array, pal: Dictionary, at: Vector2, px: float = 1.0, flip: bool = false, tint: Color = Color.WHITE, outline: bool = false) -> void:
-	var key: int = rows.hash()
-	if not _hi.has(key):
-		_hi[key] = _up(rows)
-	var g: Array = _hi[key]
+	## Sprite jest malowany raz do tekstury (z marginesem 1 na kontur),
+	## potem rysowany jednym wywołaniem; odbicie przez ujemną szerokość.
+	var key := "%d|%d|%d" % [rows.hash(), pal.hash(), 1 if outline else 0]
+	var tex: Texture2D = _tex.get(key)
+	if tex == null:
+		tex = _bake(rows, pal, outline)
+		_tex[key] = tex
 	var q := px * 0.5
+	var w := tex.get_width() * q
+	var h := tex.get_height() * q
+	if flip:
+		ci.draw_texture_rect(tex, Rect2(at.x - q + w, at.y - q, -w, h), false, tint)
+	else:
+		ci.draw_texture_rect(tex, Rect2(at.x - q, at.y - q, w, h), false, tint)
+
+
+static func _bake(rows: Array, pal: Dictionary, outline: bool) -> Texture2D:
+	var hk: int = rows.hash()
+	if not _hi.has(hk):
+		_hi[hk] = _up(rows)
+	var g: Array = _hi[hk]
+	var h: int = g.size()
+	var n := 0
+	for r in g:
+		n = maxi(n, (r as String).length())
+	var img := Image.create(n + 2, h + 2, false, Image.FORMAT_RGBA8)
 	if outline:
-		_pass(ci, g, pal, at, q, flip, tint, true)
-	_pass(ci, g, pal, at, q, flip, tint, false)
-
-
-static func _pass(ci: CanvasItem, rows: Array, pal: Dictionary, at: Vector2, q: float, flip: bool, tint: Color, edge: bool) -> void:
-	var h: int = rows.size()
-	var e := maxf(q, 0.5)
+		for y in h:
+			var row: String = g[y]
+			for x in row.length():
+				if row[x] != ".":
+					img.fill_rect(Rect2i(x, y, 3, 3), OUTLINE)
 	for y in h:
-		var row: String = rows[y]
-		var n: int = row.length()
-		var up: String = rows[y - 1] if y > 0 else ""
-		var dn: String = rows[y + 1] if y < h - 1 else ""
-		var x: int = 0
-		while x < n:
-			var ch: String = row[x]
+		var row2: String = g[y]
+		var up: String = g[y - 1] if y > 0 else ""
+		var dn: String = g[y + 1] if y < h - 1 else ""
+		for x in row2.length():
+			var ch: String = row2[x]
 			if ch == ".":
-				x += 1
 				continue
-			var x2: int = x
-			var cls := 0
-			if edge:
-				while x2 + 1 < n and row[x2 + 1] != ".":
-					x2 += 1
-			else:
-				cls = 1 if (up == "" or up[x] == ".") else (2 if (dn == "" or dn[x] == ".") else 0)
-				while x2 + 1 < n and row[x2 + 1] == ch:
-					var c2 := 1 if (up == "" or up[x2 + 1] == ".") else (2 if (dn == "" or dn[x2 + 1] == ".") else 0)
-					if c2 != cls:
-						break
-					x2 += 1
-			var w: int = x2 - x + 1
-			var dx: float = float(n - x2 - 1) if flip else float(x)
-			if edge:
-				ci.draw_rect(Rect2(at.x + dx * q - e, at.y + y * q - e, w * q + e * 2.0, q + e * 2.0), Color(OUTLINE.r, OUTLINE.g, OUTLINE.b, OUTLINE.a * tint.a))
-			else:
-				var col: Color = pal.get(ch, Color.MAGENTA)
-				if cls == 1:
-					col = col.lightened(0.18)
-				elif cls == 2:
-					col = col.darkened(0.2)
-				ci.draw_rect(Rect2(at.x + dx * q, at.y + y * q, w * q, q), col * tint)
-			x = x2 + 1
+			var col: Color = pal.get(ch, Color.MAGENTA)
+			if up == "" or x >= up.length() or up[x] == ".":
+				col = col.lightened(0.18)
+			elif dn == "" or x >= dn.length() or dn[x] == ".":
+				col = col.darkened(0.2)
+			img.set_pixel(x + 1, y + 1, col)
+	return ImageTexture.create_from_image(img)

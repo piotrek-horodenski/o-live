@@ -140,6 +140,7 @@ const ART16 := {
 }
 
 static var _grid_cache: Dictionary = {}
+static var _tex_cache: Dictionary = {}
 # Gdy track jest włączone, każda narysowana ikona zapisuje swój prostokąt:
 # interfejs pokazuje potem podpis tej, nad którą jest kursor.
 static var track := false
@@ -197,52 +198,45 @@ static func icon(ci: CanvasItem, id: String, pos: Vector2, px: float = 1.0, a: f
 		key = "question"
 	if track:
 		hot.append([Rect2(pos, Vector2(8.0 * px, 8.0 * px)), id])
-	var g := _grid(key)
+	# Ikona jest malowana raz do tekstury (18x18: siatka 16x16 plus kontur),
+	# a potem rysowana jednym wywołaniem. Rysowanie jej prostokąt po
+	# prostokącie co klatkę było głównym kosztem całej gry.
+	var ck: String = key if swap.is_empty() else "%s|%d" % [key, swap.hash()]
+	var tex: Texture2D = _tex_cache.get(ck)
+	if tex == null:
+		tex = _bake(key, swap)
+		_tex_cache[ck] = tex
 	var q := px * 0.5
-	var edge := minf(1.0, q)
+	ci.draw_texture_rect(tex, Rect2(pos.x - q, pos.y - q, 18.0 * q, 18.0 * q), false, Color(1, 1, 1, a))
+
+
+static func _bake(key: String, swap: Dictionary) -> Texture2D:
+	var g := _grid(key)
 	var shade := not ART16.has(key)
-	var oc := Color(0.04, 0.05, 0.09, 0.85 * a)
+	var img := Image.create(18, 18, false, Image.FORMAT_RGBA8)
+	var oc := Color(0.04, 0.05, 0.09, 0.85)
 	for y in 16:
 		var row: String = g[y]
-		var x := 0
-		while x < 16:
-			if row[x] == ".":
-				x += 1
-				continue
-			var x2 := x
-			while x2 + 1 < 16 and row[x2 + 1] != ".":
-				x2 += 1
-			ci.draw_rect(Rect2(pos.x + x * q - edge, pos.y + y * q - edge, (x2 - x + 1) * q + edge * 2.0, q + edge * 2.0), oc)
-			x = x2 + 1
+		for x in 16:
+			if row[x] != ".":
+				img.fill_rect(Rect2i(x, y, 3, 3), oc)
 	for y in 16:
 		var row2: String = g[y]
 		var up: String = g[y - 1] if y > 0 else "................"
 		var dn: String = g[y + 1] if y < 15 else "................"
-		var x3 := 0
-		while x3 < 16:
-			var ch: String = row2[x3]
+		for x in 16:
+			var ch: String = row2[x]
 			if ch == ".":
-				x3 += 1
 				continue
-			var cls := 0
-			if shade:
-				cls = 1 if up[x3] == "." else (2 if dn[x3] == "." else 0)
-			var x4 := x3
-			while x4 + 1 < 16 and row2[x4 + 1] == ch:
-				var c2 := 0
-				if shade:
-					c2 = 1 if up[x4 + 1] == "." else (2 if dn[x4 + 1] == "." else 0)
-				if c2 != cls:
-					break
-				x4 += 1
 			var col: Color = swap.get(ch, PAL[ch])
-			if cls == 1:
-				col = col.lightened(0.22)
-			elif cls == 2:
-				col = col.darkened(0.22)
-			col.a = a
-			ci.draw_rect(Rect2(pos.x + x3 * q, pos.y + y * q, (x4 - x3 + 1) * q, q), col)
-			x3 = x4 + 1
+			if shade:
+				if up[x] == ".":
+					col = col.lightened(0.22)
+				elif dn[x] == ".":
+					col = col.darkened(0.22)
+			col.a = 1.0
+			img.set_pixel(x + 1, y + 1, col)
+	return ImageTexture.create_from_image(img)
 
 
 static func _key_w(font: Font, label: String, fs: int) -> float:

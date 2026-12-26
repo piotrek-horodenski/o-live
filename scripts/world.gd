@@ -569,18 +569,34 @@ func explored_b64() -> String:
 	return Marshalls.raw_to_base64(explored)
 
 
+var _map_lut := PackedByteArray()
+
+
 func map_image() -> Image:
-	var img := Image.create(W, H, false, Image.FORMAT_RGB8)
-	for y in H:
-		for x in W:
-			var i := y * W + x
-			if explored[i] == 0:
-				img.set_pixel(x, y, Color(0.05, 0.06, 0.1))
-			else:
-				var c: Color = COL[tiles[i]]
-				img.set_pixel(x, y, c.lightened(0.12))
+	## Obraz mapy składany wprost z bajtów: bez wywołań na każdy piksel.
+	if _map_lut.is_empty():
+		_map_lut.resize(T.size() * 3)
+		for k in T.size():
+			var c: Color = (COL[k] as Color).lightened(0.12) if COL.has(k) else Color(0.3, 0.3, 0.3)
+			_map_lut[k * 3] = int(c.r * 255.0)
+			_map_lut[k * 3 + 1] = int(c.g * 255.0)
+			_map_lut[k * 3 + 2] = int(c.b * 255.0)
+	var data := PackedByteArray()
+	data.resize(W * H * 3)
+	data.fill(0)
+	for i in W * H:
+		var o := i * 3
+		if explored[i] == 0:
+			data[o] = 13
+			data[o + 1] = 15
+			data[o + 2] = 26
+		else:
+			var k2: int = tiles[i] * 3
+			data[o] = _map_lut[k2]
+			data[o + 1] = _map_lut[k2 + 1]
+			data[o + 2] = _map_lut[k2 + 2]
 	map_dirty = false
-	return img
+	return Image.create_from_data(W, H, false, Image.FORMAT_RGB8, data)
 
 
 func _is_block(t: int) -> bool:
