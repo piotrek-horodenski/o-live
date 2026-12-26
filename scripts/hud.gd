@@ -33,6 +33,8 @@ var glitch_cd := 3.0
 var glitch_t := 0.0
 var glitch_len := 0.4
 var glitch_seq: Array = []
+var glitch_in_journal := false
+var glitch_cd_play := 40.0
 var t := 0.0
 
 
@@ -249,23 +251,32 @@ func _glitch_start(length: float) -> void:
 	glitch_len = length
 	glitch_t = length
 	(glitch.material as ShaderMaterial).set_shader_parameter("seed", randf() * 10.0)
-	Sfx.play("glitch", -8.0)
+	Sfx.play("glitch", -8.0 if Game.journal_open else -14.0)
 
 
 func _glitch_tick(rd: float) -> void:
-	## Zakłócenia w dzienniku. Zwykle pojedynczy trzask, a co jakiś czas rytm
-	## "dom, do-dom": jeden, pauza i dwa blisko siebie.
-	if not Game.journal_open:
+	## Zakłócenia obrazu: uszkodzona pamięć co jakiś czas "spagetyzuje" ekran.
+	## W dzienniku często i mocno, w trakcie gry rzadko i słabiej. Zwykle
+	## pojedynczy trzask, czasem rytm "dom, do-dom": jeden, pauza, dwa szybko.
+	var in_journal: bool = Game.journal_open
+	if Game.paused or Game.lab_open or Game.map_open or Game.choice_open or Game.tune_open:
 		glitch.visible = false
 		glitch_t = 0.0
 		glitch_seq = []
-		glitch_cd = minf(glitch_cd, 2.5)
 		return
+	if in_journal != glitch_in_journal:
+		# zmiana trybu: przerwij trwające zakłócenie
+		glitch_in_journal = in_journal
+		glitch.visible = false
+		glitch_t = 0.0
+		glitch_seq = []
+		if in_journal:
+			glitch_cd = minf(glitch_cd, 2.5)
 	if glitch_t > 0.0:
 		glitch_t -= rd
 		var k := clampf(glitch_t / glitch_len, 0.0, 1.0)
 		var mat: ShaderMaterial = glitch.material
-		mat.set_shader_parameter("amt", sin(k * PI))
+		mat.set_shader_parameter("amt", sin(k * PI) * (1.0 if in_journal else 0.6))
 		if int(glitch_t * 30.0) % 3 == 0:
 			mat.set_shader_parameter("seed", randf() * 10.0)
 		glitch.visible = glitch_t > 0.0
@@ -278,16 +289,25 @@ func _glitch_tick(rd: float) -> void:
 			glitch_seq.pop_front()
 			_glitch_start(0.16)
 		return
-	glitch_cd -= rd
-	if glitch_cd <= 0.0:
-		var hurt := 1.0 - clampf(Game.integrity / 100.0, 0.0, 1.0)
+	var hurt := 1.0 - clampf(Game.integrity / 100.0, 0.0, 1.0)
+	if in_journal:
+		glitch_cd -= rd
+		if glitch_cd > 0.0:
+			return
 		glitch_cd = randf_range(4.0, 9.0) * (1.0 - 0.6 * hurt)
-		if randf() < 0.35:
-			# przerwy przed drugim i trzecim trzaskiem
-			glitch_seq = [0.5, 0.11]
-			_glitch_start(0.18)
-		else:
-			_glitch_start(randf_range(0.25, 0.55) + 0.4 * hurt)
+	else:
+		glitch_cd_play -= rd
+		if glitch_cd_play > 0.0:
+			return
+		# w grze rzadko: co 30-70 s, częściej, gdy android jest uszkodzony
+		glitch_cd_play = randf_range(30.0, 70.0) * (1.0 - 0.65 * hurt)
+	if randf() < 0.35:
+		glitch_seq = [0.5, 0.11]
+		_glitch_start(0.18)
+	elif in_journal:
+		_glitch_start(randf_range(0.25, 0.55) + 0.4 * hurt)
+	else:
+		_glitch_start(randf_range(0.15, 0.3) + 0.25 * hurt)
 
 
 func _journal_input() -> void:
