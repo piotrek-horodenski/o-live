@@ -478,8 +478,8 @@ Do Ciała, Osłony i Ostrza doszły cztery nowe ścieżki i kilka węzłów:
 | Woda | **Kocioł parowy** | woda 3, złom 3, kryształ 1 | Źródła ciepła ładują dwa razy szybciej i naprawiają poszycie |
 | Ziele | **Maść zielna** | ziele 3, woda 1 | Naprawa działa bez złomu, za 2 ziela |
 | Ziele | **Ostra przynęta** | ziele 4, kamień 1 | Atak kosztuje 1 ziele zamiast integralności, napastnik kicha |
-| Osłona | **Sieć** | nić 3, kamień 1 | Klawisz H: rzut siecią unieruchamia stworzenie, nie raniąc |
-| Ostrze | **Proca** | nić 1, kamień 3 | Klawisz H: rzut kamieniem rani z daleka |
+| Osłona | **Sieć** | nić 3, kamień 1 | Klawisz Z: rzut siecią unieruchamia stworzenie, nie raniąc |
+| Ostrze | **Proca** | nić 1, kamień 3 | Klawisz Z: rzut kamieniem rani z daleka |
 | Technika | **Ogniwo kryształowe** | kryształy 4, złom 2 | Pojemność energii +30% |
 | Technika | **Soczewka** | kryształy 3, nić 2 | Darmowy, dwa razy dłuższy skan; pokazuje stworzenia; mapa odkrywa się z dalsza |
 | Technika | **Rezonator** | kryształy 5, złom 3 | Sygnał +30%: wystarczą dwa maszty zamiast trzech |

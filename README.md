@@ -30,7 +30,7 @@ albo A/D, potwierdzenie: ENTER.
 | Skan (po odkryciu) | Q | LB |
 | Naprawa złomem (po odkryciu) | R | RB |
 | Oliwa: nasmaruj stawy (po odkryciu) | G | wciśnięcie lewego drążka |
-| Rzut siecią albo z procy (po odkryciu) | H | wciśnięcie prawego drążka |
+| Rzut siecią albo z procy (po odkryciu) | Z | wciśnięcie prawego drążka |
 | Mapa (po odkryciu) | M | przycisk Guide |
 | Polecenie dla Pestki: zmiana trybu (od 2. poziomu więzi) | C | krzyżak w górę |
 | Schowaj albo pokaż panel wiedzy | T | brak |

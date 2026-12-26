@@ -324,13 +324,13 @@ const RESEARCH := {
 	"spark": {"name": "Tarcza iskrowa", "path": "OSŁONA", "cost": {"crystals": 3, "scrap": 2}, "time": 120.0, "req": "armor",
 		"info": "Na stałe: co kilka sekund atak stworzenia kończy się iskrą, która je odrzuca i ogłusza. Nikogo nie rani."},
 	"net": {"name": "Sieć", "path": "OSŁONA", "cost": {"silk": 3, "stone": 1}, "time": 90.0, "req": "armor",
-		"info": "Sieć z pajęczej nici z kamieniem na obciążnik. Klawisz H: rzut zużywa 1 nić i unieruchamia stworzenie na kilka sekund. Nikogo nie rani."},
+		"info": "Sieć z pajęczej nici z kamieniem na obciążnik. Klawisz Z: rzut zużywa 1 nić i unieruchamia stworzenie na kilka sekund. Nikogo nie rani."},
 	"blade": {"name": "Ostrze krzemienne", "path": "OSTRZE", "cost": {"stone": 3, "scrap": 2}, "time": 75.0, "req": "",
 		"info": "Na stałe: cios jest o jeden silniejszy. Zabijanie staje się łatwe."},
 	"acidblade": {"name": "Ostrze kwasowe", "path": "OSTRZE", "cost": {"stone": 2, "water": 2, "crystals": 1}, "time": 120.0, "req": "blade",
 		"info": "Na stałe: cios jest jeszcze o jeden silniejszy. Prawie nic nie przeżywa drugiego uderzenia."},
 	"sling": {"name": "Proca", "path": "OSTRZE", "cost": {"silk": 1, "stone": 3}, "time": 80.0, "req": "blade",
-		"info": "Pasek nici i dobry kamień. Klawisz H: rzut zużywa 1 kamień i rani stworzenie z daleka."},
+		"info": "Pasek nici i dobry kamień. Klawisz Z: rzut zużywa 1 kamień i rani stworzenie z daleka."},
 	"cell": {"name": "Ogniwo kryształowe", "path": "TECHNIKA", "cost": {"crystals": 4, "scrap": 2}, "time": 90.0, "req": "",
 		"info": "Kryształ wpięty równolegle do twoich ogniw. Na stałe: mieścisz o 30% więcej energii."},
 	"lens": {"name": "Soczewka", "path": "TECHNIKA", "cost": {"crystals": 3, "silk": 2}, "time": 100.0, "req": "cell",
@@ -1734,7 +1734,7 @@ func _setup_input() -> void:
 	_act("scan", [KEY_Q], [JOY_BUTTON_LEFT_SHOULDER])
 	_act("repair", [KEY_R], [JOY_BUTTON_RIGHT_SHOULDER])
 	_act("map", [KEY_M], [JOY_BUTTON_GUIDE])
-	_act("throw", [KEY_H], [JOY_BUTTON_RIGHT_STICK])
+	_act("throw", [KEY_Z], [JOY_BUTTON_RIGHT_STICK])
 	_act("tips", [KEY_T], [])
 	_act("pet", [KEY_C], [JOY_BUTTON_DPAD_UP])
 	_act("oil", [KEY_G], [JOY_BUTTON_LEFT_STICK])

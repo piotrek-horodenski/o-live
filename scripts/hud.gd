@@ -648,9 +648,9 @@ func _draw_all(vs: Vector2, w: Node) -> void:
 	if Game.oil > 0:
 		hints.append("@G #oil")
 	if Game.knows("net") and Game.silk > 0:
-		hints.append("@H #net")
+		hints.append("@Z #net")
 	elif Game.knows("sling") and Game.stone > 0:
-		hints.append("@H #sling")
+		hints.append("@Z #sling")
 	if Game.bonded and not Game.wary and Game.pet_level() >= 2:
 		hints.append("@C #pestka")
 	if Game.has("map"):
