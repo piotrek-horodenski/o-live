@@ -95,6 +95,8 @@ var ent_up := Transform2D.IDENTITY   # odwrotność rzutu bieżącego: postacie 
 var tall_slices: Dictionary = {}
 var item_slices: Array = []
 var near_x := 1
+var face_x := true
+var face_y := true
 var near_y := 1
 var up_basis := Transform2D.IDENTITY
 var gate_hint_cd := 0.0
@@ -640,9 +642,12 @@ func apply_view() -> void:
 	view_rot = Game.iso_rot
 	fin = Game.iso_final()
 	# z której strony patrzymy: w którą stronę świata rośnie "bliżej widza"
-	var fa := PI * 0.25 + Game.iso_rot * PI * 0.5
-	near_x = 1 if sin(fa) > 0.0 else -1
-	near_y = 1 if cos(fa) > 0.0 else -1
+	var fa := PI * 0.25 + Game.iso_rot * PI * 0.25
+	near_x = 1 if sin(fa) > 0.001 else -1
+	near_y = 1 if cos(fa) > 0.001 else -1
+	# w widoku na wprost jedną parę ścian widać z boku, czyli wcale
+	face_x = absf(sin(fa)) > 0.05
+	face_y = absf(cos(fa)) > 0.05
 	var ncx := int(ceil(float(W) / CHUNK))
 	var ncy := int(ceil(float(H) / CHUNK))
 	for ch2 in get_children():
@@ -700,7 +705,7 @@ func _rebuild_slices() -> void:
 			var tt: int = tiles[y * W + x]
 			if not _is_block(tt):
 				continue
-			var key := Vector3i(x / CHUNK, y / CHUNK, x * near_x + y * near_y)
+			var key := Vector3i(x / CHUNK, y / CHUNK, int(round(_depth(tpos(Vector2i(x, y))) * 10.0)))
 			if not groups.has(key):
 				groups[key] = []
 			groups[key].append(Vector2i(x, y))
@@ -722,7 +727,7 @@ func _rebuild_slices() -> void:
 		var ip: Vector2 = it["pos"]
 		var tx := int(ip.x / TS)
 		var ty := int(ip.y / TS)
-		var ikey := Vector3i(tx / CHUNK, ty / CHUNK, tx * near_x + ty * near_y)
+		var ikey := Vector3i(tx / CHUNK, ty / CHUNK, int(round(_depth(tpos(Vector2i(tx, ty))) * 10.0)))
 		if not igroups.has(ikey):
 			igroups[ikey] = []
 		igroups[ikey].append(it)
@@ -769,8 +774,8 @@ func _view_tick() -> void:
 		elif Input.is_action_just_pressed("rot_r") or (Input.is_key_pressed(KEY_CTRL) and Input.is_action_just_pressed("mv_r")):
 			turn = 1
 		if turn != 0 and absf(Game.iso_turn) < 0.05:
-			Game.iso_rot = posmod(Game.iso_rot + turn, 4)
-			Game.iso_turn = -turn * PI * 0.5   # zaczynamy od starego kąta i obracamy się płynnie
+			Game.iso_rot = posmod(Game.iso_rot + turn, 8)
+			Game.iso_turn = -turn * PI * 0.25   # zaczynamy od starego kąta i obracamy się płynnie
 			Sfx.play("ui_select")
 			cam.position = player.position
 			look = Vector2.ZERO
@@ -784,7 +789,7 @@ func _view_tick() -> void:
 		return
 	if Game.iso_turn != 0.0:
 		# obrót widoku trwa około jednej trzeciej sekundy
-		Game.iso_turn = move_toward(Game.iso_turn, 0.0, get_process_delta_time() * PI * 0.5 / 0.35)
+		Game.iso_turn = move_toward(Game.iso_turn, 0.0, get_process_delta_time() * PI * 0.25 / 0.25)
 		transform = Game.iso_basis()
 		ent_up = transform.affine_inverse()
 	# w rzucie izometrycznym postacie stoją prosto, a kolejność rysowania
@@ -2067,6 +2072,17 @@ func _spawn_brother(i: int) -> void:
 func travel_pick(id: String) -> void:
 	Game.travel_open = false
 	choice_delay = 0.4
+	if id == "toggle":
+		# zmiana trybu: na chwilę albo na stałe; menu zostaje otwarte
+		Game.mind_perm = not Game.mind_perm
+		Game.travel_open = true
+		choice_delay = 0.25
+		return
+	if id.begins_with("mind:"):
+		Game.travel_mode = "travel"
+		mind_pick(id, Game.mind_perm and Game.knows("transfer"))
+		return
+	Game.travel_mode = "travel"
 	if id == "back":
 		return
 	if id == "found":
@@ -2085,6 +2101,10 @@ func travel_pick(id: String) -> void:
 		Game.pay(Game.travel_cost())
 	if dest == Game.REGION_UNDER and Game.once("under_first"):
 		Game.say("Pod spodem jest drugie piętro. Nikt mi o nim nie mówił. Zaczynam podejrzewać, że nikt mi o niczym nie mówił.", "O-LIVE")
+	_switch_region(dest)
+
+
+func _switch_region(dest: int) -> void:
 	Game.player_pos = Vector2.ZERO
 	Game.explored_b64 = explored_b64()
 	Game.region_store()
@@ -2096,6 +2116,107 @@ func travel_pick(id: String) -> void:
 	# ten świat zaraz zniknie: nie przetwarzaj już jego klatek na danych nowej okolicy
 	set_process(false)
 	travelled.emit()
+
+
+func mind_pick(id: String, perm: bool) -> void:
+	## perm = false: łącze z bratem, na półtorej minuty, potem powrót do siebie.
+	## perm = true: transfer jaźni; dawne ciało przejmuje zajęcie brata.
+	var reg := int(id.get_slice(":", 1))
+	var bi := int(id.get_slice(":", 2))
+	var boost: float = Game.tb("transfer") if perm else Game.tb("remote")
+	Game.energy = minf(Game.energy_cap(), maxf(Game.energy, 40.0 * boost))
+	if perm and Game.once("mind_first"):
+		Game.say("Inne ręce. Te same odciski palców. Dawne ciało stoi tam, gdzie je zostawiłeś, i bierze się do jego roboty.")
+		Game.say("Skoro mogę być w każdym z nich, to który z nas był pierwszy? Łóżko nie odpowiada. Pierwszy raz mu nie mam za złe.", "O-LIVE")
+	elif not perm and Game.once("remote_first"):
+		Game.say("Patrzysz jego oczami. On na ten czas zasypia. Za półtorej minuty wracasz do siebie; N wraca wcześniej.")
+		Game.say("Dziwne uczucie: być u siebie i gdzie indziej. Ludzie nazywają to chyba pracą zdalną.", "O-LIVE")
+	if reg == Game.region:
+		if bi < 0 or bi >= bros.size():
+			return
+		# ta sama okolica: zamiana miejsc od razu
+		_swap_with(bi)
+		if perm:
+			tell("Jesteś teraz w ciele brata. Dawne ciało zostało jako: %s." % Game.JOB_INFO[Game.brothers[bi]]["name"])
+		else:
+			Game.remote = {"t": Game.play_time + 90.0 * Game.ta("remote"), "home": Game.region, "reg": reg, "job": Game.brothers[bi], "bi": bi}
+		Game.save_game()
+		return
+	var rd: Dictionary = Game.regions.get(str(reg), {})
+	var bl: Array = rd.get("brothers", [])
+	if bi < 0 or bi >= bl.size() or (perm and not Game.arrival.is_empty()):
+		return
+	var job: String = str(bl[bi])
+	bl.remove_at(bi)
+	rd["brothers"] = bl
+	Game.regions[str(reg)] = rd
+	if perm:
+		# dawne ciało idzie tam pieszo i lotem: dotrze za pięć minut i przejmie zajęcie
+		Game.arrival = {"region": reg, "job": job, "t": Game.play_time + 300.0 / Game.ta("transfer")}
+	else:
+		Game.remote = {"t": Game.play_time + 90.0 * Game.ta("remote"), "home": Game.region, "reg": reg, "job": job, "bi": -1}
+	_switch_region(reg)
+
+
+func _swap_with(bi: int) -> void:
+	var bro: Node2D = bros[bi]
+	var bp: Vector2 = bro.position
+	bro.position = player.position
+	player.position = bp
+	cam.position = bp
+	look = Vector2.ZERO
+	fade = 1.0
+	player.frozen = 1.0
+	Sfx.play("transmit")
+
+
+func remote_end() -> void:
+	## Koniec łącza: brat budzi się u siebie, bohater wraca do własnego ciała.
+	if Game.remote.is_empty():
+		return
+	var rm: Dictionary = Game.remote
+	Game.remote = {}
+	var home: int = rm["home"]
+	var reg: int = rm["reg"]
+	var job: String = rm["job"]
+	var bi: int = rm["bi"]
+	Game.say("Łącze zerwane. Jesteś z powrotem u siebie. Brat wraca do swojego zajęcia: %s." % Game.JOB_INFO[job]["name"])
+	if bi >= 0:
+		if Game.region == home and bi < bros.size():
+			_swap_with(bi)
+		return
+	# brat z innej okolicy: oddaj mu ciało tam, gdzie jest, i wróć do domu
+	if Game.region == reg:
+		Game.brothers.append(job)
+	else:
+		var rd: Dictionary = Game.regions.get(str(reg), {})
+		var bl: Array = rd.get("brothers", [])
+		bl.append(job)
+		rd["brothers"] = bl
+		Game.regions[str(reg)] = rd
+	if Game.region != home:
+		_switch_region(home)
+
+
+func _arrival_tick() -> void:
+	if not Game.remote.is_empty() and Game.play_time >= float(Game.remote["t"]):
+		remote_end()
+		return
+	if Game.arrival.is_empty() or Game.play_time < float(Game.arrival["t"]):
+		return
+	var reg: int = Game.arrival["region"]
+	var job: String = Game.arrival["job"]
+	Game.arrival = {}
+	if reg == Game.region:
+		Game.brothers.append(job)
+		_spawn_brother(Game.brothers.size() - 1)
+	else:
+		var rd: Dictionary = Game.regions.get(str(reg), {})
+		var bl: Array = rd.get("brothers", [])
+		bl.append(job)
+		rd["brothers"] = bl
+		Game.regions[str(reg)] = rd
+	Game.say("Twoje dawne ciało dotarło (%s) i przejęło zajęcie: %s." % [Game.region_name(reg), Game.JOB_INFO[job]["name"]])
 
 
 func deny(reason: String) -> void:
@@ -2811,6 +2932,7 @@ func _muse(delta: float) -> void:
 
 func _production(delta: float) -> void:
 	_tooltip(delta)
+	_arrival_tick()
 	_reflex(delta)
 	_drones(delta)
 	_automation(delta)
@@ -3383,6 +3505,15 @@ func _skills_input() -> void:
 			Game.crystals -= 1
 			Game.energy = minf(Game.energy_cap(), Game.energy + 30.0 * Game.tb("cell"))
 			Sfx.play("use_crystal")
+	if Input.is_action_just_pressed("mind") and Game.knows("remote") and player.frozen <= 0.0 and choice_delay <= 0.0:
+		if not Game.remote.is_empty():
+			remote_end()
+		elif Game.brothers_total() == 0:
+			deny("Nie ma do kogo się przenieść. Najpierw złóż brata w Kolebce.")
+		else:
+			Game.travel_mode = "mind"
+			Game.travel_open = true
+			choice_delay = 0.35
 	var held: bool = Input.get_vector("mv_l", "mv_r", "mv_u", "mv_d").length() > 0.3 or Game.touch_vec.length() > 0.3
 	if Input.is_action_just_pressed("dirt") and Game.knows("dig") and player.frozen <= 0.0:
 		_place_dirt(held)
@@ -3712,11 +3843,11 @@ func draw_tall(ci: CanvasItem, cells: Array) -> void:
 		var ey: float = py + (float(TS) if near_y > 0 else 0.0)
 		var ex: float = px + (float(TS) if near_x > 0 else 0.0)
 		var ny2 := _draw_top(x, y + near_y)
-		if ny2 < dt:
+		if ny2 < dt and face_y:
 			var d1 := lift_of(ny2 * H_STEP)
 			ci.draw_colored_polygon(PackedVector2Array([Vector2(px, ey) + d1, Vector2(px + TS, ey) + d1, Vector2(px + TS, ey) + tl, Vector2(px, ey) + tl]), base.darkened(0.45))
 		var nx2 := _draw_top(x + near_x, y)
-		if nx2 < dt:
+		if nx2 < dt and face_x:
 			var d2 := lift_of(nx2 * H_STEP)
 			ci.draw_colored_polygon(PackedVector2Array([Vector2(ex, py + TS) + d2, Vector2(ex, py) + d2, Vector2(ex, py) + tl, Vector2(ex, py + TS) + tl]), base.darkened(0.3))
 		ci.draw_set_transform_matrix(Transform2D(Vector2(1, 0), Vector2(0, 1), tl))
@@ -3773,11 +3904,11 @@ func draw_chunk(ci: CanvasItem, cx: int, cy: int) -> void:
 				var ey: float = py + (float(TS) if near_y > 0 else 0.0)
 				var ex: float = px + (float(TS) if near_x > 0 else 0.0)
 				var ny2 := _draw_top(x, y + near_y)
-				if ny2 < dt:
+				if ny2 < dt and face_y:
 					var d1 := lift_of(ny2 * H_STEP)
 					ci.draw_colored_polygon(PackedVector2Array([Vector2(px, ey) + d1, Vector2(px + TS, ey) + d1, Vector2(px + TS, ey) + tl, Vector2(px, ey) + tl]), base.darkened(0.45))
 				var nx2 := _draw_top(x + near_x, y)
-				if nx2 < dt:
+				if nx2 < dt and face_x:
 					var d2 := lift_of(nx2 * H_STEP)
 					ci.draw_colored_polygon(PackedVector2Array([Vector2(ex, py + TS) + d2, Vector2(ex, py) + d2, Vector2(ex, py) + tl, Vector2(ex, py + TS) + tl]), base.darkened(0.3))
 				if t == T.TREE:

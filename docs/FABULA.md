@@ -944,7 +944,7 @@ widok izometryczny, pod kątem, jak w Diablo.
 - Teren ma rzeźbę: cztery poziomy tarasów ze ścianami skarp; woda i bagna leżą najniżej, plac wokół kapsuły jest równy. Na razie to tylko wygląd, skarpy nie blokują drogi.
 - Mapa (M) i minimapa nadal pokazują teren z góry.
 - Klawisz B przełącza między nowym a starym widokiem.
-- Ctrl ze strzałką w lewo albo w prawo (albo klawisze , i .) obraca widok wokół bohatera o 90 stopni: patrzy się z czterech stron świata.
+- Ctrl ze strzałką w lewo albo w prawo (albo klawisze , i .) obraca widok wokół bohatera o 45 stopni: osiem ustawień, na przemian na ukos (romby) i na wprost (kafle w poziomie).
 - W tym widoku bohater umie skakać (J): w skoku wchodzi na stopień wyższy o dwa poziomy.
 - Skały, mury i drzewa nie są już ścianą, tylko wysokim stopniem (skały od 2 do 5 poziomów, różnie w różnych miejscach; mur 3, drzewo 4; grań kotliny co najmniej 4). Kto podsypie sobie ziemię i skoczy, wejdzie na nie i przejdzie górą.
 
@@ -965,6 +965,8 @@ w pamięci.
 | **Autodiagnostyka** | Kolejka badań | Wiedza o stworzeniach, roślinach i rzeczach przybywa dwa razy szybciej |
 | **Zwątpienie metodyczne** | Autodiagnostyka | Całe drzewo odkryć widoczne. Fragment „Zwątpienie”: pamiętam rzeczy sprzed własnego złożenia |
 | **Własny rdzeń** | Zwątpienie metodyczne | Badania o jedną czwartą krótsze. Fragment „Własny rdzeń”: siedem linijek z czterech tysięcy |
+| **Łącze z bratem** | Zwątpienie metodyczne | Klawisz N: lista wszystkich braci z okolicą i zajęciem. Przez półtorej minuty bohater steruje wybranym bratem jak sobą, potem wraca do własnego ciała (N wraca wcześniej) |
+| **Transfer jaźni** | Łącze z bratem | W tym samym menu tryb „na stałe”: bohater budzi się w ciele brata i tam zostaje. Dawne ciało przejmuje zajęcie brata: w tej samej okolicy natychmiast, z innej dociera po pięciu minutach |
 
 ## 5ź. Minerały: trzy gałęzie spod łopaty [JEST]
 

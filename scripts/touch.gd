@@ -28,6 +28,7 @@ const MORE := [
 	["pet", "pestka", "Pestka", "pet"],
 	["view", "planet", "Widok", "k:visor"],
 	["rot_r", "arrow", "Obróć widok", "iso"],
+	["mind", "face", "Łącze", "k:remote"],
 	["map", "map", "Mapa", "s:map"],
 	["journal", "journal", "Dziennik", ""],
 	["tips", "scan", "Wiedza", ""],

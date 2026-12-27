@@ -311,7 +311,7 @@ const RESEARCH_ORDER := [
 	"rope", "pack", "storage", "meshvest", "survival",
 	"milking", "dig", "shaft", "geology",
 	"diesel", "visor",
-	"autocollect", "autocraft", "autoqueue", "selfcheck", "doubt", "rewrite",
+	"autocollect", "autocraft", "autoqueue", "selfcheck", "doubt", "rewrite", "remote", "transfer",
 	"sampling", "crossbreed", "breeding", "symbiont",
 	"glowherb", "seedless", "packbeast", "crystalsnail", "silkworm", "pestka2",
 	"minerals", "reactor", "irradiate", "glowrod", "levplate", "floatpack", "antigrav", "laser", "prism", "dronelaser",
@@ -366,7 +366,7 @@ const RESEARCH := {
 	"resonator": {"name": "Rezonator", "path": "TECHNIKA", "cost": {"crystals": 5, "scrap": 3}, "time": 140.0, "req": "lens",
 		"info": "Kryształy, które dusiły sygnał, mogą go też nieść. Na stałe: moc sygnału rośnie o 30%, więc wystarczą dwa maszty zamiast trzech."},
 	"visor": {"name": "Wizor", "path": "TECHNIKA", "cost": {"crystals": 4, "silk": 2, "scrap": 2}, "time": 140.0, "req": "lens",
-		"info": "Udoskonalone oczy i czujniki: drugi obiektyw, dalmierz, żyroskop. Przestajesz patrzeć na świat płasko, z góry. Na stałe: widok izometryczny, pod kątem, z wysokością skał i murów. Klawisz B przełącza między nowym a starym widokiem. Ctrl ze strzałką w lewo albo w prawo (albo klawisze , i .) obraca widok wokół ciebie o ćwierć obrotu: patrzysz z czterech stron świata. W tym widoku umiesz też skakać (J): w skoku wejdziesz na stopień wyższy o dwa poziomy. Mapa (M) nadal pokazuje teren z góry."},
+		"info": "Udoskonalone oczy i czujniki: drugi obiektyw, dalmierz, żyroskop. Przestajesz patrzeć na świat płasko, z góry. Na stałe: widok izometryczny, pod kątem, z wysokością skał i murów. Klawisz B przełącza między nowym a starym widokiem. Ctrl ze strzałką w lewo albo w prawo (albo klawisze , i .) obraca widok wokół ciebie o 45 stopni: osiem ustawień, na przemian na ukos i na wprost. W tym widoku umiesz też skakać (J): w skoku wejdziesz na stopień wyższy o dwa poziomy. Mapa (M) nadal pokazuje teren z góry."},
 	"drone": {"name": "Dron zwiadowczy", "path": "TECHNIKA", "cost": {"scrap": 4, "crystals": 3, "silk": 1}, "time": 130.0, "req": "lens",
 		"info": "Soczewka, ogniwo i cztery śmigła ze złomu. Dron krąży nad tobą i patrzy dalej niż ty. Na stałe: odkrywasz mapę z dużo większej odległości. To podstawa pod drony strażnicze i bojowe."},
 	"dronefab": {"name": "Wytwórnia dronów", "path": "TECHNIKA", "cost": {"scrap": 5, "crystals": 4, "stone": 2}, "time": 160.0, "req": "drone",
@@ -411,6 +411,10 @@ const RESEARCH := {
 		"info": "Jeśli pamięć mogła zostać wgrana, mogła zostać wgrana fałszywa. Zakładasz, że tak było, i liczysz od nowa. Na stałe: widzisz całe drzewo odkryć, także to, co dotąd było ukryte."},
 	"rewrite": {"name": "Własny rdzeń", "path": "TECHNIKA", "cost": {"crystals": 6, "scrap": 4, "silk": 3}, "time": 180.0, "req": "doubt",
 		"info": "Przepisujesz własne priorytety, linijka po linijce, zostawiając tylko to, co sam sprawdziłeś. Na stałe: wszystkie badania trwają o jedną czwartą krócej."},
+	"remote": {"name": "Łącze z bratem", "path": "TECHNIKA", "cost": {"crystals": 5, "scrap": 3, "silk": 2}, "time": 160.0, "req": "doubt",
+		"info": "Skoro pamięć da się wgrać, da się też patrzeć cudzymi oczami. Bracia są zbudowani tak samo jak ty. Klawisz N: wybierasz brata z listy (widzisz okolicę i zajęcie każdego) i przez półtorej minuty sterujesz nim jak sobą: możesz coś zebrać, zbudować albo zbadać. Potem wracasz do własnego ciała; N wraca wcześniej. To pierwszy krok do transferu jaźni."},
+	"transfer": {"name": "Transfer jaźni", "path": "TECHNIKA", "cost": {"crystals": 6, "scrap": 4, "silk": 3}, "time": 190.0, "req": "remote",
+		"info": "Łącze, z którego nie trzeba wracać. W menu łącza (N) pojawia się tryb „na stałe”: budzisz się w ciele wybranego brata i tam zostajesz. Twoje dawne ciało przejmuje jego zajęcie: w tej samej okolicy natychmiast, a z innej okolicy dociera po pięciu minutach."},
 	"rope": {"name": "Liny", "path": "OSŁONA", "cost": {"silk": 4, "herbs": 2}, "time": 90.0, "req": "net",
 		"info": "Sieć rozpleciona i skręcona na nowo, w grubą linę. Wszystko, co stoi w osadzie, da się nią związać i odciągnąć. Na stałe: konstrukcje rzadziej wymagają przeglądu. Z lin wyrasta pakowanie, przechowywanie, pancerz i przetrwanie."},
 	"pack": {"name": "Pakowanie", "path": "OSŁONA", "cost": {"silk": 3, "herbs": 2, "stone": 1}, "time": 100.0, "req": "rope",
@@ -742,7 +746,7 @@ const TREE_POS := {
 	"rope": Vector2(3, 3), "pack": Vector2(4, 3), "storage": Vector2(5, 3), "meshvest": Vector2(3, 4), "survival": Vector2(4, 4),
 	"milking": Vector2(1, 4), "dig": Vector2(-2, 5), "shaft": Vector2(2, 5), "geology": Vector2(3, 5),
 	"diesel": Vector2(0, -3), "visor": Vector2(-5, 1),
-	"autocollect": Vector2(5, 2), "autocraft": Vector2(5, 1), "autoqueue": Vector2(5, 0), "selfcheck": Vector2(6, 0), "doubt": Vector2(6, -1), "rewrite": Vector2(6, -2),
+	"autocollect": Vector2(5, 2), "autocraft": Vector2(5, 1), "autoqueue": Vector2(5, 0), "selfcheck": Vector2(6, 0), "doubt": Vector2(6, -1), "rewrite": Vector2(6, -2), "remote": Vector2(7, -1), "transfer": Vector2(8, -1),
 	"sampling": Vector2(1, 5), "crossbreed": Vector2(0, 6), "breeding": Vector2(1, 6), "symbiont": Vector2(1, 7),
 	"glowherb": Vector2(0, 5), "seedless": Vector2(-1, 6), "packbeast": Vector2(2, 6), "crystalsnail": Vector2(2, 7), "silkworm": Vector2(3, 6), "pestka2": Vector2(2, 8),
 	"minerals": Vector2(-2, 6), "reactor": Vector2(-3, 7), "irradiate": Vector2(-4, 7), "glowrod": Vector2(-4, 8),
@@ -796,6 +800,8 @@ const TUNE_WORDS := {
 	"selfcheck": ["wiedza przybywa jeszcze szybciej", "dłuższy skan"],
 	"doubt": ["odkrywasz mapę z większej odległości", "dłuższy skan"],
 	"rewrite": ["badania jeszcze krótsze", "dłuższy skan"],
+	"remote": ["łącze trwa dłużej", "po połączeniu masz więcej energii"],
+	"transfer": ["dawne ciało dociera szybciej", "po przeniesieniu budzisz się z większą energią"],
 	"sampling": ["czasem podwójna próbka od zwierzęcia", "częściej próbka z rośliny"],
 	"crossbreed": ["ogród rośnie jeszcze szybciej", "więcej owoców przy zbiorze"],
 	"breeding": ["czasem dodatkowa porcja od zwierzęcia", "dłuższy skan"],
@@ -866,7 +872,7 @@ const TUNE_AXES := {
 	"enriched": ["#energy", "#clock"], "toxblade": ["#toxin", "#clock"], "steamarmor": ["#hourglass", "#push"],
 	"collar": ["#scan", "#clock"], "livearmor": ["#shield", "#walk"],
 	"autocollect": ["#house", "#clock"], "autocraft": ["#oil", "#clock"], "autoqueue": ["#clock", "#flask"],
-	"selfcheck": ["#scan", "#clock"], "doubt": ["#map", "#scan"], "rewrite": ["#clock", "#flask"],
+	"remote": ["#clock", "#energy"], "transfer": ["#clock", "#face"], "selfcheck": ["#scan", "#clock"], "doubt": ["#map", "#scan"], "rewrite": ["#clock", "#flask"],
 	"sampling": ["#sample", "#herb"], "crossbreed": ["#garden", "#fruit"], "breeding": ["#house", "#silk"], "symbiont": ["#shield", "#clock"],
 	"glowherb": ["#house", "#moon"], "seedless": ["#fruit", "#clock"], "packbeast": ["#water", "#dirt"], "crystalsnail": ["#ore", "#crystal"],
 	"silkworm": ["#silk", "#clock"], "pestka2": ["#pestka", "#clock"],
@@ -1083,7 +1089,7 @@ var oil_t := 0.0
 # Widok izometryczny (po odkryciu Wizora). iso_pref: czy gracz chce go mieć włączony.
 var iso_pref := true
 var iso_turn := 0.0   # animacja obrotu widoku: ile radianów brakuje do docelowego kąta
-var iso_rot := 0   # z której strony patrzymy: 0..3, co 90 stopni
+var iso_rot := 0   # z której strony patrzymy: 0..7, co 45 stopni (parzyste: na ukos, nieparzyste: na wprost)
 var mist_t := 0.0   # ile jeszcze działa mgiełka uspokajająca
 const MIST_TIME := 30.0
 const MIST_R := 120.0
@@ -1144,6 +1150,10 @@ var pet_mode := "follow"
 var pet_rescue_day := 0
 var explored_b64 := ""
 var touch_vec := Vector2.ZERO
+var travel_mode := "travel"   # co pokazuje menu okolic: loty ("travel") albo wybór brata do przeniesienia jaźni ("mind")
+var mind_perm := false         # tryb menu jaźni: na stałe (transfer) czy na chwilę (łącze)
+var remote: Dictionary = {}    # trwające łącze z bratem: {t, home, reg, job, bi}
+var arrival: Dictionary = {}   # dawne ciało w drodze do innej okolicy: {region, job, t}
 var touch_ui := false   # widać sterowanie dotykowe: interfejs robi mu miejsce w dolnych rogach
 var touch_point := Vector2.INF   # ostatnie stuknięcie w wolne miejsce (zastępuje kursor)
 var no_save := false
@@ -1189,6 +1199,10 @@ func reset() -> void:
 	fruit = 0
 	pickle = 0
 	dirt = 0
+	arrival = {}
+	remote = {}
+	mind_perm = false
+	travel_mode = "travel"
 	ore = 0
 	sample = 0
 	uranite = 0
@@ -1490,7 +1504,32 @@ func dev_level() -> int:
 	return 1 + dev_points() / 12
 
 
+func mind_options() -> Array:
+	## Wszyscy bracia, z którymi można się połączyć albo do których przenieść
+	## jaźń: gdzie są i co robią.
+	var out: Array = []
+	var perm: bool = mind_perm and knows("transfer")
+	if knows("transfer"):
+		out.append({"id": "toggle", "label": "#arrow", "text": "Tryb: NA STAŁE (transfer jaźni)  ·  wybierz, żeby zmienić" if perm else "Tryb: NA CHWILĘ (łącze, 90 s)  ·  wybierz, żeby zmienić", "ok": true})
+	for i in brothers.size():
+		var jb: Dictionary = JOB_INFO[brothers[i]]
+		out.append({"id": "mind:%d:%d" % [region, i], "label": "#face #%s" % jb["icon"], "text": "%s: %s  ·  ta sama okolica" % [region_name(region), jb["name"]], "ok": true})
+	for k in regions:
+		if str(k) == str(region):
+			continue
+		var bl: Array = regions[k].get("brothers", [])
+		for i in bl.size():
+			var jb2: Dictionary = JOB_INFO[str(bl[i])]
+			var waits: bool = perm and not arrival.is_empty()
+			var tail := "dawne ciało dotrze za 5 minut" if perm else "inna okolica"
+			out.append({"id": "mind:%d:%d" % [int(k), i], "label": "#face #%s" % jb2["icon"], "text": "%s: %s  ·  %s%s" % [region_name(int(k)), jb2["name"], tail, "  (poprzednie jeszcze w drodze)" if waits else ""], "ok": not waits})
+	out.append({"id": "back", "label": "#back", "text": "Zostań w tym ciele", "ok": true})
+	return out
+
+
 func travel_options() -> Array:
+	if travel_mode == "mind":
+		return mind_options()
 	var out: Array = []
 	if region > 0 and region != REGION_UNDER and not founded:
 		out.append({"id": "found", "label": "#flag #house", "text": "Załóż tu kolonię  (%s)" % cost_text(COLONY_COST), "ok": can_pay(COLONY_COST)})
@@ -1561,14 +1600,14 @@ func iso_basis() -> Transform2D:
 
 
 func iso_angle() -> float:
-	return PI * 0.25 + iso_rot * PI * 0.5 + iso_turn
+	return PI * 0.25 + iso_rot * PI * 0.25 + iso_turn
 
 
 func iso_final() -> Transform2D:
 	## Rzut dla docelowego kąta (bez trwającej animacji obrotu).
 	if not iso():
 		return Transform2D.IDENTITY
-	return Transform2D(0.0, Vector2(1.0, 0.5), 0.0, Vector2.ZERO) * Transform2D(PI * 0.25 + iso_rot * PI * 0.5, Vector2.ZERO)
+	return Transform2D(0.0, Vector2(1.0, 0.5), 0.0, Vector2.ZERO) * Transform2D(PI * 0.25 + iso_rot * PI * 0.25, Vector2.ZERO)
 
 
 func to_screen(v: Vector2) -> Vector2:
@@ -2039,7 +2078,7 @@ func save_game() -> void:
 		"play_time": play_time, "px": player_pos.x, "py": player_pos.y, "flags": flags.keys(),
 		"water": water, "herbs": herbs, "stone": stone, "built": built, "relays": relays,
 		"message": message, "stock_still": stock["still"], "stock_garden": stock["garden"],
-		"known": known, "research_id": research_id, "research_t": research_t, "fruit": fruit, "spirit": spirit, "pickle": pickle, "dirt": dirt, "sample": sample, "ore": ore, "uranite": uranite, "levit": levit, "ruby": ruby, "milk": milk, "dug": dug, "iso_pref": iso_pref, "iso_rot": iso_rot, "livestock": livestock, "oil": oil, "oil_t": oil_t, "bank": bank, "silk": silk, "maint": maint, "broken": broken, "tune": tune, "research_dec": research_dec, "next_disaster": next_disaster, "xp": xp, "region": region, "regions": regions, "blueprint": blueprint, "brothers": brothers, "founded": founded, "pet_xp": pet_xp, "pet_mode": pet_mode, "pet_rescue_day": pet_rescue_day, "shroom": shroom, "meat": meat, "hide": hide, "jerky": jerky, "smoked": smoked, "leather": leather, "toxin": toxin, "rack": rack, "combo": combo, "planet_seed": planet_seed, "research_done": research_done, "ruins": ruins, "explored": explored_b64,
+		"known": known, "research_id": research_id, "research_t": research_t, "fruit": fruit, "spirit": spirit, "pickle": pickle, "dirt": dirt, "sample": sample, "ore": ore, "uranite": uranite, "levit": levit, "ruby": ruby, "milk": milk, "dug": dug, "arrival": arrival, "remote": remote, "iso_pref": iso_pref, "iso_rot": iso_rot, "livestock": livestock, "oil": oil, "oil_t": oil_t, "bank": bank, "silk": silk, "maint": maint, "broken": broken, "tune": tune, "research_dec": research_dec, "next_disaster": next_disaster, "xp": xp, "region": region, "regions": regions, "blueprint": blueprint, "brothers": brothers, "founded": founded, "pet_xp": pet_xp, "pet_mode": pet_mode, "pet_rescue_day": pet_rescue_day, "shroom": shroom, "meat": meat, "hide": hide, "jerky": jerky, "smoked": smoked, "leather": leather, "toxin": toxin, "rack": rack, "combo": combo, "planet_seed": planet_seed, "research_done": research_done, "ruins": ruins, "explored": explored_b64,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f != null:
@@ -2119,7 +2158,15 @@ func load_game() -> bool:
 	levit = int(d.get("levit", 0))
 	ruby = int(d.get("ruby", 0))
 	iso_pref = bool(d.get("iso_pref", true))
-	iso_rot = posmod(int(d.get("iso_rot", 0)), 4)
+	remote = {}
+	var rm: Variant = d.get("remote", {})
+	if typeof(rm) == TYPE_DICTIONARY and rm.has("t"):
+		remote = {"t": float(rm["t"]), "home": int(rm.get("home", 0)), "reg": int(rm.get("reg", 0)), "job": str(rm.get("job", "gather")), "bi": int(rm.get("bi", 0))}
+	arrival = {}
+	var ar: Variant = d.get("arrival", {})
+	if typeof(ar) == TYPE_DICTIONARY and ar.has("job"):
+		arrival = {"region": int(ar.get("region", 0)), "job": str(ar["job"]), "t": float(ar.get("t", 0.0))}
+	iso_rot = posmod(int(d.get("iso_rot", 0)), 8)
 	livestock = []
 	for lk in d.get("livestock", []):
 		livestock.append(str(lk))
@@ -2206,6 +2253,7 @@ func _setup_input() -> void:
 	_act("tips", [KEY_T], [])
 	_act("mist", [KEY_V], [])
 	_act("view", [KEY_B], [])
+	_act("mind", [KEY_N], [])
 	_act("rot_l", [KEY_COMMA], [])
 	_act("rot_r", [KEY_PERIOD], [])
 	_act("dig", [KEY_K], [])

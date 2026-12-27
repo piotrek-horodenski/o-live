@@ -650,6 +650,10 @@ func _draw_all(vs: Vector2, w: Node) -> void:
 	if Game.oil_t > 0.0:
 		ri(Vector2(8, sy), "#oil #clock %d" % int(Game.oil_t))
 		sy += 19.0
+	if not Game.remote.is_empty():
+		# trwa łącze z bratem: ile sekund do powrotu
+		ri(Vector2(8, sy), "#signal #face #clock %d" % int(maxf(0.0, float(Game.remote["t"]) - Game.play_time)), 8, 1.0, 0.6 + 0.4 * absf(sin(t * 3.0)))
+		sy += 19.0
 	if Game.research_id != "":
 		if Game.research_done:
 			# gotowe: wyniki czekają w pracowni
@@ -709,6 +713,8 @@ func _draw_all(vs: Vector2, w: Node) -> void:
 		hints.append("@V #mist")
 	if Game.knows("visor"):
 		hints.append("@B #scan")
+	if Game.knows("remote"):
+		hints.append("@N #face")
 	if Game.iso():
 		hints.append("@J #dash  @, @. #planet")
 	if Game.knows("dig"):
@@ -1056,6 +1062,14 @@ func _draw_choice(vs: Vector2) -> void:
 
 
 func _draw_travel(vs: Vector2) -> void:
+	if Game.travel_mode == "mind":
+		if Game.mind_perm and Game.knows("transfer"):
+			_draw_menu(vs, Game.travel_options(), trsel, "face", "TRANSFER JAŹNI",
+				"Wybierz brata. Obudzisz się w jego ciele i w jego miejscu, a twoje dawne ciało przejmie jego zajęcie. Zasoby i odkrycia zostają z tobą.")
+		else:
+			_draw_menu(vs, Game.travel_options(), trsel, "signal", "ŁĄCZE Z BRATEM",
+				"Wybierz brata. Przez półtorej minuty sterujesz nim jak sobą, potem wracasz do własnego ciała. Klawisz N wraca wcześniej.")
+		return
 	_draw_menu(vs, Game.travel_options(), trsel, "planet", "OKOLICE PLANETY",
 		"Lot kosztuje %s. W nowej okolicy możesz założyć kolonię: własną osadę i własnych braci. Plecak, odkrycia i Pestka lecą z tobą." % Game.cost_text(Game.travel_cost()))
 

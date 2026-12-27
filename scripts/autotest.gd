@@ -583,13 +583,14 @@ func _run() -> void:
 	assert(Game.to_world(Vector2.UP).x < -0.5 and Game.to_world(Vector2.UP).y < -0.5)
 	assert(absf(Game.to_screen(Game.to_world(Vector2.RIGHT)).y) < 0.01)
 	assert((w.screen_xf().affine_inverse() * (w.screen_xf() * w.player.position)).distance_to(w.player.position) < 0.5)
-	# obrót widoku o ćwierć obrotu: cztery strony świata, sterowanie nadal po ekranie
-	for rk in 4:
+	# obrót widoku co 45 stopni: osiem ustawień, sterowanie nadal po ekranie
+	for rk in 8:
 		Game.iso_rot = rk
 		Game.iso_turn = 0.0
 		await wait(0.15)
 		assert(w.view_rot == rk and absf(Game.to_screen(Game.to_world(Vector2.RIGHT)).y) < 0.01 and Game.to_screen(Game.to_world(Vector2.RIGHT)).x > 0.5)
-		assert(Game.to_screen(Vector2(w.near_x, 0)).y > 0.0 and Game.to_screen(Vector2(0, w.near_y)).y > 0.0)
+		assert(Game.to_screen(Vector2(w.near_x, 0)).y > -0.001 and Game.to_screen(Vector2(0, w.near_y)).y > -0.001)
+		assert((w.face_x or w.face_y) and not w.tall_slices.is_empty())
 	Game.iso_rot = 0
 	Game.iso_pref = false
 	await wait(0.2)
@@ -1078,6 +1079,40 @@ func _run() -> void:
 	var w3: Node = main.world
 	assert(Game.region == 0 and Game.built.size() == home_built and Game.brothers.size() == 2 and w3.bros.size() == 2 and Game.colonies() == 1)
 	assert(Game.built_total() == home_built + 1 and w3.tile_at(w3.tpos(Vector2i(80, 24))) == w3.T.DUST)
+	# przeniesienie jaźni: w tej samej okolicy zamiana miejsc od razu
+	for kid3 in ["remote", "transfer"]:
+		if not Game.known.has(kid3):
+			Game.known.append(kid3)
+	assert(w3.bros.size() == 2 and Game.mind_options().size() >= 4)
+	var p_old: Vector2 = w3.player.position
+	var b_old: Vector2 = w3.bros[0].position
+	# łącze: na chwilę, potem powrót do własnego ciała
+	w3.mind_pick("mind:0:0", false)
+	assert(w3.player.position.distance_to(b_old) < 1.0 and not Game.remote.is_empty())
+	Game.remote["t"] = Game.play_time
+	w3._arrival_tick()
+	assert(Game.remote.is_empty() and w3.player.position.distance_to(p_old) < 1.0 and w3.bros[0].position.distance_to(b_old) < 1.0)
+	w3.player.frozen = 0.0
+	# transfer: na stałe
+	w3.mind_pick("mind:0:0", true)
+	assert(w3.player.position.distance_to(b_old) < 1.0 and w3.bros[0].position.distance_to(p_old) < 1.0 and Game.brothers.size() == 2)
+	w3.player.frozen = 0.0
+	# do brata w kolonii: budzisz się tam od razu, dawne ciało dociera po czasie
+	var col_b: Array = Game.regions["1"].get("brothers", [])
+	col_b.append("research")
+	Game.regions["1"]["brothers"] = col_b
+	w3.mind_pick("mind:1:%d" % (col_b.size() - 1), true)
+	await wait(1.0)
+	var wm: Node = main.world
+	assert(wm != w3 and Game.region == 1 and not Game.brothers.has("research") and Game.arrival["job"] == "research")
+	Game.arrival["t"] = Game.play_time
+	wm._arrival_tick()
+	assert(Game.arrival.is_empty() and Game.brothers.has("research") and wm.bros.size() == Game.brothers.size())
+	Game.brothers.erase("research")
+	wm.travel_pick("go:0")
+	await wait(1.0)
+	w3 = main.world
+	assert(Game.region == 0 and Game.brothers.size() == 2)
 	# podziemia: zejście szybem i powrót, bez kosztu
 	if not Game.known.has("shaft"):
 		Game.known.append("shaft")
