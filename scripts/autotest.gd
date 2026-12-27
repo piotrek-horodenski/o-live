@@ -40,7 +40,7 @@ func _run() -> void:
 		var sw: Node = main.world
 		var hud: Node = main.ui.get_child(0)
 		Game.msg_queue.clear()
-		Game.say("Planeta bez nazwy. Tyle widziałam, spadając. Na razie umiesz chodzić. Reszta sama się znajdzie.")
+		Game.say("Planeta bez nazwy. Tyle widziałom, spadając. Na razie umiesz chodzić. Reszta sama się znajdzie.")
 		Game.built = ["still", "garden", "shelter", "dryer", "lab", "forge"]
 		Game.meat = 2
 		Game.hide = 1
@@ -116,8 +116,20 @@ func _run() -> void:
 		Game.travel_open = false
 		sw.player.position = sw.crash + sw.SITE_OFFS["cradle"] + Vector2(-10, 34)
 		sw.cam.position = sw.player.position
-		sw.look_to = Vector2(30, 24)
-		sw.look = Vector2(30, 24)
+		Game.silk = 104
+		Game.shroom = 34
+		Game.fruit = 2
+		Game.spirit = 20
+		Game.pickle = 75
+		Game.oil = 112
+		Game.jerky = 55
+		Game.smoked = 149
+		Game.leather = 96
+		Game.toxin = 51
+		Game.stone = 95
+		for kid2 in ["oil", "alembic", "pickle", "panels"]:
+			if not Game.known.has(kid2):
+				Game.known.append(kid2)
 		await wait(1.0)
 		await shot("s9_brothers")
 		sw.look_to = Vector2.ZERO

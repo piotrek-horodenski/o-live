@@ -598,31 +598,31 @@ func _draw_all(vs: Vector2, w: Node) -> void:
 		if not filled:
 			draw_rect(Rect2(10 + i * 8, 66, 2, 2), Color(0.05, 0.06, 0.1))
 	var sy := 75.0
+	# zasoby w wąskiej kolumnie: trzy w rzędzie, w stałej siatce, żeby nie
+	# zasłaniały świata szerokim paskiem
+	var cells: Array = []
 	if Game.water + Game.herbs + Game.stone + Game.silk + Game.shroom > 0 or Game.built.size() > 0:
-		var res := "#water %d  #herb %d  #stone %d" % [Game.water, Game.herbs, Game.stone]
-		if Game.silk > 0:
-			res += "  #silk %d" % Game.silk
-		if Game.shroom > 0:
-			res += "  #shroom %d" % Game.shroom
-		if Game.fruit > 0:
-			res += "  #fruit %d" % Game.fruit
-		if Game.spirit > 0 or Game.knows("alembic"):
-			res += "  #spirit %d" % Game.spirit
-		if Game.pickle > 0 or Game.knows("pickle"):
-			res += "  #pickle %d" % Game.pickle
-		if Game.milk > 0 or Game.knows("milking"):
-			res += "  #milk %d" % Game.milk
-		if Game.knows("oil"):
-			res += "  #oil %d" % Game.oil
-		ri(Vector2(8, sy), res)
-		sy += 19.0
-	if Game.meat + Game.hide + Game.jerky + Game.smoked + Game.leather + Game.toxin > 0:
-		var hunt := ""
-		for pair in [["meat", Game.meat], ["hide", Game.hide], ["jerky", Game.jerky], ["smoked", Game.smoked], ["leather", Game.leather], ["toxin", Game.toxin]]:
-			if int(pair[1]) > 0:
-				hunt += "#%s %d  " % [pair[0], int(pair[1])]
-		ri(Vector2(8, sy), hunt)
-		sy += 19.0
+		cells.append(["water", Game.water])
+		cells.append(["herb", Game.herbs])
+		cells.append(["stone", Game.stone])
+	for pair in [["silk", Game.silk], ["shroom", Game.shroom], ["fruit", Game.fruit]]:
+		if int(pair[1]) > 0:
+			cells.append(pair)
+	if Game.spirit > 0 or Game.knows("alembic"):
+		cells.append(["spirit", Game.spirit])
+	if Game.pickle > 0 or Game.knows("pickle"):
+		cells.append(["pickle", Game.pickle])
+	if Game.milk > 0 or Game.knows("milking"):
+		cells.append(["milk", Game.milk])
+	if Game.knows("oil"):
+		cells.append(["oil", Game.oil])
+	for pair in [["meat", Game.meat], ["hide", Game.hide], ["jerky", Game.jerky], ["smoked", Game.smoked], ["leather", Game.leather], ["toxin", Game.toxin]]:
+		if int(pair[1]) > 0:
+			cells.append(pair)
+	for ci2 in cells.size():
+		ri(Vector2(8 + (ci2 % 3) * 40.0, sy + (ci2 / 3) * 18.0), "#%s %d" % [cells[ci2][0], int(cells[ci2][1])])
+	if not cells.is_empty():
+		sy += ((cells.size() + 2) / 3) * 18.0 + 1.0
 	if Game.bonded and not Game.wary:
 		ri(Vector2(8, sy), "#pestka %d/5  #%s" % [Game.pet_level(), Game.PET_MODES[Game.pet_mode]["icon"]])
 		var pw2 := Icons.rich_w(font, "#pestka %d/5  #%s" % [Game.pet_level(), Game.PET_MODES[Game.pet_mode]["icon"]], 8, 2.0)
