@@ -214,8 +214,13 @@ th{color:var(--muted);font-weight:500}
 <h2>Rozdział drugi: bracia, okolice, kolonie</h2>
 <p>Odpowiedź Arki nie kończy gry. Otwiera drugi rozdział: jedenaście lat na przygotowanie planety. O tym, co wolno, decyduje poziom rozwoju.</p>
 <div class="cards" id="ch2"></div>
-<h3 style="margin:22px 0 10px">Zajęcia braci</h3>
+
+<h2>Bracia: duplikaty bohatera</h2>
+<p>Brat to drugi android złożony w Kolebce według wzorca bohatera. Nie steruje się nim: dostaje jedno zajęcie i wykonuje je sam. Zajęcie rozpoznasz po kolorze kombinezonu.</p>
+<div class="cards" id="brofacts"></div>
+<h3 style="margin:22px 0 10px">Cztery zajęcia</h3>
 <div class="cards" id="jobs"></div>
+<p style="margin-top:14px;color:var(--muted)">Czego bracia nie robią: nie naprawiają bohatera, nie chodzą za nim, nie latają do innych okolic i nie budują konstrukcji. Poza strażnikiem nie walczą.</p>
 
 <h2>Plan etapów</h2>
 <p>Każdy etap zaczyna się wtedy, gdy graczowi wydaje się, że osiągnął cel. Trzy pierwsze działają w grze; kolejne to plan.</p>
@@ -366,8 +371,26 @@ const ch2 = $('#ch2');
  ['house','Kolonie','W nowej okolicy przy skoczku zakładasz kolonię: '+costWords(D.colony_cost)+'. Pojawiają się wtedy znaczniki osady. Każda okolica pamięta swoje budowle i braci.'],
  ['hourglass','Zakończenie','Przy kapsule można przeczekać jedenaście lat. Tekst zakończenia zależy od wiadomości nadanej do Arki, liczby kolonii i braci, osady i tego, jak bohater traktował stworzenia.'],
 ].forEach(([ic,name,txt]) => { const c = el('div','card'); c.append(icon(ic,32)); const t = el('div'); t.append(el('h3',null,name), el('p',null,txt)); c.append(t); ch2.append(c); });
+const JOB_MORE = {
+  gather: 'Chodzi po okolicy i co niecałą minutę przynosi jeden surowiec: złom, kryształ, kamień albo ziele. Zbieracze pracują też wtedy, gdy bohater jest w innej okolicy.',
+  guard: 'Stoi przy osadzie i walczy ze stworzeniami, które podejdą. Używa sekwencji ataku ułożonej przez bohatera w zbrojowni. Jego obecność przepędza też katastrofy (robaka i ogień), zanim zniszczą konstrukcję. Zabite przez niego stworzenia nie liczą się bohaterowi do Oczyszczania.',
+  research: 'Pomaga ramieniu w pracowni: badania idą o połowę szybciej. Liczy się najwyżej dwóch badaczy naraz, z dowolnych okolic.',
+  keeper: 'Czyści, oliwi i łata konstrukcje w swojej okolicy, więc żadna nie staje z powodu przeglądu.',
+};
+const bf = $('#brofacts');
+[
+ ['build','Skąd się biorą','Z Kolebki, czyli siódmej konstrukcji osady. Otwiera ją 2. poziom rozwoju. Jeden brat kosztuje: '+costWords(D.brother_cost)+'.'],
+ ['hand','Jak zmienić zajęcie','Podejdź do brata i naciśnij E. Zajęcia zmieniają się po kolei: '+D.job_order.map(k => D.jobs[k].name).join(', ')+'.'],
+ ['house','Ilu ich może być','Najwyżej '+D.brother_max+' w jednej okolicy. Każda kolonia ma własną Kolebkę i własnych braci.'],
+ ['journal','Co dziedziczą','Wzorzec bohatera z chwili wejścia do drugiego rozdziału: jego odkrycia i sekwencję ataku. Każdy brat złożony później dostaje to samo.'],
+ ['ark','Po co jeszcze','Każdy brat dodaje punkty do poziomu rozwoju, a liczba braci zmienia tekst zakończenia.'],
+].forEach(([ic,name,txt]) => { const c = el('div','card'); c.append(icon(ic,32)); const tt = el('div'); tt.append(el('h3',null,name), el('p',null,txt)); c.append(tt); bf.append(c); });
 const jb = $('#jobs');
-for (const id of D.job_order){ const j = D.jobs[id]; const c = el('div','card'); c.style.borderLeft = '3px solid '+j.col; c.append(icon(j.icon,32)); const t = el('div'); t.append(el('h3',null,j.name.charAt(0).toUpperCase()+j.name.slice(1)), el('p',null,j.info)); c.append(t); jb.append(c); }
+for (const id of D.job_order){ const j = D.jobs[id]; const c = el('div','card'); c.style.borderLeft = '3px solid '+j.col;
+  const ics = el('div'); ics.style.display='flex'; ics.style.flexDirection='column'; ics.style.gap='4px'; ics.append(icon('face',32), icon(j.icon,32)); c.append(ics);
+  const tt = el('div'); const h = el('h3',null,j.name.charAt(0).toUpperCase()+j.name.slice(1)); h.style.color = j.col;
+  const sw = el('span'); sw.style.cssText='display:inline-block;width:10px;height:10px;border-radius:2px;margin-left:8px;vertical-align:middle;background:'+j.col; h.append(sw);
+  tt.append(h, el('p',null,JOB_MORE[id] || j.info)); const k = el('p','k','W grze: '+j.info); tt.append(k); c.append(tt); jb.append(c); }
 const stb = $('#stages tbody');
 for (const [name, state, txt] of D.stages){ const tr = el('tr'); const n = el('td'); n.append(el('b',null,name)); const s = el('td',null, state=='jest' ? 'działa w grze' : 'plan'); s.style.color = state=='jest' ? 'var(--good)' : 'var(--muted)'; tr.append(n, s, el('td',null,txt)); stb.append(tr); }
 
