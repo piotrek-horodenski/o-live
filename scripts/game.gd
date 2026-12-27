@@ -363,7 +363,7 @@ const RESEARCH := {
 	"resonator": {"name": "Rezonator", "path": "TECHNIKA", "cost": {"crystals": 5, "scrap": 3}, "time": 140.0, "req": "lens",
 		"info": "Kryształy, które dusiły sygnał, mogą go też nieść. Na stałe: moc sygnału rośnie o 30%, więc wystarczą dwa maszty zamiast trzech."},
 	"visor": {"name": "Wizor", "path": "TECHNIKA", "cost": {"crystals": 4, "silk": 2, "scrap": 2}, "time": 140.0, "req": "lens",
-		"info": "Udoskonalone oczy i czujniki: drugi obiektyw, dalmierz, żyroskop. Przestajesz patrzeć na świat płasko, z góry. Na stałe: widok izometryczny, pod kątem, z wysokością skał i murów. Klawisz B przełącza między nowym a starym widokiem. W tym widoku umiesz też skakać (J): w skoku wejdziesz na stopień wyższy o dwa poziomy. Mapa (M) nadal pokazuje teren z góry."},
+		"info": "Udoskonalone oczy i czujniki: drugi obiektyw, dalmierz, żyroskop. Przestajesz patrzeć na świat płasko, z góry. Na stałe: widok izometryczny, pod kątem, z wysokością skał i murów. Klawisz B przełącza między nowym a starym widokiem. Ctrl ze strzałką w lewo albo w prawo (albo klawisze , i .) obraca widok wokół ciebie o ćwierć obrotu: patrzysz z czterech stron świata. W tym widoku umiesz też skakać (J): w skoku wejdziesz na stopień wyższy o dwa poziomy. Mapa (M) nadal pokazuje teren z góry."},
 	"drone": {"name": "Dron zwiadowczy", "path": "TECHNIKA", "cost": {"scrap": 4, "crystals": 3, "silk": 1}, "time": 130.0, "req": "lens",
 		"info": "Soczewka, ogniwo i cztery śmigła ze złomu. Dron krąży nad tobą i patrzy dalej niż ty. Na stałe: odkrywasz mapę z dużo większej odległości. To podstawa pod drony strażnicze i bojowe."},
 	"dronefab": {"name": "Wytwórnia dronów", "path": "TECHNIKA", "cost": {"scrap": 5, "crystals": 4, "stone": 2}, "time": 160.0, "req": "drone",
@@ -429,7 +429,7 @@ const RESEARCH := {
 	"milking": {"name": "Dojenie", "path": "WIĘŹ", "cost": {"herbs": 3, "stone": 2, "water": 2}, "time": 110.0, "req": "pen",
 		"info": "Kamienna miska i dużo spokoju. Na stałe: każdy rogacz w zagrodzie daje co dzień porcję mleka. Pestka wypija jedną dziennie i szybciej się przywiązuje. Mlekiem można oswajać zwierzęta zamiast kiszonką, a przy ogrodzie 2 porcje mleka zsiadają się w 1 kiszonkę."},
 	"dig": {"name": "Kopanie", "path": "NAPRAWA", "cost": {"scrap": 3, "stone": 3, "silk": 1}, "time": 110.0, "req": "weld", "req2": "visor",
-		"info": "Łopata ze spojonej blachy, kilof z kryształowym ostrzem i wizor, który pokazuje, gdzie ziemia jest wyżej, a gdzie niżej. Wymaga Spoiny kryształowej i Wizora. Klawisz K: zdejmujesz warstwę ziemi i bierzesz ją ze sobą (niesiesz najwyżej 3 porcje). Klawisz L: kładziesz porcję tam, gdzie chcesz. Stojąc w miejscu, kopiesz albo sypiesz pod sobą; trzymając kierunek, robisz to na kaflu przed sobą. Stopień wyższy o dwa poziomy jest za stromy do wejścia, chyba że skoczysz (J). Na stałe: łupanie skały daje 2 kamienie i kosztuje mniej energii."},
+		"info": "Łopata ze spojonej blachy, kilof z kryształowym ostrzem i wizor, który pokazuje, gdzie ziemia jest wyżej, a gdzie niżej. Wymaga Spoiny kryształowej i Wizora. Klawisz K: zdejmujesz warstwę ziemi i bierzesz ją ze sobą (niesiesz najwyżej 3 porcje). Klawisz L: kładziesz porcję tam, gdzie chcesz. Stojąc w miejscu, kopiesz albo sypiesz pod sobą; trzymając kierunek, robisz to na kaflu przed sobą. Stopień wyższy o dwa poziomy jest za stromy do wejścia, chyba że skoczysz (J). Skały wystają od dwóch do pięciu poziomów, mury o trzy, drzewa o cztery: podsyp sobie ziemię i wskocz, a wejdziesz na to, co dotąd było ścianą. Na stałe: łupanie skały daje 2 kamienie i kosztuje mniej energii."},
 	"shaft": {"name": "Szyb", "path": "NAPRAWA", "cost": {"stone": 6, "silk": 3, "scrap": 3}, "time": 160.0, "req": "dig", "req2": "rope",
 		"info": "Pionowy szyb pod kapsułą, z liną i kołowrotem. Wymaga Kopania i Lin. Otwiera podziemia: osobny, ciemny poziom pod kotliną. Schodzisz i wracasz przy kapsule (E), bez kosztu. Pod ziemią jest dużo kryształów, złomu i kamienia, ale nie ma słońca."},
 	"geology": {"name": "Geologia", "path": "NAPRAWA", "cost": {"crystals": 4, "stone": 4, "scrap": 2}, "time": 150.0, "req": "shaft",
@@ -1003,6 +1003,7 @@ var spirit := 0
 var oil_t := 0.0
 # Widok izometryczny (po odkryciu Wizora). iso_pref: czy gracz chce go mieć włączony.
 var iso_pref := true
+var iso_rot := 0   # z której strony patrzymy: 0..3, co 90 stopni
 var mist_t := 0.0   # ile jeszcze działa mgiełka uspokajająca
 const MIST_TIME := 30.0
 const MIST_R := 120.0
@@ -1470,7 +1471,11 @@ func iso_basis() -> Transform2D:
 	## Rzut izometryczny: obrót o 45 stopni i spłaszczenie w pionie.
 	if not iso():
 		return Transform2D.IDENTITY
-	return Transform2D(0.0, Vector2(1.0, 0.5), 0.0, Vector2.ZERO) * Transform2D(PI * 0.25, Vector2.ZERO)
+	return Transform2D(0.0, Vector2(1.0, 0.5), 0.0, Vector2.ZERO) * Transform2D(iso_angle(), Vector2.ZERO)
+
+
+func iso_angle() -> float:
+	return PI * 0.25 + iso_rot * PI * 0.5
 
 
 func to_screen(v: Vector2) -> Vector2:
@@ -1482,7 +1487,7 @@ func to_world(v: Vector2) -> Vector2:
 	## Kierunek z ekranu (klawisze, drążek) na kierunek w świecie.
 	if not iso():
 		return v
-	return v.rotated(-PI * 0.25)
+	return v.rotated(-iso_angle())
 
 
 func mist_r() -> float:
@@ -1898,7 +1903,7 @@ func save_game() -> void:
 		"play_time": play_time, "px": player_pos.x, "py": player_pos.y, "flags": flags.keys(),
 		"water": water, "herbs": herbs, "stone": stone, "built": built, "relays": relays,
 		"message": message, "stock_still": stock["still"], "stock_garden": stock["garden"],
-		"known": known, "research_id": research_id, "research_t": research_t, "fruit": fruit, "spirit": spirit, "pickle": pickle, "dirt": dirt, "milk": milk, "dug": dug, "iso_pref": iso_pref, "livestock": livestock, "oil": oil, "oil_t": oil_t, "bank": bank, "silk": silk, "maint": maint, "broken": broken, "tune": tune, "research_dec": research_dec, "next_disaster": next_disaster, "xp": xp, "region": region, "regions": regions, "blueprint": blueprint, "brothers": brothers, "founded": founded, "pet_xp": pet_xp, "pet_mode": pet_mode, "pet_rescue_day": pet_rescue_day, "shroom": shroom, "meat": meat, "hide": hide, "jerky": jerky, "smoked": smoked, "leather": leather, "toxin": toxin, "rack": rack, "combo": combo, "planet_seed": planet_seed, "research_done": research_done, "ruins": ruins, "explored": explored_b64,
+		"known": known, "research_id": research_id, "research_t": research_t, "fruit": fruit, "spirit": spirit, "pickle": pickle, "dirt": dirt, "milk": milk, "dug": dug, "iso_pref": iso_pref, "iso_rot": iso_rot, "livestock": livestock, "oil": oil, "oil_t": oil_t, "bank": bank, "silk": silk, "maint": maint, "broken": broken, "tune": tune, "research_dec": research_dec, "next_disaster": next_disaster, "xp": xp, "region": region, "regions": regions, "blueprint": blueprint, "brothers": brothers, "founded": founded, "pet_xp": pet_xp, "pet_mode": pet_mode, "pet_rescue_day": pet_rescue_day, "shroom": shroom, "meat": meat, "hide": hide, "jerky": jerky, "smoked": smoked, "leather": leather, "toxin": toxin, "rack": rack, "combo": combo, "planet_seed": planet_seed, "research_done": research_done, "ruins": ruins, "explored": explored_b64,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f != null:
@@ -1973,6 +1978,7 @@ func load_game() -> bool:
 	milk = int(d.get("milk", 0))
 	dirt = int(d.get("dirt", 0))
 	iso_pref = bool(d.get("iso_pref", true))
+	iso_rot = posmod(int(d.get("iso_rot", 0)), 4)
 	livestock = []
 	for lk in d.get("livestock", []):
 		livestock.append(str(lk))
@@ -2059,6 +2065,8 @@ func _setup_input() -> void:
 	_act("tips", [KEY_T], [])
 	_act("mist", [KEY_V], [])
 	_act("view", [KEY_B], [])
+	_act("rot_l", [KEY_COMMA], [])
+	_act("rot_r", [KEY_PERIOD], [])
 	_act("dig", [KEY_K], [])
 	_act("dirt", [KEY_L], [])
 	_act("jump", [KEY_J], [JOY_BUTTON_PADDLE1])

@@ -147,6 +147,25 @@ func _run() -> void:
 		main.ui.get_child(0).cur = {}
 		await wait(0.2)
 		await shot("s12_iso_rocks")
+		var pc2 := Vector2i(int(sw.player.position.x / sw.TS), int(sw.player.position.y / sw.TS))
+		for dv2 in [Vector2i(0, 0), Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1)]:
+			if sw.diggable(pc2 + dv2):
+				sw._shift_level(pc2 + dv2, -1)
+		for dv3 in [Vector2i(-1, 0), Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(-1, -1), Vector2i(-2, 0)]:
+			if sw.diggable(pc2 + dv3):
+				sw._shift_level(pc2 + dv3, 1)
+		Game.dirt = 2
+		Game.known.append("dig")
+		sw.player.jump_t = 0.22
+		await wait(0.05)
+		await shot("s13_dig_jump")
+		for rk2 in [1, 2, 3]:
+			Game.iso_rot = rk2
+			await wait(0.5)
+			await shot("s14_rot%d" % rk2)
+		Game.iso_rot = 0
+		Game.dug.clear()
+		Game.known.erase("dig")
 		Game.known.erase("visor")
 		await wait(0.3)
 		for cr in sw.creatures:
@@ -526,6 +545,13 @@ func _run() -> void:
 	assert(Game.to_world(Vector2.UP).x < -0.5 and Game.to_world(Vector2.UP).y < -0.5)
 	assert(absf(Game.to_screen(Game.to_world(Vector2.RIGHT)).y) < 0.01)
 	assert((w.screen_xf().affine_inverse() * (w.screen_xf() * w.player.position)).distance_to(w.player.position) < 0.5)
+	# obrót widoku o ćwierć obrotu: cztery strony świata, sterowanie nadal po ekranie
+	for rk in 4:
+		Game.iso_rot = rk
+		await wait(0.15)
+		assert(w.view_rot == rk and absf(Game.to_screen(Game.to_world(Vector2.RIGHT)).y) < 0.01 and Game.to_screen(Game.to_world(Vector2.RIGHT)).x > 0.5)
+		assert(Game.to_screen(Vector2(w.near_x, 0)).y > 0.0 and Game.to_screen(Vector2(0, w.near_y)).y > 0.0)
+	Game.iso_rot = 0
 	Game.iso_pref = false
 	await wait(0.2)
 	assert(not w.view_iso and w.transform == Transform2D.IDENTITY and absf(w.player.rotation) < 0.001)
@@ -590,6 +616,30 @@ func _run() -> void:
 	var xp0: int = int(Game.xp.get("stone", 0))
 	Game.gain("stone")
 	assert(int(Game.xp.get("stone", 0)) >= xp0 + 2)
+	# wejście na skałę: z ziemi się nie da, z podsypanej ziemi w skoku tak
+	var rk_c := Vector2i(-1, -1)
+	for ty2 in range(w.CRASH_T.y + 9, w.H - 4):
+		for tx2 in range(4, w.W - 4):
+			if rk_c.x < 0 and w.tiles[ty2 * w.W + tx2] == w.T.ROCK and w.block_extra(w.T.ROCK, Vector2i(tx2, ty2)) == 3 and w.diggable(Vector2i(tx2 - 1, ty2)) and w.lvl(tx2, ty2) == w.lvl(tx2 - 1, ty2):
+				rk_c = Vector2i(tx2, ty2)
+	var heights: Dictionary = {}
+	for xi in w.xmap.size():
+		if w.tiles[xi] == w.T.ROCK:
+			heights[int(w.xmap[xi])] = true
+	assert(heights.size() >= 3)   # skały mają różne wysokości
+	if rk_c.x >= 0:
+		var gc := rk_c + Vector2i(-1, 0)
+		var from: Vector2 = w.tpos(gc)
+		assert(w.move(from, Vector2(10, 0)).x < from.x + 5.0)
+		w.step_up = 3
+		assert(w.move(from, Vector2(10, 0)).x < from.x + 5.0)
+		w._shift_level(gc, 1)
+		assert(w.tile_at(w.move(from, Vector2(10, 0))) == w.T.ROCK)
+		w.step_up = 2
+		assert(w.move(from, Vector2(10, 0)).x < from.x + 5.0)
+		var on_rock: Vector2 = w.tpos(rk_c)
+		assert(w.move(on_rock, Vector2(-10, 0)).x < on_rock.x - 5.0)
+		w._shift_level(gc, -1)
 	# mgiełka: stworzenie w zasięgu nie atakuje i stoi
 	assert(Game.knows("mist"))
 	var calm_c: Node2D = null

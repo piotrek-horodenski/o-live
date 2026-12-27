@@ -695,7 +695,7 @@ func _draw_all(vs: Vector2, w: Node) -> void:
 	if Game.knows("visor"):
 		hints.append("@B #scan")
 	if Game.iso():
-		hints.append("@J #dash")
+		hints.append("@J #dash  @, @. #planet")
 	if Game.knows("dig"):
 		hints.append("@K #build  @L #dirt")
 	if Game.knows("net") and Game.silk > 0:

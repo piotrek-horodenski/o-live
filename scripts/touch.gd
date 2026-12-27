@@ -25,6 +25,7 @@ const BTN := [
 	["dig", "build", Vector2(-300, 34), "?dig"],
 	["dirt", "dirt", Vector2(-352, 34), "?dig"],
 	["jump", "dash", Vector2(-316, -44), "?jump"],
+	["rot_r", "planet", Vector2(-316, -100), "?jump"],
 ]
 const MENU := [
 	# akcja, ikona, pozycja: x < 0 od prawej, x > 0 od lewej; zawsze od dołu

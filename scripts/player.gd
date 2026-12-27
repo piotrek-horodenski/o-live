@@ -61,6 +61,8 @@ func tick(delta: float) -> void:
 		frozen -= delta
 	else:
 		dir = Input.get_vector("mv_l", "mv_r", "mv_u", "mv_d")
+		if Input.is_key_pressed(KEY_CTRL):
+			dir = Vector2.ZERO  # Ctrl ze strzałkami obraca widok, nie rusza bohatera
 		if Game.touch_vec.length() > 0.15:
 			dir = Game.touch_vec
 		# w widoku izometrycznym "w górę ekranu" to ukos w świecie

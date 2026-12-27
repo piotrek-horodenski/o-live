@@ -944,7 +944,9 @@ widok izometryczny, pod kątem, jak w Diablo.
 - Teren ma rzeźbę: cztery poziomy tarasów ze ścianami skarp; woda i bagna leżą najniżej, plac wokół kapsuły jest równy. Na razie to tylko wygląd, skarpy nie blokują drogi.
 - Mapa (M) i minimapa nadal pokazują teren z góry.
 - Klawisz B przełącza między nowym a starym widokiem.
+- Ctrl ze strzałką w lewo albo w prawo (albo klawisze , i .) obraca widok wokół bohatera o 90 stopni: patrzy się z czterech stron świata.
 - W tym widoku bohater umie skakać (J): w skoku wchodzi na stopień wyższy o dwa poziomy.
+- Skały, mury i drzewa nie są już ścianą, tylko wysokim stopniem (skały od 2 do 5 poziomów, różnie w różnych miejscach; mur 3, drzewo 4; grań kotliny co najmniej 4). Kto podsypie sobie ziemię i skoczy, wejdzie na nie i przejdzie górą.
 
 Do zrobienia: zasłanianie postaci przez wysokie skały, różne poziomy wysokości
 terenu (wyżej, niżej), a w kolejnym udoskonaleniu wizora pełne 3D.

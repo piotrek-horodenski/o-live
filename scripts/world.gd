@@ -89,6 +89,9 @@ var auto_t := 0.0
 var reflex_cd := 0.0
 var step_up := 2   # o ile poziomów w górę da się wejść jednym krokiem (w skoku więcej)
 var view_iso := false
+var view_rot := 0
+var near_x := 1
+var near_y := 1
 var up_basis := Transform2D.IDENTITY
 var gate_hint_cd := 0.0
 var drone_cd := 0.0
@@ -606,6 +609,18 @@ func apply_view() -> void:
 	## Przełącza cały świat między widokiem z góry a izometrycznym.
 	transform = Game.iso_basis()
 	view_iso = Game.iso()
+	view_rot = Game.iso_rot
+	# z której strony patrzymy: w którą stronę świata rośnie "bliżej widza"
+	near_x = 1 if sin(Game.iso_angle()) > 0.0 else -1
+	near_y = 1 if cos(Game.iso_angle()) > 0.0 else -1
+	var ncx := int(ceil(float(W) / CHUNK))
+	var ncy := int(ceil(float(H) / CHUNK))
+	for ch2 in get_children():
+		if ch2 is Chunk:
+			var ix: int = ch2.cx / CHUNK
+			var iy: int = ch2.cy / CHUNK
+			# dalsze kawałki mapy rysują się wcześniej, żeby bliższe skarpy je zasłaniały
+			ch2.z_index = (-400 + (ix if near_x > 0 else ncx - 1 - ix) + (iy if near_y > 0 else ncy - 1 - iy)) if view_iso else 0
 	# granice kamery są liczone dla mapy widzianej z góry; w rzucie mapa jest
 	# rombem i te granice odcinałyby bohatera od kadru
 	if view_iso:
@@ -634,7 +649,18 @@ func _view_tick() -> void:
 	if Input.is_action_just_pressed("view") and Game.knows("visor"):
 		Game.iso_pref = not Game.iso_pref
 		Sfx.play("ui_select")
-	if view_iso != Game.iso():
+	if Game.iso():
+		var turn := 0
+		if Input.is_action_just_pressed("rot_l") or (Input.is_key_pressed(KEY_CTRL) and Input.is_action_just_pressed("mv_l")):
+			turn = -1
+		elif Input.is_action_just_pressed("rot_r") or (Input.is_key_pressed(KEY_CTRL) and Input.is_action_just_pressed("mv_r")):
+			turn = 1
+		if turn != 0:
+			Game.iso_rot = posmod(Game.iso_rot + turn, 4)
+			Sfx.play("ui_select")
+			cam.position = player.position
+			look = Vector2.ZERO
+	if view_iso != Game.iso() or view_rot != Game.iso_rot:
 		apply_view()
 		if view_iso and Game.once("iso_first"):
 			Game.say("Nowy obraz z czujników. Świat ma teraz głębię. I wysokość. Skały okazały się wyższe, niż myślałom.")
@@ -647,7 +673,7 @@ func _view_tick() -> void:
 		if n is Node2D:
 			var nd := n as Node2D
 			nd.transform = Transform2D(up_basis.x, up_basis.y, nd.position)
-			nd.z_index = clampi(int((nd.position.x + nd.position.y) * 0.5), 0, 4000)
+			nd.z_index = clampi(int(Game.to_screen(nd.position).y) + 2048, 0, 4090)
 
 
 const H_STEP := 5.0   # o ile pikseli ekranu podnosi się jeden poziom terenu
@@ -674,6 +700,20 @@ func _build_heights() -> void:
 			elif dc < 12.0:
 				lv = clampi(lv, 0, 2)
 			hmap[y * W + x] = lv
+	# wysokość skał: grupami, od dwóch do pięciu poziomów; grań kotliny jest zawsze wysoka
+	var rn := FastNoiseLite.new()
+	rn.seed = Game.region_seed() + 311
+	rn.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	rn.frequency = 0.11
+	xmap.resize(W * H)
+	var e2 := IN.end
+	for y in H:
+		for x in W:
+			var ex := clampi(2 + int((rn.get_noise_2d(x, y) + 0.5) * 4.0), 2, 5)
+			if Game.region == 0 and x >= IN.position.x and x < e2.x and y >= IN.position.y and y < e2.y:
+				if x < IN.position.x + 2 or x >= e2.x - 2 or y < IN.position.y + 2 or y >= e2.y - 2:
+					ex = maxi(ex, 4)
+			xmap[y * W + x] = ex
 	dmap.resize(W * H)
 	dmap.fill(8)
 	for k in Game.dug:
@@ -693,6 +733,7 @@ func lvl(x: int, y: int) -> int:
 
 const DIG_MIN := -4
 const DIG_MAX := 7
+var xmap := PackedByteArray()   # ile poziomów ma skała na danym kaflu
 var dmap := PackedByteArray()   # zmiana poziomu z kopania, przesunięta o 8
 
 
@@ -807,9 +848,23 @@ func height_at(p: Vector2) -> float:
 	var y0 := int(floor(fy))
 	var kx := fx - x0
 	var ky := fy - y0
-	var a := lerpf(float(lvl(x0, y0)), float(lvl(x0 + 1, y0)), kx)
-	var b := lerpf(float(lvl(x0, y0 + 1)), float(lvl(x0 + 1, y0 + 1)), kx)
+	var feet := Vector2i(int(floor(p.x / TS)), int(floor(p.y / TS)))
+	if feet.x < 0 or feet.y < 0 or feet.x >= W or feet.y >= H:
+		return 0.0
+	var ft: int = tiles[feet.y * W + feet.x]
+	if _is_block(ft):
+		return float(top(feet)) * H_STEP   # stoi na skale, murze albo w koronie drzewa
+	var own := float(lvl(feet.x, feet.y))
+	var a := lerpf(_gl(x0, y0, own), _gl(x0 + 1, y0, own), kx)
+	var b := lerpf(_gl(x0, y0 + 1, own), _gl(x0 + 1, y0 + 1, own), kx)
 	return lerpf(a, b, ky) * H_STEP
+
+
+func _gl(x: int, y: int, own: float) -> float:
+	## Poziom gruntu do wygładzania; sąsiednia skała się nie liczy, żeby postać nie unosiła się przy ścianie.
+	if x < 0 or y < 0 or x >= W or y >= H or _is_block(tiles[y * W + x]):
+		return own
+	return float(lvl(x, y))
 
 
 func lift_of(px_h: float) -> Vector2:
@@ -951,12 +1006,55 @@ func blocked(p: Vector2) -> bool:
 
 func move(p: Vector2, d: Vector2) -> Vector2:
 	var q := Vector2(p.x + d.x, p.y)
-	if not blocked(q) and not too_steep(p, q):
+	if not _stops(p, q):
 		p = q
 	q = Vector2(p.x, p.y + d.y)
-	if not blocked(q) and not too_steep(p, q):
+	if not _stops(p, q):
 		p = q
 	return p
+
+
+func block_extra(tt: int, c: Vector2i = Vector2i(-1, -1)) -> int:
+	## O ile poziomów skała, mur albo drzewo wystaje ponad swój grunt. Skały
+	## nie są równe: jedne mają dwa poziomy, inne pięć (z mapy xmap).
+	if tt == T.TREE:
+		return 4
+	if tt == T.WALL or tt == T.GATE:
+		return 3
+	if tt == T.ROCK:
+		if c.x < 0 or xmap.is_empty():
+			return 3
+		return int(xmap[c.y * W + c.x])
+	return 0
+
+
+func top(c: Vector2i) -> int:
+	## Wysokość, na której się stoi na tym kaflu: grunt plus to, co na nim rośnie albo leży.
+	if c.x < 0 or c.y < 0 or c.x >= W or c.y >= H:
+		return 99
+	return lvl(c.x, c.y) + block_extra(tiles[c.y * W + c.x], c)
+
+
+func _stops(p: Vector2, q: Vector2) -> bool:
+	## Czy krok z p do q jest niemożliwy. Skały, mury i drzewa nie są już
+	## ścianą, tylko wysokim stopniem: da się na nie wejść, jeśli różnica
+	## wysokości jest dość mała (podsypana ziemia, skok).
+	var a := Vector2i(int(floor(p.x / TS)), int(floor(p.y / TS)))
+	var ta := top(a)
+	for off in [Vector2(-4, -3), Vector2(4, -3), Vector2(-4, 2), Vector2(4, 2)]:
+		var cq: Vector2 = q + off
+		var b := Vector2i(int(floor(cq.x / TS)), int(floor(cq.y / TS)))
+		if b == a:
+			continue
+		if b.x < 0 or b.y < 0 or b.x >= W or b.y >= H:
+			return true
+		var tb: int = tiles[b.y * W + b.x]
+		if _is_block(tb):
+			if top(b) - ta >= step_up:
+				return true
+		elif too_steep(p, cq):
+			return true
+	return false
 
 
 func free_spot_near(p: Vector2, dist: float) -> Vector2:
@@ -3347,7 +3445,7 @@ func _tile(x: int, y: int) -> int:
 
 func _iso_block(ci: CanvasItem, t: int, px: float, py: float, h: int, up: int, dn: int, lf: int, rt: int, ground: float = 0.0) -> void:
 	## Skała albo mur jako bryła: dwie widoczne ściany i podniesiony wierzch.
-	var tall := 11.0 if t == T.WALL else (7.0 if t == T.GATE else 9.0 + float(h % 3) * 2.0)
+	var tall := float(block_extra(t, Vector2i(int(px / TS), int(py / TS)))) * H_STEP
 	var lift: Vector2 = lift_of(ground + tall)
 	var base: Color = COL[t]
 	var a := Vector2(px, py + TS)
@@ -3364,12 +3462,28 @@ func _iso_block(ci: CanvasItem, t: int, px: float, py: float, h: int, up: int, d
 	ci.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
+func _draw_top(x: int, y: int) -> int:
+	## Wysokość wierzchu kafla do rysowania: grunt, a dla skały i muru także bryła.
+	if x < 0 or y < 0 or x >= W or y >= H:
+		return 0
+	var tt: int = tiles[y * W + x]
+	return lvl(x, y) + (block_extra(tt, Vector2i(x, y)) if tt != T.TREE else 0)
+
+
 func draw_chunk(ci: CanvasItem, cx: int, cy: int) -> void:
 	## Kafle rysowane z dokładnością do pół jednostki świata: to ta sama
 	## gęstość pikseli co w ikonach. Każdy kafel ma drobną fakturę, a granice
 	## między rodzajami podłoża są postrzępione, żeby nie było widać siatki.
-	for y in range(cy, mini(cy + CHUNK, H)):
-		for x in range(cx, mini(cx + CHUNK, W)):
+	var ys: Array = range(cy, mini(cy + CHUNK, H))
+	var xs: Array = range(cx, mini(cx + CHUNK, W))
+	if view_iso:
+		# od najdalszych do najbliższych widza
+		if near_y < 0:
+			ys.reverse()
+		if near_x < 0:
+			xs.reverse()
+	for y in ys:
+		for x in xs:
 			var t: int = tiles[y * W + x]
 			var px := float(x * TS)
 			var py := float(y * TS)
@@ -3380,28 +3494,34 @@ func draw_chunk(ci: CanvasItem, cx: int, cy: int) -> void:
 			var lf: int = _tile(x - 1, y)
 			var rt: int = _tile(x + 1, y)
 			if view_iso:
-				# rzeźba terenu: kafel leży na swoim poziomie, a tam, gdzie sąsiad
-				# od południa albo wschodu jest niżej, widać ścianę skarpy
+				# rzeźba terenu: kafel leży na swojej wysokości, a tam, gdzie sąsiad
+				# od strony widza jest niżej, widać ścianę (skarpy albo skały)
 				var lv := lvl(x, y)
 				var gh := lv * H_STEP
 				var gl := lift_of(gh)
-				var ls := lvl(x, y + 1)
-				var le := lvl(x + 1, y)
+				var is_blk: bool = t == T.ROCK or t == T.WALL or t == T.GATE
+				var dt := lv + (block_extra(t, Vector2i(x, y)) if is_blk else 0)
+				var tl := lift_of(dt * H_STEP)
 				ci.draw_set_transform_matrix(Transform2D.IDENTITY)
-				if ls < lv:
-					var d1 := lift_of(ls * H_STEP)
-					ci.draw_colored_polygon(PackedVector2Array([Vector2(px, py + TS) + d1, Vector2(px + TS, py + TS) + d1, Vector2(px + TS, py + TS) + gl, Vector2(px, py + TS) + gl]), base.darkened(0.45))
-				if le < lv:
-					var d2 := lift_of(le * H_STEP)
-					ci.draw_colored_polygon(PackedVector2Array([Vector2(px + TS, py + TS) + d2, Vector2(px + TS, py) + d2, Vector2(px + TS, py) + gl, Vector2(px + TS, py + TS) + gl]), base.darkened(0.3))
+				var ey: float = py + (float(TS) if near_y > 0 else 0.0)
+				var ex: float = px + (float(TS) if near_x > 0 else 0.0)
+				var ny2 := _draw_top(x, y + near_y)
+				if ny2 < dt:
+					var d1 := lift_of(ny2 * H_STEP)
+					ci.draw_colored_polygon(PackedVector2Array([Vector2(px, ey) + d1, Vector2(px + TS, ey) + d1, Vector2(px + TS, ey) + tl, Vector2(px, ey) + tl]), base.darkened(0.45))
+				var nx2 := _draw_top(x + near_x, y)
+				if nx2 < dt:
+					var d2 := lift_of(nx2 * H_STEP)
+					ci.draw_colored_polygon(PackedVector2Array([Vector2(ex, py + TS) + d2, Vector2(ex, py) + d2, Vector2(ex, py) + tl, Vector2(ex, py + TS) + tl]), base.darkened(0.3))
 				if t == T.TREE:
 					ci.draw_set_transform_matrix(Transform2D(Vector2(1, 0), Vector2(0, 1), gl))
 					ci.draw_rect(Rect2(px, py, TS, TS), COL[T.GRASS2])
 					upright(ci, Vector2(px + 8.0, py + 12.0), gh)
 					_draw_tree(ci, px, py, h)
 					continue
-				if t == T.ROCK or t == T.WALL or t == T.GATE:
-					_iso_block(ci, t, px, py, h, up, dn, lf, rt, gh)
+				if is_blk:
+					ci.draw_set_transform_matrix(Transform2D(Vector2(1, 0), Vector2(0, 1), tl))
+					_draw_rock(ci, t, px, py, h, up, dn, lf, rt)
 					continue
 				ci.draw_set_transform_matrix(Transform2D(Vector2(1, 0), Vector2(0, 1), gl))
 			elif t == T.TREE:
