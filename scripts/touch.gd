@@ -77,7 +77,7 @@ func _buttons() -> Array:
 			var need: String = b[3]
 			if need == "?oil" and not Game.knows("oil"):
 				continue
-			if need == "?throw" and not (Game.knows("net") or Game.knows("sling") or Game.knows("stinkjar")):
+			if need == "?throw" and not (Game.knows("net") or Game.knows("sling") or Game.knows("stinkjar") or Game.knows("laser")):
 				continue
 			if need == "?pet" and not Game.bonded:
 				continue

@@ -164,6 +164,19 @@ func _run() -> void:
 			await wait(0.5)
 			await shot("s14_rot%d" % rk2)
 		Game.iso_rot = 0
+		# bohater za skałą i za drzewem: zasłaniają go i robią się półprzezroczyste
+		await wait(0.3)
+		for want in [sw.T.ROCK, sw.T.TREE]:
+			var found_c := Vector2i(-1, -1)
+			for ty3 in range(sw.CRASH_T.y - 30, sw.CRASH_T.y + 30):
+				for tx3 in range(sw.CRASH_T.x - 40, sw.CRASH_T.x + 40):
+					if found_c.x < 0 and sw.tiles[ty3 * sw.W + tx3] == want and not sw._is_block(sw.tiles[(ty3 - 1) * sw.W + tx3 - 1]) and not sw._is_block(sw.tiles[(ty3 - 1) * sw.W + tx3]) and not sw._is_block(sw.tiles[ty3 * sw.W + tx3 - 1]):
+						found_c = Vector2i(tx3, ty3)
+			if found_c.x >= 0:
+				sw.player.position = sw.tpos(found_c + Vector2i(-1, -1)) + Vector2(3, 3)
+				sw.cam.position = sw.player.position
+				await wait(0.9)
+				await shot("s15_behind_%d" % want)
 		Game.dug.clear()
 		Game.known.erase("dig")
 		Game.known.erase("visor")
@@ -459,6 +472,10 @@ func _run() -> void:
 		Game.fruit = 5
 		Game.spirit = 5
 		Game.pickle = 5
+		Game.ore = 5
+		Game.uranite = 5
+		Game.levit = 5
+		Game.ruby = 5
 		Game.milk = 0
 		if rid == "enriched":
 			assert(Game.node_state("enriched") == "open" and Game.node_state("toxblade") == "open")
@@ -542,12 +559,14 @@ func _run() -> void:
 	await wait(0.2)
 	assert(w.view_iso and w.transform != Transform2D.IDENTITY and absf(w.player.rotation) > 0.1)
 	assert(w.cam.limit_left < -100000 and w.cam.limit_bottom > 100000)
+	assert(not w.tall_slices.is_empty() and not w.item_slices.is_empty())
 	assert(Game.to_world(Vector2.UP).x < -0.5 and Game.to_world(Vector2.UP).y < -0.5)
 	assert(absf(Game.to_screen(Game.to_world(Vector2.RIGHT)).y) < 0.01)
 	assert((w.screen_xf().affine_inverse() * (w.screen_xf() * w.player.position)).distance_to(w.player.position) < 0.5)
 	# obrót widoku o ćwierć obrotu: cztery strony świata, sterowanie nadal po ekranie
 	for rk in 4:
 		Game.iso_rot = rk
+		Game.iso_turn = 0.0
 		await wait(0.15)
 		assert(w.view_rot == rk and absf(Game.to_screen(Game.to_world(Vector2.RIGHT)).y) < 0.01 and Game.to_screen(Game.to_world(Vector2.RIGHT)).x > 0.5)
 		assert(Game.to_screen(Vector2(w.near_x, 0)).y > 0.0 and Game.to_screen(Vector2(0, w.near_y)).y > 0.0)
@@ -555,7 +574,7 @@ func _run() -> void:
 	Game.iso_pref = false
 	await wait(0.2)
 	assert(not w.view_iso and w.transform == Transform2D.IDENTITY and absf(w.player.rotation) < 0.001)
-	assert(w.cam.limit_left == 0 and w.cam.limit_right == w.W * w.TS)
+	assert(w.cam.limit_left == 0 and w.cam.limit_right == w.W * w.TS and w.tall_slices.is_empty() and w.item_slices.is_empty())
 	# kopanie: dół pod sobą, hałda obok, za stromy stopień zatrzymuje, kopanie w bok robi wyjście
 	assert(Game.knows("dig"))
 	var dspot := Vector2i(-1, -1)
@@ -588,8 +607,11 @@ func _run() -> void:
 		w.step_up = 2
 		w._dig(true)   # kopanie w bok: warstwa schodzi z kafla przed bohaterem
 		assert(w.lvl(east.x, east.y) == l0 - 1 and not w.too_steep(w.tpos(dspot), w.tpos(east)) and Game.dirt == 3)
-		w._dig()       # pełne ręce: czwartej porcji nie weźmie
-		assert(Game.dirt == 3 and w.lvl(dspot.x, dspot.y) == l0 - 2)
+		Game.dirt = Game.dirt_max()
+		w.player.frozen = 0.0
+		w._dig()       # pełne ręce: kolejnej porcji nie weźmie
+		assert(Game.dirt == Game.dirt_max() and w.lvl(dspot.x, dspot.y) == l0 - 2)
+		Game.dirt = 3
 		w.player.frozen = 0.0
 		w._place_dirt(true)   # ziemia wraca na kafel przed bohaterem
 		assert(Game.dirt == 2 and w.lvl(east.x, east.y) == l0)
@@ -640,6 +662,33 @@ func _run() -> void:
 		var on_rock: Vector2 = w.tpos(rk_c)
 		assert(w.move(on_rock, Vector2(-10, 0)).x < on_rock.x - 5.0)
 		w._shift_level(gc, -1)
+	# minerały: laser trafia w linii, pryzmat na wylot; plecak z lewitu niesie pięć porcji
+	assert(Game.knows("minerals") and Game.knows("laser") and Game.knows("prism") and Game.knows("antigrav") and Game.dirt_max() == 5)
+	var row: Array = []
+	for cr4 in w.creatures:
+		if cr4.kind == "skoczek" and row.size() < 2:
+			row.append(cr4)
+	if row.size() == 2:
+		w.player.facing = Vector2.RIGHT
+		row[0].position = w.player.position + Vector2(40, 0)
+		row[1].position = w.player.position + Vector2(80, 0)
+		var h0: int = row[0].hp + row[1].hp
+		Game.energy = 80.0
+		var kills0: int = Game.kills
+		var wary0: bool = Game.wary
+		var purge0: bool = Game.has("purge")
+		w._laser()
+		await wait(0.1)
+		Game.kills = kills0   # ta próba nie ma zmieniać stosunku Pestki do bohatera
+		Game.wary = wary0
+		if not purge0:
+			Game.skills.erase("purge")
+			Game.msg_queue.clear()
+		var left := 0
+		for rr3 in row:
+			if is_instance_valid(rr3) and w.creatures.has(rr3):
+				left += rr3.hp
+		assert(left < h0 - 2 and Game.energy < 80.0)
 	# mgiełka: stworzenie w zasięgu nie atakuje i stoi
 	assert(Game.knows("mist"))
 	var calm_c: Node2D = null

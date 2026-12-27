@@ -90,6 +90,10 @@ var reflex_cd := 0.0
 var step_up := 2   # o ile poziomów w górę da się wejść jednym krokiem (w skoku więcej)
 var view_iso := false
 var view_rot := 0
+var fin := Transform2D.IDENTITY      # rzut docelowy (po zakończeniu obrotu)
+var ent_up := Transform2D.IDENTITY   # odwrotność rzutu bieżącego: postacie stoją prosto także w trakcie obrotu
+var tall_slices: Dictionary = {}
+var item_slices: Array = []
 var near_x := 1
 var near_y := 1
 var up_basis := Transform2D.IDENTITY
@@ -116,6 +120,28 @@ class Chunk extends Node2D:
 	var cy := 0
 	func _draw() -> void:
 		world.draw_chunk(self, cx, cy)
+		draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+class Slice extends Node2D:
+	## Wysokie rzeczy z jednej przekątnej kawałka mapy (skały, mury, drzewa):
+	## mają wspólną głębię, więc rysują się razem, między postaciami.
+	var world: Node
+	var cells: Array = []
+	var depth := 0.0
+	var tall_px := 0.0
+	func _draw() -> void:
+		world.draw_tall(self, cells)
+		draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+class ItemSlice extends Node2D:
+	## Przedmioty i budowle z jednej przekątnej: też sortowane po głębi.
+	var world: Node
+	var its: Array = []
+	var center := Vector2.ZERO
+	func _draw() -> void:
+		world.draw_items(self, its)
 		draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
@@ -598,6 +624,8 @@ func open_gates() -> void:
 		if ch is Chunk:
 			ch.queue_redraw()
 	map_dirty = true
+	if view_iso:
+		_rebuild_slices()
 
 
 func screen_xf() -> Transform2D:
@@ -610,9 +638,11 @@ func apply_view() -> void:
 	transform = Game.iso_basis()
 	view_iso = Game.iso()
 	view_rot = Game.iso_rot
+	fin = Game.iso_final()
 	# z której strony patrzymy: w którą stronę świata rośnie "bliżej widza"
-	near_x = 1 if sin(Game.iso_angle()) > 0.0 else -1
-	near_y = 1 if cos(Game.iso_angle()) > 0.0 else -1
+	var fa := PI * 0.25 + Game.iso_rot * PI * 0.5
+	near_x = 1 if sin(fa) > 0.0 else -1
+	near_y = 1 if cos(fa) > 0.0 else -1
 	var ncx := int(ceil(float(W) / CHUNK))
 	var ncy := int(ceil(float(H) / CHUNK))
 	for ch2 in get_children():
@@ -633,16 +663,99 @@ func apply_view() -> void:
 		cam.limit_top = 0
 		cam.limit_right = W * TS
 		cam.limit_bottom = H * TS
-	up_basis = Game.iso_basis().affine_inverse()
+	up_basis = fin.affine_inverse()
+	ent_up = Game.iso_basis().affine_inverse()
 	for n in ents.get_children():
 		if n is Node2D:
-			(n as Node2D).transform = Transform2D(up_basis.x, up_basis.y, (n as Node2D).position)
+			(n as Node2D).transform = Transform2D(ent_up.x, ent_up.y, (n as Node2D).position)
 			if not view_iso:
 				(n as Node2D).z_index = 0
 	ents.y_sort_enabled = not view_iso
 	for ch in get_children():
 		if ch is Chunk:
 			ch.queue_redraw()
+	_rebuild_slices()
+
+
+func _depth(p: Vector2) -> float:
+	## Głębia punktu w docelowym rzucie: większa znaczy bliżej widza.
+	return fin.basis_xform(p).y
+
+
+func _rebuild_slices() -> void:
+	## Warstwy głębi: wysokie kafle i przedmioty pogrupowane w przekątne,
+	## każda z własnym miejscem w kolejności rysowania.
+	for key in tall_slices:
+		for s in tall_slices[key]:
+			s.queue_free()
+	tall_slices = {}
+	for s2 in item_slices:
+		s2.queue_free()
+	item_slices = []
+	if not view_iso:
+		return
+	var groups: Dictionary = {}
+	for y in H:
+		for x in W:
+			var tt: int = tiles[y * W + x]
+			if not _is_block(tt):
+				continue
+			var key := Vector3i(x / CHUNK, y / CHUNK, x * near_x + y * near_y)
+			if not groups.has(key):
+				groups[key] = []
+			groups[key].append(Vector2i(x, y))
+	for key in groups:
+		var s := Slice.new()
+		s.world = self
+		s.cells = groups[key]
+		s.depth = _depth(tpos(s.cells[0]))
+		for c in s.cells:
+			s.tall_px = maxf(s.tall_px, float(top(c)) * H_STEP + (10.0 if tiles[c.y * W + c.x] == T.TREE else 0.0))
+		s.z_index = clampi(int(s.depth) + 2048, 0, 4090)
+		add_child(s)
+		var ck := Vector2i(key.x, key.y)
+		if not tall_slices.has(ck):
+			tall_slices[ck] = []
+		tall_slices[ck].append(s)
+	var igroups: Dictionary = {}
+	for it in items:
+		var ip: Vector2 = it["pos"]
+		var tx := int(ip.x / TS)
+		var ty := int(ip.y / TS)
+		var ikey := Vector3i(tx / CHUNK, ty / CHUNK, tx * near_x + ty * near_y)
+		if not igroups.has(ikey):
+			igroups[ikey] = []
+		igroups[ikey].append(it)
+	for ikey in igroups:
+		var isl := ItemSlice.new()
+		isl.world = self
+		isl.its = igroups[ikey]
+		isl.center = isl.its[0]["pos"]
+		isl.z_index = clampi(int(_depth(isl.center)) + 2048, 0, 4090)
+		add_child(isl)
+		item_slices.append(isl)
+
+
+func _slices_tick(delta: float) -> void:
+	## Przedmioty animują się, więc ich warstwy w kadrze odświeżają się co klatkę.
+	## Skała, mur albo drzewo, za którym stoi bohater, robi się półprzezroczyste.
+	for isl in item_slices:
+		if on_screen(isl.center):
+			isl.queue_redraw()
+	var pd: Vector2 = fin.basis_xform(player.position)
+	var pc := Vector2i(int(player.position.x / TS) / CHUNK, int(player.position.y / TS) / CHUNK)
+	for oy in range(-1, 2):
+		for ox in range(-1, 2):
+			for s in tall_slices.get(pc + Vector2i(ox, oy), []):
+				var cover := false
+				var dd: float = s.depth - pd.y
+				if dd > 1.0 and dd < s.tall_px + 16.0:
+					for c in s.cells:
+						var sp: Vector2 = fin.basis_xform(tpos(c))
+						if absf(sp.x - pd.x) < 13.0 and sp.y - pd.y < float(top(c)) * H_STEP + 18.0:
+							cover = true
+							break
+				s.modulate.a = move_toward(s.modulate.a, 0.35 if cover else 1.0, delta * 4.0)
 
 
 func _view_tick() -> void:
@@ -655,8 +768,9 @@ func _view_tick() -> void:
 			turn = -1
 		elif Input.is_action_just_pressed("rot_r") or (Input.is_key_pressed(KEY_CTRL) and Input.is_action_just_pressed("mv_r")):
 			turn = 1
-		if turn != 0:
+		if turn != 0 and absf(Game.iso_turn) < 0.05:
 			Game.iso_rot = posmod(Game.iso_rot + turn, 4)
+			Game.iso_turn = -turn * PI * 0.5   # zaczynamy od starego kąta i obracamy się płynnie
 			Sfx.play("ui_select")
 			cam.position = player.position
 			look = Vector2.ZERO
@@ -666,14 +780,24 @@ func _view_tick() -> void:
 			Game.say("Nowy obraz z czujników. Świat ma teraz głębię. I wysokość. Skały okazały się wyższe, niż myślałom.")
 			Game.say("Przez cały ten czas patrzyłem na wszystko z góry. Jak ktoś, kto tu nie mieszka.", "O-LIVE")
 	if not view_iso:
+		Game.iso_turn = 0.0
 		return
+	if Game.iso_turn != 0.0:
+		# obrót widoku trwa około jednej trzeciej sekundy
+		Game.iso_turn = move_toward(Game.iso_turn, 0.0, get_process_delta_time() * PI * 0.5 / 0.35)
+		transform = Game.iso_basis()
+		ent_up = transform.affine_inverse()
 	# w rzucie izometrycznym postacie stoją prosto, a kolejność rysowania
-	# wynika z głębi (im dalej na południowy wschód, tym bliżej widza)
+	# wynika z głębi: kto dalej od widza, ten rysuje się wcześniej
 	for n in ents.get_children():
 		if n is Node2D:
 			var nd := n as Node2D
-			nd.transform = Transform2D(up_basis.x, up_basis.y, nd.position)
-			nd.z_index = clampi(int(Game.to_screen(nd.position).y) + 2048, 0, 4090)
+			nd.transform = Transform2D(ent_up.x, ent_up.y, nd.position)
+			var zb := 0
+			if _is_block(tile_at(nd.position)):
+				zb = 14  # stoi na skale albo drzewie: zawsze nad nim
+			nd.z_index = clampi(int(_depth(nd.position)) + 2048 + zb, 0, 4090)
+	_slices_tick(get_process_delta_time())
 
 
 const H_STEP := 5.0   # o ile pikseli ekranu podnosi się jeden poziom terenu
@@ -766,8 +890,8 @@ func _dig(sideways: bool = false) -> void:
 	if Game.energy < 8.0:
 		deny("Za mało energii na kopanie. Naładuj się najpierw.")
 		return
-	if Game.dirt >= Game.DIRT_MAX:
-		deny("Niesiesz już %d porcje ziemi. Odłóż którąś klawiszem L." % Game.DIRT_MAX)
+	if Game.dirt >= Game.dirt_max():
+		deny("Niesiesz już tyle ziemi, ile uniesiesz (%d). Odłóż którąś porcję klawiszem L." % Game.dirt_max())
 		return
 	# urobek bohater bierze ze sobą i kładzie, gdzie chce (klawisz L)
 	Game.energy -= 3.0
@@ -781,6 +905,26 @@ func _dig(sideways: bool = false) -> void:
 		var found3: String = ["stone", "stone", "scrap", "crystals"][randi() % 4]
 		Game.res_add(found3, 1)
 		tell("W ziemi było: %s." % Game.RES_NAMES[found3])
+	if Game.knows("minerals"):
+		# im głębiej, tym cenniej; pod ziemią dwa razy częściej
+		var depth := -lvl(target.x, target.y)
+		var luck := (2.0 if Game.underground() else 1.0) * Game.ta("minerals")
+		var rare := Game.tb("minerals")
+		var got := ""
+		var roll := randf()
+		if depth >= 3 and roll < 0.10 * luck * rare:
+			got = "ruby"
+		elif depth >= 2 and roll < 0.22 * luck * rare:
+			got = "levit"
+		elif depth >= 1 and roll < 0.36 * luck * rare:
+			got = "uranite"
+		elif roll < 0.60 * luck:
+			got = "ore"
+		if got != "":
+			Game.res_add(got, 1)
+			tell("Spod łopaty wyszło: %s." % Game.RES_NAMES[got])
+			if got != "ore" and Game.once("rare_first"):
+				Game.say("To nie jest zwykły kamień. Niżej jest tego więcej. Im głębszy dół, tym ciekawsze rzeczy.")
 	if Game.once("dig_first"):
 		Game.say("Masz porcję ziemi w rękach; uniesiesz najwyżej trzy. Klawisz L kładzie ją tam, gdzie zechcesz. Stojąc w miejscu, kopiesz i sypiesz pod sobą; trzymając kierunek, na kaflu przed sobą. Stopień o dwa poziomy jest za stromy, chyba że skoczysz.")
 		Game.say("Pierwsza rzecz na tej planecie, która ma kształt, bo ja tak chciałem.", "O-LIVE")
@@ -821,6 +965,11 @@ func _shift_level(c: Vector2i, by: int) -> void:
 	for ch in get_children():
 		if ch is Chunk and absi(ch.cx + CHUNK / 2 - c.x) <= CHUNK / 2 + 1 and absi(ch.cy + CHUNK / 2 - c.y) <= CHUNK / 2 + 1:
 			ch.queue_redraw()
+	# ściany sąsiednich skał zmieniają długość, gdy grunt obok rośnie albo opada
+	for oy2 in range(-1, 2):
+		for ox2 in range(-1, 2):
+			for s3 in tall_slices.get(Vector2i(c.x / CHUNK + ox2, c.y / CHUNK + oy2), []):
+				s3.queue_redraw()
 
 
 func too_steep(from: Vector2, to: Vector2) -> bool:
@@ -1392,7 +1541,7 @@ func _process(delta: float) -> void:
 		Sfx.play("dawn")
 		Game.say("Świt. Dzień %d." % Game.day)
 
-	step_up = 3 if player.jump_t > 0.0 else 2
+	step_up = (4 if Game.knows("antigrav") else 3) if player.jump_t > 0.0 else 2
 	player.tick(delta)
 	step_up = 2
 	for c in creatures:
@@ -1493,7 +1642,7 @@ func take_item(it: Dictionary) -> void:
 				if Game.once("first_crystal"):
 					Game.say("Kryształ trzyma ładunek. Możesz go rozładować w siebie, kiedy zabraknie ci energii.")
 			"herb":
-				herb_regrow[it["idx"]] = Game.play_time + randf_range(140.0, 220.0)
+				herb_regrow[it["idx"]] = Game.play_time + randf_range(140.0, 220.0) * Game.regrow_k()
 				_herb_effect(it["data"])
 				Game.gain("herb")
 				Game.herbs += 1
@@ -1504,7 +1653,7 @@ func take_item(it: Dictionary) -> void:
 					player.frozen = 1.5
 					Game.unlock("herbal")
 			"fruit":
-				herb_regrow[it["idx"]] = Game.play_time + randf_range(120.0, 200.0)
+				herb_regrow[it["idx"]] = Game.play_time + randf_range(120.0, 200.0) * Game.regrow_k()
 				Game.fruit += 1
 				Game.gain("herb")
 				Sfx.play("pickup_herb")
@@ -2638,7 +2787,7 @@ func _production(delta: float) -> void:
 	if Game.works("still"):
 		Game.stock["still"] = minf(Game.stock_cap(), float(Game.stock["still"]) + delta / 30.0 * _hydro())
 	if Game.works("garden"):
-		Game.stock["garden"] = minf(Game.stock_cap(), float(Game.stock["garden"]) + delta / 45.0 * _hydro())
+		Game.stock["garden"] = minf(Game.stock_cap(), float(Game.stock["garden"]) + delta / 45.0 * _hydro() * (2.0 * Game.ta("irradiate") if Game.knows("irradiate") else 1.0))
 	_research_tick(delta)
 	_regrow(delta)
 	# zbieracze: każdy co 50 sekund przynosi jeden surowiec, z każdej okolicy
@@ -2825,6 +2974,8 @@ func _survival(delta: float) -> void:
 		elif home and Game.bank > 0.0 and Game.energy < 100.0:
 			Game.bank = maxf(0.0, Game.bank - 5.0 * delta)
 			drain = minf(drain, -4.0)
+	if Game.knows("reactor"):
+		drain -= 0.3 * Game.ta("reactor")  # ogniwo izotopowe grzeje bez przerwy
 	if Game.knows("diesel") and Game.oil_t > 0.0 and player.moving:
 		drain = -0.25 * Game.ta("diesel")  # silnik na oliwę: ruch ładuje zamiast męczyć
 	Game.energy = clampf(Game.energy - drain * delta, 0.0, Game.energy_cap())
@@ -2998,10 +3149,12 @@ func _drones(delta: float) -> void:
 	if foe == null:
 		return
 	drone_cd = (1.5 if n > 1 else 3.0) / Game.ta("strikedrone")
-	Game.energy -= 1.0
-	shot = {"a": drone_pos(0) , "b": foe.position + Vector2(0, -5), "t": 0.0, "kind": "stone"}
+	var dl: bool = Game.knows("dronelaser")
+	if not dl:
+		Game.energy -= 1.0
+	shot = {"a": drone_pos(0) , "b": foe.position + Vector2(0, -5), "t": 0.0, "kind": "laser" if dl else "stone"}
 	Sfx.play("throw", -6.0)
-	foe.hit(1, player.position)
+	foe.hit(2 if dl else 1, player.position)
 	foe.kb *= 0.4
 	if foe.hp <= 0:
 		_kill(foe)
@@ -3044,11 +3197,48 @@ func _reflex(delta: float) -> void:
 		Game.say("Rzuciłeś, zanim zdążyłom ostrzec. Znowu. Zaczynam się czuć zbędne.")
 
 
+func _laser() -> void:
+	## Wiązka z rubinu: natychmiast, daleko, bez amunicji. Z pryzmatem na wylot.
+	var reach := 170.0 * Game.tb("laser")
+	var dir: Vector2 = player.facing.normalized()
+	var from: Vector2 = player.position
+	var hits: Array = []
+	for c in creatures:
+		if c.tame:
+			continue
+		var rel: Vector2 = c.position - from
+		var along := rel.dot(dir)
+		if along < 4.0 or along > reach:
+			continue
+		if absf(rel.cross(dir)) < (9.0 * Game.ta("prism") if Game.knows("prism") else 9.0):
+			hits.append([along, c])
+	hits.sort_custom(func(a2: Array, b2: Array) -> bool: return a2[0] < b2[0])
+	if not Game.knows("prism") and hits.size() > 1:
+		hits = [hits[0]]
+	var end_d := reach if (hits.is_empty() or Game.knows("prism")) else float(hits[0][0])
+	Game.energy -= 2.0 / (Game.tb("prism") if Game.knows("prism") else 1.0)
+	shot = {"a": from + Vector2(0, -8), "b": from + dir * end_d + Vector2(0, -6), "t": 0.0, "kind": "laser"}
+	Sfx.play("use_crystal", -4.0)
+	player.hand_out = maxf(player.hand_out, 0.3)
+	for hh in hits:
+		var hc: Node2D = hh[1]
+		hc.hit(int(round(2.0 * Game.ta("laser"))) + (1 if Game.knows("bow") else 0), from)
+		hc.kb *= 0.3
+		hc.burning = maxf(hc.burning, 1.5)
+		if hc.hp <= 0:
+			_kill(hc)
+	if Game.once("laser_first"):
+		Game.say("Wiązka. Bez kamienia, bez cięciwy, bez chybiania. Zapisuję to jako narzędzie. Proszę, niech to zostanie narzędzie.")
+
+
 func _throw() -> void:
 	## Rzut: sieć (unieruchamia, nie rani) ma pierwszeństwo przed procą.
 	var use_net: bool = Game.knows("net") and Game.silk > 0
 	var use_sling: bool = Game.knows("sling") and Game.stone > 0
 	var use_jar: bool = Game.knows("stinkjar") and Game.pickle > 0 and not use_net
+	if Game.knows("laser") and not use_net and Game.energy >= 6.0:
+		_laser()
+		return
 	if not use_net and not use_sling and not use_jar:
 		return
 	var reach := 120.0 * (Game.tb("net") if use_net else Game.tb("sling"))
@@ -3462,6 +3652,41 @@ func _iso_block(ci: CanvasItem, t: int, px: float, py: float, h: int, up: int, d
 	ci.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
+func draw_tall(ci: CanvasItem, cells: Array) -> void:
+	## Skały, mury i drzewa jednej przekątnej: ściany od strony widza i wierzch.
+	for c in cells:
+		var x: int = c.x
+		var y: int = c.y
+		var t: int = tiles[y * W + x]
+		var px := float(x * TS)
+		var py := float(y * TS)
+		var h: int = (x * 73856093 ^ y * 19349663) & 0xffffff
+		var lv := lvl(x, y)
+		var gh := lv * H_STEP
+		if t == T.TREE:
+			upright(ci, Vector2(px + 8.0, py + 12.0), gh)
+			_draw_tree(ci, px, py, h)
+			continue
+		if not _is_block(t):
+			continue
+		var base: Color = COL[t]
+		var dt := lv + block_extra(t, c)
+		var tl := lift_of(dt * H_STEP)
+		ci.draw_set_transform_matrix(Transform2D.IDENTITY)
+		var ey: float = py + (float(TS) if near_y > 0 else 0.0)
+		var ex: float = px + (float(TS) if near_x > 0 else 0.0)
+		var ny2 := _draw_top(x, y + near_y)
+		if ny2 < dt:
+			var d1 := lift_of(ny2 * H_STEP)
+			ci.draw_colored_polygon(PackedVector2Array([Vector2(px, ey) + d1, Vector2(px + TS, ey) + d1, Vector2(px + TS, ey) + tl, Vector2(px, ey) + tl]), base.darkened(0.45))
+		var nx2 := _draw_top(x + near_x, y)
+		if nx2 < dt:
+			var d2 := lift_of(nx2 * H_STEP)
+			ci.draw_colored_polygon(PackedVector2Array([Vector2(ex, py + TS) + d2, Vector2(ex, py) + d2, Vector2(ex, py) + tl, Vector2(ex, py + TS) + tl]), base.darkened(0.3))
+		ci.draw_set_transform_matrix(Transform2D(Vector2(1, 0), Vector2(0, 1), tl))
+		_draw_rock(ci, t, px, py, h, _tile(x, y - 1), _tile(x, y + 1), _tile(x - 1, y), _tile(x + 1, y))
+
+
 func _draw_top(x: int, y: int) -> int:
 	## Wysokość wierzchu kafla do rysowania: grunt, a dla skały i muru także bryła.
 	if x < 0 or y < 0 or x >= W or y >= H:
@@ -3500,9 +3725,15 @@ func draw_chunk(ci: CanvasItem, cx: int, cy: int) -> void:
 				var gh := lv * H_STEP
 				var gl := lift_of(gh)
 				var is_blk: bool = t == T.ROCK or t == T.WALL or t == T.GATE
-				var dt := lv + (block_extra(t, Vector2i(x, y)) if is_blk else 0)
-				var tl := lift_of(dt * H_STEP)
 				ci.draw_set_transform_matrix(Transform2D.IDENTITY)
+				if is_blk:
+					# bryłę rysuje warstwa głębi; tu tylko ciemna podstawa, żeby pod
+					# półprzezroczystą skałą nie było dziury
+					ci.draw_set_transform_matrix(Transform2D(Vector2(1, 0), Vector2(0, 1), gl))
+					ci.draw_rect(Rect2(px, py, TS, TS), base.darkened(0.55))
+					continue
+				var dt := lv
+				var tl := gl
 				var ey: float = py + (float(TS) if near_y > 0 else 0.0)
 				var ex: float = px + (float(TS) if near_x > 0 else 0.0)
 				var ny2 := _draw_top(x, y + near_y)
@@ -3514,14 +3745,11 @@ func draw_chunk(ci: CanvasItem, cx: int, cy: int) -> void:
 					var d2 := lift_of(nx2 * H_STEP)
 					ci.draw_colored_polygon(PackedVector2Array([Vector2(ex, py + TS) + d2, Vector2(ex, py) + d2, Vector2(ex, py) + tl, Vector2(ex, py + TS) + tl]), base.darkened(0.3))
 				if t == T.TREE:
+					# samo drzewo rysuje warstwa głębi; tu zostaje ziemia pod nim
 					ci.draw_set_transform_matrix(Transform2D(Vector2(1, 0), Vector2(0, 1), gl))
 					ci.draw_rect(Rect2(px, py, TS, TS), COL[T.GRASS2])
-					upright(ci, Vector2(px + 8.0, py + 12.0), gh)
-					_draw_tree(ci, px, py, h)
 					continue
 				if is_blk:
-					ci.draw_set_transform_matrix(Transform2D(Vector2(1, 0), Vector2(0, 1), tl))
-					_draw_rock(ci, t, px, py, h, up, dn, lf, rt)
 					continue
 				ci.draw_set_transform_matrix(Transform2D(Vector2(1, 0), Vector2(0, 1), gl))
 			elif t == T.TREE:
@@ -3757,9 +3985,11 @@ func _draw_tree(ci: CanvasItem, px: float, py: float, h: int) -> void:
 		ci.draw_rect(Rect2(c.x + 2.0, c.y + 1.5, 0.5, 0.5), Color("#fff6d0"))
 
 
-func draw_items(ci: CanvasItem) -> void:
+func draw_items(ci: CanvasItem, only: Array = []) -> void:
+	## only puste: warstwa efektów (mgiełka, drony, rzut, pyłki) i, w widoku
+	## z góry, wszystkie przedmioty. only niepuste: przedmioty jednej warstwy głębi.
 	var p: Vector2 = cam.position
-	if Game.mist_t > 0.0:
+	if Game.mist_t > 0.0 and only.is_empty():
 		# mgiełka: blade kręgi wokół bohatera, gasną pod koniec
 		var ma := clampf(Game.mist_t / 4.0, 0.0, 1.0)
 		var mr: float = Game.mist_r()
@@ -3769,14 +3999,19 @@ func draw_items(ci: CanvasItem) -> void:
 			var ang := anim * 0.4 + mi * 0.7
 			var rr2 := mr * (0.25 + 0.7 * fmod(mi * 0.37 + anim * 0.05, 1.0))
 			ci.draw_circle(player.position + Vector2(cos(ang) * rr2, -6 + sin(ang) * rr2 * 0.8), 5.0 + (mi % 3) * 2.0, Color(0.8, 1.0, 0.9, 0.06 * ma))
-	for di in Game.drones():
+	for di in (Game.drones() if only.is_empty() else 0):
 		upright(ci, player.position)
 		var dp := drone_pos(di)
 		ci.draw_rect(Rect2(dp.x - 4, player.position.y + 1, 8, 2), Color(0, 0, 0, 0.18))
 		Icons.icon(ci, "drone", dp - Vector2(5, 5), 1.25)
 		if int(anim * 6.0 + di) % 2 == 0:
 			ci.draw_rect(Rect2(dp.x - 0.5, dp.y - 0.5, 1.5, 1.5), Color("#ff5a4a") if Game.knows("strikedrone") else Color("#7dffd0"))
-	for it in items:
+	var src: Array = items
+	if not only.is_empty():
+		src = only
+	elif view_iso:
+		src = []
+	for it in src:
 		if it["taken"]:
 			continue
 		var pos: Vector2 = it["pos"]
@@ -3888,12 +4123,21 @@ func draw_items(ci: CanvasItem) -> void:
 				for i in 4:
 					var k := fmod(anim * 0.5 + i * 0.25, 1.0)
 					ci.draw_circle(pos + Vector2(sin(k * 7.0 + i) * 3.0, -k * 24.0), 2.0 + k * 3.0, Color(1, 1, 1, 0.22 * (1.0 - k)))
+	flat(ci)
+	if not only.is_empty():
+		return
 	_draw_disaster(ci)
 	# rzut: kamień albo sieć w locie
 	if not shot.is_empty():
 		var k := clampf(float(shot["t"]) / 0.2, 0.0, 1.0)
 		var sp: Vector2 = (shot["a"] as Vector2).lerp(shot["b"], k) + Vector2(0, -sin(k * PI) * 10.0)
-		if shot["kind"] == "net":
+		if shot["kind"] == "laser":
+			# wiązka: cała linia naraz, gaśnie w ułamku sekundy
+			var la := 1.0 - k
+			ci.draw_line(shot["a"], shot["b"], Color(1.0, 0.25, 0.3, 0.35 * la), 5.0)
+			ci.draw_line(shot["a"], shot["b"], Color(1.0, 0.5, 0.5, 0.9 * la), 2.0)
+			ci.draw_line(shot["a"], shot["b"], Color(1.0, 0.95, 0.95, la), 0.8)
+		elif shot["kind"] == "net":
 			ci.draw_arc(sp, 3.0 + k * 5.0, 0.0, TAU, 10, Color(0.9, 0.95, 1.0, 0.9), 1.0)
 			ci.draw_line(sp + Vector2(-4, 0), sp + Vector2(4, 0), Color(0.9, 0.95, 1.0, 0.7), 1.0)
 			ci.draw_line(sp + Vector2(0, -4), sp + Vector2(0, 4), Color(0.9, 0.95, 1.0, 0.7), 1.0)
@@ -4146,6 +4390,8 @@ func _update_darkness() -> void:
 	var glow := 0.3 if (Game.bonded and not Game.wary) else 0.22
 	if Game.bonded and not Game.wary and Game.pet_level() >= 4:
 		glow += 0.06
+	if Game.knows("glowrod"):
+		glow += 0.12 * Game.ta("glowrod")
 	if Game.knows("moss"):
 		glow += 0.08 * Game.ta("moss")
 	if Game.knows("lamp") and Game.oil > 0:

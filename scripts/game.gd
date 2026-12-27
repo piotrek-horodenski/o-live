@@ -270,7 +270,7 @@ const ICON_NAMES := {
 	"scrap": "Złom. Do napraw i budowy.", "crystal": "Kryształy. Energia w kieszeni, paliwo do lotów.",
 	"part": "Części nadajnika.", "water": "Woda.", "herb": "Ziele (wszystkie gatunki razem).",
 	"stone": "Kamień. Do budowy; można go odłupać ze skały.", "silk": "Pajęcza nić.", "oil": "Oliwa.",
-	"shroom": "Nocne grzyby.", "fruit": "Kwaśnice: owoce z krzaków. Odrastają.", "spirit": "Spirytus: czyści i konserwuje konstrukcje.", "pickle": "Kiszonka: do oswajania zwierząt, na szkodniki i do słojów.", "dirt": "Niesiona ziemia z kopania (najwyżej 3). Klawisz L kładzie porcję.", "milk": "Mleko rogaczy: dla Pestki, do oswajania, na zsiadłe (kiszonkę).", "meat": "Surowe mięso. Ściąga cierniaki; ususz je.", "hide": "Surowa skóra.",
+	"shroom": "Nocne grzyby.", "fruit": "Kwaśnice: owoce z krzaków. Odrastają.", "spirit": "Spirytus: czyści i konserwuje konstrukcje.", "pickle": "Kiszonka: do oswajania zwierząt, na szkodniki i do słojów.", "ore": "Ruda: zwykły minerał z kopania.", "uranite": "Uraninit: promieniotwórczy, grzeje i świeci.", "levit": "Lewit: minerał, który prawie nic nie waży.", "ruby": "Rubin laserowy: kryształ, który skupia światło.", "dirt": "Niesiona ziemia z kopania (najwyżej 3). Klawisz L kładzie porcję.", "milk": "Mleko rogaczy: dla Pestki, do oswajania, na zsiadłe (kiszonkę).", "meat": "Surowe mięso. Ściąga cierniaki; ususz je.", "hide": "Surowa skóra.",
 	"jerky": "Suszone mięso.", "smoked": "Wędzone mięso: trwały zapas energii dla konwertera.", "leather": "Wyprawiona skóra.", "toxin": "Trucizna do zbrojowni.",
 	"sun": "Dzień.", "moon": "Noc: zimno zabiera energię, drapieżniki wychodzą dalej.", "rain": "Pada.",
 	"signal": "Moc sygnału do Arki.", "house": "Osada albo kolonie.", "wrench": "Naprawa albo przegląd.",
@@ -312,6 +312,7 @@ const RESEARCH_ORDER := [
 	"milking", "dig", "shaft", "geology",
 	"diesel", "visor",
 	"autocollect", "autocraft", "autoqueue", "selfcheck", "doubt", "rewrite",
+	"minerals", "reactor", "irradiate", "glowrod", "levplate", "floatpack", "antigrav", "laser", "prism", "dronelaser",
 ]
 const RESEARCH := {
 	"oil": {"name": "Oliwa", "path": "CIAŁO", "cost": {"herbs": 2}, "time": 60.0, "req": "",
@@ -430,6 +431,26 @@ const RESEARCH := {
 		"info": "Kamienna miska i dużo spokoju. Na stałe: każdy rogacz w zagrodzie daje co dzień porcję mleka. Pestka wypija jedną dziennie i szybciej się przywiązuje. Mlekiem można oswajać zwierzęta zamiast kiszonką, a przy ogrodzie 2 porcje mleka zsiadają się w 1 kiszonkę."},
 	"dig": {"name": "Kopanie", "path": "NAPRAWA", "cost": {"scrap": 3, "stone": 3, "silk": 1}, "time": 110.0, "req": "weld", "req2": "visor",
 		"info": "Łopata ze spojonej blachy, kilof z kryształowym ostrzem i wizor, który pokazuje, gdzie ziemia jest wyżej, a gdzie niżej. Wymaga Spoiny kryształowej i Wizora. Klawisz K: zdejmujesz warstwę ziemi i bierzesz ją ze sobą (niesiesz najwyżej 3 porcje). Klawisz L: kładziesz porcję tam, gdzie chcesz. Stojąc w miejscu, kopiesz albo sypiesz pod sobą; trzymając kierunek, robisz to na kaflu przed sobą. Stopień wyższy o dwa poziomy jest za stromy do wejścia, chyba że skoczysz (J). Skały wystają od dwóch do pięciu poziomów, mury o trzy, drzewa o cztery: podsyp sobie ziemię i wskocz, a wejdziesz na to, co dotąd było ścianą. Na stałe: łupanie skały daje 2 kamienie i kosztuje mniej energii."},
+	"minerals": {"name": "Mineralogia", "path": "NAPRAWA", "cost": {"stone": 6, "crystals": 3, "scrap": 2}, "time": 140.0, "req": "dig",
+		"info": "Uczysz się czytać to, co wychodzi spod łopaty. Na stałe: przy kopaniu znajdujesz minerały, tym cenniejsze, im głębiej: rudę, a niżej uraninit (promieniotwórczy), lewit (prawie nic nie waży) i rubin laserowy. Pod ziemią trafiają się dwa razy częściej. Z nich wyrastają trzy gałęzie."},
+	"reactor": {"name": "Ogniwo izotopowe", "path": "NAPRAWA", "cost": {"uranite": 2, "ore": 2, "scrap": 4}, "time": 160.0, "req": "minerals",
+		"info": "Uraninit w ołowianej puszce z rudy grzeje bez przerwy. Na stałe: stały, mały dopływ energii, dniem, nocą i pod ziemią. Stojąc w miejscu, już jej nie tracisz."},
+	"irradiate": {"name": "Naświetlanie upraw", "path": "NAPRAWA", "cost": {"uranite": 2, "herbs": 4, "water": 2}, "time": 140.0, "req": "reactor",
+		"info": "Odrobina promieniowania i rośliny zaczynają się spieszyć. Na stałe: ogród rośnie dwa razy szybciej, a zerwane ziele i owoce odrastają w połowie czasu."},
+	"glowrod": {"name": "Pręt świetlny", "path": "NAPRAWA", "cost": {"uranite": 1, "crystals": 2, "silk": 1}, "time": 120.0, "req": "reactor",
+		"info": "Kryształ nasączony uraninitem świeci sam z siebie. Na stałe: wyraźnie większy krąg światła w nocy i pod ziemią."},
+	"levplate": {"name": "Płyty z lewitu", "path": "NAPRAWA", "cost": {"levit": 2, "scrap": 3, "silk": 1}, "time": 150.0, "req": "minerals",
+		"info": "Lewit prawie nic nie waży i odpycha się od gruntu. Płyty pod stopami niosą cię nad błotem. Na stałe: błoto, woda i kwas cię nie spowalniają, a chodzisz trochę szybciej."},
+	"floatpack": {"name": "Plecak z lewitu", "path": "NAPRAWA", "cost": {"levit": 2, "silk": 3, "hide": 1}, "time": 140.0, "req": "levplate",
+		"info": "Rama z lewitu odejmuje ciężar temu, co niesiesz. Na stałe: unosisz 5 porcji ziemi zamiast 3 i o 3 porcje wody więcej."},
+	"antigrav": {"name": "Skok antygrawitacyjny", "path": "NAPRAWA", "cost": {"levit": 3, "crystals": 3, "scrap": 2}, "time": 170.0, "req": "floatpack",
+		"info": "Na ułamek sekundy lewit w pasie odwraca się przeciw grawitacji. Na stałe: w skoku (J) pokonujesz stopień o trzy poziomy zamiast dwóch. Na wysoką skałę wskoczysz prosto z ziemi."},
+	"laser": {"name": "Laser rubinowy", "path": "NAPRAWA", "cost": {"ruby": 2, "crystals": 3, "scrap": 3}, "time": 170.0, "req": "minerals",
+		"info": "Rubin między dwoma lustrami z kryształu, zasilany z twoich ogniw. Na stałe: gdy nie masz sieci, klawisz Z strzela wiązką zamiast kamieniem. Trafia natychmiast, sięga dalej, rani mocniej i nie zużywa kamieni, tylko 2 punkty energii."},
+	"prism": {"name": "Pryzmat", "path": "NAPRAWA", "cost": {"ruby": 2, "crystals": 3, "silk": 1}, "time": 150.0, "req": "laser",
+		"info": "Wiązka nie zatrzymuje się na pierwszym celu. Na stałe: laser przechodzi na wylot i trafia wszystko, co stoi w jednej linii."},
+	"dronelaser": {"name": "Drony laserowe", "path": "NAPRAWA", "cost": {"ruby": 2, "crystals": 3, "scrap": 3}, "time": 160.0, "req": "laser", "req2": "strikedrone",
+		"info": "Rubin zamiast grotu. Wymaga Lasera rubinowego i Drona bojowego. Na stałe: dron bojowy zadaje podwójne obrażenia i jego strzały nie kosztują cię energii."},
 	"shaft": {"name": "Szyb", "path": "NAPRAWA", "cost": {"stone": 6, "silk": 3, "scrap": 3}, "time": 160.0, "req": "dig", "req2": "rope",
 		"info": "Pionowy szyb pod kapsułą, z liną i kołowrotem. Wymaga Kopania i Lin. Otwiera podziemia: osobny, ciemny poziom pod kotliną. Schodzisz i wracasz przy kapsule (E), bez kosztu. Pod ziemią jest dużo kryształów, złomu i kamienia, ale nie ma słońca."},
 	"geology": {"name": "Geologia", "path": "NAPRAWA", "cost": {"crystals": 4, "stone": 4, "scrap": 2}, "time": 150.0, "req": "shaft",
@@ -700,6 +721,9 @@ const TREE_POS := {
 	"milking": Vector2(1, 4), "dig": Vector2(-2, 5), "shaft": Vector2(2, 5), "geology": Vector2(3, 5),
 	"diesel": Vector2(0, -3), "visor": Vector2(-5, 1),
 	"autocollect": Vector2(5, 2), "autocraft": Vector2(5, 1), "autoqueue": Vector2(5, 0), "selfcheck": Vector2(6, 0), "doubt": Vector2(6, -1), "rewrite": Vector2(6, -2),
+	"minerals": Vector2(-2, 6), "reactor": Vector2(-3, 7), "irradiate": Vector2(-4, 7), "glowrod": Vector2(-4, 8),
+	"levplate": Vector2(-2, 7), "floatpack": Vector2(-2, 8), "antigrav": Vector2(-2, 9),
+	"laser": Vector2(-1, 7), "prism": Vector2(0, 7), "dronelaser": Vector2(-1, 8),
 }
 const PATH_COL := {
 	"CIAŁO": Color("#ffd35a"), "OSŁONA": Color("#6fb4dc"), "OSTRZE": Color("#ff7a6a"),
@@ -748,6 +772,16 @@ const TUNE_WORDS := {
 	"selfcheck": ["wiedza przybywa jeszcze szybciej", "dłuższy skan"],
 	"doubt": ["odkrywasz mapę z większej odległości", "dłuższy skan"],
 	"rewrite": ["badania jeszcze krótsze", "dłuższy skan"],
+	"minerals": ["częściej coś znajdujesz", "częściej trafia się rzadki minerał"],
+	"reactor": ["ogniwo daje więcej energii", "dłuższy skan"],
+	"irradiate": ["ogród rośnie jeszcze szybciej", "rośliny odrastają jeszcze szybciej"],
+	"glowrod": ["jeszcze większy krąg światła", "dłuższy skan"],
+	"levplate": ["jeszcze szybszy chód", "dłuższy skan"],
+	"floatpack": ["jeszcze jedna porcja wody więcej", "dłuższy skan"],
+	"antigrav": ["skok kosztuje mniej energii", "dłuższy skan"],
+	"laser": ["laser rani mocniej", "laser sięga dalej"],
+	"prism": ["szersza wiązka", "laser kosztuje mniej energii"],
+	"dronelaser": ["dron strzela częściej", "dron sięga dalej"],
 	"mist": ["mgiełka trzyma się dłużej", "mgiełka sięga dalej"],
 	"diesel": ["silnik oddaje więcej energii", "porcja oliwy pali się dłużej"],
 	"visor": ["odkrywasz mapę z większej odległości", "dłuższy skan"],
@@ -799,6 +833,9 @@ const TUNE_AXES := {
 	"collar": ["#scan", "#clock"], "livearmor": ["#shield", "#walk"],
 	"autocollect": ["#house", "#clock"], "autocraft": ["#oil", "#clock"], "autoqueue": ["#clock", "#flask"],
 	"selfcheck": ["#scan", "#clock"], "doubt": ["#map", "#scan"], "rewrite": ["#clock", "#flask"],
+	"minerals": ["#ore", "#scan"], "reactor": ["#energy", "#clock"], "irradiate": ["#garden", "#herb"], "glowrod": ["#moon", "#scan"],
+	"levplate": ["#walk", "#water"], "floatpack": ["#dirt", "#water"], "antigrav": ["#dash", "#energy"],
+	"laser": ["#strike", "#scan"], "prism": ["#strike", "#energy"], "dronelaser": ["#clock", "#scan"],
 	"mist": ["#clock", "#scan"], "diesel": ["#energy", "#clock"], "visor": ["#map", "#scan"],
 	"milking": ["#milk", "#pestka"], "dig": ["#stone", "#energy"], "shaft": ["#map", "#scan"], "geology": ["#crystal", "#scrap"],
 	"rope": ["#clock", "#house"], "pack": ["#water", "#meat"], "storage": ["#still", "#garden"], "meshvest": ["#shield", "#hourglass"], "survival": ["#moon", "#energy"],
@@ -956,7 +993,7 @@ const NOA_REACTS := [
 	"Sprawdzam, czy mam uprawnienia, żeby cię wyciszyć. Nie mam.",
 	"...Dobrze. Idziemy dalej.",
 ]
-const RES_NAMES := {"scrap": "złom", "crystals": "kryształy", "water": "woda", "herbs": "ziele", "stone": "kamień", "silk": "nić", "oil": "oliwa", "shroom": "grzyb", "meat": "mięso", "hide": "skóra", "jerky": "suszone mięso", "smoked": "wędzone mięso", "fruit": "owoce", "spirit": "spirytus", "pickle": "kiszonka", "dirt": "ziemia", "milk": "mleko", "leather": "wyprawiona skóra", "toxin": "trucizna"}
+const RES_NAMES := {"scrap": "złom", "crystals": "kryształy", "water": "woda", "herbs": "ziele", "stone": "kamień", "silk": "nić", "oil": "oliwa", "shroom": "grzyb", "meat": "mięso", "hide": "skóra", "jerky": "suszone mięso", "smoked": "wędzone mięso", "fruit": "owoce", "spirit": "spirytus", "pickle": "kiszonka", "dirt": "ziemia", "ore": "ruda", "uranite": "uraninit", "levit": "lewit", "ruby": "rubin laserowy", "milk": "mleko", "leather": "wyprawiona skóra", "toxin": "trucizna"}
 const WATER_CAP := 6
 
 # --- stan rozgrywki ---
@@ -992,6 +1029,10 @@ var research_t := 0.0
 var oil := 0
 var fruit := 0
 var pickle := 0
+var ore := 0       # ruda: zwykły minerał z kopania
+var uranite := 0   # minerał promieniotwórczy
+var levit := 0     # minerał, który prawie nic nie waży
+var ruby := 0      # kryształ laserowy
 var dirt := 0   # niesione porcje ziemi z kopania (najwyżej DIRT_MAX)
 const DIRT_MAX := 3
 var dug: Dictionary = {}   # wykopy i hałdy w tej okolicy: numer kafla (tekst) -> zmiana poziomu
@@ -1003,6 +1044,7 @@ var spirit := 0
 var oil_t := 0.0
 # Widok izometryczny (po odkryciu Wizora). iso_pref: czy gracz chce go mieć włączony.
 var iso_pref := true
+var iso_turn := 0.0   # animacja obrotu widoku: ile radianów brakuje do docelowego kąta
 var iso_rot := 0   # z której strony patrzymy: 0..3, co 90 stopni
 var mist_t := 0.0   # ile jeszcze działa mgiełka uspokajająca
 const MIST_TIME := 30.0
@@ -1108,6 +1150,10 @@ func reset() -> void:
 	fruit = 0
 	pickle = 0
 	dirt = 0
+	ore = 0
+	uranite = 0
+	levit = 0
+	ruby = 0
 	milk = 0
 	livestock = []
 	spirit = 0
@@ -1475,7 +1521,14 @@ func iso_basis() -> Transform2D:
 
 
 func iso_angle() -> float:
-	return PI * 0.25 + iso_rot * PI * 0.5
+	return PI * 0.25 + iso_rot * PI * 0.5 + iso_turn
+
+
+func iso_final() -> Transform2D:
+	## Rzut dla docelowego kąta (bez trwającej animacji obrotu).
+	if not iso():
+		return Transform2D.IDENTITY
+	return Transform2D(0.0, Vector2(1.0, 0.5), 0.0, Vector2.ZERO) * Transform2D(PI * 0.25 + iso_rot * PI * 0.5, Vector2.ZERO)
 
 
 func to_screen(v: Vector2) -> Vector2:
@@ -1488,6 +1541,15 @@ func to_world(v: Vector2) -> Vector2:
 	if not iso():
 		return v
 	return v.rotated(-iso_angle())
+
+
+func dirt_max() -> int:
+	return 5 if knows("floatpack") else DIRT_MAX
+
+
+func regrow_k() -> float:
+	## Mnożnik czasu odrastania roślin (naświetlanie upraw skraca go o połowę).
+	return 0.5 / tb("irradiate") if knows("irradiate") else 1.0
 
 
 func mist_r() -> float:
@@ -1531,6 +1593,8 @@ func water_cap() -> int:
 		cap += int(tune["tanning"][0]) if tune.has("tanning") else 0
 	if knows("pack"):
 		cap += 3 + (int(tune["pack"][0]) if tune.has("pack") else 0)
+	if knows("floatpack"):
+		cap += 3 + (int(tune["floatpack"][0]) if tune.has("floatpack") else 0)
 	return cap
 
 
@@ -1778,6 +1842,10 @@ func res_get(id: String) -> int:
 		"shroom": return shroom
 		"fruit": return fruit
 		"pickle": return pickle
+		"ore": return ore
+		"uranite": return uranite
+		"levit": return levit
+		"ruby": return ruby
 		"milk": return milk
 		"spirit": return spirit
 		"meat": return meat
@@ -1801,6 +1869,10 @@ func res_add(id: String, n: int) -> void:
 		"shroom": shroom += n
 		"fruit": fruit += n
 		"pickle": pickle += n
+		"ore": ore += n
+		"uranite": uranite += n
+		"levit": levit += n
+		"ruby": ruby += n
 		"milk": milk += n
 		"spirit": spirit += n
 		"meat": meat += n
@@ -1903,7 +1975,7 @@ func save_game() -> void:
 		"play_time": play_time, "px": player_pos.x, "py": player_pos.y, "flags": flags.keys(),
 		"water": water, "herbs": herbs, "stone": stone, "built": built, "relays": relays,
 		"message": message, "stock_still": stock["still"], "stock_garden": stock["garden"],
-		"known": known, "research_id": research_id, "research_t": research_t, "fruit": fruit, "spirit": spirit, "pickle": pickle, "dirt": dirt, "milk": milk, "dug": dug, "iso_pref": iso_pref, "iso_rot": iso_rot, "livestock": livestock, "oil": oil, "oil_t": oil_t, "bank": bank, "silk": silk, "maint": maint, "broken": broken, "tune": tune, "research_dec": research_dec, "next_disaster": next_disaster, "xp": xp, "region": region, "regions": regions, "blueprint": blueprint, "brothers": brothers, "founded": founded, "pet_xp": pet_xp, "pet_mode": pet_mode, "pet_rescue_day": pet_rescue_day, "shroom": shroom, "meat": meat, "hide": hide, "jerky": jerky, "smoked": smoked, "leather": leather, "toxin": toxin, "rack": rack, "combo": combo, "planet_seed": planet_seed, "research_done": research_done, "ruins": ruins, "explored": explored_b64,
+		"known": known, "research_id": research_id, "research_t": research_t, "fruit": fruit, "spirit": spirit, "pickle": pickle, "dirt": dirt, "ore": ore, "uranite": uranite, "levit": levit, "ruby": ruby, "milk": milk, "dug": dug, "iso_pref": iso_pref, "iso_rot": iso_rot, "livestock": livestock, "oil": oil, "oil_t": oil_t, "bank": bank, "silk": silk, "maint": maint, "broken": broken, "tune": tune, "research_dec": research_dec, "next_disaster": next_disaster, "xp": xp, "region": region, "regions": regions, "blueprint": blueprint, "brothers": brothers, "founded": founded, "pet_xp": pet_xp, "pet_mode": pet_mode, "pet_rescue_day": pet_rescue_day, "shroom": shroom, "meat": meat, "hide": hide, "jerky": jerky, "smoked": smoked, "leather": leather, "toxin": toxin, "rack": rack, "combo": combo, "planet_seed": planet_seed, "research_done": research_done, "ruins": ruins, "explored": explored_b64,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f != null:
@@ -1977,6 +2049,10 @@ func load_game() -> bool:
 			dug[str(k)] = int(dg2[k])
 	milk = int(d.get("milk", 0))
 	dirt = int(d.get("dirt", 0))
+	ore = int(d.get("ore", 0))
+	uranite = int(d.get("uranite", 0))
+	levit = int(d.get("levit", 0))
+	ruby = int(d.get("ruby", 0))
 	iso_pref = bool(d.get("iso_pref", true))
 	iso_rot = posmod(int(d.get("iso_rot", 0)), 4)
 	livestock = []

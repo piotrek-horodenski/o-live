@@ -966,6 +966,30 @@ w pamięci.
 | **Zwątpienie metodyczne** | Autodiagnostyka | Całe drzewo odkryć widoczne. Fragment „Zwątpienie”: pamiętam rzeczy sprzed własnego złożenia |
 | **Własny rdzeń** | Zwątpienie metodyczne | Badania o jedną czwartą krótsze. Fragment „Własny rdzeń”: siedem linijek z czterech tysięcy |
 
+## 5ź. Minerały: trzy gałęzie spod łopaty [JEST]
+
+**Mineralogia** (za Kopaniem) sprawia, że przy kopaniu trafiają się minerały,
+tym cenniejsze, im głębszy dół; pod ziemią dwa razy częściej.
+
+| Minerał | Gdzie | Gałąź |
+|---|---|---|
+| Ruda | każda głębokość | wsad do pozostałych |
+| Uraninit | od 1 poziomu w dół | promieniotwórcza |
+| Lewit | od 2 poziomów w dół | niezwykłe właściwości fizyczne |
+| Rubin laserowy | od 3 poziomów w dół | broń |
+
+| Odkrycie | Wymaga | Co daje |
+|---|---|---|
+| **Ogniwo izotopowe** | Mineralogia | Stały dopływ energii, także nocą i pod ziemią |
+| **Naświetlanie upraw** | Ogniwo izotopowe | Ogród dwa razy szybciej, rośliny odrastają w połowie czasu |
+| **Pręt świetlny** | Ogniwo izotopowe | Większy krąg światła w ciemności |
+| **Płyty z lewitu** | Mineralogia | Błoto, woda i kwas nie spowalniają; szybszy chód |
+| **Plecak z lewitu** | Płyty z lewitu | 5 porcji ziemi zamiast 3, +3 wody |
+| **Skok antygrawitacyjny** | Plecak z lewitu | Skok pokonuje trzy poziomy |
+| **Laser rubinowy** | Mineralogia | Z strzela wiązką: natychmiast, dalej, mocniej, bez kamieni (2 energii) |
+| **Pryzmat** | Laser rubinowy | Wiązka przechodzi na wylot przez wszystko w linii |
+| **Drony laserowe** | Laser rubinowy + Dron bojowy | Dron bojowy: podwójne obrażenia, bez kosztu energii |
+
 ## 6. Czym zachęcamy do dalszej gry
 
 - **Puste sloty.** Gracz zawsze widzi, ile umiejętności jeszcze śpi, i nigdy

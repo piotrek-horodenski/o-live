@@ -84,6 +84,8 @@ func tick(delta: float) -> void:
 		var sp := 72.0
 		if Game.oil_t > 0.0:
 			sp = 72.0 + 8.0 * Game.ta("oil")
+		elif Game.knows("levplate"):
+			sp = 72.0 + 7.0 * Game.ta("levplate")  # płyty z lewitu: nic nie spowalnia
 		elif world.tile_at(position) == world.T.MUD or world.tile_at(position) == world.T.ACID or world.tile_at(position) == world.T.WATER:
 			sp = 48.0 * (Game.ta("resin") if Game.knows("resin") else 1.0)
 		if dir.length() > 0.1:

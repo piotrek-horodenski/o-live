@@ -626,6 +626,9 @@ func _draw_all(vs: Vector2, w: Node) -> void:
 		cells.append(["oil", Game.oil])
 	if Game.dirt > 0 or Game.knows("dig"):
 		cells.append(["dirt", Game.dirt])
+	for pair in [["ore", Game.ore], ["uranite", Game.uranite], ["levit", Game.levit], ["ruby", Game.ruby]]:
+		if int(pair[1]) > 0:
+			cells.append(pair)
 	for pair in [["meat", Game.meat], ["hide", Game.hide], ["jerky", Game.jerky], ["smoked", Game.smoked], ["leather", Game.leather], ["toxin", Game.toxin]]:
 		if int(pair[1]) > 0:
 			cells.append(pair)
@@ -713,7 +716,7 @@ func _draw_all(vs: Vector2, w: Node) -> void:
 	if Game.knows("net") and Game.silk > 0:
 		hints.append("@Z #net")
 	elif Game.knows("sling") and Game.stone > 0:
-		hints.append("@Z #sling")
+		hints.append("@Z #ruby" if Game.knows("laser") else "@Z #sling")
 	if Game.bonded and not Game.wary and Game.pet_level() >= 2:
 		hints.append("@C #pestka")
 	if Game.has("map"):
