@@ -644,7 +644,7 @@ func _build_heights() -> void:
 	var ns := FastNoiseLite.new()
 	ns.seed = Game.region_seed() + 77
 	ns.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
-	ns.frequency = 0.045
+	ns.frequency = 0.03
 	hmap.resize(W * H)
 	for y in H:
 		for x in W:

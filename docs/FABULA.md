@@ -941,6 +941,7 @@ widok izometryczny, pod kątem, jak w Diablo.
   prosto. Skały i mury są bryłami z wysokością i dwiema ścianami.
 - Grafika postaci, przedmiotów i ikon ma podwojoną rozdzielczość.
 - Sterowanie idzie po ekranie: „w górę” to w górę ekranu, czyli po skosie świata.
+- Teren ma rzeźbę: cztery poziomy tarasów ze ścianami skarp; woda i bagna leżą najniżej, plac wokół kapsuły jest równy. Na razie to tylko wygląd, skarpy nie blokują drogi.
 - Mapa (M) i minimapa nadal pokazują teren z góry.
 - Klawisz B przełącza między nowym a starym widokiem.
 
