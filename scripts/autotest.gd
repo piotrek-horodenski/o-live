@@ -797,6 +797,21 @@ func _run() -> void:
 	await wait(1.0)
 	var w2: Node = main.world
 	assert(w2 != w and Game.region == 1 and not Game.founded and Game.built.is_empty() and Game.brothers.is_empty())
+	# badanie zaczęte w domu idzie dalej w okolicy bez pracowni
+	assert(Game.lab_anywhere() and not Game.works("lab"))
+	var free_id := ""
+	for rid2 in Game.RESEARCH_ORDER:
+		if not Game.knows(rid2):
+			free_id = rid2
+			break
+	if free_id != "":
+		Game.research_id = free_id
+		Game.research_done = false
+		Game.research_t = 50.0
+		w2._research_tick(1.0)
+		assert(Game.research_t < 50.0)
+		Game.research_id = ""
+		Game.research_t = 0.0
 	assert(str(Game.biomes) != home_biomes and w2.unreachable().is_empty())
 	assert(w2.tile_at(w2.tpos(Vector2i(80, 24))) != w2.T.GATE and Game.brothers_total() == 2)
 	assert(w2.site_hidden("still"))

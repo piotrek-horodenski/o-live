@@ -1492,6 +1492,20 @@ func maint_gap() -> int:
 	return d
 
 
+func lab_anywhere() -> bool:
+	## Badanie idzie dalej, gdy bohater jest w innej okolicy: wystarczy
+	## sprawna pracownia gdziekolwiek.
+	if works("lab"):
+		return true
+	for k in regions:
+		if str(k) == str(region):
+			continue
+		var rd: Dictionary = regions[k]
+		if (rd.get("built", []) as Array).has("lab") and not (rd.get("broken", []) as Array).has("lab"):
+			return true
+	return false
+
+
 func works(sid: String) -> bool:
 	## Konstrukcja stoi i nie czeka na przegląd.
 	return built.has(sid) and not broken.has(sid)

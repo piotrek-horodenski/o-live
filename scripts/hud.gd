@@ -1149,7 +1149,10 @@ func _draw_lab(vs: Vector2) -> void:
 		elif ss == "running":
 			words = "Badanie trwa: jeszcze %d s. Możesz odejść, wyniki odbierzesz tutaj." % int(ceil(Game.research_t))
 		elif Game.research_id != "":
-			words = "Pracownia zajęta: trwa badanie „%s”." % Game.RESEARCH[Game.research_id]["name"]
+			if Game.research_done:
+				words = "Najpierw odbierz gotowe badanie „%s”: zamknij to okno (ESC) i naciśnij E przy stole." % Game.RESEARCH[Game.research_id]["name"]
+			else:
+				words = "Pracownia bada jedno odkrycie naraz, wspólnie dla wszystkich okolic. Trwa „%s”, jeszcze %d s." % [Game.RESEARCH[Game.research_id]["name"], int(ceil(Game.research_t))]
 			marks = Game.cost_icons(sr["cost"])
 		elif ss == "hint":
 			words = "Jeszcze niedostępne: najpierw poprzednie odkrycia na tej gałęzi."

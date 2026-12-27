@@ -1752,7 +1752,7 @@ func _research_tick(delta: float) -> void:
 	at_lab = Game.built.has("lab") and (crash + SITE_OFFS["lab"]).distance_to(player.position) < 46.0
 	if Game.research_id == "" and Game.research_done:
 		Game.research_done = false  # "gotowe" bez badania nie istnieje: pracownia wraca do wyboru
-	if Game.research_id == "" or Game.research_done or not Game.works("lab"):
+	if Game.research_id == "" or Game.research_done or not Game.lab_anywhere():
 		return
 	# badacze przyspieszają pracę ramienia (najwyżej dwóch się liczy)
 	Game.research_t -= delta * (1.0 + 0.5 * mini(2, Game.job_count("research")))
