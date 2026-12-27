@@ -1458,9 +1458,16 @@ func _livestock_day() -> void:
 		return
 	var first := herd_day < 0
 	herd_day = Game.day
-	if first or Game.livestock.is_empty():
+	if first:
 		return
-	var mult := 2 if Game.knows("shearing") else 1
+	if Game.knows("silkworm") and Game.works("garden"):
+		var sk := 3 if randf() < (Game.ta("silkworm") - 1.0) * 3.0 else 2
+		Game.silk += sk
+		if Game.livestock.is_empty():
+			Game.say("Jedwabniki uprzędły dziś nici: %d." % sk)
+	if Game.livestock.is_empty():
+		return
+	var mult := (2 if Game.knows("shearing") else 1) + (1 if Game.knows("breeding") else 0)
 	var got: Dictionary = {}
 	for lk in Game.livestock:
 		var n := mult
@@ -1485,6 +1492,14 @@ func _livestock_day() -> void:
 			"slimak":
 				Game.crystals += n
 				got["okruchy kryształu"] = int(got.get("okruchy kryształu", 0)) + n
+				if Game.knows("crystalsnail"):
+					var no2 := 2 if randf() < (Game.ta("crystalsnail") - 1.0) * 3.0 else 1
+					Game.ore += no2
+					got["ruda"] = int(got.get("ruda", 0)) + no2
+					if Game.knows("minerals") and randf() < 0.18 * Game.tb("crystalsnail"):
+						var rare2: String = ["uranite", "levit", "ruby"][randi() % 3]
+						Game.res_add(rare2, 1)
+						got[Game.RES_NAMES[rare2]] = int(got.get(Game.RES_NAMES[rare2], 0)) + 1
 	if Game.milk > 0 and Game.bonded and not Game.wary:
 		# Pestka wypija porcję dziennie
 		Game.milk -= 1
@@ -1643,6 +1658,8 @@ func take_item(it: Dictionary) -> void:
 					Game.say("Kryształ trzyma ładunek. Możesz go rozładować w siebie, kiedy zabraknie ci energii.")
 			"herb":
 				herb_regrow[it["idx"]] = Game.play_time + randf_range(140.0, 220.0) * Game.regrow_k()
+				if Game.knows("sampling") and randf() < 0.2 * Game.tb("sampling"):
+					Game.sample += 1
 				_herb_effect(it["data"])
 				Game.gain("herb")
 				Game.herbs += 1
@@ -1655,6 +1672,8 @@ func take_item(it: Dictionary) -> void:
 			"fruit":
 				herb_regrow[it["idx"]] = Game.play_time + randf_range(120.0, 200.0) * Game.regrow_k()
 				Game.fruit += 1
+				if Game.knows("seedless"):
+					Game.fruit += 2 if randf() < (Game.ta("seedless") - 1.0) * 3.0 else 1
 				Game.gain("herb")
 				Sfx.play("pickup_herb")
 				if Game.once("first_fruit"):
@@ -1789,7 +1808,20 @@ func _interaction() -> void:
 				tell("Brat jest teraz: %s. %s" % [Game.JOB_INFO[nxt]["name"], Game.JOB_INFO[nxt]["info"]])
 				Game.save_game()
 			return
-	if Game.knows("pen") and Game.livestock.size() < Game.LIVESTOCK_MAX and Game.region == 0:
+	if Game.knows("sampling"):
+		for c8 in creatures:
+			if not c8.tame or c8.sample_day == Game.day or c8.position.distance_to(player.position) > 18.0:
+				continue
+			Game.prompt = "@E #sample"
+			if press:
+				c8.sample_day = Game.day
+				var ns := 2 if randf() < (Game.ta("sampling") - 1.0) * 3.0 else 1
+				Game.sample += ns
+				Sfx.play("pickup_herb")
+				player.frozen = 0.6
+				tell("Próbka pobrana. Zwierzę nawet nie drgnęło. Próbek: %d." % Game.sample)
+			return
+	if Game.knows("pen") and Game.livestock.size() < Game.livestock_max() and Game.region == 0:
 		for c4 in creatures:
 			if c4.tame or not Game.LIVESTOCK_GIVES.has(c4.kind) or c4.position.distance_to(player.position) > 18.0:
 				continue
@@ -1805,7 +1837,7 @@ func _interaction() -> void:
 					_settle(c4, Game.livestock.size() - 1)
 					Game.pet_gain(2)
 					Sfx.play("pestka_chirp")
-					tell("Zwierzę idzie do zagrody. Co dzień da: %s. W zagrodzie: %d z %d." % [Game.LIVESTOCK_GIVES[c4.kind], Game.livestock.size(), Game.LIVESTOCK_MAX])
+					tell("Zwierzę idzie do zagrody. Co dzień da: %s. W zagrodzie: %d z %d." % [Game.LIVESTOCK_GIVES[c4.kind], Game.livestock.size(), Game.livestock_max()])
 					if Game.once("pen_first"):
 						Game.say("Miałem tu sprzątać. Zamiast tego mam zwierzę, które na mnie liczy. Rozkazy by tego nie pochwaliły. Dobrze.", "O-LIVE")
 					Game.save_game()
@@ -2462,6 +2494,8 @@ func _use_struct(sid: String) -> void:
 				deny("Ziele w ogrodzie jeszcze rośnie. Wróć za chwilę." + (" Na kiszonkę trzeba 2 owoców albo co najmniej 6 ziela, i wody." if Game.knows("pickle") else ""))
 			else:
 				Game.herbs += g
+				if Game.knows("crossbreed"):
+					Game.fruit += int(ceil(g * 0.5 * Game.tb("crossbreed")))  # krzyżówka z kwaśnicą owocuje
 				Game.gain("herb", g)
 				Game.stock["garden"] = float(Game.stock["garden"]) - g
 				Sfx.play("pickup_herb")
@@ -2787,7 +2821,7 @@ func _production(delta: float) -> void:
 	if Game.works("still"):
 		Game.stock["still"] = minf(Game.stock_cap(), float(Game.stock["still"]) + delta / 30.0 * _hydro())
 	if Game.works("garden"):
-		Game.stock["garden"] = minf(Game.stock_cap(), float(Game.stock["garden"]) + delta / 45.0 * _hydro() * (2.0 * Game.ta("irradiate") if Game.knows("irradiate") else 1.0))
+		Game.stock["garden"] = minf(Game.stock_cap(), float(Game.stock["garden"]) + delta / 45.0 * _hydro() * (2.0 * Game.ta("irradiate") if Game.knows("irradiate") else 1.0) * (1.5 * Game.ta("crossbreed") if Game.knows("crossbreed") else 1.0))
 	_research_tick(delta)
 	_regrow(delta)
 	# zbieracze: każdy co 50 sekund przynosi jeden surowiec, z każdej okolicy
@@ -2829,7 +2863,7 @@ func safe_zone() -> bool:
 		return crash.distance_to(player.position) < 150.0
 	if not (Game.works("dryer") or Game.works("shelter")):
 		return false
-	return crash.distance_to(player.position) < 140.0 * Game.tb("incense") * Game.ta("resonator")
+	return crash.distance_to(player.position) < 140.0 * Game.tb("incense") * Game.ta("resonator") * (1.5 * Game.ta("glowherb") if Game.knows("glowherb") and Game.works("garden") else 1.0)
 
 
 func _touch_monolith(mi: int) -> void:
@@ -2993,6 +3027,8 @@ func _survival(delta: float) -> void:
 		low_warned = false
 
 	# kwas
+	if Game.knows("symbiont") and Game.integrity < 100.0 and Game.energy > 15.0:
+		Game.integrity = minf(100.0, Game.integrity + 0.22 * Game.ta("symbiont") * delta)  # porost łata przez cały czas
 	if Game.knows("regen") and Game.integrity < 100.0 and Game.energy > 40.0:
 		# samonaprawa: na postoju, a po dostrojeniu także trochę w ruchu
 		var nb := int(Game.tune["regen"][1]) if Game.tune.has("regen") else 0
@@ -4392,6 +4428,8 @@ func _update_darkness() -> void:
 		glow += 0.06
 	if Game.knows("glowrod"):
 		glow += 0.12 * Game.ta("glowrod")
+	if Game.knows("glowherb"):
+		glow += 0.05 * Game.tb("glowherb")
 	if Game.knows("moss"):
 		glow += 0.08 * Game.ta("moss")
 	if Game.knows("lamp") and Game.oil > 0:

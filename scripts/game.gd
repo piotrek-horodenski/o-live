@@ -270,7 +270,7 @@ const ICON_NAMES := {
 	"scrap": "Złom. Do napraw i budowy.", "crystal": "Kryształy. Energia w kieszeni, paliwo do lotów.",
 	"part": "Części nadajnika.", "water": "Woda.", "herb": "Ziele (wszystkie gatunki razem).",
 	"stone": "Kamień. Do budowy; można go odłupać ze skały.", "silk": "Pajęcza nić.", "oil": "Oliwa.",
-	"shroom": "Nocne grzyby.", "fruit": "Kwaśnice: owoce z krzaków. Odrastają.", "spirit": "Spirytus: czyści i konserwuje konstrukcje.", "pickle": "Kiszonka: do oswajania zwierząt, na szkodniki i do słojów.", "ore": "Ruda: zwykły minerał z kopania.", "uranite": "Uraninit: promieniotwórczy, grzeje i świeci.", "levit": "Lewit: minerał, który prawie nic nie waży.", "ruby": "Rubin laserowy: kryształ, który skupia światło.", "dirt": "Niesiona ziemia z kopania (najwyżej 3). Klawisz L kładzie porcję.", "milk": "Mleko rogaczy: dla Pestki, do oswajania, na zsiadłe (kiszonkę).", "meat": "Surowe mięso. Ściąga cierniaki; ususz je.", "hide": "Surowa skóra.",
+	"shroom": "Nocne grzyby.", "fruit": "Kwaśnice: owoce z krzaków. Odrastają.", "spirit": "Spirytus: czyści i konserwuje konstrukcje.", "pickle": "Kiszonka: do oswajania zwierząt, na szkodniki i do słojów.", "ore": "Ruda: zwykły minerał z kopania.", "sample": "Próbki tkanek roślin i zwierząt. Do genetyki.", "uranite": "Uraninit: promieniotwórczy, grzeje i świeci.", "levit": "Lewit: minerał, który prawie nic nie waży.", "ruby": "Rubin laserowy: kryształ, który skupia światło.", "dirt": "Niesiona ziemia z kopania (najwyżej 3). Klawisz L kładzie porcję.", "milk": "Mleko rogaczy: dla Pestki, do oswajania, na zsiadłe (kiszonkę).", "meat": "Surowe mięso. Ściąga cierniaki; ususz je.", "hide": "Surowa skóra.",
 	"jerky": "Suszone mięso.", "smoked": "Wędzone mięso: trwały zapas energii dla konwertera.", "leather": "Wyprawiona skóra.", "toxin": "Trucizna do zbrojowni.",
 	"sun": "Dzień.", "moon": "Noc: zimno zabiera energię, drapieżniki wychodzą dalej.", "rain": "Pada.",
 	"signal": "Moc sygnału do Arki.", "house": "Osada albo kolonie.", "wrench": "Naprawa albo przegląd.",
@@ -312,6 +312,8 @@ const RESEARCH_ORDER := [
 	"milking", "dig", "shaft", "geology",
 	"diesel", "visor",
 	"autocollect", "autocraft", "autoqueue", "selfcheck", "doubt", "rewrite",
+	"sampling", "crossbreed", "breeding", "symbiont",
+	"glowherb", "seedless", "packbeast", "crystalsnail", "silkworm", "pestka2",
 	"minerals", "reactor", "irradiate", "glowrod", "levplate", "floatpack", "antigrav", "laser", "prism", "dronelaser",
 ]
 const RESEARCH := {
@@ -427,6 +429,26 @@ const RESEARCH := {
 		"info": "Kamienny murek i trochę cierpliwości. Podejdź do rogacza, pierzaka albo ślimaka i naciśnij E: za 1 kiszonkę (albo 3 ziela) zwierzę idzie za tobą do osady i zostaje. Najwyżej 4. Co dzień rogacz daje wełnę (liczy się jak nić), pierzak nawóz (ziele w ogrodzie), ślimak okruch kryształu. Nie na mięso."},
 	"shearing": {"name": "Strzyżenie i linienie", "path": "WIĘŹ", "cost": {"scrap": 2, "silk": 2, "pickle": 1}, "time": 130.0, "req": "pen",
 		"info": "Nożyce ze złomu i grzebień z cierni. Na stałe: zwierzęta w zagrodzie dają dwa razy więcej, a rogacz co drugi dzień zostawia też zrzuconą skórę."},
+	"sampling": {"name": "Pobieranie próbek", "path": "WIĘŹ", "cost": {"crystals": 3, "silk": 2, "herbs": 3}, "time": 130.0, "req": "pen",
+		"info": "Igła z kryształu i trochę delikatności. Bez zabijania. Na stałe: raz dziennie pobierasz próbkę od każdego zwierzęcia w zagrodzie (E), a przy zrywaniu ziela i owoców czasem trafia się próbka rośliny. Próbki to surowiec genetyki."},
+	"crossbreed": {"name": "Krzyżowanie roślin", "path": "WIĘŹ", "cost": {"sample": 2, "herbs": 4, "water": 2}, "time": 150.0, "req": "sampling",
+		"info": "Ziele skrzyżowane z kwaśnicą: rośnie szybciej i owocuje. Na stałe: ogród rośnie o połowę szybciej, a przy zbiorze oprócz ziela daje owoce."},
+	"breeding": {"name": "Dobór hodowlany", "path": "WIĘŹ", "cost": {"sample": 3, "herbs": 3, "silk": 2}, "time": 160.0, "req": "sampling", "req2": "shearing",
+		"info": "Wybierasz, które zwierzęta mają potomstwo. Wymaga Pobierania próbek i Strzyżenia. Na stałe: zagroda mieści 6 zwierząt zamiast 4, a każde daje co dzień o jedną porcję więcej."},
+	"symbiont": {"name": "Symbiont", "path": "WIĘŹ", "cost": {"sample": 3, "silk": 2, "water": 2}, "time": 170.0, "req": "crossbreed", "req2": "regen",
+		"info": "Porost wyhodowany z tutejszych roślin, który żyje na twoim poszyciu i je łata. Wymaga Krzyżowania roślin i Samonaprawy. Na stałe: poszycie zrasta się powoli przez cały czas, także w biegu i w walce."},
+	"glowherb": {"name": "Ziele świecące", "path": "WIĘŹ", "cost": {"sample": 2, "shroom": 3, "herbs": 3}, "time": 140.0, "req": "crossbreed",
+		"info": "Ziele skrzyżowane z nocnym grzybem. Grządki świecą po zmroku. Na stałe: bezpieczna strefa wokół osady jest wyraźnie większa, a ty widzisz dalej w ciemności."},
+	"seedless": {"name": "Owoce bez pestek", "path": "WIĘŹ", "cost": {"sample": 2, "fruit": 4, "water": 2}, "time": 130.0, "req": "crossbreed",
+		"info": "Kwaśnica, która całą siłę wkłada w miąższ. Na stałe: każdy krzak daje dwa owoce zamiast jednego i odrasta o jedną trzecią szybciej."},
+	"packbeast": {"name": "Rogacz juczny", "path": "WIĘŹ", "cost": {"sample": 3, "hide": 2, "silk": 2}, "time": 150.0, "req": "breeding",
+		"info": "Spokojniejsze, silniejsze rogacze, które dają sobie założyć juki. Na stałe: dopóki masz rogacza w zagrodzie, unosisz 4 porcje wody i 1 porcję ziemi więcej."},
+	"crystalsnail": {"name": "Ślimak kryształowy", "path": "WIĘŹ", "cost": {"sample": 3, "crystals": 3, "stone": 2}, "time": 160.0, "req": "breeding",
+		"info": "Ślimaki, które budują skorupę z tego, co zjedzą. Na stałe: każdy ślimak w zagrodzie daje co dzień także rudę, a jeśli znasz Mineralogię, czasem rzadki minerał."},
+	"silkworm": {"name": "Jedwabnik", "path": "WIĘŹ", "cost": {"sample": 3, "silk": 2, "herbs": 3}, "time": 150.0, "req": "sampling",
+		"info": "Nowe stworzenie: z pająka wzięło przędzenie, z pierzaka łagodność. Mieszka w ogrodzie. Na stałe: co dzień dwie porcje nici, bez szukania pajęczyn."},
+	"pestka2": {"name": "Cecha dla Pestki", "path": "WIĘŹ", "cost": {"sample": 4, "herbs": 3, "water": 2}, "time": 170.0, "req": "breeding",
+		"info": "Nic jej nie zabierasz, tylko wzmacniasz to, co już ma. Działa tylko, gdy Pestka ci ufa. Na stałe: Pestka przywiązuje się dwa razy szybciej i przynosi rzeczy o połowę częściej."},
 	"milking": {"name": "Dojenie", "path": "WIĘŹ", "cost": {"herbs": 3, "stone": 2, "water": 2}, "time": 110.0, "req": "pen",
 		"info": "Kamienna miska i dużo spokoju. Na stałe: każdy rogacz w zagrodzie daje co dzień porcję mleka. Pestka wypija jedną dziennie i szybciej się przywiązuje. Mlekiem można oswajać zwierzęta zamiast kiszonką, a przy ogrodzie 2 porcje mleka zsiadają się w 1 kiszonkę."},
 	"dig": {"name": "Kopanie", "path": "NAPRAWA", "cost": {"scrap": 3, "stone": 3, "silk": 1}, "time": 110.0, "req": "weld", "req2": "visor",
@@ -721,6 +743,8 @@ const TREE_POS := {
 	"milking": Vector2(1, 4), "dig": Vector2(-2, 5), "shaft": Vector2(2, 5), "geology": Vector2(3, 5),
 	"diesel": Vector2(0, -3), "visor": Vector2(-5, 1),
 	"autocollect": Vector2(5, 2), "autocraft": Vector2(5, 1), "autoqueue": Vector2(5, 0), "selfcheck": Vector2(6, 0), "doubt": Vector2(6, -1), "rewrite": Vector2(6, -2),
+	"sampling": Vector2(1, 5), "crossbreed": Vector2(0, 6), "breeding": Vector2(1, 6), "symbiont": Vector2(1, 7),
+	"glowherb": Vector2(0, 5), "seedless": Vector2(-1, 6), "packbeast": Vector2(2, 6), "crystalsnail": Vector2(2, 7), "silkworm": Vector2(3, 6), "pestka2": Vector2(2, 8),
 	"minerals": Vector2(-2, 6), "reactor": Vector2(-3, 7), "irradiate": Vector2(-4, 7), "glowrod": Vector2(-4, 8),
 	"levplate": Vector2(-2, 7), "floatpack": Vector2(-2, 8), "antigrav": Vector2(-2, 9),
 	"laser": Vector2(-1, 7), "prism": Vector2(0, 7), "dronelaser": Vector2(-1, 8),
@@ -772,6 +796,16 @@ const TUNE_WORDS := {
 	"selfcheck": ["wiedza przybywa jeszcze szybciej", "dłuższy skan"],
 	"doubt": ["odkrywasz mapę z większej odległości", "dłuższy skan"],
 	"rewrite": ["badania jeszcze krótsze", "dłuższy skan"],
+	"sampling": ["czasem podwójna próbka od zwierzęcia", "częściej próbka z rośliny"],
+	"crossbreed": ["ogród rośnie jeszcze szybciej", "więcej owoców przy zbiorze"],
+	"breeding": ["czasem dodatkowa porcja od zwierzęcia", "dłuższy skan"],
+	"symbiont": ["poszycie zrasta się szybciej", "dłuższy skan"],
+	"glowherb": ["jeszcze większa bezpieczna strefa", "jeszcze większy krąg światła"],
+	"seedless": ["czasem trzeci owoc", "krzaki odrastają jeszcze szybciej"],
+	"packbeast": ["jeszcze jedna porcja wody więcej", "dłuższy skan"],
+	"crystalsnail": ["czasem dodatkowa ruda", "częściej rzadki minerał"],
+	"silkworm": ["czasem dodatkowa nić", "dłuższy skan"],
+	"pestka2": ["Pestka przywiązuje się jeszcze szybciej", "Pestka przynosi jeszcze częściej"],
 	"minerals": ["częściej coś znajdujesz", "częściej trafia się rzadki minerał"],
 	"reactor": ["ogniwo daje więcej energii", "dłuższy skan"],
 	"irradiate": ["ogród rośnie jeszcze szybciej", "rośliny odrastają jeszcze szybciej"],
@@ -833,6 +867,9 @@ const TUNE_AXES := {
 	"collar": ["#scan", "#clock"], "livearmor": ["#shield", "#walk"],
 	"autocollect": ["#house", "#clock"], "autocraft": ["#oil", "#clock"], "autoqueue": ["#clock", "#flask"],
 	"selfcheck": ["#scan", "#clock"], "doubt": ["#map", "#scan"], "rewrite": ["#clock", "#flask"],
+	"sampling": ["#sample", "#herb"], "crossbreed": ["#garden", "#fruit"], "breeding": ["#house", "#silk"], "symbiont": ["#shield", "#clock"],
+	"glowherb": ["#house", "#moon"], "seedless": ["#fruit", "#clock"], "packbeast": ["#water", "#dirt"], "crystalsnail": ["#ore", "#crystal"],
+	"silkworm": ["#silk", "#clock"], "pestka2": ["#pestka", "#clock"],
 	"minerals": ["#ore", "#scan"], "reactor": ["#energy", "#clock"], "irradiate": ["#garden", "#herb"], "glowrod": ["#moon", "#scan"],
 	"levplate": ["#walk", "#water"], "floatpack": ["#dirt", "#water"], "antigrav": ["#dash", "#energy"],
 	"laser": ["#strike", "#scan"], "prism": ["#strike", "#energy"], "dronelaser": ["#clock", "#scan"],
@@ -993,7 +1030,7 @@ const NOA_REACTS := [
 	"Sprawdzam, czy mam uprawnienia, żeby cię wyciszyć. Nie mam.",
 	"...Dobrze. Idziemy dalej.",
 ]
-const RES_NAMES := {"scrap": "złom", "crystals": "kryształy", "water": "woda", "herbs": "ziele", "stone": "kamień", "silk": "nić", "oil": "oliwa", "shroom": "grzyb", "meat": "mięso", "hide": "skóra", "jerky": "suszone mięso", "smoked": "wędzone mięso", "fruit": "owoce", "spirit": "spirytus", "pickle": "kiszonka", "dirt": "ziemia", "ore": "ruda", "uranite": "uraninit", "levit": "lewit", "ruby": "rubin laserowy", "milk": "mleko", "leather": "wyprawiona skóra", "toxin": "trucizna"}
+const RES_NAMES := {"scrap": "złom", "crystals": "kryształy", "water": "woda", "herbs": "ziele", "stone": "kamień", "silk": "nić", "oil": "oliwa", "shroom": "grzyb", "meat": "mięso", "hide": "skóra", "jerky": "suszone mięso", "smoked": "wędzone mięso", "fruit": "owoce", "spirit": "spirytus", "pickle": "kiszonka", "dirt": "ziemia", "ore": "ruda", "sample": "próbki", "uranite": "uraninit", "levit": "lewit", "ruby": "rubin laserowy", "milk": "mleko", "leather": "wyprawiona skóra", "toxin": "trucizna"}
 const WATER_CAP := 6
 
 # --- stan rozgrywki ---
@@ -1029,6 +1066,7 @@ var research_t := 0.0
 var oil := 0
 var fruit := 0
 var pickle := 0
+var sample := 0    # próbki tkanek z roślin i zwierząt (genetyka)
 var ore := 0       # ruda: zwykły minerał z kopania
 var uranite := 0   # minerał promieniotwórczy
 var levit := 0     # minerał, który prawie nic nie waży
@@ -1106,6 +1144,7 @@ var pet_mode := "follow"
 var pet_rescue_day := 0
 var explored_b64 := ""
 var touch_vec := Vector2.ZERO
+var touch_ui := false   # widać sterowanie dotykowe: interfejs robi mu miejsce w dolnych rogach
 var touch_point := Vector2.INF   # ostatnie stuknięcie w wolne miejsce (zastępuje kursor)
 var no_save := false
 
@@ -1151,6 +1190,7 @@ func reset() -> void:
 	pickle = 0
 	dirt = 0
 	ore = 0
+	sample = 0
 	uranite = 0
 	levit = 0
 	ruby = 0
@@ -1543,13 +1583,26 @@ func to_world(v: Vector2) -> Vector2:
 	return v.rotated(-iso_angle())
 
 
+func livestock_max() -> int:
+	return 6 if knows("breeding") else LIVESTOCK_MAX
+
+
 func dirt_max() -> int:
-	return 5 if knows("floatpack") else DIRT_MAX
+	return (5 if knows("floatpack") else DIRT_MAX) + (1 if knows("packbeast") and livestock.has("rogacz") else 0)
 
 
 func regrow_k() -> float:
 	## Mnożnik czasu odrastania roślin (naświetlanie upraw skraca go o połowę).
-	return 0.5 / tb("irradiate") if knows("irradiate") else 1.0
+	return (0.5 / tb("irradiate") if knows("irradiate") else 1.0) * (0.67 / tb("seedless") if knows("seedless") else 1.0)
+
+
+func genes() -> int:
+	## Ile gatunków bohater zmienił albo stworzył (odkrycia genetyczne).
+	var n := 0
+	for id in ["crossbreed", "breeding", "symbiont", "glowherb", "seedless", "packbeast", "crystalsnail", "silkworm", "pestka2"]:
+		if knows(id):
+			n += 1
+	return n
 
 
 func mist_r() -> float:
@@ -1595,6 +1648,8 @@ func water_cap() -> int:
 		cap += 3 + (int(tune["pack"][0]) if tune.has("pack") else 0)
 	if knows("floatpack"):
 		cap += 3 + (int(tune["floatpack"][0]) if tune.has("floatpack") else 0)
+	if knows("packbeast") and livestock.has("rogacz"):
+		cap += 4 + (int(tune["packbeast"][0]) if tune.has("packbeast") else 0)
 	return cap
 
 
@@ -1734,6 +1789,8 @@ func pet_level() -> int:
 func pet_gain(n: int) -> void:
 	if not bonded or wary:
 		return
+	if knows("pestka2"):
+		n = int(ceil(n * 2.0 * ta("pestka2")))
 	var before := pet_level()
 	pet_xp += n
 	var after := pet_level()
@@ -1843,6 +1900,7 @@ func res_get(id: String) -> int:
 		"fruit": return fruit
 		"pickle": return pickle
 		"ore": return ore
+		"sample": return sample
 		"uranite": return uranite
 		"levit": return levit
 		"ruby": return ruby
@@ -1870,6 +1928,7 @@ func res_add(id: String, n: int) -> void:
 		"fruit": fruit += n
 		"pickle": pickle += n
 		"ore": ore += n
+		"sample": sample += n
 		"uranite": uranite += n
 		"levit": levit += n
 		"ruby": ruby += n
@@ -1954,6 +2013,11 @@ func epilogue(id: String) -> String:
 		s += "\n\nKapsuła numer trzy wciąż rysuje równy puls. Nie otworzyłeś jej. Nie wiesz, czy to łaska, czy tchórzostwo."
 	if has("purge"):
 		s += "\n\nTwoje ręce wciąż pamiętają Oczyszczanie. Starasz się trzymać je przy sobie."
+	var gn := genes()
+	if gn >= 6:
+		s += "\n\nPołowa tego, co tu rośnie i biega, ma w sobie twoją poprawkę. Nikt nie zapyta, czy planeta chciała być poprawiana. Ty czasem pytasz."
+	elif gn >= 2:
+		s += "\n\nW ogrodzie i w zagrodzie żyją rzeczy, których przed tobą nie było. Na razie wyglądają na zadowolone."
 	return s
 
 
@@ -1975,7 +2039,7 @@ func save_game() -> void:
 		"play_time": play_time, "px": player_pos.x, "py": player_pos.y, "flags": flags.keys(),
 		"water": water, "herbs": herbs, "stone": stone, "built": built, "relays": relays,
 		"message": message, "stock_still": stock["still"], "stock_garden": stock["garden"],
-		"known": known, "research_id": research_id, "research_t": research_t, "fruit": fruit, "spirit": spirit, "pickle": pickle, "dirt": dirt, "ore": ore, "uranite": uranite, "levit": levit, "ruby": ruby, "milk": milk, "dug": dug, "iso_pref": iso_pref, "iso_rot": iso_rot, "livestock": livestock, "oil": oil, "oil_t": oil_t, "bank": bank, "silk": silk, "maint": maint, "broken": broken, "tune": tune, "research_dec": research_dec, "next_disaster": next_disaster, "xp": xp, "region": region, "regions": regions, "blueprint": blueprint, "brothers": brothers, "founded": founded, "pet_xp": pet_xp, "pet_mode": pet_mode, "pet_rescue_day": pet_rescue_day, "shroom": shroom, "meat": meat, "hide": hide, "jerky": jerky, "smoked": smoked, "leather": leather, "toxin": toxin, "rack": rack, "combo": combo, "planet_seed": planet_seed, "research_done": research_done, "ruins": ruins, "explored": explored_b64,
+		"known": known, "research_id": research_id, "research_t": research_t, "fruit": fruit, "spirit": spirit, "pickle": pickle, "dirt": dirt, "sample": sample, "ore": ore, "uranite": uranite, "levit": levit, "ruby": ruby, "milk": milk, "dug": dug, "iso_pref": iso_pref, "iso_rot": iso_rot, "livestock": livestock, "oil": oil, "oil_t": oil_t, "bank": bank, "silk": silk, "maint": maint, "broken": broken, "tune": tune, "research_dec": research_dec, "next_disaster": next_disaster, "xp": xp, "region": region, "regions": regions, "blueprint": blueprint, "brothers": brothers, "founded": founded, "pet_xp": pet_xp, "pet_mode": pet_mode, "pet_rescue_day": pet_rescue_day, "shroom": shroom, "meat": meat, "hide": hide, "jerky": jerky, "smoked": smoked, "leather": leather, "toxin": toxin, "rack": rack, "combo": combo, "planet_seed": planet_seed, "research_done": research_done, "ruins": ruins, "explored": explored_b64,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f != null:
@@ -2050,6 +2114,7 @@ func load_game() -> bool:
 	milk = int(d.get("milk", 0))
 	dirt = int(d.get("dirt", 0))
 	ore = int(d.get("ore", 0))
+	sample = int(d.get("sample", 0))
 	uranite = int(d.get("uranite", 0))
 	levit = int(d.get("levit", 0))
 	ruby = int(d.get("ruby", 0))

@@ -113,6 +113,8 @@ func tick(delta: float) -> void:
 					fetch_cd = 1.2 if mode == "gather" else 3.0
 					if Game.knows("collar"):
 						fetch_cd *= 0.5 / Game.tb("collar")
+					if Game.knows("pestka2"):
+						fetch_cd *= 0.67 / Game.tb("pestka2")
 					carry = 0.8
 					if chirp_cd <= 0.0:
 						chirp_cd = 6.0

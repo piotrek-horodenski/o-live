@@ -626,7 +626,7 @@ func _draw_all(vs: Vector2, w: Node) -> void:
 		cells.append(["oil", Game.oil])
 	if Game.dirt > 0 or Game.knows("dig"):
 		cells.append(["dirt", Game.dirt])
-	for pair in [["ore", Game.ore], ["uranite", Game.uranite], ["levit", Game.levit], ["ruby", Game.ruby]]:
+	for pair in [["sample", Game.sample], ["ore", Game.ore], ["uranite", Game.uranite], ["levit", Game.levit], ["ruby", Game.ruby]]:
 		if int(pair[1]) > 0:
 			cells.append(pair)
 	for pair in [["meat", Game.meat], ["hide", Game.hide], ["jerky", Game.jerky], ["smoked", Game.smoked], ["leather", Game.leather], ["toxin", Game.toxin]]:
@@ -722,6 +722,8 @@ func _draw_all(vs: Vector2, w: Node) -> void:
 	if Game.has("map"):
 		hints.append("@M #map")
 	hints.append("@T #scan  @TAB #journal  @ESC #pause")
+	if Game.touch_ui:
+		hints = []  # na ekranie dotykowym klawiszy nie ma: akcje są pod przyciskami
 	for i in hints.size():
 		var hs: String = hints[hints.size() - 1 - i]
 		if small:
@@ -804,6 +806,12 @@ func _draw_all(vs: Vector2, w: Node) -> void:
 			["@TAB #journal", "Otwórz dziennik"],
 			["@Q #exit", "Zapisz i wyjdź do menu głównego"],
 		]
+		if Game.touch_ui:
+			# na ekranie dotykowym zamiast klawiszy są przyciski w prawym dolnym rogu
+			prow = [
+				["#back", "Wróć do gry (lewy przycisk)"],
+				["#exit", "Zapisz i wyjdź do menu głównego (prawy przycisk)"],
+			]
 		for pi in prow.size():
 			var py := pcy - 14.0 + pi * 26.0
 			draw_rect(Rect2(pcx - 150, py - 5, 300, 22), Color(0.29, 0.88, 0.82, 0.08))
@@ -885,8 +893,8 @@ func _draw_message(vs: Vector2) -> void:
 	msg_side = move_toward(msg_side, 1.0 if Game.msg_top else 0.0, 0.07)
 	var top := msg_side > 0.5
 	# u góry okno mieści się między paskami po lewej a stanem po prawej
-	var bx := 246.0 if top else 100.0
-	var bw := vs.x - bx - (140.0 if top else 128.0)
+	var bx := 246.0 if top else (250.0 if Game.touch_ui else 100.0)
+	var bw := vs.x - bx - (140.0 if top else (170.0 if Game.touch_ui else 128.0))
 	var th: float = font.get_multiline_string_size(full, HORIZONTAL_ALIGNMENT_LEFT, bw - 18.0, fs).y
 	var bh := th + 36.0
 	var by := 8.0 if top else vs.y - 10.0 - bh
@@ -1295,7 +1303,7 @@ func _draw_compass(vs: Vector2) -> void:
 	## jest północ po obróceniu widoku. Mapa i minimapa mają północ zawsze u góry.
 	if not Game.iso() or Game.map_open or Game.journal_open or Game.lab_open or Game.choice_open:
 		return
-	var c := Vector2(30.0, vs.y - 100.0)
+	var c := Vector2(266.0 if Game.touch_ui else 30.0, vs.y - (40.0 if Game.touch_ui else 100.0))
 	var r := 17.0
 	draw_circle(c, r + 3.0, Color(0.02, 0.03, 0.07, 0.75))
 	draw_arc(c, r + 3.0, 0.0, TAU, 28, Color(0.29, 0.88, 0.82, 0.6), 1.0)
@@ -1316,7 +1324,7 @@ func _draw_minimap(vs: Vector2, w: Node) -> void:
 		return
 	var cells := Vector2(40, 30)
 	var px := 2.0
-	var o := Vector2(10, vs.y - cells.y * px - 12.0)
+	var o := Vector2(160.0 if Game.touch_ui else 10.0, vs.y - cells.y * px - 12.0)
 	var pc := Vector2(w.player.position.x / w.TS, w.player.position.y / w.TS)
 	var src := Rect2(pc - cells * 0.5, cells)
 	src.position.x = clampf(src.position.x, 0.0, w.W - cells.x)

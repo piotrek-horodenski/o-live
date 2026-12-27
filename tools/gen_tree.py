@@ -177,7 +177,7 @@ th{color:var(--muted);font-weight:500}
   <p>Wszystko, co android może odkryć, zbudować i czego może się nauczyć w obecnej wersji gry, razem z drugim rozdziałem i planem kolejnych etapów. Dane pochodzą wprost z plików gry, więc koszty i czasy są takie same jak na ekranie.</p>
 </header>
 
-<h2>Pracownia: 83 odkrycia w dziewięciu ścieżkach</h2>
+<h2>Pracownia: 93 odkrycia w dziewięciu ścieżkach</h2>
 <p>Kliknij węzeł, żeby zobaczyć koszt, czas, wymagania i działanie. Drzewo przesuwasz myszą lub palcem, a strzałkami przechodzisz między węzłami jak w grze. W grze widać tylko to, co zbadane, i najbliższe osiągalne kroki; tutaj pokazane jest wszystko.</p>
 <div class="chips" id="chips"></div>
 <div class="treegrid">

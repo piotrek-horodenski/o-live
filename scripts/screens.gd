@@ -138,9 +138,12 @@ func _draw() -> void:
 			Icons.icon(self, options[i][1], op - Vector2(16, 16), 4.0, 1.0 if on else 0.5)
 		var names := {"continue": "Kontynuuj grę", "new": "Nowa gra", "quick": "Szybki start (bez samouczka)", "quit": "Zamknij grę"}
 		draw_string(font, Vector2(0, c.y + 100), names.get(options[sel][0], ""), HORIZONTAL_ALIGNMENT_CENTER, size.x, 13, Color(0.94, 0.96, 1.0))
-		Icons.rich_c(self, font, c.x, c.y + 110, "@UD      @ENT #check", 8, 2.0, 0.6)
-		draw_string(font, Vector2(0, c.y + 142), "A / D albo strzałki: wybór.   ENTER: zatwierdź.   W grze: ESC to pauza, potem Q to wyjście do menu.", HORIZONTAL_ALIGNMENT_CENTER, size.x, 9, Color(1, 1, 1, 0.5))
-		draw_string(font, Vector2(0, size.y - 10), "0.20", HORIZONTAL_ALIGNMENT_RIGHT, size.x - 10, 7, Color(1, 1, 1, 0.3))
+		if DisplayServer.is_touchscreen_available() or OS.has_feature("mobile"):
+			draw_string(font, Vector2(0, c.y + 128), "Stuknij ikonę, żeby wybrać.   W grze: przycisk z trzema kropkami otwiera listę akcji, a w niej jest Pauza.", HORIZONTAL_ALIGNMENT_CENTER, size.x, 9, Color(1, 1, 1, 0.5))
+		else:
+			Icons.rich_c(self, font, c.x, c.y + 110, "@UD      @ENT #check", 8, 2.0, 0.6)
+			draw_string(font, Vector2(0, c.y + 142), "A / D albo strzałki: wybór.   ENTER: zatwierdź.   W grze: ESC to pauza, potem Q to wyjście do menu.", HORIZONTAL_ALIGNMENT_CENTER, size.x, 9, Color(1, 1, 1, 0.5))
+		draw_string(font, Vector2(0, size.y - 10), "0.21", HORIZONTAL_ALIGNMENT_RIGHT, size.x - 10, 7, Color(1, 1, 1, 0.3))
 	else:
 		var e: Dictionary = Game.ENDINGS[ending_id]
 		var a := clampf(t * 0.6, 0.0, 1.0)

@@ -122,6 +122,7 @@ var dot_dmg := 1
 var burning := 0.0
 var fear_t := 0.0     # ucieka (ogień, uderzony roślinożerca)
 var retreat_t := 0.0  # szpon po ataku odlatuje
+var sample_day := -1   # dzień ostatnio pobranej próbki
 var tame := false     # oswojone: mieszka w zagrodzie, nie ucieka
 
 

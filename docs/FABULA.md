@@ -990,6 +990,33 @@ tym cenniejsze, im głębszy dół; pod ziemią dwa razy częściej.
 | **Pryzmat** | Laser rubinowy | Wiązka przechodzi na wylot przez wszystko w linii |
 | **Drony laserowe** | Laser rubinowy + Dron bojowy | Dron bojowy: podwójne obrażenia, bez kosztu energii |
 
+## 5ź-2. Genetyka: rdzeń [JEST]
+
+Gałąź w Więzi, za Zagrodą. Bohater pobiera próbki z tego, co żyje wokół,
+i krzyżuje cechy. Nowy surowiec: **próbki**.
+
+| Odkrycie | Wymaga | Co daje |
+|---|---|---|
+| **Pobieranie próbek** | Zagroda | Raz dziennie próbka od każdego zwierzęcia w zagrodzie (E), bez zabijania; czasem próbka przy zrywaniu ziela |
+| **Krzyżowanie roślin** | Pobieranie próbek | Ogród rośnie o połowę szybciej i przy zbiorze daje też owoce |
+| **Dobór hodowlany** | Pobieranie próbek + Strzyżenie | Zagroda mieści 6 zwierząt; każde daje co dzień porcję więcej |
+| **Symbiont** | Krzyżowanie roślin + Samonaprawa | Poszycie zrasta się powoli przez cały czas, także w biegu i w walce |
+
+Druga część [JEST]:
+
+| Odkrycie | Wymaga | Co daje |
+|---|---|---|
+| **Ziele świecące** | Krzyżowanie roślin | Większa bezpieczna strefa wokół osady, większy krąg światła |
+| **Owoce bez pestek** | Krzyżowanie roślin | Dwa owoce z krzaka, krzaki odrastają o jedną trzecią szybciej |
+| **Rogacz juczny** | Dobór hodowlany | Z rogaczem w zagrodzie: +4 wody i +1 porcja ziemi |
+| **Ślimak kryształowy** | Dobór hodowlany | Ślimak w zagrodzie daje też rudę, a z Mineralogią czasem rzadki minerał |
+| **Jedwabnik** | Pobieranie próbek | Co dzień dwie porcje nici |
+| **Cecha dla Pestki** | Dobór hodowlany | Pestka przywiązuje się dwa razy szybciej i przynosi o połowę częściej |
+
+Zakończenie dopisuje zdanie zależne od tego, ile gatunków bohater zmienił.
+Do zrobienia: rogacz, który faktycznie chodzi za bohaterem; jedwabnik jako
+widoczne stworzenie; wybór gatunku ziela w ogrodzie; reakcje Pestki.
+
 ## 6. Czym zachęcamy do dalszej gry
 
 - **Puste sloty.** Gracz zawsze widzi, ile umiejętności jeszcze śpi, i nigdy

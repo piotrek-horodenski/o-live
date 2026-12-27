@@ -132,6 +132,16 @@ func _run() -> void:
 				Game.known.append(kid2)
 		await wait(1.0)
 		await shot("s9_brothers")
+		for tn in main.ui.get_children():
+			if "more_open" in tn and tn.visible:
+				tn.more_open = true
+				await wait(0.3)
+				await shot("s9b_touch_more")
+				tn.more_open = false
+				Game.paused = true
+				await wait(0.3)
+				await shot("s9c_touch_pause")
+				Game.paused = false
 		sw.look_to = Vector2.ZERO
 		sw.look = Vector2.ZERO
 		Game.known.append("visor")
@@ -473,6 +483,7 @@ func _run() -> void:
 		Game.spirit = 5
 		Game.pickle = 5
 		Game.ore = 5
+		Game.sample = 5
 		Game.uranite = 5
 		Game.levit = 5
 		Game.ruby = 5
@@ -532,6 +543,15 @@ func _run() -> void:
 	var silk0: int = Game.silk
 	w.herd_day = Game.day - 1
 	Game.milk = 0
+	assert(Game.knows("sampling") and Game.knows("breeding") and Game.knows("symbiont") and Game.livestock_max() == 6)
+	assert(Game.genes() == 9 and Game.knows("silkworm") and Game.knows("packbeast") and Game.dirt_max() == 6)
+	var sm0: int = Game.sample
+	w.player.position = beast.position + Vector2(6, 0)
+	w.player.frozen = 0.0
+	w.force_press = true
+	w._interaction()
+	assert(Game.sample > sm0 and beast.sample_day == Game.day)
+	w.player.frozen = 0.0
 	w._livestock_day()
 	assert(Game.silk > silk0 and Game.knows("milking") and Game.knows("shaft") and Game.knows("rope") and Game.water_cap() >= 8)
 	# szyb: w menu kapsuły jest zejście do podziemi
@@ -663,7 +683,7 @@ func _run() -> void:
 		assert(w.move(on_rock, Vector2(-10, 0)).x < on_rock.x - 5.0)
 		w._shift_level(gc, -1)
 	# minerały: laser trafia w linii, pryzmat na wylot; plecak z lewitu niesie pięć porcji
-	assert(Game.knows("minerals") and Game.knows("laser") and Game.knows("prism") and Game.knows("antigrav") and Game.dirt_max() == 5)
+	assert(Game.knows("minerals") and Game.knows("laser") and Game.knows("prism") and Game.knows("antigrav") and Game.dirt_max() >= 5)
 	var row: Array = []
 	for cr4 in w.creatures:
 		if cr4.kind == "skoczek" and row.size() < 2:

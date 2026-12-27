@@ -1,51 +1,46 @@
 extends Control
-## Sterowanie dotykowe (telefon, tablet). W grze: lewa połowa ekranu to
-## drążek, po prawej przyciski akcji. W menu, pauzie i na planszach: krzyżak
-## po lewej oraz "zatwierdź" i "wróć" po prawej. Stuknięcie w wolne miejsce
-## działa jak najechanie myszką: pokazuje podpis ikony albo wiedzę o rzeczy.
-## Pojawia się tylko na urządzeniach z dotykiem.
+## Sterowanie dotykowe (telefon, tablet). Zawsze widoczne, mocno przezroczyste:
+## w lewym dolnym rogu krzyżak kierunków, w prawym dolnym cztery przyciski
+## w takim samym układzie. Trzy z nich to najważniejsze akcje, czwarty otwiera
+## listę pozostałych (wybiera się z niej drugim stuknięciem). W menu i pauzie
+## krzyżak przesuwa wybór, a przyciski po prawej zatwierdzają i cofają.
+## Stuknięcie w wolne miejsce działa jak najechanie myszką.
 
-const BTN := [
-	# akcja, ikona, pozycja od prawego dolnego rogu (y > 0: od górnego), wymagana umiejętność albo odkrycie
-	["interact", "hand", Vector2(-44, -44), ""],
-	["dash", "dash", Vector2(-100, -36), "dash"],
-	["attack", "strike", Vector2(-52, -100), "strike"],
-	["crystal", "crystal", Vector2(-108, -92), ""],
-	["scan", "scan", Vector2(-160, -40), "scan"],
-	["repair", "wrench", Vector2(-160, -96), "repair"],
-	["oil", "oil", Vector2(-212, -44), "?oil"],
-	["throw", "sling", Vector2(-212, -100), "?throw"],
-	["pet", "pestka", Vector2(-264, -44), "?pet"],
-	["mist", "spirit", Vector2(-264, -100), "?mist"],
-	["map", "map", Vector2(-92, 34), "map"],
-	["journal", "journal", Vector2(-40, 34), ""],
-	["tips", "scan", Vector2(-144, 34), ""],
-	["pause", "pause", Vector2(-196, 34), ""],
-	["view", "planet", Vector2(-248, 34), "?view"],
-	["dig", "build", Vector2(-300, 34), "?dig"],
-	["dirt", "dirt", Vector2(-352, 34), "?dig"],
-	["jump", "dash", Vector2(-316, -44), "?jump"],
-	["rot_r", "planet", Vector2(-316, -100), "?jump"],
-]
-const MENU := [
-	# akcja, ikona, pozycja: x < 0 od prawej, x > 0 od lewej; zawsze od dołu
-	["mv_u", "", Vector2(74, -118), -PI * 0.5],
-	["mv_d", "", Vector2(74, -30), PI * 0.5],
-	["mv_l", "", Vector2(30, -74), PI],
-	["mv_r", "", Vector2(118, -74), 0.0],
-	["accept", "check", Vector2(-50, -50), 0.0],
-	["pause", "back", Vector2(-116, -40), 0.0],
-	["scan", "exit", Vector2(-50, -116), 0.0],
-]
-const R := 22.0
+const PAD_OFF := Vector2(74, -70)      # środek krzyżaka od lewego dolnego rogu
+const ACT_OFF := Vector2(-74, -70)     # środek przycisków od prawego dolnego rogu
+const ARM := 40.0                      # odległość przycisku od środka układu
+const R := 21.0
 const Icons = preload("res://scripts/icons.gd")
+const DIRS := [Vector2(0, -1), Vector2(-1, 0), Vector2(1, 0), Vector2(0, 1)]
+const MV := ["mv_u", "mv_l", "mv_r", "mv_d"]
+
+# lista "więcej": akcja, ikona, podpis, warunek
+const MORE := [
+	["scan", "scan", "Skan", "s:scan"],
+	["repair", "wrench", "Naprawa", "s:repair"],
+	["crystal", "crystal", "Kryształ", ""],
+	["oil", "oil", "Oliwa", "k:oil"],
+	["throw", "sling", "Rzut", "throw"],
+	["jump", "dash", "Skok", "iso"],
+	["dig", "build", "Kop", "k:dig"],
+	["dirt", "dirt", "Połóż ziemię", "k:dig"],
+	["mist", "spirit", "Mgiełka", "k:mist"],
+	["pet", "pestka", "Pestka", "pet"],
+	["view", "planet", "Widok", "k:visor"],
+	["rot_r", "arrow", "Obróć widok", "iso"],
+	["map", "map", "Mapa", "s:map"],
+	["journal", "journal", "Dziennik", ""],
+	["tips", "scan", "Wiedza", ""],
+	["pause", "pause", "Pauza", ""],
+]
 
 var font: Font
 var stick_id := -1
-var stick_origin := Vector2.ZERO
 var stick_pos := Vector2.ZERO
 var held: Dictionary = {}
+var pulses: Dictionary = {}
 var point_t := 0.0
+var more_open := false
 
 
 func _ready() -> void:
@@ -53,7 +48,10 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	font = ThemeDB.fallback_font
-	visible = DisplayServer.is_touchscreen_available() or OS.has_feature("mobile")
+	var forced: bool = OS.get_cmdline_user_args().has("--touch")
+	visible = DisplayServer.is_touchscreen_available() or OS.has_feature("mobile") or forced
+	Game.touch_ui = visible
+	more_open = OS.get_cmdline_user_args().has("--touchmore")
 	set_process_input(visible)
 
 
@@ -63,59 +61,119 @@ func menu_mode() -> bool:
 	return Game.paused or Game.choice_open or Game.lab_open or Game.forge_open or Game.travel_open or Game.tune_open or Game.journal_open or Game.map_open
 
 
-func _buttons() -> Array:
-	## [akcja, ikona, pozycja na ekranie, obrót strzałki]
+func pad_c() -> Vector2:
+	return Vector2(PAD_OFF.x, size.y + PAD_OFF.y)
+
+
+func act_c() -> Vector2:
+	return Vector2(size.x + ACT_OFF.x, size.y + ACT_OFF.y)
+
+
+func _ok(cond: String) -> bool:
+	if cond == "":
+		return true
+	if cond.begins_with("s:"):
+		return Game.has(cond.substr(2))
+	if cond.begins_with("k:"):
+		return Game.knows(cond.substr(2))
+	match cond:
+		"throw":
+			return Game.knows("net") or Game.knows("sling") or Game.knows("stinkjar") or Game.knows("laser")
+		"iso":
+			return Game.iso()
+		"pet":
+			return Game.bonded
+	return true
+
+
+func _right() -> Array:
+	## Cztery przyciski po prawej: [akcja, ikona, pozycja]. Układ jak krzyżak.
+	var c := act_c()
 	var out: Array = []
 	if menu_mode():
-		for m in MENU:
-			if m[0] == "scan" and not Game.paused:
-				continue  # wyjście do menu głównego jest tylko w pauzie
-			var off: Vector2 = m[2]
-			out.append([m[0], m[1], Vector2((size.x if off.x < 0.0 else 0.0) + off.x, size.y + off.y), m[3]])
+		out.append(["accept", "check", c + DIRS[3] * ARM])
+		out.append(["pause", "back", c + DIRS[1] * ARM])
+		if Game.paused:
+			out.append(["scan", "exit", c + DIRS[2] * ARM])
 	else:
-		for b in BTN:
-			var need: String = b[3]
-			if need == "?oil" and not Game.knows("oil"):
-				continue
-			if need == "?throw" and not (Game.knows("net") or Game.knows("sling") or Game.knows("stinkjar") or Game.knows("laser")):
-				continue
-			if need == "?pet" and not Game.bonded:
-				continue
-			if need == "?mist" and not Game.knows("mist"):
-				continue
-			if need == "?view" and not Game.knows("visor"):
-				continue
-			if need == "?dig" and not Game.knows("dig"):
-				continue
-			if need == "?jump" and not Game.iso():
-				continue
-			if need != "" and not need.begins_with("?") and not Game.has(need):
-				continue
-			var off2: Vector2 = b[2]
-			out.append([b[0], b[1], Vector2(size.x + off2.x, off2.y + 30.0) if off2.y > 0.0 else size + off2, 0.0])
+		out.append(["interact", "hand", c + DIRS[3] * ARM])
+		if Game.has("strike"):
+			out.append(["attack", "strike", c + DIRS[1] * ARM])
+		if Game.has("dash"):
+			out.append(["dash", "dash", c + DIRS[2] * ARM])
+		out.append(["more", "", c + DIRS[0] * ARM])
 	return out
+
+
+func _more_items() -> Array:
+	var out: Array = []
+	for m in MORE:
+		if _ok(m[3]):
+			out.append(m)
+	return out
+
+
+func _more_rect(i: int, n: int) -> Rect2:
+	## Kafle listy "więcej": cztery w rzędzie, nad przyciskami po prawej.
+	var cw := 92.0
+	var chh := 30.0
+	var cols := 4
+	var rows := int(ceil(n / float(cols)))
+	var ox := size.x - 12.0 - cols * (cw + 4.0)
+	var oy := size.y - 150.0 - rows * (chh + 4.0)
+	return Rect2(ox + (i % cols) * (cw + 4.0), oy + (i / cols) * (chh + 4.0), cw, chh)
+
+
+func _pulse(act: String) -> void:
+	## Krótkie naciśnięcie akcji (dla przycisków z listy).
+	Input.action_press(act)
+	pulses[act] = 0.12
 
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		var e: InputEventScreenTouch = event
 		if e.pressed:
-			for b in _buttons():
-				if e.position.distance_to(b[2]) < R + 6.0:
+			if more_open:
+				var its := _more_items()
+				for i in its.size():
+					if _more_rect(i, its.size()).has_point(e.position):
+						_pulse(its[i][0])
+						break
+				more_open = false
+				return
+			for b in _right():
+				if e.position.distance_to(b[2]) < R + 8.0:
 					var act: String = b[0]
+					if act == "more":
+						more_open = true
+						return
 					held[e.index] = act
 					Input.action_press(act)
 					if act == "interact":
 						Input.action_press("accept")
 					return
-			if e.position.x < size.x * 0.5 and stick_id == -1 and not menu_mode():
-				stick_id = e.index
-				stick_origin = e.position
-				stick_pos = e.position
-			else:
-				# stuknięcie w wolne miejsce: jak najechanie kursorem
-				Game.touch_point = e.position
-				point_t = 3.5
+			var pc := pad_c()
+			if e.position.distance_to(pc) < ARM + R + 22.0:
+				if menu_mode():
+					# w menu krzyżak przesuwa wybór: jedno stuknięcie, jeden krok
+					var rel: Vector2 = e.position - pc
+					var k := 0
+					var best := -2.0
+					for i in 4:
+						var dd: float = rel.normalized().dot(DIRS[i])
+						if dd > best:
+							best = dd
+							k = i
+					_pulse(MV[k])
+				elif stick_id == -1:
+					stick_id = e.index
+					stick_pos = e.position
+					Game.touch_vec = ((stick_pos - pc) / ARM).limit_length(1.0)
+				return
+			# stuknięcie w wolne miejsce: jak najechanie kursorem
+			Game.touch_point = e.position
+			point_t = 3.5
 		else:
 			if held.has(e.index):
 				var act2: String = held[e.index]
@@ -130,10 +188,15 @@ func _input(event: InputEvent) -> void:
 		var d: InputEventScreenDrag = event
 		if d.index == stick_id:
 			stick_pos = d.position
-			Game.touch_vec = ((stick_pos - stick_origin) / 36.0).limit_length(1.0)
+			Game.touch_vec = ((stick_pos - pad_c()) / ARM).limit_length(1.0)
 
 
 func _process(delta: float) -> void:
+	for act in pulses.keys():
+		pulses[act] = float(pulses[act]) - delta
+		if float(pulses[act]) <= 0.0:
+			Input.action_release(act)
+			pulses.erase(act)
 	if point_t > 0.0:
 		point_t -= delta
 		if point_t <= 0.0:
@@ -145,19 +208,46 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 
+func _btn(p: Vector2, on: bool) -> void:
+	draw_circle(p, R, Color(0.29, 0.88, 0.82, 0.38 if on else 0.13))
+	draw_arc(p, R, 0.0, TAU, 28, Color(1, 1, 1, 0.55 if on else 0.3), 1.5)
+
+
 func _draw() -> void:
+	# lewy dolny róg: krzyżak kierunków, zawsze widoczny
+	var pc := pad_c()
+	draw_circle(pc, ARM + R + 6.0, Color(0.02, 0.03, 0.07, 0.18))
+	for i in 4:
+		var p: Vector2 = pc + DIRS[i] * ARM
+		var on := pulses.has(MV[i]) or (stick_id != -1 and Game.touch_vec.dot(DIRS[i]) > 0.45)
+		_btn(p, on)
+		var dir: Vector2 = DIRS[i]
+		var side := dir.orthogonal()
+		draw_colored_polygon(PackedVector2Array([p + dir * 9.0, p - dir * 5.0 + side * 8.0, p - dir * 5.0 - side * 8.0]), Color(1, 1, 1, 0.8 if on else 0.5))
 	if stick_id != -1:
-		draw_circle(stick_origin, 36.0, Color(1, 1, 1, 0.08))
-		draw_arc(stick_origin, 36.0, 0.0, TAU, 32, Color(1, 1, 1, 0.25), 1.5)
-		draw_circle(stick_origin + (stick_pos - stick_origin).limit_length(36.0), 14.0, Color(0.29, 0.88, 0.82, 0.45))
-	for b in _buttons():
-		var p: Vector2 = b[2]
-		var on := held.values().has(b[0])
-		draw_circle(p, R, Color(0.29, 0.88, 0.82, 0.4 if on else 0.2))
-		draw_arc(p, R, 0.0, TAU, 28, Color(1, 1, 1, 0.45), 1.5)
-		if b[1] == "":
-			var dir := Vector2.from_angle(b[3])
-			var side := dir.orthogonal()
-			draw_colored_polygon(PackedVector2Array([p + dir * 10.0, p - dir * 6.0 + side * 9.0, p - dir * 6.0 - side * 9.0]), Color(1, 1, 1, 0.85))
+		draw_circle(pc + Game.touch_vec * ARM, 10.0, Color(0.29, 0.88, 0.82, 0.5))
+	# prawy dolny róg: cztery przyciski w tym samym układzie
+	draw_circle(act_c(), ARM + R + 6.0, Color(0.02, 0.03, 0.07, 0.18))
+	for b in _right():
+		var bp: Vector2 = b[2]
+		var on2: bool = held.values().has(b[0]) or (b[0] == "more" and more_open)
+		_btn(bp, on2)
+		if b[0] == "more":
+			for k in 3:
+				draw_circle(bp + Vector2(-7.0 + k * 7.0, 0), 2.2, Color(1, 1, 1, 0.85))
 		else:
-			Icons.icon(self, b[1], p - Vector2(8, 8), 2.0, 0.9)
+			Icons.icon(self, b[1], bp - Vector2(8, 8), 2.0, 0.9 if on2 else 0.7)
+	# lista "więcej": drugi krok, wybór z listy
+	if more_open:
+		var its := _more_items()
+		var first := _more_rect(0, its.size())
+		var last := _more_rect(its.size() - 1, its.size())
+		var box := Rect2(first.position - Vector2(8, 8), Vector2(4 * 96.0 + 12.0, last.end.y - first.position.y + 16.0))
+		draw_rect(box, Color(0.02, 0.03, 0.07, 0.9))
+		draw_rect(box, Color(0.29, 0.88, 0.82, 0.6), false, 1.0)
+		for i in its.size():
+			var r := _more_rect(i, its.size())
+			draw_rect(r, Color(0.29, 0.88, 0.82, 0.12))
+			draw_rect(r, Color(1, 1, 1, 0.25), false, 1.0)
+			Icons.icon(self, its[i][1], r.position + Vector2(5, 7), 2.0, 0.95)
+			draw_string(font, r.position + Vector2(26, 20), its[i][2], HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 28.0, 10, Color(0.94, 0.96, 1.0))
