@@ -906,7 +906,7 @@ plecak jako osobny ekwipunek, schowki w koloniach.
 
 | Odkrycie | Wymaga | Co daje |
 |---|---|---|
-| **Kopanie** | Spoina kryształowa (Naprawa) | Łupanie skały: 2 kamienie zamiast 1, mniej energii, czasem złom albo kryształ w gruzie |
+| **Kopanie** | Spoina kryształowa (Naprawa) + Wizor | Klawisz K: zdejmuje warstwę ziemi; bohater niesie najwyżej 3 porcje i kładzie je klawiszem L tam, gdzie chce. Stojąc w miejscu, bohater kopie pod sobą i dół się zagłębia; trzymając kierunek, kopie w bok i zdejmuje warstwę z kafla przed sobą. Stopień o dwa poziomy jest za stromy, więc z dołu wychodzi się, kopiąc w bok. Do tego łupanie skały: 2 kamienie i mniej energii |
 | **Szyb** | Kopanie + Liny | Otwiera **podziemia**: osobny poziom pod kotliną. Zejście i powrót przy kapsule (E), bez kosztu |
 | **Geologia** | Szyb | Pod ziemią każdy kryształ liczy się podwójnie |
 
@@ -944,9 +944,25 @@ widok izometryczny, pod kątem, jak w Diablo.
 - Teren ma rzeźbę: cztery poziomy tarasów ze ścianami skarp; woda i bagna leżą najniżej, plac wokół kapsuły jest równy. Na razie to tylko wygląd, skarpy nie blokują drogi.
 - Mapa (M) i minimapa nadal pokazują teren z góry.
 - Klawisz B przełącza między nowym a starym widokiem.
+- W tym widoku bohater umie skakać (J): w skoku wchodzi na stopień wyższy o dwa poziomy.
 
 Do zrobienia: zasłanianie postaci przez wysokie skały, różne poziomy wysokości
 terenu (wyżej, niżej), a w kolejnym udoskonaleniu wizora pełne 3D.
+
+## 5ż. Automatyzacja i własne AI [JEST]
+
+Jedna gałąź w Technice, za Przechowywaniem. Najpierw osada zaczyna działać
+sama, potem bohater bierze się za samego siebie, bo nie ufa temu, co ma
+w pamięci.
+
+| Odkrycie | Wymaga | Co daje |
+|---|---|---|
+| **Automat zbiorczy** | Przechowywanie | W osadzie destylator, ogród i suszarnia same oddają zbiory do plecaka |
+| **Linia przetwórcza** | Automat zbiorczy | Raz na dobę z nadwyżek: oliwa z ziela, spirytus i kiszonka z owoców; zawsze zostawia zapas |
+| **Kolejka badań** | Linia przetwórcza | Po odebraniu wyniku pracownia sama zaczyna najtańsze dostępne badanie |
+| **Autodiagnostyka** | Kolejka badań | Wiedza o stworzeniach, roślinach i rzeczach przybywa dwa razy szybciej |
+| **Zwątpienie metodyczne** | Autodiagnostyka | Całe drzewo odkryć widoczne. Fragment „Zwątpienie”: pamiętam rzeczy sprzed własnego złożenia |
+| **Własny rdzeń** | Zwątpienie metodyczne | Badania o jedną czwartą krótsze. Fragment „Własny rdzeń”: siedem linijek z czterech tysięcy |
 
 ## 6. Czym zachęcamy do dalszej gry
 

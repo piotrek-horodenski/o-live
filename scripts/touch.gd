@@ -22,6 +22,9 @@ const BTN := [
 	["tips", "scan", Vector2(-144, 34), ""],
 	["pause", "pause", Vector2(-196, 34), ""],
 	["view", "planet", Vector2(-248, 34), "?view"],
+	["dig", "build", Vector2(-300, 34), "?dig"],
+	["dirt", "dirt", Vector2(-352, 34), "?dig"],
+	["jump", "dash", Vector2(-316, -44), "?jump"],
 ]
 const MENU := [
 	# akcja, ikona, pozycja: x < 0 od prawej, x > 0 od lewej; zawsze od dołu
@@ -80,6 +83,10 @@ func _buttons() -> Array:
 			if need == "?mist" and not Game.knows("mist"):
 				continue
 			if need == "?view" and not Game.knows("visor"):
+				continue
+			if need == "?dig" and not Game.knows("dig"):
+				continue
+			if need == "?jump" and not Game.iso():
 				continue
 			if need != "" and not need.begins_with("?") and not Game.has(need):
 				continue

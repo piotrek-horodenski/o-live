@@ -33,6 +33,8 @@ var moving := false
 var walk_t := 0.0
 var still_t := 0.0
 var dash_t := 0.0
+var jump_t := 0.0   # trwający skok (widok izometryczny)
+const JUMP_TIME := 0.45
 var dash_cd := 0.0
 var dash_dir := Vector2.ZERO
 var atk_t := 0.0
@@ -53,6 +55,7 @@ func tick(delta: float) -> void:
 	invuln = maxf(0.0, invuln - delta)
 	hurt_flash = maxf(0.0, hurt_flash - delta)
 	hand_out = maxf(0.0, hand_out - delta)
+	jump_t = maxf(0.0, jump_t - delta)
 	var dir := Vector2.ZERO
 	if frozen > 0.0:
 		frozen -= delta
@@ -121,7 +124,12 @@ func start_attack() -> void:
 
 
 func _draw() -> void:
-	draw_set_transform(Vector2(0, -world.height_at(position)))  # stoi na wysokości terenu
+	var hop := sin(PI * (1.0 - jump_t / JUMP_TIME)) * 13.0 if jump_t > 0.0 else 0.0
+	if hop > 0.0:
+		# cień zostaje na ziemi, bohater jest nad nim
+		draw_set_transform(Vector2(0, -world.height_at(position)))
+		draw_rect(Rect2(-4, 0, 8, 2), Color(0, 0, 0, 0.3))
+	draw_set_transform(Vector2(0, -world.height_at(position) - hop))  # stoi na wysokości terenu
 	# cień
 	draw_rect(Rect2(-5, -1, 10, 3), Color(0, 0, 0, 0.3))
 	for i in trail.size():

@@ -15,7 +15,7 @@ const PAL := {
 	"n": Color("#8a5a3a"), "e": Color("#e8c9a8"),
 }
 
-const ALIAS := {"lab": "flask", "solar": "sun", "repair": "wrench", "filter": "water", "herbal": "herb", "relay": "mast", "method": "flask", "purge": "skull", "bond": "hand", "crystals": "crystal", "herbs": "herb", "tanning": "leather", "converter": "jerky", "glue": "resin", "patch": "stone", "weld": "crystal", "regen": "shield", "enriched": "fire", "smoked": "jerky", "toxblade": "toxin", "steamarmor": "armor", "collar": "pestka", "livearmor": "shield", "alembic": "still", "detergent": "spirit", "preserve": "spirit", "scope": "scan", "observatory": "planet", "skymap": "signal", "cultures": "pickle", "scent": "pickle", "stinkjar": "pickle", "pen": "house", "shearing": "silk", "bow": "sling", "volley": "sling", "reflex": "sling", "sentry": "scan", "dronefab": "drone", "guarddrone": "drone", "strikedrone": "drone", "mist": "spirit", "rope": "silk", "pack": "hide", "storage": "house", "meshvest": "shield", "survival": "moon", "milking": "milk", "dig": "build", "shaft": "build", "geology": "crystal", "diesel": "fire", "cradle": "face", "visor": "scan"}
+const ALIAS := {"lab": "flask", "solar": "sun", "repair": "wrench", "filter": "water", "herbal": "herb", "relay": "mast", "method": "flask", "purge": "skull", "bond": "hand", "crystals": "crystal", "herbs": "herb", "tanning": "leather", "converter": "jerky", "glue": "resin", "patch": "stone", "weld": "crystal", "regen": "shield", "enriched": "fire", "smoked": "jerky", "toxblade": "toxin", "steamarmor": "armor", "collar": "pestka", "livearmor": "shield", "alembic": "still", "detergent": "spirit", "preserve": "spirit", "scope": "scan", "observatory": "planet", "skymap": "signal", "cultures": "pickle", "scent": "pickle", "stinkjar": "pickle", "pen": "house", "shearing": "silk", "bow": "sling", "volley": "sling", "reflex": "sling", "sentry": "scan", "dronefab": "drone", "guarddrone": "drone", "strikedrone": "drone", "mist": "spirit", "rope": "silk", "pack": "hide", "storage": "house", "meshvest": "shield", "survival": "moon", "milking": "milk", "dig": "build", "shaft": "build", "geology": "crystal", "diesel": "fire", "cradle": "face", "visor": "scan", "autocollect": "house", "autocraft": "wrench", "autoqueue": "flask", "selfcheck": "scan", "doubt": "question", "rewrite": "journal"}
 
 const ART := {
 	"energy": ["...ss...", ".ssssss.", ".s..y.s.", ".s.yy.s.", ".syyyys.", ".s.yy.s.", ".s.y..s.", ".ssssss."],
@@ -93,6 +93,7 @@ const ART := {
 	"sling": ["n.....n.", ".n...n..", "..n.n...", "..nvn...", ".nvvvn..", ".nvvvn..", "..nnn...", "........"],
 	"net": ["w.w.w.w.", ".w.w.w.w", "w.w.w.w.", ".w.w.w.w", "w.w.w.w.", ".w.w.w.w", "w.w.w.w.", "........"],
 	"drone": ["ss....ss", ".d....d.", "..dssd..", "..scls..", "..sccs..", "..dssd..", ".d....d.", "ss....ss"],
+	"dirt": ["........", "...nn...", "..nnnn..", ".nnennn.", ".nnnnen.", "nnnnnnnn", "nnennnnn", "........"],
 	"milk": ["..ssss..", "..s..s..", ".ssssss.", ".swwwws.", ".swwwws.", ".swwwws.", ".swwwws.", ".ssssss."],
 	"pickle": ["..dddd..", "..ssss..", ".sggggs.", ".sgwggs.", ".sggygs.", ".sgggws.", ".sggggs.", "..ssss.."],
 	"fruit": ["....gg..", "...g....", ".pp.pp..", "pppppwp.", "pppppppp", ".pppppp.", "..pppp..", "........"],

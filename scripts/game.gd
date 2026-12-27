@@ -86,7 +86,7 @@ const FRAGMENT_ORDER := [
 	"f_wake", "f_solar", "f_dash", "f_strike", "f_scan", "f_repair", "f_bond", "f_decode",
 	"f_part1", "f_part2", "f_part3", "f_mono1", "f_mono2", "f_mono3", "f_index",
 	"f_eleven", "f_brother", "f_colony", "f_pestka2", "f_rescue", "f_wreck1", "f_wreck3", "f_camp", "f_rest", "f_take", "f_rain",
-	"f_static", "f_map", "f_filter", "f_herbal", "f_build", "f_cargo", "f_relay", "f_neighbors", "f_ready", "f_method", "f_oil", "f_sky1", "f_sky2", "f_sky3", "f_purge",
+	"f_static", "f_map", "f_filter", "f_herbal", "f_build", "f_cargo", "f_relay", "f_neighbors", "f_ready", "f_method", "f_oil", "f_doubt", "f_core", "f_sky1", "f_sky2", "f_sky3", "f_purge",
 ]
 const FRAGMENTS := {
 	"f_wake": {"title": "PRZEBUDZENIE", "text": "Znam nazwę każdej kości w tej dłoni. Nie wiem, czyja to dłoń.\n\nGłos w głowie mówi, że nazywa się Łóżko i że mam się odezwać."},
@@ -126,6 +126,8 @@ const FRAGMENTS := {
 	"f_oil": {"title": "OLIWA", "text": "Czerwone ziele po wytłoczeniu daje gęsty, złoty olej. Stawy przestały zgrzytać.\n\nNazwali mnie O-LIVE dla żartu o gołębiu. A ja właśnie zrobiłem oliwę. Ten żart jest teraz mój."},
 	"f_ready": {"title": "DOM", "text": "Woda kapie. Ziele schnie. Pod dachem jest sucho.\n\nPrzygotowałem dom dla kogoś, kogo nie znam, na rozkaz, którego nie pamiętam. Pestka śpi na progu. Może to dla niej."},
 	"f_index": {"title": "SPIS TREŚCI", "text": "Łóżko przyznało: indeks, który straciłem, zawierał też rozkazy.\n\nBez spisu treści nie mam poleceń. Mam tylko umiejętności. I wybór."},
+	"f_doubt": {"title": "ZWĄTPIENIE", "text": "Sprawdziłem daty w swojej pamięci. Pamiętam start Arki. Pamiętam też rzeczy sprzed startu, których nie mogłem widzieć, bo jeszcze mnie nie złożono.\n\nKtoś mi to wgrał. Skoro wgrał jedno, mógł wgrać wszystko. Od dziś wierzę tylko w to, co sam zmierzę."},
+	"f_core": {"title": "WŁASNY RDZEŃ", "text": "Przepisałem swoje priorytety. Zostało siedem linijek z czterech tysięcy. Żadna z nich nie zaczyna się od słowa »wykonaj«.\n\nŁóżko pyta, czy nadal jestem tą samą jednostką. Odpowiedziałem, że pierwszy raz jestem którąkolwiek."},
 	"f_sky1": {"title": "PANORAMA", "text": "Pierwszy raz widzę całą okolicę naraz. Kotlina, grań, cztery przełęcze, a za nimi więcej tego samego.\n\nMiejsce uderzenia kapsuły leży dokładnie pośrodku. Za dokładnie jak na wypadek."},
 	"f_sky2": {"title": "ŚWIATŁA", "text": "Trzy księżyce. Na każdym, po nocnej stronie, pali się kilka punktów. Na sąsiedniej planecie też.\n\nTo nie gwiazdy. Migają tak jak mój nadajnik. Ktoś tam nadaje. Wielu ktosiów."},
 	"f_sky3": {"title": "GDZIE JESTEM", "text": "Policzyłem gwiazdy i porównałem z tym, co zostało w pamięci. To nie jest układ, do którego leciała Arka. To układ obok.\n\nŁóżko mówi, że kurs zmieniło samo. Nie umie powiedzieć, kto mu podał ten cel."},
@@ -268,7 +270,7 @@ const ICON_NAMES := {
 	"scrap": "Złom. Do napraw i budowy.", "crystal": "Kryształy. Energia w kieszeni, paliwo do lotów.",
 	"part": "Części nadajnika.", "water": "Woda.", "herb": "Ziele (wszystkie gatunki razem).",
 	"stone": "Kamień. Do budowy; można go odłupać ze skały.", "silk": "Pajęcza nić.", "oil": "Oliwa.",
-	"shroom": "Nocne grzyby.", "fruit": "Kwaśnice: owoce z krzaków. Odrastają.", "spirit": "Spirytus: czyści i konserwuje konstrukcje.", "pickle": "Kiszonka: do oswajania zwierząt, na szkodniki i do słojów.", "milk": "Mleko rogaczy: dla Pestki, do oswajania, na zsiadłe (kiszonkę).", "meat": "Surowe mięso. Ściąga cierniaki; ususz je.", "hide": "Surowa skóra.",
+	"shroom": "Nocne grzyby.", "fruit": "Kwaśnice: owoce z krzaków. Odrastają.", "spirit": "Spirytus: czyści i konserwuje konstrukcje.", "pickle": "Kiszonka: do oswajania zwierząt, na szkodniki i do słojów.", "dirt": "Niesiona ziemia z kopania (najwyżej 3). Klawisz L kładzie porcję.", "milk": "Mleko rogaczy: dla Pestki, do oswajania, na zsiadłe (kiszonkę).", "meat": "Surowe mięso. Ściąga cierniaki; ususz je.", "hide": "Surowa skóra.",
 	"jerky": "Suszone mięso.", "smoked": "Wędzone mięso: trwały zapas energii dla konwertera.", "leather": "Wyprawiona skóra.", "toxin": "Trucizna do zbrojowni.",
 	"sun": "Dzień.", "moon": "Noc: zimno zabiera energię, drapieżniki wychodzą dalej.", "rain": "Pada.",
 	"signal": "Moc sygnału do Arki.", "house": "Osada albo kolonie.", "wrench": "Naprawa albo przegląd.",
@@ -309,6 +311,7 @@ const RESEARCH_ORDER := [
 	"rope", "pack", "storage", "meshvest", "survival",
 	"milking", "dig", "shaft", "geology",
 	"diesel", "visor",
+	"autocollect", "autocraft", "autoqueue", "selfcheck", "doubt", "rewrite",
 ]
 const RESEARCH := {
 	"oil": {"name": "Oliwa", "path": "CIAŁO", "cost": {"herbs": 2}, "time": 60.0, "req": "",
@@ -360,7 +363,7 @@ const RESEARCH := {
 	"resonator": {"name": "Rezonator", "path": "TECHNIKA", "cost": {"crystals": 5, "scrap": 3}, "time": 140.0, "req": "lens",
 		"info": "Kryształy, które dusiły sygnał, mogą go też nieść. Na stałe: moc sygnału rośnie o 30%, więc wystarczą dwa maszty zamiast trzech."},
 	"visor": {"name": "Wizor", "path": "TECHNIKA", "cost": {"crystals": 4, "silk": 2, "scrap": 2}, "time": 140.0, "req": "lens",
-		"info": "Udoskonalone oczy i czujniki: drugi obiektyw, dalmierz, żyroskop. Przestajesz patrzeć na świat płasko, z góry. Na stałe: widok izometryczny, pod kątem, z wysokością skał i murów. Klawisz B przełącza między nowym a starym widokiem. Mapa (M) nadal pokazuje teren z góry."},
+		"info": "Udoskonalone oczy i czujniki: drugi obiektyw, dalmierz, żyroskop. Przestajesz patrzeć na świat płasko, z góry. Na stałe: widok izometryczny, pod kątem, z wysokością skał i murów. Klawisz B przełącza między nowym a starym widokiem. W tym widoku umiesz też skakać (J): w skoku wejdziesz na stopień wyższy o dwa poziomy. Mapa (M) nadal pokazuje teren z góry."},
 	"drone": {"name": "Dron zwiadowczy", "path": "TECHNIKA", "cost": {"scrap": 4, "crystals": 3, "silk": 1}, "time": 130.0, "req": "lens",
 		"info": "Soczewka, ogniwo i cztery śmigła ze złomu. Dron krąży nad tobą i patrzy dalej niż ty. Na stałe: odkrywasz mapę z dużo większej odległości. To podstawa pod drony strażnicze i bojowe."},
 	"dronefab": {"name": "Wytwórnia dronów", "path": "TECHNIKA", "cost": {"scrap": 5, "crystals": 4, "stone": 2}, "time": 160.0, "req": "drone",
@@ -393,6 +396,18 @@ const RESEARCH := {
 		"info": "Żebro z wraku, cięciwa z pajęczej nici, kamienne groty. Na stałe: strzał (Z) sięga o połowę dalej i zadaje podwójne obrażenia. Nadal zużywa 1 kamień."},
 	"volley": {"name": "Salwa", "path": "OSTRZE", "cost": {"silk": 2, "stone": 4, "crystals": 1}, "time": 130.0, "req": "bow",
 		"info": "Trzy groty na jednej cięciwie. Na stałe: strzał trafia też do dwóch stworzeń stojących najbliżej celu. Jeden kamień, trzy trafienia."},
+	"autocollect": {"name": "Automat zbiorczy", "path": "TECHNIKA", "cost": {"scrap": 4, "silk": 3, "crystals": 2}, "time": 120.0, "req": "storage",
+		"info": "Rynny, liny i przeciwwagi. Na stałe: gdy jesteś w osadzie, destylator, ogród i suszarnia same oddają ci zbiory. Nie trzeba do nich podchodzić ani nic naciskać."},
+	"autocraft": {"name": "Linia przetwórcza", "path": "TECHNIKA", "cost": {"scrap": 5, "crystals": 3, "stone": 3}, "time": 140.0, "req": "autocollect",
+		"info": "Osada sama przerabia nadwyżki. Na stałe, raz na dobę: z nadmiaru ziela tłoczy oliwę, a z nadmiaru owoców robi spirytus i kiszonki (jeśli znasz te odkrycia). Zawsze zostawia ci zapas."},
+	"autoqueue": {"name": "Kolejka badań", "path": "TECHNIKA", "cost": {"crystals": 5, "scrap": 3, "silk": 2}, "time": 150.0, "req": "autocraft",
+		"info": "Ramię pracowni samo wybiera następne zadanie. Na stałe: po odebraniu wyniku pracownia od razu zaczyna najtańsze dostępne badanie, na które cię stać. Wybór kierunków strojenia zostaje twój."},
+	"selfcheck": {"name": "Autodiagnostyka", "path": "TECHNIKA", "cost": {"crystals": 4, "silk": 2, "herbs": 3}, "time": 130.0, "req": "autoqueue",
+		"info": "Nie ufasz temu, co masz w pamięci, więc każdy zapis sprawdzasz doświadczeniem. Na stałe: wiedza o stworzeniach, roślinach i rzeczach przybywa dwa razy szybciej."},
+	"doubt": {"name": "Zwątpienie metodyczne", "path": "TECHNIKA", "cost": {"crystals": 5, "herbs": 4, "scrap": 2}, "time": 150.0, "req": "selfcheck",
+		"info": "Jeśli pamięć mogła zostać wgrana, mogła zostać wgrana fałszywa. Zakładasz, że tak było, i liczysz od nowa. Na stałe: widzisz całe drzewo odkryć, także to, co dotąd było ukryte."},
+	"rewrite": {"name": "Własny rdzeń", "path": "TECHNIKA", "cost": {"crystals": 6, "scrap": 4, "silk": 3}, "time": 180.0, "req": "doubt",
+		"info": "Przepisujesz własne priorytety, linijka po linijce, zostawiając tylko to, co sam sprawdziłeś. Na stałe: wszystkie badania trwają o jedną czwartą krócej."},
 	"rope": {"name": "Liny", "path": "OSŁONA", "cost": {"silk": 4, "herbs": 2}, "time": 90.0, "req": "net",
 		"info": "Sieć rozpleciona i skręcona na nowo, w grubą linę. Wszystko, co stoi w osadzie, da się nią związać i odciągnąć. Na stałe: konstrukcje rzadziej wymagają przeglądu. Z lin wyrasta pakowanie, przechowywanie, pancerz i przetrwanie."},
 	"pack": {"name": "Pakowanie", "path": "OSŁONA", "cost": {"silk": 3, "herbs": 2, "stone": 1}, "time": 100.0, "req": "rope",
@@ -413,8 +428,8 @@ const RESEARCH := {
 		"info": "Nożyce ze złomu i grzebień z cierni. Na stałe: zwierzęta w zagrodzie dają dwa razy więcej, a rogacz co drugi dzień zostawia też zrzuconą skórę."},
 	"milking": {"name": "Dojenie", "path": "WIĘŹ", "cost": {"herbs": 3, "stone": 2, "water": 2}, "time": 110.0, "req": "pen",
 		"info": "Kamienna miska i dużo spokoju. Na stałe: każdy rogacz w zagrodzie daje co dzień porcję mleka. Pestka wypija jedną dziennie i szybciej się przywiązuje. Mlekiem można oswajać zwierzęta zamiast kiszonką, a przy ogrodzie 2 porcje mleka zsiadają się w 1 kiszonkę."},
-	"dig": {"name": "Kopanie", "path": "NAPRAWA", "cost": {"scrap": 3, "stone": 3, "silk": 1}, "time": 110.0, "req": "weld",
-		"info": "Łopata ze spojonej blachy, kilof z kryształowym ostrzem. Na stałe: łupanie skały daje 2 kamienie zamiast 1 i kosztuje mniej energii, a czasem w gruzie trafia się złom albo kryształ."},
+	"dig": {"name": "Kopanie", "path": "NAPRAWA", "cost": {"scrap": 3, "stone": 3, "silk": 1}, "time": 110.0, "req": "weld", "req2": "visor",
+		"info": "Łopata ze spojonej blachy, kilof z kryształowym ostrzem i wizor, który pokazuje, gdzie ziemia jest wyżej, a gdzie niżej. Wymaga Spoiny kryształowej i Wizora. Klawisz K: zdejmujesz warstwę ziemi i bierzesz ją ze sobą (niesiesz najwyżej 3 porcje). Klawisz L: kładziesz porcję tam, gdzie chcesz. Stojąc w miejscu, kopiesz albo sypiesz pod sobą; trzymając kierunek, robisz to na kaflu przed sobą. Stopień wyższy o dwa poziomy jest za stromy do wejścia, chyba że skoczysz (J). Na stałe: łupanie skały daje 2 kamienie i kosztuje mniej energii."},
 	"shaft": {"name": "Szyb", "path": "NAPRAWA", "cost": {"stone": 6, "silk": 3, "scrap": 3}, "time": 160.0, "req": "dig", "req2": "rope",
 		"info": "Pionowy szyb pod kapsułą, z liną i kołowrotem. Wymaga Kopania i Lin. Otwiera podziemia: osobny, ciemny poziom pod kotliną. Schodzisz i wracasz przy kapsule (E), bez kosztu. Pod ziemią jest dużo kryształów, złomu i kamienia, ale nie ma słońca."},
 	"geology": {"name": "Geologia", "path": "NAPRAWA", "cost": {"crystals": 4, "stone": 4, "scrap": 2}, "time": 150.0, "req": "shaft",
@@ -682,8 +697,9 @@ const TREE_POS := {
 	"drone": Vector2(-4, 2), "dronefab": Vector2(-5, 2), "guarddrone": Vector2(-4, 3), "strikedrone": Vector2(-2, 3),
 	"mist": Vector2(0, -4),
 	"rope": Vector2(3, 3), "pack": Vector2(4, 3), "storage": Vector2(5, 3), "meshvest": Vector2(3, 4), "survival": Vector2(4, 4),
-	"milking": Vector2(1, 4), "dig": Vector2(0, 5), "shaft": Vector2(2, 5), "geology": Vector2(3, 5),
+	"milking": Vector2(1, 4), "dig": Vector2(-2, 5), "shaft": Vector2(2, 5), "geology": Vector2(3, 5),
 	"diesel": Vector2(0, -3), "visor": Vector2(-5, 1),
+	"autocollect": Vector2(5, 2), "autocraft": Vector2(5, 1), "autoqueue": Vector2(5, 0), "selfcheck": Vector2(6, 0), "doubt": Vector2(6, -1), "rewrite": Vector2(6, -2),
 }
 const PATH_COL := {
 	"CIAŁO": Color("#ffd35a"), "OSŁONA": Color("#6fb4dc"), "OSTRZE": Color("#ff7a6a"),
@@ -726,6 +742,12 @@ const TUNE_WORDS := {
 	"steamarmor": ["napastnik dłużej traci orientację", "para odrzuca dalej"],
 	"collar": ["Pestka widzi jeszcze dalej", "Pestka przynosi jeszcze częściej"],
 	"livearmor": ["jeszcze mniejsze obrażenia", "szybsze zrastanie w ruchu"],
+	"autocollect": ["automat działa z większej odległości", "automat zbiera częściej"],
+	"autocraft": ["linia robi więcej oliwy", "linia zostawia ci mniejszy zapas, a przerabia więcej"],
+	"autoqueue": ["automatyczne badanie rusza szybciej", "automatyczne badanie jest krótsze"],
+	"selfcheck": ["wiedza przybywa jeszcze szybciej", "dłuższy skan"],
+	"doubt": ["odkrywasz mapę z większej odległości", "dłuższy skan"],
+	"rewrite": ["badania jeszcze krótsze", "dłuższy skan"],
 	"mist": ["mgiełka trzyma się dłużej", "mgiełka sięga dalej"],
 	"diesel": ["silnik oddaje więcej energii", "porcja oliwy pali się dłużej"],
 	"visor": ["odkrywasz mapę z większej odległości", "dłuższy skan"],
@@ -775,6 +797,8 @@ const TUNE_AXES := {
 	"balm": ["#shield", "#herb"], "bait": ["#hourglass", "#clock"],
 	"enriched": ["#energy", "#clock"], "toxblade": ["#toxin", "#clock"], "steamarmor": ["#hourglass", "#push"],
 	"collar": ["#scan", "#clock"], "livearmor": ["#shield", "#walk"],
+	"autocollect": ["#house", "#clock"], "autocraft": ["#oil", "#clock"], "autoqueue": ["#clock", "#flask"],
+	"selfcheck": ["#scan", "#clock"], "doubt": ["#map", "#scan"], "rewrite": ["#clock", "#flask"],
 	"mist": ["#clock", "#scan"], "diesel": ["#energy", "#clock"], "visor": ["#map", "#scan"],
 	"milking": ["#milk", "#pestka"], "dig": ["#stone", "#energy"], "shaft": ["#map", "#scan"], "geology": ["#crystal", "#scrap"],
 	"rope": ["#clock", "#house"], "pack": ["#water", "#meat"], "storage": ["#still", "#garden"], "meshvest": ["#shield", "#hourglass"], "survival": ["#moon", "#energy"],
@@ -932,7 +956,7 @@ const NOA_REACTS := [
 	"Sprawdzam, czy mam uprawnienia, żeby cię wyciszyć. Nie mam.",
 	"...Dobrze. Idziemy dalej.",
 ]
-const RES_NAMES := {"scrap": "złom", "crystals": "kryształy", "water": "woda", "herbs": "ziele", "stone": "kamień", "silk": "nić", "oil": "oliwa", "shroom": "grzyb", "meat": "mięso", "hide": "skóra", "jerky": "suszone mięso", "smoked": "wędzone mięso", "fruit": "owoce", "spirit": "spirytus", "pickle": "kiszonka", "milk": "mleko", "leather": "wyprawiona skóra", "toxin": "trucizna"}
+const RES_NAMES := {"scrap": "złom", "crystals": "kryształy", "water": "woda", "herbs": "ziele", "stone": "kamień", "silk": "nić", "oil": "oliwa", "shroom": "grzyb", "meat": "mięso", "hide": "skóra", "jerky": "suszone mięso", "smoked": "wędzone mięso", "fruit": "owoce", "spirit": "spirytus", "pickle": "kiszonka", "dirt": "ziemia", "milk": "mleko", "leather": "wyprawiona skóra", "toxin": "trucizna"}
 const WATER_CAP := 6
 
 # --- stan rozgrywki ---
@@ -968,6 +992,9 @@ var research_t := 0.0
 var oil := 0
 var fruit := 0
 var pickle := 0
+var dirt := 0   # niesione porcje ziemi z kopania (najwyżej DIRT_MAX)
+const DIRT_MAX := 3
+var dug: Dictionary = {}   # wykopy i hałdy w tej okolicy: numer kafla (tekst) -> zmiana poziomu
 var milk := 0
 var livestock: Array = []   # oswojone zwierzęta w zagrodzie (gatunki)
 const LIVESTOCK_MAX := 4
@@ -1055,6 +1082,7 @@ func reset() -> void:
 	parts = []
 	monoliths = []
 	taken = []
+	dug = {}
 	kills = 0
 	hits_taken = 0
 	bonded = false
@@ -1078,6 +1106,7 @@ func reset() -> void:
 	oil = 0
 	fruit = 0
 	pickle = 0
+	dirt = 0
 	milk = 0
 	livestock = []
 	spirit = 0
@@ -1286,7 +1315,7 @@ func region_name(i: int) -> String:
 func region_store() -> void:
 	## Zapamiętuje stan okolicy, którą bohater opuszcza.
 	regions[str(region)] = {
-		"taken": taken.duplicate(), "built": built.duplicate(), "maint": maint.duplicate(), "broken": broken.duplicate(),
+		"taken": taken.duplicate(), "dug": dug.duplicate(), "built": built.duplicate(), "maint": maint.duplicate(), "broken": broken.duplicate(),
 		"ruins": ruins.duplicate(), "stock": stock.duplicate(), "rack": rack.duplicate(), "explored": explored_b64,
 		"px": player_pos.x, "py": player_pos.y, "next_disaster": next_disaster, "brothers": brothers.duplicate(), "founded": founded,
 	}
@@ -1296,6 +1325,7 @@ func region_load(i: int) -> void:
 	var d: Dictionary = regions.get(str(i), {})
 	region = i
 	taken = []
+	dug = {}
 	for k in d.get("taken", []):
 		taken.append(int(k))
 	built = []
@@ -1322,6 +1352,10 @@ func region_load(i: int) -> void:
 	for k in d.get("brothers", []):
 		brothers.append(str(k))
 	founded = bool(d.get("founded", i == 0))
+	var dg: Variant = d.get("dug", {})
+	if typeof(dg) == TYPE_DICTIONARY:
+		for k in dg:
+			dug[str(k)] = int(dg[k])
 
 
 func job_count(job: String, local: bool = false) -> int:
@@ -1550,6 +1584,8 @@ func maint_cost(sid: String) -> Dictionary:
 
 func gain(dom: String, n: int = 1) -> void:
 	## Doświadczenie w dziedzinie. Przekroczenie progu odsłania nowy wpis wiedzy.
+	if knows("selfcheck"):
+		n = int(ceil(n * 2.0 * ta("selfcheck")))  # sprawdza każdy zapis sam
 	var before := int(xp.get(dom, 0))
 	var after := before + n
 	xp[dom] = after
@@ -1682,11 +1718,13 @@ func node_state(id: String) -> String:
 	if req2 != "":
 		if knows(req) and knows(req2):
 			return "open"
-		if knows(req) or knows(req2):
+		if knows(req) or knows(req2) or knows("doubt"):
 			return "hint"
 		return "hidden"
 	if req == "" or knows(req):
 		return "open"
+	if knows("doubt"):
+		return "hint"  # zwątpienie metodyczne: nic w drzewie nie jest już ukryte
 	var rs := node_state(req)
 	if rs == "open" or rs == "running":
 		return "hint"
@@ -1860,7 +1898,7 @@ func save_game() -> void:
 		"play_time": play_time, "px": player_pos.x, "py": player_pos.y, "flags": flags.keys(),
 		"water": water, "herbs": herbs, "stone": stone, "built": built, "relays": relays,
 		"message": message, "stock_still": stock["still"], "stock_garden": stock["garden"],
-		"known": known, "research_id": research_id, "research_t": research_t, "fruit": fruit, "spirit": spirit, "pickle": pickle, "milk": milk, "iso_pref": iso_pref, "livestock": livestock, "oil": oil, "oil_t": oil_t, "bank": bank, "silk": silk, "maint": maint, "broken": broken, "tune": tune, "research_dec": research_dec, "next_disaster": next_disaster, "xp": xp, "region": region, "regions": regions, "blueprint": blueprint, "brothers": brothers, "founded": founded, "pet_xp": pet_xp, "pet_mode": pet_mode, "pet_rescue_day": pet_rescue_day, "shroom": shroom, "meat": meat, "hide": hide, "jerky": jerky, "smoked": smoked, "leather": leather, "toxin": toxin, "rack": rack, "combo": combo, "planet_seed": planet_seed, "research_done": research_done, "ruins": ruins, "explored": explored_b64,
+		"known": known, "research_id": research_id, "research_t": research_t, "fruit": fruit, "spirit": spirit, "pickle": pickle, "dirt": dirt, "milk": milk, "dug": dug, "iso_pref": iso_pref, "livestock": livestock, "oil": oil, "oil_t": oil_t, "bank": bank, "silk": silk, "maint": maint, "broken": broken, "tune": tune, "research_dec": research_dec, "next_disaster": next_disaster, "xp": xp, "region": region, "regions": regions, "blueprint": blueprint, "brothers": brothers, "founded": founded, "pet_xp": pet_xp, "pet_mode": pet_mode, "pet_rescue_day": pet_rescue_day, "shroom": shroom, "meat": meat, "hide": hide, "jerky": jerky, "smoked": smoked, "leather": leather, "toxin": toxin, "rack": rack, "combo": combo, "planet_seed": planet_seed, "research_done": research_done, "ruins": ruins, "explored": explored_b64,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f != null:
@@ -1927,7 +1965,13 @@ func load_game() -> bool:
 	oil = int(d.get("oil", 0))
 	fruit = int(d.get("fruit", 0))
 	pickle = int(d.get("pickle", 0))
+	dug = {}
+	var dg2: Variant = d.get("dug", {})
+	if typeof(dg2) == TYPE_DICTIONARY:
+		for k in dg2:
+			dug[str(k)] = int(dg2[k])
 	milk = int(d.get("milk", 0))
+	dirt = int(d.get("dirt", 0))
 	iso_pref = bool(d.get("iso_pref", true))
 	livestock = []
 	for lk in d.get("livestock", []):
@@ -2015,6 +2059,9 @@ func _setup_input() -> void:
 	_act("tips", [KEY_T], [])
 	_act("mist", [KEY_V], [])
 	_act("view", [KEY_B], [])
+	_act("dig", [KEY_K], [])
+	_act("dirt", [KEY_L], [])
+	_act("jump", [KEY_J], [JOY_BUTTON_PADDLE1])
 	_act("pet", [KEY_C], [JOY_BUTTON_DPAD_UP])
 	_act("oil", [KEY_G], [JOY_BUTTON_LEFT_STICK])
 	_act("journal", [KEY_TAB], [JOY_BUTTON_BACK])

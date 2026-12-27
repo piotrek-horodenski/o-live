@@ -84,7 +84,10 @@ var pending_kills: Array = []
 var bros: Array = []
 var gather_t := 0.0
 var herd_day := -1
+var auto_day := -1
+var auto_t := 0.0
 var reflex_cd := 0.0
+var step_up := 2   # o ile poziomów w górę da się wejść jednym krokiem (w skoku więcej)
 var view_iso := false
 var up_basis := Transform2D.IDENTITY
 var gate_hint_cd := 0.0
@@ -200,6 +203,7 @@ func _ready() -> void:
 	ents.add_child(companion)
 	for i in Game.brothers.size():
 		_spawn_brother(i)
+	_build_heights()
 	_spawn_creatures()
 	if Game.region == 0:
 		# oswojone zwierzęta czekają w zagrodzie
@@ -602,6 +606,18 @@ func apply_view() -> void:
 	## Przełącza cały świat między widokiem z góry a izometrycznym.
 	transform = Game.iso_basis()
 	view_iso = Game.iso()
+	# granice kamery są liczone dla mapy widzianej z góry; w rzucie mapa jest
+	# rombem i te granice odcinałyby bohatera od kadru
+	if view_iso:
+		cam.limit_left = -10000000
+		cam.limit_top = -10000000
+		cam.limit_right = 10000000
+		cam.limit_bottom = 10000000
+	else:
+		cam.limit_left = 0
+		cam.limit_top = 0
+		cam.limit_right = W * TS
+		cam.limit_bottom = H * TS
 	up_basis = Game.iso_basis().affine_inverse()
 	for n in ents.get_children():
 		if n is Node2D:
@@ -658,12 +674,126 @@ func _build_heights() -> void:
 			elif dc < 12.0:
 				lv = clampi(lv, 0, 2)
 			hmap[y * W + x] = lv
+	dmap.resize(W * H)
+	dmap.fill(8)
+	for k in Game.dug:
+		var di := int(k)
+		if di >= 0 and di < W * H:
+			dmap[di] = clampi(int(Game.dug[k]), -8, 7) + 8
+			tiles[di] = T.DUST
 
 
 func lvl(x: int, y: int) -> int:
+	## Poziom kafla: rzeźba terenu plus to, co bohater wykopał albo usypał.
 	if hmap.is_empty():
 		_build_heights()
-	return hmap[clampi(y, 0, H - 1) * W + clampi(x, 0, W - 1)]
+	var i := clampi(y, 0, H - 1) * W + clampi(x, 0, W - 1)
+	return int(hmap[i]) + int(dmap[i]) - 8
+
+
+const DIG_MIN := -4
+const DIG_MAX := 7
+var dmap := PackedByteArray()   # zmiana poziomu z kopania, przesunięta o 8
+
+
+func diggable(c: Vector2i) -> bool:
+	if c.x < 1 or c.y < 1 or c.x >= W - 1 or c.y >= H - 1:
+		return false
+	var tt: int = tiles[c.y * W + c.x]
+	if _is_block(tt) or tt == T.WATER or tt == T.ACID or tt == T.RUIN:
+		return false
+	return Vector2(c - CRASH_T).length() > 7.5
+
+
+func _dig(sideways: bool = false) -> void:
+	## Zdjęcie warstwy ziemi i odrzucenie jej na bok. Stojąc w miejscu, bohater
+	## kopie pod sobą (w dół). Trzymając kierunek, kopie w bok: zdejmuje warstwę
+	## z kafla, w którego stronę idzie.
+	var here := Vector2i(int(player.position.x / TS), int(player.position.y / TS))
+	var f: Vector2 = player.facing
+	var fd := Vector2i(int(signf(f.x)), 0) if absf(f.x) >= absf(f.y) else Vector2i(0, int(signf(f.y)))
+	var front := here + fd
+	var target := here
+	if sideways and diggable(front):
+		target = front
+	if not diggable(target):
+		deny("Tu nie da się kopać: skała, woda, ruiny albo za blisko kapsuły.")
+		return
+	if lvl(target.x, target.y) <= DIG_MIN:
+		deny("Głębiej już nie pójdzie: lita skała.")
+		return
+	if Game.energy < 8.0:
+		deny("Za mało energii na kopanie. Naładuj się najpierw.")
+		return
+	if Game.dirt >= Game.DIRT_MAX:
+		deny("Niesiesz już %d porcje ziemi. Odłóż którąś klawiszem L." % Game.DIRT_MAX)
+		return
+	# urobek bohater bierze ze sobą i kładzie, gdzie chce (klawisz L)
+	Game.energy -= 3.0
+	Game.dirt += 1
+	_shift_level(target, -1)
+	player.frozen = 0.45
+	player.hand_out = maxf(player.hand_out, 0.4)
+	Sfx.play("pickup_stone")
+	Game.gain("stone")
+	if randf() < 0.22 * Game.ta("dig"):
+		var found3: String = ["stone", "stone", "scrap", "crystals"][randi() % 4]
+		Game.res_add(found3, 1)
+		tell("W ziemi było: %s." % Game.RES_NAMES[found3])
+	if Game.once("dig_first"):
+		Game.say("Masz porcję ziemi w rękach; uniesiesz najwyżej trzy. Klawisz L kładzie ją tam, gdzie zechcesz. Stojąc w miejscu, kopiesz i sypiesz pod sobą; trzymając kierunek, na kaflu przed sobą. Stopień o dwa poziomy jest za stromy, chyba że skoczysz.")
+		Game.say("Pierwsza rzecz na tej planecie, która ma kształt, bo ja tak chciałem.", "O-LIVE")
+
+
+func _place_dirt(sideways: bool = false) -> void:
+	## Położenie niesionej porcji ziemi: pod sobą albo na kaflu przed sobą.
+	if Game.dirt <= 0:
+		deny("Nie niesiesz ziemi. Najpierw coś wykop (K).")
+		return
+	var here := Vector2i(int(player.position.x / TS), int(player.position.y / TS))
+	var f: Vector2 = player.facing
+	var fd := Vector2i(int(signf(f.x)), 0) if absf(f.x) >= absf(f.y) else Vector2i(0, int(signf(f.y)))
+	var target := here + fd if sideways else here
+	if not diggable(target):
+		deny("Tu nie da się sypać: skała, woda, ruiny albo za blisko kapsuły.")
+		return
+	if lvl(target.x, target.y) >= DIG_MAX:
+		deny("Wyżej już się nie usypie: hałda by się osunęła.")
+		return
+	Game.dirt -= 1
+	_shift_level(target, 1)
+	player.frozen = 0.35
+	player.hand_out = maxf(player.hand_out, 0.4)
+	Sfx.play("pickup_stone", -4.0)
+
+
+func _shift_level(c: Vector2i, by: int) -> void:
+	var i := c.y * W + c.x
+	var nv := clampi(int(dmap[i]) - 8 + by, -8, 7)
+	dmap[i] = nv + 8
+	if nv == 0:
+		Game.dug.erase(str(i))
+	else:
+		Game.dug[str(i)] = nv
+	tiles[i] = T.DUST   # odsłonięta albo usypana ziemia
+	map_dirty = true
+	for ch in get_children():
+		if ch is Chunk and absi(ch.cx + CHUNK / 2 - c.x) <= CHUNK / 2 + 1 and absi(ch.cy + CHUNK / 2 - c.y) <= CHUNK / 2 + 1:
+			ch.queue_redraw()
+
+
+func too_steep(from: Vector2, to: Vector2) -> bool:
+	## Stopień wyższy o dwa poziomy zatrzymuje, ale tylko tam, gdzie ktoś kopał
+	## albo sypał: naturalna rzeźba terenu nigdy nie zamyka drogi.
+	if Game.dug.is_empty():
+		return false
+	var a := Vector2i(int(from.x / TS), int(from.y / TS))
+	var b := Vector2i(int(to.x / TS), int(to.y / TS))
+	if a == b or b.x < 0 or b.y < 0 or b.x >= W or b.y >= H:
+		return false
+	if dmap[a.y * W + a.x] == 8 and dmap[b.y * W + b.x] == 8:
+		return false
+	return lvl(b.x, b.y) - lvl(a.x, a.y) >= step_up
 
 
 func height_at(p: Vector2) -> float:
@@ -821,10 +951,10 @@ func blocked(p: Vector2) -> bool:
 
 func move(p: Vector2, d: Vector2) -> Vector2:
 	var q := Vector2(p.x + d.x, p.y)
-	if not blocked(q):
+	if not blocked(q) and not too_steep(p, q):
 		p = q
 	q = Vector2(p.x, p.y + d.y)
-	if not blocked(q):
+	if not blocked(q) and not too_steep(p, q):
 		p = q
 	return p
 
@@ -1028,6 +1158,53 @@ func _settle(c: Node2D, slot: int) -> void:
 	c.target = c.home
 
 
+func _automation(delta: float) -> void:
+	## Automat zbiorczy i linia przetwórcza: rzeczy, które dzieją się same.
+	if Game.knows("autocollect") and crash.distance_to(player.position) < 170.0 * Game.ta("autocollect"):
+		auto_t += delta * Game.tb("autocollect")
+		if auto_t >= 4.0:
+			auto_t = 0.0
+			if Game.works("still"):
+				var n := mini(int(Game.stock["still"]), Game.water_cap() - Game.water)
+				if n > 0:
+					Game.water += n
+					Game.stock["still"] = float(Game.stock["still"]) - n
+			if Game.works("garden"):
+				var g2 := int(Game.stock["garden"])
+				if g2 > 0:
+					Game.herbs += g2
+					Game.stock["garden"] = float(Game.stock["garden"]) - g2
+			var rk: Dictionary = Game.rack
+			if Game.works("dryer") and int(rk["meat"]) + int(rk["hide"]) > 0 and float(rk["t"]) <= 0.0:
+				_use_struct("dryer")
+			if Game.once("auto_first"):
+				tell("Automat zbiorczy działa: woda, ziele i suszone mięso same trafiają do plecaka, gdy jesteś w osadzie.")
+	if not Game.knows("autocraft") or auto_day == Game.day:
+		return
+	var first := auto_day < 0
+	auto_day = Game.day
+	if first:
+		return
+	var keep := int(6.0 / Game.tb("autocraft"))
+	var made: Array = []
+	if Game.knows("oil") and Game.herbs >= keep + 4:
+		var no := mini(int(2 * Game.ta("autocraft")), (Game.herbs - keep) / 2)
+		Game.herbs -= no * 2
+		Game.oil += no
+		made.append("oliwa %d" % no)
+	if Game.knows("alembic") and Game.works("still") and Game.fruit >= keep + 2:
+		Game.fruit -= 2
+		Game.spirit += 1
+		made.append("spirytus 1")
+	if Game.knows("pickle") and Game.works("garden") and Game.fruit >= keep + 2 and Game.water > 1:
+		Game.fruit -= 2
+		Game.water -= 1
+		Game.pickle += 1
+		made.append("kiszonka 1")
+	if not made.is_empty():
+		Game.say("Linia przetwórcza zrobiła dziś: %s." % ", ".join(made))
+
+
 func _livestock_day() -> void:
 	## Raz na dobę: wełna, nawóz, okruchy kryształu. Nie na mięso.
 	if herd_day == Game.day:
@@ -1117,7 +1294,9 @@ func _process(delta: float) -> void:
 		Sfx.play("dawn")
 		Game.say("Świt. Dzień %d." % Game.day)
 
+	step_up = 3 if player.jump_t > 0.0 else 2
 	player.tick(delta)
+	step_up = 2
 	for c in creatures:
 		c.tick(delta)
 	for bro in bros:
@@ -1790,7 +1969,7 @@ func lab_pick(id: String) -> void:
 	Game.research_id = id
 	Game.research_dec = 0
 	Game.research_done = false
-	Game.research_t = float(r["time"])
+	Game.research_t = float(r["time"]) * (0.75 / Game.ta("rewrite") if Game.knows("rewrite") else 1.0)
 	Sfx.play("build")
 	if Game.once("research_first"):
 		Game.say("Badanie rozpoczęte: %s. Ramię pracowni zrobi resztę samo. Nie musisz tu stać, wróć po wyniki." % r["name"])
@@ -1839,6 +2018,10 @@ func _finish_research() -> void:
 	Game.banner.emit(id, "#flask #check")
 	Game.msg_queue.push_front({"who": "O-LIVE", "text": r["info"]})
 	match id:
+		"doubt":
+			Game.add_fragment("f_doubt")
+		"rewrite":
+			Game.add_fragment("f_core")
 		"scope":
 			reveal_all()
 			Game.add_fragment("f_sky1")
@@ -1859,6 +2042,23 @@ func _finish_research() -> void:
 			Game.say("Wgrano ci skórę, która łapie słońce. Ty zbudowałeś coś lepszego. Zapisuję to pod twoim imieniem.")
 		"tanning":
 			Game.say("Płaszcz ze skóry. Wyglądasz teraz jak coś, co tu mieszka. Stworzenia chyba też tak uważają.")
+	if Game.knows("autoqueue") and Game.research_id == "":
+		# ramię samo bierze najtańsze dostępne badanie, na które bohatera stać
+		var pick := ""
+		var best_cost := 1 << 30
+		for nid in Game.RESEARCH_ORDER:
+			if Game.node_state(nid) != "open" or not Game.can_pay(Game.RESEARCH[nid]["cost"]):
+				continue
+			var total := 0
+			for ck in Game.RESEARCH[nid]["cost"]:
+				total += int(Game.RESEARCH[nid]["cost"][ck])
+			if total < best_cost:
+				best_cost = total
+				pick = nid
+		if pick != "":
+			lab_pick(pick)
+			if Game.research_id == pick:
+				Game.research_t *= 1.0 / Game.tb("autoqueue")
 	Game.save_game()
 
 
@@ -2332,6 +2532,7 @@ func _production(delta: float) -> void:
 	_tooltip(delta)
 	_reflex(delta)
 	_drones(delta)
+	_automation(delta)
 	_livestock_day()
 	_maintenance()
 	_disaster_tick(delta)
@@ -2858,6 +3059,17 @@ func _skills_input() -> void:
 			Game.crystals -= 1
 			Game.energy = minf(Game.energy_cap(), Game.energy + 30.0 * Game.tb("cell"))
 			Sfx.play("use_crystal")
+	var held: bool = Input.get_vector("mv_l", "mv_r", "mv_u", "mv_d").length() > 0.3 or Game.touch_vec.length() > 0.3
+	if Input.is_action_just_pressed("dirt") and Game.knows("dig") and player.frozen <= 0.0:
+		_place_dirt(held)
+	if Input.is_action_just_pressed("jump") and Game.iso() and player.jump_t <= 0.0 and player.frozen <= 0.0:
+		player.jump_t = player.JUMP_TIME
+		Game.energy = maxf(0.0, Game.energy - 0.5)
+		Sfx.play("dash", -6.0)
+		if Game.once("jump_first"):
+			Game.say("Skoczyłeś. Odkąd widzisz wysokość, ciało samo wie, co z nią zrobić. W skoku wejdziesz na stopień o dwa poziomy.")
+	if Input.is_action_just_pressed("dig") and Game.knows("dig") and player.frozen <= 0.0:
+		_dig(Input.get_vector("mv_l", "mv_r", "mv_u", "mv_d").length() > 0.3 or Game.touch_vec.length() > 0.3)
 	Game.mist_t = maxf(0.0, Game.mist_t - get_process_delta_time())
 	if Input.is_action_just_pressed("mist") and Game.knows("mist"):
 		if Game.spirit < 1 or Game.pickle < 1:

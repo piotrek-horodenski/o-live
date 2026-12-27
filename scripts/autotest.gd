@@ -443,6 +443,10 @@ func _run() -> void:
 		Game.milk = 0
 		if rid == "enriched":
 			assert(Game.node_state("enriched") == "open" and Game.node_state("toxblade") == "open")
+		# kolejka badań mogła sama coś zacząć, a linia przetwórcza zrobić oliwę: test idzie po kolei
+		Game.research_id = ""
+		Game.research_done = false
+		w.auto_day = Game.day
 		w.lab_pick(rid)
 		assert(Game.research_id == rid and not Game.lab_open)
 		if rid == "oil":
@@ -518,12 +522,74 @@ func _run() -> void:
 	Game.iso_pref = true
 	await wait(0.2)
 	assert(w.view_iso and w.transform != Transform2D.IDENTITY and absf(w.player.rotation) > 0.1)
+	assert(w.cam.limit_left < -100000 and w.cam.limit_bottom > 100000)
 	assert(Game.to_world(Vector2.UP).x < -0.5 and Game.to_world(Vector2.UP).y < -0.5)
 	assert(absf(Game.to_screen(Game.to_world(Vector2.RIGHT)).y) < 0.01)
 	assert((w.screen_xf().affine_inverse() * (w.screen_xf() * w.player.position)).distance_to(w.player.position) < 0.5)
 	Game.iso_pref = false
 	await wait(0.2)
 	assert(not w.view_iso and w.transform == Transform2D.IDENTITY and absf(w.player.rotation) < 0.001)
+	assert(w.cam.limit_left == 0 and w.cam.limit_right == w.W * w.TS)
+	# kopanie: dół pod sobą, hałda obok, za stromy stopień zatrzymuje, kopanie w bok robi wyjście
+	assert(Game.knows("dig"))
+	var dspot := Vector2i(-1, -1)
+	for ty in range(w.CRASH_T.y + 10, w.CRASH_T.y + 20):
+		for tx in range(w.CRASH_T.x - 8, w.CRASH_T.x + 8):
+			var okk := true
+			for oy in range(-1, 2):
+				for ox in range(-1, 2):
+					if not w.diggable(Vector2i(tx + ox, ty + oy)) or w.lvl(tx + ox, ty + oy) != w.lvl(tx, ty):
+						okk = false
+			if okk and dspot.x < 0:
+				dspot = Vector2i(tx, ty)
+	if dspot.x >= 0:
+		var keep_p: Vector2 = w.player.position
+		w.player.position = w.tpos(dspot)
+		w.player.facing = Vector2.RIGHT
+		w.player.frozen = 0.0
+		Game.energy = 90.0
+		var l0: int = w.lvl(dspot.x, dspot.y)
+		Game.dirt = 0
+		w._dig()
+		w._dig()
+		assert(w.lvl(dspot.x, dspot.y) == l0 - 2 and Game.dug.size() == 1 and Game.dirt == 2)
+		var east := dspot + Vector2i(1, 0)
+		assert(w.too_steep(w.tpos(dspot), w.tpos(east)))
+		assert(w.move(w.tpos(dspot), Vector2(12, 0)).x < w.tpos(east).x - 7.0)
+		# w skoku stopień o dwa poziomy da się pokonać
+		w.step_up = 3
+		assert(not w.too_steep(w.tpos(dspot), w.tpos(east)))
+		w.step_up = 2
+		w._dig(true)   # kopanie w bok: warstwa schodzi z kafla przed bohaterem
+		assert(w.lvl(east.x, east.y) == l0 - 1 and not w.too_steep(w.tpos(dspot), w.tpos(east)) and Game.dirt == 3)
+		w._dig()       # pełne ręce: czwartej porcji nie weźmie
+		assert(Game.dirt == 3 and w.lvl(dspot.x, dspot.y) == l0 - 2)
+		w.player.frozen = 0.0
+		w._place_dirt(true)   # ziemia wraca na kafel przed bohaterem
+		assert(Game.dirt == 2 and w.lvl(east.x, east.y) == l0)
+		w.player.frozen = 0.0
+		w._place_dirt()       # i pod siebie
+		assert(Game.dirt == 1 and w.lvl(dspot.x, dspot.y) == l0 - 1)
+		Game.dirt = 0
+		w.player.position = keep_p
+	# automatyzacja i własne AI
+	assert(Game.knows("autocollect") and Game.knows("autocraft") and Game.knows("autoqueue") and Game.knows("rewrite"))
+	assert(Game.fragments.has("f_doubt") and Game.fragments.has("f_core"))
+	Game.stock["garden"] = 3.0
+	var hb0: int = Game.herbs
+	w.auto_t = 100.0
+	w.player.position = w.crash + Vector2(0, 40)
+	w._automation(0.1)
+	assert(Game.herbs >= hb0 + 3 and int(Game.stock["garden"]) == 0)
+	Game.herbs = 40
+	var oil0: int = Game.oil
+	w.auto_day = Game.day - 1
+	w._automation(0.1)
+	assert(Game.oil > oil0)
+	Game.oil = oil0
+	var xp0: int = int(Game.xp.get("stone", 0))
+	Game.gain("stone")
+	assert(int(Game.xp.get("stone", 0)) >= xp0 + 2)
 	# mgiełka: stworzenie w zasięgu nie atakuje i stoi
 	assert(Game.knows("mist"))
 	var calm_c: Node2D = null
