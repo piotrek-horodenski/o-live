@@ -85,6 +85,7 @@ var bros: Array = []
 var gather_t := 0.0
 var herd_day := -1
 var reflex_cd := 0.0
+var gate_hint_cd := 0.0
 var drone_cd := 0.0
 var drone_haul_t := 0.0
 var last_press := false
@@ -555,6 +556,29 @@ func gate_tiles() -> Array:
 	return out
 
 
+func _gate_hint(delta: float) -> void:
+	## Kotlina jest zamknięta granią, dopóki nadajnik nie nada pierwszy raz.
+	## Przy zawalonej przełęczy gra mówi wprost, co ją otworzy.
+	gate_hint_cd = maxf(0.0, gate_hint_cd - delta)
+	if Game.region != 0 or Game.flags.has("first_sent"):
+		return
+	var e := IN.end
+	var near := false
+	for gp in [Vector2i(80, IN.position.y), Vector2i(80, e.y - 1), Vector2i(IN.position.x, 60), Vector2i(e.x - 1, 60)]:
+		if tpos(gp).distance_to(player.position) < 56.0:
+			near = true
+	if not near:
+		return
+	if Game.prompt == "":
+		Game.prompt = "#capsule #signal #arrow #walk"
+	if gate_hint_cd <= 0.0 and Game.msg_queue.is_empty():
+		gate_hint_cd = 45.0
+		if Game.parts.size() >= 3:
+			Game.say("Przełęcz zawalona zwietrzałą skałą. Masz już wszystkie części: wróć do kapsuły i nadaj sygnał. Impuls nadajnika skruszy te zawały i otworzy drogę poza kotlinę.")
+		else:
+			Game.say("Przełęcz zawalona zwietrzałą skałą. Tędy wyjdziesz z kotliny dopiero, gdy nadajnik nada pierwszy raz: jego impuls skruszy zawały. Części nadajnika masz %d z 3." % Game.parts.size())
+
+
 func open_gates() -> void:
 	for g in gate_tiles():
 		tiles[g.y * W + g.x] = T.DUST
@@ -1004,6 +1028,7 @@ func _process(delta: float) -> void:
 
 	_pickups()
 	_interaction()
+	_gate_hint(delta)
 	if last_press and Game.prompt == "":
 		deny("Tu nie ma nic do użycia.")
 	press_fx = maxf(0.0, press_fx - delta)

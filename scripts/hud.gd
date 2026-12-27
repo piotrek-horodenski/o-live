@@ -1001,6 +1001,8 @@ func _draw_choice(vs: Vector2) -> void:
 			"Rozdział drugi. Poziom rozwoju: %d. Kolonie: %d z 3. Bracia: %d." % [Game.dev_level(), Game.colonies(), Game.brothers_total()])
 		return
 	var sub := "Co ma usłyszeć Arka Siódma? Czterdzieści tysięcy ludzi czeka na jedno słowo."
+	if not Game.flags.has("first_sent"):
+		sub += " Pierwsze nadanie skruszy zawały w przełęczach i otworzy drogę poza kotlinę. Wiadomość możesz potem zmienić."
 	if Game.signal_pct() >= 100:
 		sub = "Sygnał się przebił i Arka odpowiada. Wiadomość możesz jeszcze zmienić."
 	elif Game.message != "" and Game.message != "silence":
