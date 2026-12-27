@@ -485,6 +485,19 @@ func _run() -> void:
 		if op["id"] == "go:%d" % Game.REGION_UNDER:
 			has_shaft = true
 	assert(has_shaft and not Game.underground() and Game.region_name(Game.REGION_UNDER) == "Podziemia")
+	# cel zabity w trakcie sekwencji ataku (np. przez drona) nie psuje sekwencji
+	var gone: Node2D = null
+	for cr3 in w.creatures:
+		if cr3.kind == "skoczek":
+			gone = cr3
+			break
+	if gone != null:
+		w.combo_run = {"i": 0, "t": 0.0, "target": gone, "behind": false}
+		w.creatures.erase(gone)
+		gone.free()
+		w._combo_tick(0.05)
+		assert(w.combo_run.is_empty() or w.combo_run["target"] == null)
+		w.combo_run = {}
 	# mgiełka: stworzenie w zasięgu nie atakuje i stoi
 	assert(Game.knows("mist"))
 	var calm_c: Node2D = null

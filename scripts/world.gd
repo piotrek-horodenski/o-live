@@ -2895,9 +2895,13 @@ func _combo_tick(delta: float) -> void:
 
 
 func _do_move(id: String) -> void:
-	var tg: Node2D = combo_run["target"]
-	if tg != null and (not is_instance_valid(tg) or not creatures.has(tg)):
-		tg = null
+	# cel mógł zginąć w trakcie sekwencji (dron, brat, odruch): sprawdź, zanim
+	# przypiszesz go do zmiennej z typem, bo zwolniony obiekt wywołuje błąd
+	var tv: Variant = combo_run.get("target")
+	var tg: Node2D = null
+	if tv != null and is_instance_valid(tv) and creatures.has(tv):
+		tg = tv
+	else:
 		combo_run["target"] = null
 	var behind: bool = combo_run["behind"]
 	player.atk_t = 0.2
