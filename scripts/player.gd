@@ -47,6 +47,10 @@ var moving := false
 var walk_t := 0.0
 var still_t := 0.0
 var dash_t := 0.0
+var jumps := 0        # ile odbić w tym skoku (podwójny skok pozwala na dwa)
+var djump := false   # trwa drugie odbicie
+var flying := false  # silniki odrzutowe trzymają bohatera w powietrzu
+var fuel := 0.0      # ile sekund lotu zostało do lądowania
 var jump_t := 0.0   # trwający skok (widok izometryczny)
 const JUMP_TIME := 0.45
 var dash_cd := 0.0
@@ -149,12 +153,23 @@ func body_now() -> Array:
 
 
 func _draw() -> void:
-	var hop := sin(PI * (1.0 - jump_t / JUMP_TIME)) * 13.0 if jump_t > 0.0 else 0.0
+	var hop := sin(PI * (1.0 - clampf(jump_t / JUMP_TIME, 0.0, 1.0))) * 13.0 if jump_t > 0.0 else 0.0
+	if djump:
+		hop += 5.0
+	if flying:
+		hop = 20.0 + sin(Time.get_ticks_msec() * 0.012) * 1.5
 	if hop > 0.0:
 		# cień zostaje na ziemi, bohater jest nad nim
 		draw_set_transform(Vector2(0, -world.height_at(position)))
 		draw_rect(Rect2(-4, 0, 8, 2), Color(0, 0, 0, 0.3))
 	draw_set_transform(Vector2(0, -world.height_at(position) - hop))  # stoi na wysokości terenu
+	if flying or (djump and jump_t > JUMP_TIME * 0.6):
+		# płomień z dysz pod stopami
+		var fl := 3.0 + float(int(Time.get_ticks_msec() * 0.03) % 3)
+		draw_rect(Rect2(-4, 13, 2, fl), Color("#ffb04a"))
+		draw_rect(Rect2(2, 13, 2, fl), Color("#ffb04a"))
+		draw_rect(Rect2(-4, 13, 2, 2), Color("#fff6d0"))
+		draw_rect(Rect2(2, 13, 2, 2), Color("#fff6d0"))
 	# cień
 	draw_rect(Rect2(-5, -1, 10, 3), Color(0, 0, 0, 0.3))
 	for i in trail.size():

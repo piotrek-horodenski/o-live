@@ -1022,6 +1022,26 @@ func _shift_level(c: Vector2i, by: int) -> void:
 				s3.queue_redraw()
 
 
+func _air_tick(delta: float) -> void:
+	## Lot na silnikach odrzutowych: przytrzymany skok trzyma bohatera w górze,
+	## dopóki starcza paliwa i energii. Po lądowaniu wszystko się zeruje.
+	if player.jump_t <= 0.0:
+		player.jumps = 0
+		player.djump = false
+		player.flying = false
+		return
+	var hold: bool = Input.is_action_pressed("jump") and Game.knows("jetpack") and player.fuel > 0.0 and Game.energy > 5.0
+	if hold and player.jump_t < player.JUMP_TIME * 0.55:
+		player.flying = true
+		player.jump_t = player.JUMP_TIME * 0.5   # trzyma się na szczycie skoku
+		player.fuel -= delta
+		Game.energy = maxf(0.0, Game.energy - 3.0 * delta / Game.tb("jetpack"))
+		if Game.once("fly_first"):
+			Game.say("Lecisz. Nisko, krótko i głośno, ale lecisz. Skały pod spodem wyglądają na obrażone.")
+	else:
+		player.flying = false
+
+
 func _climb_tick(delta: float, before_p: Vector2) -> void:
 	## Wyjście awaryjne z dołu: kto przez chwilę napiera na zbyt stromą ścianę,
 	## ten się na nią wdrapuje. Wolno i za energię, ale nie da się utknąć.
@@ -1643,6 +1663,10 @@ func _process(delta: float) -> void:
 		Game.say("Świt. Dzień %d." % Game.day)
 
 	step_up = (4 if Game.knows("antigrav") else 3) if player.jump_t > 0.0 else 2
+	if player.djump and player.jump_t > 0.0:
+		step_up += 1   # drugie odbicie: o poziom wyżej
+	if player.flying:
+		step_up = 99   # w locie żadna wysokość nie zatrzymuje
 	var before_p: Vector2 = player.position
 	player.tick(delta)
 	step_up = 2
@@ -3600,9 +3624,21 @@ func _skills_input() -> void:
 	var held: bool = Input.get_vector("mv_l", "mv_r", "mv_u", "mv_d").length() > 0.3 or Game.touch_vec.length() > 0.3
 	if Input.is_action_just_pressed("dirt") and Game.knows("dig") and player.frozen <= 0.0:
 		_place_dirt(held)
-	if Input.is_action_just_pressed("jump") and Game.iso() and player.jump_t <= 0.0 and player.frozen <= 0.0:
+	_air_tick(get_process_delta_time())
+	if Input.is_action_just_pressed("jump") and Game.iso() and player.jump_t > 0.0 and player.jumps == 1 and Game.knows("doublejump") and player.frozen <= 0.0:
+		# drugie odbicie w powietrzu
+		player.jumps = 2
+		player.djump = true
+		player.jump_t = player.JUMP_TIME * Game.ta("doublejump")
+		Game.energy = maxf(0.0, Game.energy - 1.0 / Game.tb("doublejump"))
+		Sfx.play("dash", -3.0)
+		if Game.once("djump_first"):
+			Game.say("Odbiłeś się od powietrza. Fizyka zgłasza zastrzeżenia. Zapisuję je i odkładam.")
+	elif Input.is_action_just_pressed("jump") and Game.iso() and player.jump_t <= 0.0 and player.frozen <= 0.0:
 		player.jump_t = player.JUMP_TIME
-		Game.energy = maxf(0.0, Game.energy - 0.5)
+		player.jumps = 1
+		player.fuel = 3.0 * Game.ta("jetpack")
+		Game.energy = maxf(0.0, Game.energy - 0.5 / (Game.tb("doublejump") if Game.knows("doublejump") else 1.0))
 		Sfx.play("dash", -6.0)
 		if Game.once("jump_first"):
 			Game.say("Skoczyłeś. Odkąd widzisz wysokość, ciało samo wie, co z nią zrobić. W skoku wejdziesz na stopień o dwa poziomy.")

@@ -730,6 +730,21 @@ func _run() -> void:
 			if is_instance_valid(rr3) and w.creatures.has(rr3):
 				left += rr3.hp
 		assert(left < h0 - 2 and Game.energy < 80.0)
+	# lot na silnikach: przytrzymany skok trzyma w powietrzu i zjada energię; po puszczeniu koniec
+	assert(Game.knows("doublejump") and Game.knows("jetpack"))
+	w.player.jump_t = w.player.JUMP_TIME * 0.4
+	w.player.jumps = 1
+	w.player.fuel = 3.0
+	Game.energy = 80.0
+	Input.action_press("jump")
+	w._air_tick(0.1)
+	assert(w.player.flying and absf(w.player.jump_t - w.player.JUMP_TIME * 0.5) < 0.001 and Game.energy < 80.0 and w.player.fuel < 3.0)
+	Input.action_release("jump")
+	w._air_tick(0.1)
+	assert(not w.player.flying)
+	w.player.jump_t = 0.0
+	w._air_tick(0.1)
+	assert(w.player.jumps == 0 and not w.player.djump)
 	# mgiełka: stworzenie w zasięgu nie atakuje i stoi
 	assert(Game.knows("mist"))
 	var calm_c: Node2D = null

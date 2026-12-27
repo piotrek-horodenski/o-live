@@ -946,6 +946,8 @@ widok izometryczny, pod kątem, jak w Diablo.
 - Klawisz B przełącza między nowym a starym widokiem.
 - Ctrl ze strzałką w lewo albo w prawo (albo klawisze , i .) obraca widok wokół bohatera o 45 stopni: osiem ustawień, na przemian na ukos (romby) i na wprost (kafle w poziomie).
 - W tym widoku bohater umie skakać (J): w skoku wchodzi na stopień wyższy o dwa poziomy.
+- **Podwójny skok** (za Wizorem): drugie naciśnięcie J w powietrzu daje kolejne odbicie i o poziom wyższy próg. **Silniki odrzutowe** (za Podwójnym skokiem): przytrzymane J w powietrzu to kilka sekund lotu nad wszystkim, za energię.
+- Kto utknie w dole, może się wdrapać: wystarczy przez chwilę napierać na stromą ścianę.
 - Skały, mury i drzewa nie są już ścianą, tylko wysokim stopniem (skały od 2 do 5 poziomów, różnie w różnych miejscach; mur 3, drzewo 4; grań kotliny co najmniej 4). Kto podsypie sobie ziemię i skoczy, wejdzie na nie i przejdzie górą.
 
 Do zrobienia: zasłanianie postaci przez wysokie skały, różne poziomy wysokości

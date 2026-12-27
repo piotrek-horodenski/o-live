@@ -21,7 +21,7 @@ const MORE := [
 	["crystal", "crystal", "Kryształ", ""],
 	["oil", "oil", "Oliwa", "k:oil"],
 	["throw", "sling", "Rzut", "throw"],
-	["jump", "dash", "Skok", "iso"],
+	["dash", "dash", "Zryw", "isodash"],
 	["dig", "build", "Kop", "k:dig"],
 	["dirt", "dirt", "Połóż ziemię", "k:dig"],
 	["mist", "spirit", "Mgiełka", "k:mist"],
@@ -82,6 +82,8 @@ func _ok(cond: String) -> bool:
 			return Game.knows("net") or Game.knows("sling") or Game.knows("stinkjar") or Game.knows("laser")
 		"iso":
 			return Game.iso()
+		"isodash":
+			return Game.iso() and Game.has("dash")
 		"pet":
 			return Game.bonded
 	return true
@@ -100,7 +102,10 @@ func _right() -> Array:
 		out.append(["interact", "hand", c + DIRS[3] * ARM])
 		if Game.has("strike"):
 			out.append(["attack", "strike", c + DIRS[1] * ARM])
-		if Game.has("dash"):
+		if Game.iso():
+			# w widoku izometrycznym pod palcem jest skok (da się go przytrzymać do lotu)
+			out.append(["jump", "dash", c + DIRS[2] * ARM])
+		elif Game.has("dash"):
 			out.append(["dash", "dash", c + DIRS[2] * ARM])
 		out.append(["more", "", c + DIRS[0] * ARM])
 	return out
