@@ -48,42 +48,49 @@ static var _tex: Dictionary = {}
 
 
 static func draw(ci: CanvasItem, rows: Array, pal: Dictionary, at: Vector2, px: float = 1.0, flip: bool = false, tint: Color = Color.WHITE, outline: bool = false) -> void:
-	## Sprite jest malowany raz do tekstury (z marginesem 1 na kontur),
-	## potem rysowany jednym wywołaniem; odbicie przez ujemną szerokość.
-	var key := "%d|%d|%d" % [rows.hash(), pal.hash(), 1 if outline else 0]
+	## Sprite jest malowany raz do tekstury (z marginesem na kontur), potem
+	## rysowany jednym wywołaniem; odbicie przez ujemną szerokość. W widoku
+	## izometrycznym grafika ma podwojoną rozdzielczość (hi).
+	var hi: bool = Game.iso()
+	var key := "%d|%d|%d|%d" % [rows.hash(), pal.hash(), 1 if outline else 0, 1 if hi else 0]
 	var tex: Texture2D = _tex.get(key)
 	if tex == null:
-		tex = _bake(rows, pal, outline)
+		tex = _bake(rows, pal, outline, hi)
 		_tex[key] = tex
 	var q := px * 0.5
-	var w := tex.get_width() * q
-	var h := tex.get_height() * q
+	var k := q * (0.5 if hi else 1.0)
+	var w := tex.get_width() * k
+	var h := tex.get_height() * k
 	if flip:
 		ci.draw_texture_rect(tex, Rect2(at.x - q, at.y - q, -w, h), false, tint)
 	else:
 		ci.draw_texture_rect(tex, Rect2(at.x - q, at.y - q, w, h), false, tint)
 
 
-static func _bake(rows: Array, pal: Dictionary, outline: bool) -> Texture2D:
+static func _bake(rows: Array, pal: Dictionary, outline: bool, hi: bool) -> Texture2D:
 	var hk: int = rows.hash()
 	if not _hi.has(hk):
 		_hi[hk] = _up(rows)
 	var g: Array = _hi[hk]
+	var bd := 1
+	if hi:
+		g = _up(g)
+		bd = 2
 	var h: int = g.size()
 	var n := 0
 	for r in g:
 		n = maxi(n, (r as String).length())
-	var img := Image.create(n + 2, h + 2, false, Image.FORMAT_RGBA8)
+	var img := Image.create(n + bd * 2, h + bd * 2, false, Image.FORMAT_RGBA8)
 	if outline:
 		for y in h:
 			var row: String = g[y]
 			for x in row.length():
 				if row[x] != ".":
-					img.fill_rect(Rect2i(x, y, 3, 3), OUTLINE)
+					img.fill_rect(Rect2i(x, y, 1 + bd * 2, 1 + bd * 2), OUTLINE)
 	for y in h:
 		var row2: String = g[y]
-		var up: String = g[y - 1] if y > 0 else ""
-		var dn: String = g[y + 1] if y < h - 1 else ""
+		var up: String = g[y - bd] if y >= bd else ""
+		var dn: String = g[y + bd] if y < h - bd else ""
 		for x in row2.length():
 			var ch: String = row2[x]
 			if ch == ".":
@@ -93,5 +100,5 @@ static func _bake(rows: Array, pal: Dictionary, outline: bool) -> Texture2D:
 				col = col.lightened(0.18)
 			elif dn == "" or x >= dn.length() or dn[x] == ".":
 				col = col.darkened(0.2)
-			img.set_pixel(x + 1, y + 1, col)
+			img.set_pixel(x + bd, y + bd, col)
 	return ImageTexture.create_from_image(img)

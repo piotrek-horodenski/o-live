@@ -558,7 +558,7 @@ func _anchor(vs: Vector2, w: Node) -> Vector2:
 	## podpowiedzi przy bohaterze nie mogą zakładać, że stoi na środku.
 	if w == null or not is_instance_valid(w) or w.player == null:
 		return vs * 0.5
-	var sp: Vector2 = w.get_viewport().get_canvas_transform() * (w.player.position + Vector2(0, -6))
+	var sp: Vector2 = w.screen_xf() * w.player.position + Vector2(0, -6 - w.height_at(w.player.position)) * w.get_viewport().get_canvas_transform().get_scale().y
 	var full: Vector2 = w.get_viewport_rect().size
 	return Vector2(sp.x / full.x * vs.x, sp.y / full.y * vs.y)
 
@@ -570,6 +570,7 @@ func _draw_home_arrow(vs: Vector2, w: Node) -> void:
 		return
 	var to: Vector2 = w.crash - w.player.position
 	var dist := to.length()
+	to = Game.to_screen(to)
 	if dist < 110.0:
 		return
 	var ang := snappedf(to.angle(), PI / 4.0)
@@ -689,6 +690,8 @@ func _draw_all(vs: Vector2, w: Node) -> void:
 		hints.append("@G #oil")
 	if Game.knows("mist"):
 		hints.append("@V #mist")
+	if Game.knows("visor"):
+		hints.append("@B #scan")
 	if Game.knows("net") and Game.silk > 0:
 		hints.append("@Z #net")
 	elif Game.knows("sling") and Game.stone > 0:
@@ -715,7 +718,7 @@ func _draw_all(vs: Vector2, w: Node) -> void:
 		ric(_anchor(vs, w).x, _anchor(vs, w).y + 29 + dy, Game.prompt, 9)
 	if w.press_fx > 0.0:
 		# krąg wokół androida: "dotknąłem"
-		var pc: Vector2 = w.get_viewport().get_canvas_transform() * (w.player.position + Vector2(0, -7))
+		var pc: Vector2 = w.screen_xf() * w.player.position + Vector2(0, -7 - w.height_at(w.player.position)) * w.get_viewport().get_canvas_transform().get_scale().y
 		var k: float = 1.0 - w.press_fx / 0.3
 		draw_arc(pc, 10.0 + k * 22.0, 0.0, TAU, 28, Color(1, 1, 1, 0.7 * (1.0 - k)), 1.5)
 	if Game.why_t > 0.0 and not Game.journal_open and not Game.choice_open and not Game.lab_open and not Game.forge_open and not Game.map_open and not Game.travel_open:
@@ -892,7 +895,7 @@ func _draw_banner(vs: Vector2) -> void:
 
 
 func _draw_scan(vs: Vector2, w: Node) -> void:
-	var ct: Transform2D = w.get_viewport().get_canvas_transform()
+	var ct: Transform2D = w.screen_xf()
 	var center := vs * 0.5
 	if w.scan_t > 0.0:
 		var a := minf(1.0, w.scan_t)
@@ -909,7 +912,7 @@ func _draw_scan(vs: Vector2, w: Node) -> void:
 		if pt != null:
 			var pp: Vector2 = pt
 			var cpos: Vector2 = ct * (w.companion.position + Vector2(0, -6))
-			var dir: Vector2 = (pp - w.companion.position).normalized()
+			var dir: Vector2 = Game.to_screen(pp - w.companion.position).normalized()
 			var pulse := 0.5 + 0.5 * sin(t * 4.0)
 			var tip: Vector2 = cpos + dir * (14.0 + pulse * 3.0)
 			var side: Vector2 = Vector2(-dir.y, dir.x) * 3.0

@@ -134,6 +134,21 @@ func _run() -> void:
 		await shot("s9_brothers")
 		sw.look_to = Vector2.ZERO
 		sw.look = Vector2.ZERO
+		Game.known.append("visor")
+		Game.iso_pref = true
+		Game.msg_queue.clear()
+		main.ui.get_child(0).cur = {}
+		await wait(0.8)
+		await shot("s11_iso")
+		sw.player.position = sw.crash + Vector2(150, -120)
+		sw.cam.position = sw.player.position
+		await wait(0.8)
+		Game.msg_queue.clear()
+		main.ui.get_child(0).cur = {}
+		await wait(0.2)
+		await shot("s12_iso_rocks")
+		Game.known.erase("visor")
+		await wait(0.3)
 		for cr in sw.creatures:
 			if ["szpon", "bagnik", "kasacz", "rogacz", "pierzak"].has(cr.kind):
 				cr.position = sw.player.position + Vector2(randf_range(-110, 110), randf_range(-60, 70))
@@ -498,6 +513,17 @@ func _run() -> void:
 		w._combo_tick(0.05)
 		assert(w.combo_run.is_empty() or w.combo_run["target"] == null)
 		w.combo_run = {}
+	# wizor: widok izometryczny włącza się i wyłącza, sterowanie idzie po ekranie
+	assert(Game.knows("visor"))
+	Game.iso_pref = true
+	await wait(0.2)
+	assert(w.view_iso and w.transform != Transform2D.IDENTITY and absf(w.player.rotation) > 0.1)
+	assert(Game.to_world(Vector2.UP).x < -0.5 and Game.to_world(Vector2.UP).y < -0.5)
+	assert(absf(Game.to_screen(Game.to_world(Vector2.RIGHT)).y) < 0.01)
+	assert((w.screen_xf().affine_inverse() * (w.screen_xf() * w.player.position)).distance_to(w.player.position) < 0.5)
+	Game.iso_pref = false
+	await wait(0.2)
+	assert(not w.view_iso and w.transform == Transform2D.IDENTITY and absf(w.player.rotation) < 0.001)
 	# mgiełka: stworzenie w zasięgu nie atakuje i stoi
 	assert(Game.knows("mist"))
 	var calm_c: Node2D = null

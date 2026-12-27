@@ -28,6 +28,7 @@ const LEGS_C := ["..dd..dd..", "...dddd...", "...bbbb..."]
 var world: Node
 var facing := Vector2.DOWN
 var face_left := false
+var screen_dx := 0.0
 var moving := false
 var walk_t := 0.0
 var still_t := 0.0
@@ -59,8 +60,12 @@ func tick(delta: float) -> void:
 		dir = Input.get_vector("mv_l", "mv_r", "mv_u", "mv_d")
 		if Game.touch_vec.length() > 0.15:
 			dir = Game.touch_vec
+		# w widoku izometrycznym "w górę ekranu" to ukos w świecie
+		screen_dx = dir.x
+		dir = Game.to_world(dir)
 		if auto_dir != Vector2.ZERO:
 			dir = auto_dir
+			screen_dx = Game.to_screen(dir).x
 	if dash_t > 0.0:
 		dash_t -= delta
 		position = world.move(position, dash_dir * 260.0 * delta)
@@ -80,8 +85,8 @@ func tick(delta: float) -> void:
 			dir = dir.limit_length(1.0)
 			position = world.move(position, dir * sp * delta)
 			facing = dir.normalized()
-			if absf(dir.x) > 0.1:
-				face_left = dir.x < 0.0
+			if absf(screen_dx) > 0.1:
+				face_left = screen_dx < 0.0
 			moving = true
 			still_t = 0.0
 			walk_t += delta
@@ -116,6 +121,7 @@ func start_attack() -> void:
 
 
 func _draw() -> void:
+	draw_set_transform(Vector2(0, -world.height_at(position)))  # stoi na wysokości terenu
 	# cień
 	draw_rect(Rect2(-5, -1, 10, 3), Color(0, 0, 0, 0.3))
 	for i in trail.size():

@@ -21,6 +21,7 @@ const BTN := [
 	["journal", "journal", Vector2(-40, 34), ""],
 	["tips", "scan", Vector2(-144, 34), ""],
 	["pause", "pause", Vector2(-196, 34), ""],
+	["view", "planet", Vector2(-248, 34), "?view"],
 ]
 const MENU := [
 	# akcja, ikona, pozycja: x < 0 od prawej, x > 0 od lewej; zawsze od dołu
@@ -77,6 +78,8 @@ func _buttons() -> Array:
 			if need == "?pet" and not Game.bonded:
 				continue
 			if need == "?mist" and not Game.knows("mist"):
+				continue
+			if need == "?view" and not Game.knows("visor"):
 				continue
 			if need != "" and not need.begins_with("?") and not Game.has(need):
 				continue

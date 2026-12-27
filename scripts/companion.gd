@@ -189,7 +189,7 @@ func guarding() -> bool:
 func _bond(pl: Node2D) -> void:
 	pl.frozen = 1.6
 	pl.hand_out = 2.5
-	pl.face_left = position.x < pl.position.x
+	pl.face_left = Game.to_screen(position - pl.position).x < 0.0
 	state = S.FOLLOW
 	Game.bonded = true
 	Sfx.play("pestka_chirp")
@@ -213,10 +213,11 @@ func _go(dir: Vector2, sp: float, delta: float) -> void:
 	position = world.move(position, dir * sp * delta)
 	moving = true
 	if absf(dir.x) > 0.2:
-		face_left = dir.x < 0.0
+		face_left = Game.to_screen(dir).x < 0.0
 
 
 func _draw() -> void:
+	draw_set_transform(Vector2(0, -world.height_at(position)))  # stoi na wysokości terenu
 	var night := Game.darkness()
 	if night > 0.05:
 		draw_circle(Vector2(0, -4), 16.0, Color(0.5, 1.0, 0.8, 0.10 * night))

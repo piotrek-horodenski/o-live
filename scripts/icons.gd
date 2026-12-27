@@ -15,7 +15,7 @@ const PAL := {
 	"n": Color("#8a5a3a"), "e": Color("#e8c9a8"),
 }
 
-const ALIAS := {"lab": "flask", "solar": "sun", "repair": "wrench", "filter": "water", "herbal": "herb", "relay": "mast", "method": "flask", "purge": "skull", "bond": "hand", "crystals": "crystal", "herbs": "herb", "tanning": "leather", "converter": "jerky", "glue": "resin", "patch": "stone", "weld": "crystal", "regen": "shield", "enriched": "fire", "smoked": "jerky", "toxblade": "toxin", "steamarmor": "armor", "collar": "pestka", "livearmor": "shield", "alembic": "still", "detergent": "spirit", "preserve": "spirit", "scope": "scan", "observatory": "planet", "skymap": "signal", "cultures": "pickle", "scent": "pickle", "stinkjar": "pickle", "pen": "house", "shearing": "silk", "bow": "sling", "volley": "sling", "reflex": "sling", "sentry": "scan", "dronefab": "drone", "guarddrone": "drone", "strikedrone": "drone", "mist": "spirit", "rope": "silk", "pack": "hide", "storage": "house", "meshvest": "shield", "survival": "moon", "milking": "milk", "dig": "build", "shaft": "build", "geology": "crystal", "diesel": "fire", "cradle": "face"}
+const ALIAS := {"lab": "flask", "solar": "sun", "repair": "wrench", "filter": "water", "herbal": "herb", "relay": "mast", "method": "flask", "purge": "skull", "bond": "hand", "crystals": "crystal", "herbs": "herb", "tanning": "leather", "converter": "jerky", "glue": "resin", "patch": "stone", "weld": "crystal", "regen": "shield", "enriched": "fire", "smoked": "jerky", "toxblade": "toxin", "steamarmor": "armor", "collar": "pestka", "livearmor": "shield", "alembic": "still", "detergent": "spirit", "preserve": "spirit", "scope": "scan", "observatory": "planet", "skymap": "signal", "cultures": "pickle", "scent": "pickle", "stinkjar": "pickle", "pen": "house", "shearing": "silk", "bow": "sling", "volley": "sling", "reflex": "sling", "sentry": "scan", "dronefab": "drone", "guarddrone": "drone", "strikedrone": "drone", "mist": "spirit", "rope": "silk", "pack": "hide", "storage": "house", "meshvest": "shield", "survival": "moon", "milking": "milk", "dig": "build", "shaft": "build", "geology": "crystal", "diesel": "fire", "cradle": "face", "visor": "scan"}
 
 const ART := {
 	"energy": ["...ss...", ".ssssss.", ".s..y.s.", ".s.yy.s.", ".syyyys.", ".s.yy.s.", ".s.y..s.", ".ssssss."],
@@ -144,6 +144,7 @@ const ART16 := {
 
 static var _grid_cache: Dictionary = {}
 static var _tex_cache: Dictionary = {}
+const PixUp = preload("res://scripts/pix.gd")
 # Gdy track jest włączone, każda narysowana ikona zapisuje swój prostokąt:
 # interfejs pokazuje potem podpis tej, nad którą jest kursor.
 static var track := false
@@ -204,30 +205,37 @@ static func icon(ci: CanvasItem, id: String, pos: Vector2, px: float = 1.0, a: f
 	# Ikona jest malowana raz do tekstury (18x18: siatka 16x16 plus kontur),
 	# a potem rysowana jednym wywołaniem. Rysowanie jej prostokąt po
 	# prostokącie co klatkę było głównym kosztem całej gry.
-	var ck: String = key if swap.is_empty() else "%s|%d" % [key, swap.hash()]
+	# hi: podwojona rozdzielczość grafiki (włącza się razem z widokiem izometrycznym)
+	var hi: bool = Game.iso()
+	var ck: String = (key if swap.is_empty() else "%s|%d" % [key, swap.hash()]) + ("|h" if hi else "")
 	var tex: Texture2D = _tex_cache.get(ck)
 	if tex == null:
-		tex = _bake(key, swap)
+		tex = _bake(key, swap, hi)
 		_tex_cache[ck] = tex
 	var q := px * 0.5
 	ci.draw_texture_rect(tex, Rect2(pos.x - q, pos.y - q, 18.0 * q, 18.0 * q), false, Color(1, 1, 1, a))
 
 
-static func _bake(key: String, swap: Dictionary) -> Texture2D:
+static func _bake(key: String, swap: Dictionary, hi: bool) -> Texture2D:
 	var g := _grid(key)
+	if hi:
+		g = PixUp._up(g)
+	var n: int = g.size()
+	var bd: int = n / 16
 	var shade := not ART16.has(key)
-	var img := Image.create(18, 18, false, Image.FORMAT_RGBA8)
+	var img := Image.create(n + bd * 2, n + bd * 2, false, Image.FORMAT_RGBA8)
 	var oc := Color(0.04, 0.05, 0.09, 0.85)
-	for y in 16:
+	var blank := ".".repeat(n)
+	for y in n:
 		var row: String = g[y]
-		for x in 16:
+		for x in n:
 			if row[x] != ".":
-				img.fill_rect(Rect2i(x, y, 3, 3), oc)
-	for y in 16:
+				img.fill_rect(Rect2i(x, y, 1 + bd * 2, 1 + bd * 2), oc)
+	for y in n:
 		var row2: String = g[y]
-		var up: String = g[y - 1] if y > 0 else "................"
-		var dn: String = g[y + 1] if y < 15 else "................"
-		for x in 16:
+		var up: String = g[y - bd] if y >= bd else blank
+		var dn: String = g[y + bd] if y < n - bd else blank
+		for x in n:
 			var ch: String = row2[x]
 			if ch == ".":
 				continue
@@ -238,7 +246,7 @@ static func _bake(key: String, swap: Dictionary) -> Texture2D:
 				elif dn[x] == ".":
 					col = col.darkened(0.22)
 			col.a = 1.0
-			img.set_pixel(x + 1, y + 1, col)
+			img.set_pixel(x + bd, y + bd, col)
 	return ImageTexture.create_from_image(img)
 
 

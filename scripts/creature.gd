@@ -280,7 +280,7 @@ func _go(dir: Vector2, sp: float, delta: float) -> void:
 		return
 	position = np
 	if absf(dir.x) > 0.2:
-		face_left = dir.x < 0.0
+		face_left = Game.to_screen(dir).x < 0.0
 
 
 func hit(amount: int, from: Vector2) -> void:
@@ -294,6 +294,7 @@ func hit(amount: int, from: Vector2) -> void:
 
 
 func _draw() -> void:
+	draw_set_transform(Vector2(0, -world.height_at(position)))  # stoi na wysokości terenu
 	var tint := Color(3, 3, 3) if flash > 0.0 else Color.WHITE
 	var sp: Dictionary = SPRITES[kind]
 	var rows: Array = sp["rows"]

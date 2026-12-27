@@ -41,7 +41,7 @@ func tick(delta: float) -> void:
 			moving = true
 			if to.length() > 13.0:
 				position = world.move(position, to.normalized() * 86.0 * delta)
-				face_left = to.x < 0.0
+				face_left = Game.to_screen(to).x < 0.0
 			elif atk_cd <= 0.0:
 				atk_cd = 2.2
 				atk_fx = 0.25
@@ -58,12 +58,13 @@ func tick(delta: float) -> void:
 		var d := (target - position).normalized()
 		position = world.move(position, d * 34.0 * delta)
 		if absf(d.x) > 0.2:
-			face_left = d.x < 0.0
+			face_left = Game.to_screen(d).x < 0.0
 	if world.on_screen(position):
 		queue_redraw()
 
 
 func _draw() -> void:
+	draw_set_transform(Vector2(0, -world.height_at(position)))  # stoi na wysokości terenu
 	var info: Dictionary = Game.JOB_INFO[job()]
 	var suit := Color(info["col"] as String)
 	var pal: Dictionary = PlayerS.PAL.duplicate()

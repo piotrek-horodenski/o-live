@@ -85,6 +85,8 @@ var bros: Array = []
 var gather_t := 0.0
 var herd_day := -1
 var reflex_cd := 0.0
+var view_iso := false
+var up_basis := Transform2D.IDENTITY
 var gate_hint_cd := 0.0
 var drone_cd := 0.0
 var drone_haul_t := 0.0
@@ -108,6 +110,7 @@ class Chunk extends Node2D:
 	var cy := 0
 	func _draw() -> void:
 		world.draw_chunk(self, cx, cy)
+		draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
 class ItemsLayer extends Node2D:
@@ -119,6 +122,7 @@ class ItemsLayer extends Node2D:
 class Hopper extends Node2D:
 	## Skoczek: mały lądownik, którym bohater lata między okolicami.
 	func _draw() -> void:
+		draw_set_transform(Vector2(0, -Game.world.height_at(position)))
 		var t := Time.get_ticks_msec() * 0.001
 		draw_rect(Rect2(-16, -2, 32, 6), Color(0, 0, 0, 0.35))
 		for lx in [-13.0, 11.0]:
@@ -137,6 +141,7 @@ class Hopper extends Node2D:
 
 class Capsule extends Node2D:
 	func _draw() -> void:
+		draw_set_transform(Vector2(0, -Game.world.height_at(position)))
 		var t := Time.get_ticks_msec() * 0.001
 		draw_rect(Rect2(-22, -3, 44, 8), Color(0, 0, 0, 0.35))
 		# kadłub wbity pod kątem
@@ -588,11 +593,119 @@ func open_gates() -> void:
 	map_dirty = true
 
 
+func screen_xf() -> Transform2D:
+	## Ze współrzędnych świata na ekran (uwzględnia widok izometryczny).
+	return get_viewport().get_canvas_transform() * global_transform
+
+
+func apply_view() -> void:
+	## Przełącza cały świat między widokiem z góry a izometrycznym.
+	transform = Game.iso_basis()
+	view_iso = Game.iso()
+	up_basis = Game.iso_basis().affine_inverse()
+	for n in ents.get_children():
+		if n is Node2D:
+			(n as Node2D).transform = Transform2D(up_basis.x, up_basis.y, (n as Node2D).position)
+			if not view_iso:
+				(n as Node2D).z_index = 0
+	ents.y_sort_enabled = not view_iso
+	for ch in get_children():
+		if ch is Chunk:
+			ch.queue_redraw()
+
+
+func _view_tick() -> void:
+	if Input.is_action_just_pressed("view") and Game.knows("visor"):
+		Game.iso_pref = not Game.iso_pref
+		Sfx.play("ui_select")
+	if view_iso != Game.iso():
+		apply_view()
+		if view_iso and Game.once("iso_first"):
+			Game.say("Nowy obraz z czujników. Świat ma teraz głębię. I wysokość. Skały okazały się wyższe, niż myślałom.")
+			Game.say("Przez cały ten czas patrzyłem na wszystko z góry. Jak ktoś, kto tu nie mieszka.", "O-LIVE")
+	if not view_iso:
+		return
+	# w rzucie izometrycznym postacie stoją prosto, a kolejność rysowania
+	# wynika z głębi (im dalej na południowy wschód, tym bliżej widza)
+	for n in ents.get_children():
+		if n is Node2D:
+			var nd := n as Node2D
+			nd.transform = Transform2D(up_basis.x, up_basis.y, nd.position)
+			nd.z_index = clampi(int((nd.position.x + nd.position.y) * 0.5), 0, 4000)
+
+
+const H_STEP := 5.0   # o ile pikseli ekranu podnosi się jeden poziom terenu
+var hmap := PackedByteArray()
+
+
+func _build_heights() -> void:
+	## Rzeźba terenu widoczna w rzucie izometrycznym: tarasy z szumu. Woda,
+	## bagno i kwas leżą najniżej; plac wokół kapsuły jest równy.
+	var ns := FastNoiseLite.new()
+	ns.seed = Game.region_seed() + 77
+	ns.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	ns.frequency = 0.045
+	hmap.resize(W * H)
+	for y in H:
+		for x in W:
+			var tt: int = tiles[y * W + x]
+			var lv := clampi(int((ns.get_noise_2d(x, y) + 0.55) * 3.4), 0, 3)
+			if tt == T.WATER or tt == T.MUD or tt == T.ACID:
+				lv = 0
+			var dc := Vector2(x - CRASH_T.x, y - CRASH_T.y).length()
+			if dc < 9.0:
+				lv = 1
+			elif dc < 12.0:
+				lv = clampi(lv, 0, 2)
+			hmap[y * W + x] = lv
+
+
+func lvl(x: int, y: int) -> int:
+	if hmap.is_empty():
+		_build_heights()
+	return hmap[clampi(y, 0, H - 1) * W + clampi(x, 0, W - 1)]
+
+
+func height_at(p: Vector2) -> float:
+	## Wysokość terenu pod punktem, w pikselach ekranu (0 poza widokiem izometrycznym).
+	## Między środkami kafli wygładzona, żeby postać nie skakała na krawędzi tarasu.
+	if not view_iso:
+		return 0.0
+	var fx := p.x / TS - 0.5
+	var fy := p.y / TS - 0.5
+	var x0 := int(floor(fx))
+	var y0 := int(floor(fy))
+	var kx := fx - x0
+	var ky := fy - y0
+	var a := lerpf(float(lvl(x0, y0)), float(lvl(x0 + 1, y0)), kx)
+	var b := lerpf(float(lvl(x0, y0 + 1)), float(lvl(x0 + 1, y0 + 1)), kx)
+	return lerpf(a, b, ky) * H_STEP
+
+
+func lift_of(px_h: float) -> Vector2:
+	## Wektor w świecie, który na ekranie daje przesunięcie o px_h w górę.
+	return up_basis.basis_xform(Vector2(0, -px_h))
+
+
+func upright(ci: CanvasItem, at: Vector2, level_px: float = -1.0) -> void:
+	## Od teraz rysunek wokół punktu "at" stoi prosto na ekranie (drzewo,
+	## budowla, przedmiot), choć ziemia pod nim jest w rzucie. Stoi też na
+	## wysokości terenu w tym miejscu.
+	if view_iso:
+		var hp := level_px if level_px >= 0.0 else height_at(at)
+		ci.draw_set_transform_matrix(Transform2D(up_basis.x, up_basis.y, at - up_basis.basis_xform(at) + lift_of(hp)))
+
+
+func flat(ci: CanvasItem) -> void:
+	if view_iso:
+		ci.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
 func on_screen(p: Vector2) -> bool:
 	## Czy punkt jest w kadrze (z zapasem). Stworzenia poza kadrem nie są
 	## przerysowywane; nadal żyją i się ruszają.
 	var half: Vector2 = get_viewport_rect().size / cam.zoom * 0.5 + Vector2(40, 40)
-	var d: Vector2 = p - cam.position
+	var d: Vector2 = Game.to_screen(p - cam.position)
 	return absf(d.x) < half.x and absf(d.y) < half.y
 
 
@@ -1026,6 +1139,7 @@ func _process(delta: float) -> void:
 	look = look.lerp(look_to, minf(1.0, 2.2 * delta))
 	cam.position = cam.position.lerp(player.position + Vector2(0, -6) + look, minf(1.0, 6.0 * delta))
 
+	_view_tick()
 	_pickups()
 	_interaction()
 	_gate_hint(delta)
@@ -2010,9 +2124,9 @@ func _tooltip(delta: float) -> void:
 				key = "acid"
 	# kursor nad rzeczą: pokazujemy ją, nawet gdy android stoi daleko
 	Game.tip_hover = false
-	var mp := get_global_mouse_position()
+	var mp := get_local_mouse_position()
 	if Game.touch_point != Vector2.INF:
-		mp = get_viewport().get_canvas_transform().affine_inverse() * Game.touch_point
+		mp = screen_xf().affine_inverse() * Game.touch_point
 	var hk := ""
 	var hd := 13.0
 	for c2 in creatures:
@@ -2838,7 +2952,7 @@ func creature_hits_player(c: Node2D) -> void:
 	Game.hits_taken += 1
 	if not Game.has("strike") and Game.hits_taken >= 2:
 		player.facing = -away
-		player.face_left = away.x > 0.0
+		player.face_left = Game.to_screen(away).x > 0.0
 		player.start_attack()
 		Game.unlock("strike")
 		return
@@ -2940,7 +3054,7 @@ func _do_move(id: String) -> void:
 				player.trail = [player.position, player.position.lerp(land, 0.5)]
 				player.position = land
 				player.facing = -dir
-				player.face_left = dir.x > 0.0
+				player.face_left = Game.to_screen(dir).x > 0.0
 				player.invuln = maxf(player.invuln, 0.35)
 				combo_run["behind"] = true
 				Sfx.play("dash")
@@ -3019,6 +3133,25 @@ func _tile(x: int, y: int) -> int:
 	return tiles[y * W + x]
 
 
+func _iso_block(ci: CanvasItem, t: int, px: float, py: float, h: int, up: int, dn: int, lf: int, rt: int, ground: float = 0.0) -> void:
+	## Skała albo mur jako bryła: dwie widoczne ściany i podniesiony wierzch.
+	var tall := 11.0 if t == T.WALL else (7.0 if t == T.GATE else 9.0 + float(h % 3) * 2.0)
+	var lift: Vector2 = lift_of(ground + tall)
+	var base: Color = COL[t]
+	var a := Vector2(px, py + TS)
+	var b := Vector2(px + TS, py + TS)
+	var c := Vector2(px + TS, py)
+	# ściana południowa (lewa na ekranie) i wschodnia (prawa): tylko tam, gdzie obok jest niżej
+	var g0: Vector2 = lift_of(ground)
+	if not _is_block(dn):
+		ci.draw_colored_polygon(PackedVector2Array([a + g0, b + g0, b + lift, a + lift]), base.darkened(0.42))
+	if not _is_block(rt):
+		ci.draw_colored_polygon(PackedVector2Array([b + g0, c + g0, c + lift, b + lift]), base.darkened(0.28))
+	ci.draw_set_transform_matrix(Transform2D(Vector2(1, 0), Vector2(0, 1), lift))
+	_draw_rock(ci, t, px, py, h, up, dn, lf, rt)
+	ci.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
 func draw_chunk(ci: CanvasItem, cx: int, cy: int) -> void:
 	## Kafle rysowane z dokładnością do pół jednostki świata: to ta sama
 	## gęstość pikseli co w ikonach. Każdy kafel ma drobną fakturę, a granice
@@ -3034,10 +3167,35 @@ func draw_chunk(ci: CanvasItem, cx: int, cy: int) -> void:
 			var dn: int = _tile(x, y + 1)
 			var lf: int = _tile(x - 1, y)
 			var rt: int = _tile(x + 1, y)
-			if t == T.TREE:
+			if view_iso:
+				# rzeźba terenu: kafel leży na swoim poziomie, a tam, gdzie sąsiad
+				# od południa albo wschodu jest niżej, widać ścianę skarpy
+				var lv := lvl(x, y)
+				var gh := lv * H_STEP
+				var gl := lift_of(gh)
+				var ls := lvl(x, y + 1)
+				var le := lvl(x + 1, y)
+				ci.draw_set_transform_matrix(Transform2D.IDENTITY)
+				if ls < lv:
+					var d1 := lift_of(ls * H_STEP)
+					ci.draw_colored_polygon(PackedVector2Array([Vector2(px, py + TS) + d1, Vector2(px + TS, py + TS) + d1, Vector2(px + TS, py + TS) + gl, Vector2(px, py + TS) + gl]), base.darkened(0.45))
+				if le < lv:
+					var d2 := lift_of(le * H_STEP)
+					ci.draw_colored_polygon(PackedVector2Array([Vector2(px + TS, py + TS) + d2, Vector2(px + TS, py) + d2, Vector2(px + TS, py) + gl, Vector2(px + TS, py + TS) + gl]), base.darkened(0.3))
+				if t == T.TREE:
+					ci.draw_set_transform_matrix(Transform2D(Vector2(1, 0), Vector2(0, 1), gl))
+					ci.draw_rect(Rect2(px, py, TS, TS), COL[T.GRASS2])
+					upright(ci, Vector2(px + 8.0, py + 12.0), gh)
+					_draw_tree(ci, px, py, h)
+					continue
+				if t == T.ROCK or t == T.WALL or t == T.GATE:
+					_iso_block(ci, t, px, py, h, up, dn, lf, rt, gh)
+					continue
+				ci.draw_set_transform_matrix(Transform2D(Vector2(1, 0), Vector2(0, 1), gl))
+			elif t == T.TREE:
 				_draw_tree(ci, px, py, h)
 				continue
-			if t == T.ROCK or t == T.WALL or t == T.GATE:
+			elif t == T.ROCK or t == T.WALL or t == T.GATE:
 				_draw_rock(ci, t, px, py, h, up, dn, lf, rt)
 				continue
 			ci.draw_rect(Rect2(px, py, TS, TS), base)
@@ -3280,6 +3438,7 @@ func draw_items(ci: CanvasItem) -> void:
 			var rr2 := mr * (0.25 + 0.7 * fmod(mi * 0.37 + anim * 0.05, 1.0))
 			ci.draw_circle(player.position + Vector2(cos(ang) * rr2, -6 + sin(ang) * rr2 * 0.8), 5.0 + (mi % 3) * 2.0, Color(0.8, 1.0, 0.9, 0.06 * ma))
 	for di in Game.drones():
+		upright(ci, player.position)
 		var dp := drone_pos(di)
 		ci.draw_rect(Rect2(dp.x - 4, player.position.y + 1, 8, 2), Color(0, 0, 0, 0.18))
 		Icons.icon(ci, "drone", dp - Vector2(5, 5), 1.25)
@@ -3289,8 +3448,10 @@ func draw_items(ci: CanvasItem) -> void:
 		if it["taken"]:
 			continue
 		var pos: Vector2 = it["pos"]
-		if absf(pos.x - p.x) > 260.0 or absf(pos.y - p.y) > 160.0:
+		var sd: Vector2 = Game.to_screen(pos - p)
+		if absf(sd.x) > 260.0 or absf(sd.y) > 160.0:
 			continue
+		upright(ci, pos)
 		var idx: int = it["idx"]
 		var bob := roundf(sin(anim * 3.0 + idx) * 1.5)
 		match it["kind"]:
@@ -3646,7 +3807,7 @@ void fragment() {
 func _update_darkness() -> void:
 	var mat: ShaderMaterial = dark.material
 	var vs := get_viewport_rect().size
-	var sp: Vector2 = get_viewport().get_canvas_transform() * (player.position + Vector2(0, -7))
+	var sp: Vector2 = screen_xf() * player.position + Vector2(0, -7 - height_at(player.position)) * get_viewport().get_canvas_transform().get_scale().y
 	mat.set_shader_parameter("darkness", Game.darkness())
 	mat.set_shader_parameter("center", Vector2(sp.x / vs.x, sp.y / vs.y))
 	mat.set_shader_parameter("aspect", vs.x / vs.y)

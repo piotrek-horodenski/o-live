@@ -308,7 +308,7 @@ const RESEARCH_ORDER := [
 	"mist",
 	"rope", "pack", "storage", "meshvest", "survival",
 	"milking", "dig", "shaft", "geology",
-	"diesel",
+	"diesel", "visor",
 ]
 const RESEARCH := {
 	"oil": {"name": "Oliwa", "path": "CIAŁO", "cost": {"herbs": 2}, "time": 60.0, "req": "",
@@ -359,6 +359,8 @@ const RESEARCH := {
 		"info": "Szlifowany kryształ przed oczami. Na stałe: skan trwa dwa razy dłużej, nic nie kosztuje, pokazuje też stworzenia, a ty odkrywasz mapę z większej odległości."},
 	"resonator": {"name": "Rezonator", "path": "TECHNIKA", "cost": {"crystals": 5, "scrap": 3}, "time": 140.0, "req": "lens",
 		"info": "Kryształy, które dusiły sygnał, mogą go też nieść. Na stałe: moc sygnału rośnie o 30%, więc wystarczą dwa maszty zamiast trzech."},
+	"visor": {"name": "Wizor", "path": "TECHNIKA", "cost": {"crystals": 4, "silk": 2, "scrap": 2}, "time": 140.0, "req": "lens",
+		"info": "Udoskonalone oczy i czujniki: drugi obiektyw, dalmierz, żyroskop. Przestajesz patrzeć na świat płasko, z góry. Na stałe: widok izometryczny, pod kątem, z wysokością skał i murów. Klawisz B przełącza między nowym a starym widokiem. Mapa (M) nadal pokazuje teren z góry."},
 	"drone": {"name": "Dron zwiadowczy", "path": "TECHNIKA", "cost": {"scrap": 4, "crystals": 3, "silk": 1}, "time": 130.0, "req": "lens",
 		"info": "Soczewka, ogniwo i cztery śmigła ze złomu. Dron krąży nad tobą i patrzy dalej niż ty. Na stałe: odkrywasz mapę z dużo większej odległości. To podstawa pod drony strażnicze i bojowe."},
 	"dronefab": {"name": "Wytwórnia dronów", "path": "TECHNIKA", "cost": {"scrap": 5, "crystals": 4, "stone": 2}, "time": 160.0, "req": "drone",
@@ -681,7 +683,7 @@ const TREE_POS := {
 	"mist": Vector2(0, -4),
 	"rope": Vector2(3, 3), "pack": Vector2(4, 3), "storage": Vector2(5, 3), "meshvest": Vector2(3, 4), "survival": Vector2(4, 4),
 	"milking": Vector2(1, 4), "dig": Vector2(0, 5), "shaft": Vector2(2, 5), "geology": Vector2(3, 5),
-	"diesel": Vector2(0, -3),
+	"diesel": Vector2(0, -3), "visor": Vector2(-5, 1),
 }
 const PATH_COL := {
 	"CIAŁO": Color("#ffd35a"), "OSŁONA": Color("#6fb4dc"), "OSTRZE": Color("#ff7a6a"),
@@ -726,6 +728,7 @@ const TUNE_WORDS := {
 	"livearmor": ["jeszcze mniejsze obrażenia", "szybsze zrastanie w ruchu"],
 	"mist": ["mgiełka trzyma się dłużej", "mgiełka sięga dalej"],
 	"diesel": ["silnik oddaje więcej energii", "porcja oliwy pali się dłużej"],
+	"visor": ["odkrywasz mapę z większej odległości", "dłuższy skan"],
 	"milking": ["czasem dodatkowa porcja mleka", "Pestka przywiązuje się jeszcze szybciej"],
 	"dig": ["częściej coś w gruzie", "łupanie kosztuje jeszcze mniej energii"],
 	"shaft": ["odkrywasz mapę z większej odległości", "dłuższy skan"],
@@ -772,7 +775,7 @@ const TUNE_AXES := {
 	"balm": ["#shield", "#herb"], "bait": ["#hourglass", "#clock"],
 	"enriched": ["#energy", "#clock"], "toxblade": ["#toxin", "#clock"], "steamarmor": ["#hourglass", "#push"],
 	"collar": ["#scan", "#clock"], "livearmor": ["#shield", "#walk"],
-	"mist": ["#clock", "#scan"], "diesel": ["#energy", "#clock"],
+	"mist": ["#clock", "#scan"], "diesel": ["#energy", "#clock"], "visor": ["#map", "#scan"],
 	"milking": ["#milk", "#pestka"], "dig": ["#stone", "#energy"], "shaft": ["#map", "#scan"], "geology": ["#crystal", "#scrap"],
 	"rope": ["#clock", "#house"], "pack": ["#water", "#meat"], "storage": ["#still", "#garden"], "meshvest": ["#shield", "#hourglass"], "survival": ["#moon", "#energy"],
 	"pickle": ["#pickle", "#water"], "cultures": ["#pickle", "#herb"], "scent": ["#skull", "#hand"], "stinkjar": ["#toxin", "#clock"],
@@ -971,6 +974,8 @@ const LIVESTOCK_MAX := 4
 const LIVESTOCK_GIVES := {"rogacz": "wełnę (liczy się jak nić)", "pierzak": "nawóz (ziele w ogrodzie)", "slimak": "okruchy kryształu"}
 var spirit := 0
 var oil_t := 0.0
+# Widok izometryczny (po odkryciu Wizora). iso_pref: czy gracz chce go mieć włączony.
+var iso_pref := true
 var mist_t := 0.0   # ile jeszcze działa mgiełka uspokajająca
 const MIST_TIME := 30.0
 const MIST_R := 120.0
@@ -1423,6 +1428,29 @@ func signal_pct() -> int:
 	return mini(100, 10 + relays.size() * 30 + (30 if knows("resonator") else 0) + (int(20 * ta("skymap")) if knows("skymap") else 0))
 
 
+func iso() -> bool:
+	return iso_pref and knows("visor")
+
+
+func iso_basis() -> Transform2D:
+	## Rzut izometryczny: obrót o 45 stopni i spłaszczenie w pionie.
+	if not iso():
+		return Transform2D.IDENTITY
+	return Transform2D(0.0, Vector2(1.0, 0.5), 0.0, Vector2.ZERO) * Transform2D(PI * 0.25, Vector2.ZERO)
+
+
+func to_screen(v: Vector2) -> Vector2:
+	## Wektor ze świata na ekran (bez przesunięcia).
+	return iso_basis().basis_xform(v)
+
+
+func to_world(v: Vector2) -> Vector2:
+	## Kierunek z ekranu (klawisze, drążek) na kierunek w świecie.
+	if not iso():
+		return v
+	return v.rotated(-PI * 0.25)
+
+
 func mist_r() -> float:
 	return MIST_R * tb("mist") if mist_t > 0.0 else 0.0
 
@@ -1832,7 +1860,7 @@ func save_game() -> void:
 		"play_time": play_time, "px": player_pos.x, "py": player_pos.y, "flags": flags.keys(),
 		"water": water, "herbs": herbs, "stone": stone, "built": built, "relays": relays,
 		"message": message, "stock_still": stock["still"], "stock_garden": stock["garden"],
-		"known": known, "research_id": research_id, "research_t": research_t, "fruit": fruit, "spirit": spirit, "pickle": pickle, "milk": milk, "livestock": livestock, "oil": oil, "oil_t": oil_t, "bank": bank, "silk": silk, "maint": maint, "broken": broken, "tune": tune, "research_dec": research_dec, "next_disaster": next_disaster, "xp": xp, "region": region, "regions": regions, "blueprint": blueprint, "brothers": brothers, "founded": founded, "pet_xp": pet_xp, "pet_mode": pet_mode, "pet_rescue_day": pet_rescue_day, "shroom": shroom, "meat": meat, "hide": hide, "jerky": jerky, "smoked": smoked, "leather": leather, "toxin": toxin, "rack": rack, "combo": combo, "planet_seed": planet_seed, "research_done": research_done, "ruins": ruins, "explored": explored_b64,
+		"known": known, "research_id": research_id, "research_t": research_t, "fruit": fruit, "spirit": spirit, "pickle": pickle, "milk": milk, "iso_pref": iso_pref, "livestock": livestock, "oil": oil, "oil_t": oil_t, "bank": bank, "silk": silk, "maint": maint, "broken": broken, "tune": tune, "research_dec": research_dec, "next_disaster": next_disaster, "xp": xp, "region": region, "regions": regions, "blueprint": blueprint, "brothers": brothers, "founded": founded, "pet_xp": pet_xp, "pet_mode": pet_mode, "pet_rescue_day": pet_rescue_day, "shroom": shroom, "meat": meat, "hide": hide, "jerky": jerky, "smoked": smoked, "leather": leather, "toxin": toxin, "rack": rack, "combo": combo, "planet_seed": planet_seed, "research_done": research_done, "ruins": ruins, "explored": explored_b64,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f != null:
@@ -1900,6 +1928,7 @@ func load_game() -> bool:
 	fruit = int(d.get("fruit", 0))
 	pickle = int(d.get("pickle", 0))
 	milk = int(d.get("milk", 0))
+	iso_pref = bool(d.get("iso_pref", true))
 	livestock = []
 	for lk in d.get("livestock", []):
 		livestock.append(str(lk))
@@ -1985,6 +2014,7 @@ func _setup_input() -> void:
 	_act("throw", [KEY_Z], [JOY_BUTTON_RIGHT_STICK])
 	_act("tips", [KEY_T], [])
 	_act("mist", [KEY_V], [])
+	_act("view", [KEY_B], [])
 	_act("pet", [KEY_C], [JOY_BUTTON_DPAD_UP])
 	_act("oil", [KEY_G], [JOY_BUTTON_LEFT_STICK])
 	_act("journal", [KEY_TAB], [JOY_BUTTON_BACK])

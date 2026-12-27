@@ -931,6 +931,22 @@ Dopóki działa porcja oliwy (G), bohater w ruchu nie traci energii, tylko
 powoli ją odzyskuje, także nocą i pod ziemią. Pomysły na później: agregat
 przy osadzie zasilający konstrukcje, paliwo do skoczka zamiast kryształów.
 
+## 5z. Wizor: widok izometryczny [JEST, pierwsza wersja]
+
+**Wizor** (Technika, za Soczewką) to udoskonalenie oczu i czujników bohatera.
+Po jego zbadaniu zmienia się cała wizualizacja gry: zamiast widoku z góry jest
+widok izometryczny, pod kątem, jak w Diablo.
+
+- Ziemia jest w rzucie (romby), a postacie, drzewa, budowle i przedmioty stoją
+  prosto. Skały i mury są bryłami z wysokością i dwiema ścianami.
+- Grafika postaci, przedmiotów i ikon ma podwojoną rozdzielczość.
+- Sterowanie idzie po ekranie: „w górę” to w górę ekranu, czyli po skosie świata.
+- Mapa (M) i minimapa nadal pokazują teren z góry.
+- Klawisz B przełącza między nowym a starym widokiem.
+
+Do zrobienia: zasłanianie postaci przez wysokie skały, różne poziomy wysokości
+terenu (wyżej, niżej), a w kolejnym udoskonaleniu wizora pełne 3D.
+
 ## 6. Czym zachęcamy do dalszej gry
 
 - **Puste sloty.** Gracz zawsze widzi, ile umiejętności jeszcze śpi, i nigdy
