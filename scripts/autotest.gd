@@ -511,6 +511,11 @@ func _run() -> void:
 		w._drones(0.016)
 		assert(not w.creatures.has(foe2) or foe2.hp < hp2)
 	assert(Game.stone == 2 and (not is_instance_valid(foe2) or foe2.hp < hp1 or not w.creatures.has(foe2)))
+	# zablokowana pracownia: "gotowe" bez wybranego badania samo się czyści
+	Game.research_id = ""
+	Game.research_done = true
+	w._research_tick(0.016)
+	assert(not Game.research_done)
 	# konserwacja: ze spirytusem w zapasie przegląd robi się sam
 	assert(Game.knows("preserve") and Game.knows("scope") and Game.fragments.has("f_sky3") and w.explored[0] == 1)
 	Game.spirit = 1

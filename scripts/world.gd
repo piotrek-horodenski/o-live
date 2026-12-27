@@ -1725,6 +1725,8 @@ func _finish_research() -> void:
 
 func _research_tick(delta: float) -> void:
 	at_lab = Game.built.has("lab") and (crash + SITE_OFFS["lab"]).distance_to(player.position) < 46.0
+	if Game.research_id == "" and Game.research_done:
+		Game.research_done = false  # "gotowe" bez badania nie istnieje: pracownia wraca do wyboru
 	if Game.research_id == "" or Game.research_done or not Game.works("lab"):
 		return
 	# badacze przyspieszają pracę ramienia (najwyżej dwóch się liczy)
@@ -2072,6 +2074,8 @@ func _disaster_tick(delta: float) -> void:
 		if dsid == "lab" and Game.research_id != "":
 			Game.say("Badanie przepadło razem z pracownią. To, co już wiesz, zostaje w tobie.")
 			Game.research_id = ""
+			Game.research_done = false
+			Game.research_t = 0.0
 		Game.save_game()
 	if dt > 4.5:
 		disaster = {}

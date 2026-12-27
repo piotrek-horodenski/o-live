@@ -1938,7 +1938,7 @@ func load_game() -> bool:
 	if combo.is_empty():
 		combo = ["hit"]
 	planet_seed = int(d.get("planet_seed", 7))
-	research_done = bool(d.get("research_done", false))
+	research_done = bool(d.get("research_done", false)) and research_id != ""
 	var xd: Variant = d.get("xp", {})
 	if typeof(xd) == TYPE_DICTIONARY:
 		for k in xd:
