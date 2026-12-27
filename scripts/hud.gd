@@ -163,6 +163,8 @@ func _process(delta: float) -> void:
 				map_tex = ImageTexture.create_from_image(img)
 			else:
 				map_tex.update(img)
+	_pause_tap()
+	Game.tap = Vector2.INF  # nieodebrane stuknięcie nie przechodzi na następną klatkę
 	queue_redraw()
 
 
@@ -198,6 +200,27 @@ func _lab_input() -> void:
 	if w.choice_delay > 0.0:
 		w.choice_delay -= get_process_delta_time()
 		return
+	# stuknięcie w węzeł: zaznacza go; drugie stuknięcie w ten sam (albo w opis) zatwierdza
+	var tapped_ok := false
+	var tp := _take_tap()
+	if tp != Vector2.INF:
+		var lc := _lab_center(size)
+		var hit := ""
+		var hd := 27.0
+		for vid in _tree_visible():
+			var np: Vector2 = lc + (Game.TREE_POS[vid] - tcam) * Vector2(86, 60)
+			if np.distance_to(tp) < hd:
+				hd = np.distance_to(tp)
+				hit = vid
+		var panel_y: float = 0.0 if Game.touch_ui else size.y - 100.0
+		if hit != "" and hit != tsel:
+			tsel = hit
+			Sfx.play("ui_select")
+			return
+		elif hit == tsel and hit != "":
+			tapped_ok = true
+		elif tp.y >= panel_y and tp.y <= panel_y + 100.0:
+			tapped_ok = true
 	var dir := Vector2.ZERO
 	if Input.is_action_just_pressed("mv_d"):
 		dir = Vector2.DOWN
@@ -228,7 +251,7 @@ func _lab_input() -> void:
 			Sfx.play("ui_select")
 	elif Input.is_action_just_pressed("pause"):
 		w.lab_pick("close")
-	elif Input.is_action_just_pressed("accept"):
+	elif Input.is_action_just_pressed("accept") or tapped_ok:
 		if tsel == "origin":
 			tsel = _lab_default()
 			Sfx.play("ui_select")
@@ -359,11 +382,83 @@ func _draw_forge(vs: Vector2) -> void:
 	txt(Vector2(0, vs.y - 5), "A / D: wybór ruchu      ENTER: dodaj do sekwencji      R: cofnij ostatni      ESC: zamknij", 7, Color(0.55, 0.62, 0.7), HORIZONTAL_ALIGNMENT_RIGHT, vs.x - 10)
 
 
+func _input(event: InputEvent) -> void:
+	## Na komputerze kliknięcie myszką w menu działa jak stuknięcie na telefonie.
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		if Game.paused or Game.choice_open or Game.lab_open or Game.travel_open or Game.tune_open:
+			Game.tap = event.position
+
+
+func _take_tap() -> Vector2:
+	var p: Vector2 = Game.tap
+	Game.tap = Vector2.INF
+	return p
+
+
+func _menu_tap(rows: int) -> int:
+	## Który wiersz wspólnego menu stuknięto (-1: żaden). Geometria jak w _draw_menu.
+	var p := _take_tap()
+	if p == Vector2.INF:
+		return -1
+	var vs := size
+	var c := vs * 0.5
+	var y0 := c.y - 150.0 + 78.0
+	var rh := minf(30.0, (vs.y - y0 - 34.0) / maxf(1.0, rows))
+	if absf(p.x - c.x) > 258.0:
+		return -1
+	var i := int(floor((p.y - (y0 - 3.0)) / rh))
+	return i if i >= 0 and i < rows else -1
+
+
+func _lab_center(vs: Vector2) -> Vector2:
+	## Środek drzewa w pracowni. Na telefonie opis jest u góry, więc drzewo schodzi niżej.
+	if Game.touch_ui:
+		return Vector2(vs.x * 0.5, vs.y * 0.5 + 34.0)
+	return Vector2(vs.x * 0.5, vs.y * 0.5 - 18.0)
+
+
+func _pause_tap() -> void:
+	## Stuknięcie w wiersz na ekranie pauzy.
+	if not Game.paused or Game.journal_open:
+		return
+	var p := _take_tap()
+	if p == Vector2.INF:
+		return
+	var vs := size
+	var pcx := vs.x * 0.5
+	var pcy := vs.y * 0.5
+	var acts: Array = ["resume", "quit"] if Game.touch_ui else ["resume", "journal", "quit"]
+	for pi in acts.size():
+		if Rect2(pcx - 150, pcy - 19.0 + pi * 26.0, 300, 24).has_point(p):
+			match acts[pi]:
+				"resume":
+					Game.paused = false
+				"journal":
+					Game.paused = false
+					Game.journal_open = true
+				"quit":
+					Game.paused = false
+					Game.save_game()
+					Game.world.quit_to_menu.emit()
+			Sfx.play("ui_confirm")
+			return
+
+
 func _tune_input() -> void:
 	var w: Node = Game.world
 	if w.choice_delay > 0.0:
 		w.choice_delay -= get_process_delta_time()
 		return
+	var tp := _take_tap()
+	if tp != Vector2.INF:
+		# stuknięcie w jedno z dwóch pól wybiera kierunek od razu
+		var bc := size * 0.5
+		var bpos := Vector2(bc.x - 210.0, bc.y - 95.0)
+		for ti in 2:
+			if Rect2(bpos.x + 14.0 + ti * 200.0, bpos.y + 56, 192, 98).has_point(tp):
+				tune_sel = ti
+				w.tune_pick(tune_sel)
+				return
 	if Input.is_action_just_pressed("mv_l") or Input.is_action_just_pressed("mv_r"):
 		tune_sel = 1 - tune_sel
 		Sfx.play("ui_select")
@@ -451,6 +546,9 @@ func _journal_input() -> void:
 
 func _choice_input() -> void:
 	var opts: Array = Game.ending_options()
+	var ti := _menu_tap(opts.size())
+	if ti >= 0:
+		csel = ti
 	if Input.is_action_just_pressed("mv_d"):
 		csel = posmod(csel + 1, opts.size())
 		Sfx.play("ui_select")
@@ -459,7 +557,7 @@ func _choice_input() -> void:
 		Sfx.play("ui_select")
 	elif Input.is_action_just_pressed("pause"):
 		Game.world.choose_ending("back")
-	elif Input.is_action_just_pressed("accept") and Game.world.choice_delay <= 0.0:
+	elif (Input.is_action_just_pressed("accept") or ti >= 0) and Game.world.choice_delay <= 0.0:
 		var o: Dictionary = opts[csel]
 		if o["ok"]:
 			Sfx.play("ui_confirm")
@@ -590,14 +688,14 @@ func _draw_all(vs: Vector2, w: Node) -> void:
 	var ecap: float = Game.energy_cap()
 	bar(Vector2(8, 9), 86.0 * ecap / 100.0, Game.energy / ecap * 100.0, Color("#ffd35a"), "energy")
 	bar(Vector2(8, 28), 86, Game.integrity, Color("#49e0d0"), "shield")
-	# bank energii (bateria z paneli) stoi tuż pod integralnością, jako trzeci pasek
-	var oy := 0.0
-	if Game.knows("panels"):
-		bar(Vector2(8, 47), 86, Game.bank, Color("#6fb4dc"), "bank", false)
-		oy = 19.0
 	# w widoku izometrycznym zasoby i skróty klawiszy są mniejsze, żeby mniej zasłaniać
 	var small: bool = Game.iso()
-	ri(Vector2(8, 44 + oy), "#scrap %d  #crystal %d  #part %d/3" % [Game.scrap, Game.crystals, Game.parts.size()])
+	# bank energii (bateria z paneli): trzeci pasek, bezpośrednio nad rzędem umiejętności;
+	# złom, kryształy i części stoją niżej, razem z resztą zasobów
+	var oy := -19.0
+	if Game.knows("panels"):
+		bar(Vector2(8, 47), 86, Game.bank, Color("#6fb4dc"), "bank", false)
+		oy = 0.0
 	# puste sloty: widać, że coś jeszcze śpi
 	var known := Game.skills.size()
 	for i in Game.SKILL_ORDER.size() - 1:
@@ -608,7 +706,7 @@ func _draw_all(vs: Vector2, w: Node) -> void:
 	var sy := 75.0 + oy
 	# zasoby w wąskiej kolumnie: trzy w rzędzie, w stałej siatce, żeby nie
 	# zasłaniały świata szerokim paskiem
-	var cells: Array = []
+	var cells: Array = [["scrap", Game.scrap], ["crystal", Game.crystals], ["part", Game.parts.size(), "%d/3" % Game.parts.size()]]
 	if Game.water + Game.herbs + Game.stone + Game.silk + Game.shroom > 0 or Game.built.size() > 0:
 		cells.append(["water", Game.water])
 		cells.append(["herb", Game.herbs])
@@ -634,12 +732,12 @@ func _draw_all(vs: Vector2, w: Node) -> void:
 			cells.append(pair)
 	if small:
 		for ci2 in cells.size():
-			Icons.rich(self, font, Vector2(8 + (ci2 % 4) * 29.0, sy + (ci2 / 4) * 12.0), "#%s %d" % [cells[ci2][0], int(cells[ci2][1])], 6, 1.25)
+			Icons.rich(self, font, Vector2(8 + (ci2 % 4) * 29.0, sy + (ci2 / 4) * 12.0), "#%s %s" % [cells[ci2][0], cells[ci2][2] if cells[ci2].size() > 2 else str(int(cells[ci2][1]))], 6, 1.25)
 		if not cells.is_empty():
 			sy += ((cells.size() + 3) / 4) * 12.0 + 3.0
 	else:
 		for ci2 in cells.size():
-			ri(Vector2(8 + (ci2 % 3) * 40.0, sy + (ci2 / 3) * 18.0), "#%s %d" % [cells[ci2][0], int(cells[ci2][1])])
+			ri(Vector2(8 + (ci2 % 3) * 40.0, sy + (ci2 / 3) * 18.0), "#%s %s" % [cells[ci2][0], cells[ci2][2] if cells[ci2].size() > 2 else str(int(cells[ci2][1]))])
 		if not cells.is_empty():
 			sy += ((cells.size() + 2) / 3) * 18.0 + 1.0
 	if Game.bonded and not Game.wary:
@@ -893,23 +991,26 @@ func _draw_message(vs: Vector2) -> void:
 	var who: String = cur["who"]
 	var full: String = cur["text"]
 	var shown := full.substr(0, int(msg_t * 45.0))
-	# duże litery; okno rośnie z długością tekstu i mieści się między
-	# minimapą po lewej a podpowiedziami klawiszy po prawej
-	var fs := 13
-	msg_side = move_toward(msg_side, 1.0 if Game.msg_top else 0.0, 0.07)
+	# Okno ma zasłaniać jak najmniej: ikona mówiącego stoi obok tekstu, a nie
+	# nad nim, długie teksty dostają mniejszą czcionkę i zawsze idą na dół
+	# (tam jest najwięcej miejsca), a okno u góry jest niskie i szerokie.
+	var n := full.length()
+	var fs := 13 if n <= 110 else (11 if n <= 220 else 10)
+	var want_top: bool = Game.msg_top and n <= 220
+	msg_side = move_toward(msg_side, 1.0 if want_top else 0.0, 0.07)
 	var top := msg_side > 0.5
-	# u góry okno mieści się między paskami po lewej a stanem po prawej
-	var bx := 246.0 if top else (250.0 if Game.touch_ui else 100.0)
+	var bx := 150.0 if top else (250.0 if Game.touch_ui else 100.0)
 	var bw := vs.x - bx - (140.0 if top else (170.0 if Game.touch_ui else 128.0))
-	var th: float = font.get_multiline_string_size(full, HORIZONTAL_ALIGNMENT_LEFT, bw - 18.0, fs).y
-	var bh := th + 36.0
-	var by := 8.0 if top else vs.y - 10.0 - bh
+	var tw := bw - 40.0
+	var th: float = font.get_multiline_string_size(full, HORIZONTAL_ALIGNMENT_LEFT, tw, fs).y
+	var bh := maxf(28.0, th + 14.0)
+	var by := 6.0 if top else vs.y - 10.0 - bh
 	var a := clampf((msg_dur - msg_t) * 3.0, 0.0, 1.0) * clampf(absf(msg_side - 0.5) * 4.0, 0.0, 1.0)
-	draw_rect(Rect2(bx, by, bw, bh), Color(0.03, 0.05, 0.09, 0.88 * a))
+	draw_rect(Rect2(bx, by, bw, bh), Color(0.03, 0.05, 0.09, (0.78 if top else 0.86) * a))
 	var wc := Color("#49e0d0") if who == "ŁÓŻKO" else Color("#ffd9a0")
 	draw_rect(Rect2(bx, by, 3, bh), Color(wc.r, wc.g, wc.b, a))
-	ri(Vector2(bx + 9, by + 5), who_markup(who), 9, 1.0, a)
-	para(Vector2(bx + 9, by + 27.0 + fs), shown, bw - 18.0, fs, Color(0.94, 0.96, 1.0, a))
+	ri(Vector2(bx + 9, by + 6), who_markup(who), 9, 1.0, a)
+	para(Vector2(bx + 32, by + 6.0 + fs), shown, tw, fs, Color(0.94, 0.96, 1.0, a))
 
 
 func _draw_banner(vs: Vector2) -> void:
@@ -1043,7 +1144,7 @@ func _draw_menu(vs: Vector2, opts: Array, sel: int, icon_id: String, title: Stri
 		ri(Vector2(c.x - 244, y), op["label"], 9, 2.0, 1.0 if ok else 0.35)
 		var lw := Icons.rich_w(font, op["label"], 9, 2.0)
 		txt(Vector2(c.x - 244 + maxf(lw, 96.0) + 12, y + 13), op.get("text", ""), 11, Color.WHITE if ok else Color(0.5, 0.54, 0.62))
-	txt(Vector2(0, vs.y - 8), "W / S: wybór      ENTER: zatwierdź      ESC: wróć", 8, Color(0.55, 0.62, 0.7), HORIZONTAL_ALIGNMENT_CENTER, vs.x)
+	txt(Vector2(0, vs.y - 8), "Stuknij opcję, żeby ją wybrać." if Game.touch_ui else "W / S: wybór      ENTER albo kliknięcie: zatwierdź      ESC: wróć", 8, Color(0.55, 0.62, 0.7), HORIZONTAL_ALIGNMENT_CENTER, vs.x)
 
 
 func _draw_choice(vs: Vector2) -> void:
@@ -1081,6 +1182,9 @@ func _travel_input() -> void:
 		return
 	var opts: Array = Game.travel_options()
 	trsel = clampi(trsel, 0, opts.size() - 1)
+	var ti := _menu_tap(opts.size())
+	if ti >= 0:
+		trsel = ti
 	if Input.is_action_just_pressed("mv_d"):
 		trsel = posmod(trsel + 1, opts.size())
 		Sfx.play("ui_select")
@@ -1089,7 +1193,7 @@ func _travel_input() -> void:
 		Sfx.play("ui_select")
 	elif Input.is_action_just_pressed("pause"):
 		w.travel_pick("back")
-	elif Input.is_action_just_pressed("accept"):
+	elif Input.is_action_just_pressed("accept") or ti >= 0:
 		var o: Dictionary = opts[trsel]
 		if o["ok"]:
 			Sfx.play("ui_confirm")
@@ -1106,7 +1210,7 @@ func _draw_lab(vs: Vector2) -> void:
 	draw_rect(Rect2(Vector2.ZERO, vs), Color(0.02, 0.03, 0.07, 0.94))
 	var cell := Vector2(86, 60)
 	tcam = tcam.lerp(Game.TREE_POS[tsel], 0.14)
-	var c := Vector2(vs.x * 0.5, vs.y * 0.5 - 18.0)
+	var c := _lab_center(vs)
 	# siatka tła przesuwa się razem z drzewem
 	var gofs := Vector2(fposmod(-tcam.x * cell.x, 43.0), fposmod(-tcam.y * cell.y, 30.0))
 	for gx in int(vs.x / 43.0) + 2:
@@ -1176,10 +1280,10 @@ func _draw_lab(vs: Vector2) -> void:
 	# górny pasek: zasoby
 	draw_rect(Rect2(0, 0, vs.x, 22), Color(0.02, 0.03, 0.07, 0.85))
 	ri(Vector2(10, 7), "#flask")
-	rir(vs.x - 10, 7, "#scrap %d  #crystal %d  #water %d  #herb %d  #stone %d  #silk %d" % [Game.scrap, Game.crystals, Game.water, Game.herbs, Game.stone, Game.silk])
+	rir(vs.x - 10, (106.0 if Game.touch_ui else 7.0), "#scrap %d  #crystal %d  #water %d  #herb %d  #stone %d  #silk %d" % [Game.scrap, Game.crystals, Game.water, Game.herbs, Game.stone, Game.silk])
 	# dolny panel: nazwa, stan słowami, koszt, opis
 	var ph := 100.0
-	var py := vs.y - ph
+	var py := 0.0 if Game.touch_ui else vs.y - ph  # na telefonie opis jest u góry: dół zajmują przyciski
 	draw_rect(Rect2(0, py, vs.x, ph), Color(0.02, 0.03, 0.07, 0.94))
 	draw_rect(Rect2(0, py, vs.x, 1), Color(0.49, 1.0, 0.82, 0.5))
 	if deny_t > 0.0 and int(deny_t * 12.0) % 2 == 0:
@@ -1203,7 +1307,7 @@ func _draw_lab(vs: Vector2) -> void:
 			words = "Zbadane."
 			marks = Game.tune_markup(tsel)
 			if tsel == "oil":
-				words = "Zbadane. ENTER: wytłocz porcję oliwy."
+				words = "Zbadane. Stuknij ponownie: wytłocz porcję oliwy." if Game.touch_ui else "Zbadane. ENTER: wytłocz porcję oliwy."
 				marks = "%s  #arrow #oil %d   %s" % [Game.cost_icons({"herbs": 2}), Game.oil, marks]
 		elif ss == "running":
 			words = "Badanie trwa: jeszcze %d s. Możesz odejść, wyniki odbierzesz tutaj." % int(ceil(Game.research_t))
@@ -1216,7 +1320,7 @@ func _draw_lab(vs: Vector2) -> void:
 		elif ss == "hint":
 			words = "Jeszcze niedostępne: najpierw poprzednie odkrycia na tej gałęzi."
 		elif Game.can_pay(sr["cost"]):
-			words = "ENTER: rozpocznij badanie (%d s). Koszt:" % int(sr["time"])
+			words = ("Stuknij ponownie: rozpocznij badanie (%d s). Koszt:" if Game.touch_ui else "ENTER: rozpocznij badanie (%d s). Koszt:") % int(sr["time"])
 			marks = Game.cost_icons(sr["cost"])
 		else:
 			words = "Brakuje surowców (czerwone). Koszt:"
@@ -1226,7 +1330,10 @@ func _draw_lab(vs: Vector2) -> void:
 			var ww := font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
 			ri(Vector2(lx + ww + 10, py + 28), marks, 9, 2.0)
 		para(Vector2(lx, py + 60), sr["info"], vs.x - 40.0, 10, Color(0.9, 0.93, 1.0))
-	txt(Vector2(0, vs.y - 5), "WASD / strzałki: poruszanie      ENTER: wybór      ESC: zamknij", 7, Color(0.55, 0.62, 0.7), HORIZONTAL_ALIGNMENT_RIGHT, vs.x - 10)
+	if Game.touch_ui:
+		txt(Vector2(0, vs.y - 6), "Stuknij odkrycie, żeby je zaznaczyć. Stuknij je drugi raz albo opis u góry, żeby zacząć badanie.", 8, Color(0.6, 0.67, 0.75), HORIZONTAL_ALIGNMENT_CENTER, vs.x)
+	else:
+		txt(Vector2(0, vs.y - 5), "WASD / strzałki: poruszanie      ENTER albo kliknięcie: wybór      ESC: zamknij", 7, Color(0.55, 0.62, 0.7), HORIZONTAL_ALIGNMENT_RIGHT, vs.x - 10)
 
 
 func _draw_tune(vs: Vector2) -> void:
@@ -1257,7 +1364,7 @@ func _draw_tune(vs: Vector2) -> void:
 		ric(bx + 96, ob.position.y + 10, "%s ++%d%%" % [ax[i], step], 10, 2.0, 1.0 if on else 0.6)
 		var wc := Color(0.94, 0.96, 1.0) if on else Color(0.62, 0.68, 0.76)
 		draw_multiline_string(font, Vector2(bx + 8, ob.position.y + 48), words[i], HORIZONTAL_ALIGNMENT_CENTER, 176, 11, -1, wc)
-	txt(Vector2(box.position.x, box.end.y - 10), "A / D: zmiana kierunku      ENTER: wybierz", 8, Color(0.55, 0.62, 0.7), HORIZONTAL_ALIGNMENT_CENTER, pw)
+	txt(Vector2(box.position.x, box.end.y - 10), "Stuknij jedno z dwóch pól." if Game.touch_ui else "A / D: zmiana kierunku      ENTER albo kliknięcie: wybierz", 8, Color(0.55, 0.62, 0.7), HORIZONTAL_ALIGNMENT_CENTER, pw)
 
 
 func _map_marks(w: Node) -> Array:

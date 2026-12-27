@@ -1155,6 +1155,7 @@ var mind_perm := false         # tryb menu jaźni: na stałe (transfer) czy na c
 var remote: Dictionary = {}    # trwające łącze z bratem: {t, home, reg, job, bi}
 var arrival: Dictionary = {}   # dawne ciało w drodze do innej okolicy: {region, job, t}
 var touch_ui := false   # widać sterowanie dotykowe: interfejs robi mu miejsce w dolnych rogach
+var tap := Vector2.INF           # stuknięcie albo kliknięcie w menu, do odebrania przez interfejs w tej klatce
 var touch_point := Vector2.INF   # ostatnie stuknięcie w wolne miejsce (zastępuje kursor)
 var no_save := false
 

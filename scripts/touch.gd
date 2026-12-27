@@ -172,7 +172,8 @@ func _input(event: InputEvent) -> void:
 					stick_pos = e.position
 					Game.touch_vec = ((stick_pos - pc) / ARM).limit_length(1.0)
 				return
-			# stuknięcie w wolne miejsce: jak najechanie kursorem
+			# stuknięcie w wolne miejsce: w menu wybiera opcję, w grze działa jak najechanie kursorem
+			Game.tap = e.position
 			Game.touch_point = e.position
 			point_t = 3.5
 		else:

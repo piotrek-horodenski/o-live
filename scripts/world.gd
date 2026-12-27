@@ -93,6 +93,9 @@ var view_rot := 0
 var fin := Transform2D.IDENTITY      # rzut docelowy (po zakończeniu obrotu)
 var ent_up := Transform2D.IDENTITY   # odwrotność rzutu bieżącego: postacie stoją prosto także w trakcie obrotu
 var tall_slices: Dictionary = {}
+var rebuild_queue: Array = []   # kawałki mapy czekające na przebudowę po zmianie widoku
+var turn_from := 0.0
+var turn_k := 1.0
 var item_slices: Array = []
 var near_x := 1
 var face_x := true
@@ -676,9 +679,6 @@ func apply_view() -> void:
 			if not view_iso:
 				(n as Node2D).z_index = 0
 	ents.y_sort_enabled = not view_iso
-	for ch in get_children():
-		if ch is Chunk:
-			ch.queue_redraw()
 	_rebuild_slices()
 
 
@@ -689,7 +689,9 @@ func _depth(p: Vector2) -> float:
 
 func _rebuild_slices() -> void:
 	## Warstwy głębi: wysokie kafle i przedmioty pogrupowane w przekątne,
-	## każda z własnym miejscem w kolejności rysowania.
+	## każda z własnym miejscem w kolejności rysowania. Kawałki mapy przy
+	## bohaterze przebudowują się od razu, dalsze po kilka na klatkę, żeby
+	## zmiana widoku nie zacinała gry.
 	for key in tall_slices:
 		for s in tall_slices[key]:
 			s.queue_free()
@@ -697,31 +699,21 @@ func _rebuild_slices() -> void:
 	for s2 in item_slices:
 		s2.queue_free()
 	item_slices = []
+	rebuild_queue = []
+	var pc := Vector2i(int(player.position.x / TS) / CHUNK, int(player.position.y / TS) / CHUNK) if player != null else Vector2i.ZERO
+	var all: Array = []
+	for ch in get_children():
+		if ch is Chunk:
+			all.append(ch)
+	all.sort_custom(func(a: Node, b: Node) -> bool:
+		return (Vector2i(a.cx / CHUNK, a.cy / CHUNK) - pc).length_squared() < (Vector2i(b.cx / CHUNK, b.cy / CHUNK) - pc).length_squared())
+	for k in all.size():
+		if k < 12:
+			_rebuild_chunk(all[k])
+		else:
+			rebuild_queue.append(all[k])
 	if not view_iso:
 		return
-	var groups: Dictionary = {}
-	for y in H:
-		for x in W:
-			var tt: int = tiles[y * W + x]
-			if not _is_block(tt):
-				continue
-			var key := Vector3i(x / CHUNK, y / CHUNK, int(round(_depth(tpos(Vector2i(x, y))) * 10.0)))
-			if not groups.has(key):
-				groups[key] = []
-			groups[key].append(Vector2i(x, y))
-	for key in groups:
-		var s := Slice.new()
-		s.world = self
-		s.cells = groups[key]
-		s.depth = _depth(tpos(s.cells[0]))
-		for c in s.cells:
-			s.tall_px = maxf(s.tall_px, float(top(c)) * H_STEP + (10.0 if tiles[c.y * W + c.x] == T.TREE else 0.0))
-		s.z_index = clampi(int(s.depth) + 2048, 0, 4090)
-		add_child(s)
-		var ck := Vector2i(key.x, key.y)
-		if not tall_slices.has(ck):
-			tall_slices[ck] = []
-		tall_slices[ck].append(s)
 	var igroups: Dictionary = {}
 	for it in items:
 		var ip: Vector2 = it["pos"]
@@ -741,9 +733,44 @@ func _rebuild_slices() -> void:
 		item_slices.append(isl)
 
 
+func _rebuild_chunk(ch: Node) -> void:
+	## Jeden kawałek mapy: przerysuj grunt i zbuduj jego warstwy wysokich kafli.
+	ch.queue_redraw()
+	var ck := Vector2i(ch.cx / CHUNK, ch.cy / CHUNK)
+	for old in tall_slices.get(ck, []):
+		old.queue_free()
+	tall_slices.erase(ck)
+	if not view_iso:
+		return
+	var groups: Dictionary = {}
+	for y in range(ch.cy, mini(ch.cy + CHUNK, H)):
+		for x in range(ch.cx, mini(ch.cx + CHUNK, W)):
+			if not _is_block(tiles[y * W + x]):
+				continue
+			var key := int(round(_depth(tpos(Vector2i(x, y))) * 10.0))
+			if not groups.has(key):
+				groups[key] = []
+			groups[key].append(Vector2i(x, y))
+	if groups.is_empty():
+		return
+	tall_slices[ck] = []
+	for key in groups:
+		var s := Slice.new()
+		s.world = self
+		s.cells = groups[key]
+		s.depth = _depth(tpos(s.cells[0]))
+		for c in s.cells:
+			s.tall_px = maxf(s.tall_px, float(top(c)) * H_STEP + (10.0 if tiles[c.y * W + c.x] == T.TREE else 0.0))
+		s.z_index = clampi(int(s.depth) + 2048, 0, 4090)
+		add_child(s)
+		tall_slices[ck].append(s)
+
+
 func _slices_tick(delta: float) -> void:
 	## Przedmioty animują się, więc ich warstwy w kadrze odświeżają się co klatkę.
 	## Skała, mur albo drzewo, za którym stoi bohater, robi się półprzezroczyste.
+	for k in mini(4, rebuild_queue.size()):
+		_rebuild_chunk(rebuild_queue.pop_front())
 	for isl in item_slices:
 		if on_screen(isl.center):
 			isl.queue_redraw()
@@ -773,9 +800,11 @@ func _view_tick() -> void:
 			turn = -1
 		elif Input.is_action_just_pressed("rot_r") or (Input.is_key_pressed(KEY_CTRL) and Input.is_action_just_pressed("mv_r")):
 			turn = 1
-		if turn != 0 and absf(Game.iso_turn) < 0.05:
+		if turn != 0 and Game.iso_turn == 0.0:
 			Game.iso_rot = posmod(Game.iso_rot + turn, 8)
-			Game.iso_turn = -turn * PI * 0.25   # zaczynamy od starego kąta i obracamy się płynnie
+			turn_from = -turn * PI * 0.25   # zaczynamy od starego kąta i obracamy się płynnie
+			turn_k = 0.0
+			Game.iso_turn = turn_from
 			Sfx.play("ui_select")
 			cam.position = player.position
 			look = Vector2.ZERO
@@ -788,8 +817,10 @@ func _view_tick() -> void:
 		Game.iso_turn = 0.0
 		return
 	if Game.iso_turn != 0.0:
-		# obrót widoku trwa około jednej trzeciej sekundy
-		Game.iso_turn = move_toward(Game.iso_turn, 0.0, get_process_delta_time() * PI * 0.25 / 0.25)
+		# obrót trwa nieco ponad pół sekundy: rusza łagodnie i łagodnie hamuje
+		turn_k = minf(1.0, turn_k + minf(get_process_delta_time(), 0.034) / 0.6)
+		var e := turn_k * turn_k * (3.0 - 2.0 * turn_k)
+		Game.iso_turn = turn_from * (1.0 - e) if turn_k < 1.0 else 0.0
 		transform = Game.iso_basis()
 		ent_up = transform.affine_inverse()
 	# w rzucie izometrycznym postacie stoją prosto, a kolejność rysowania
