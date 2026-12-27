@@ -553,6 +553,16 @@ func _draw_icon_hint(vs: Vector2) -> void:
 		return
 
 
+func _anchor(vs: Vector2, w: Node) -> Vector2:
+	## Miejsce bohatera na ekranie. Kamera wyprzedza go w stronę marszu, więc
+	## podpowiedzi przy bohaterze nie mogą zakładać, że stoi na środku.
+	if w == null or not is_instance_valid(w) or w.player == null:
+		return vs * 0.5
+	var sp: Vector2 = w.get_viewport().get_canvas_transform() * (w.player.position + Vector2(0, -6))
+	var full: Vector2 = w.get_viewport_rect().size
+	return Vector2(sp.x / full.x * vs.x, sp.y / full.y * vs.y)
+
+
 func _draw_home_arrow(vs: Vector2, w: Node) -> void:
 	## Wczesna forma mapy: strzałka w stronę kapsuły. Tylko osiem kierunków,
 	## bo bohater pamięta drogę "mniej więcej". Znika, gdy pojawia się mapa.
@@ -565,7 +575,7 @@ func _draw_home_arrow(vs: Vector2, w: Node) -> void:
 	var ang := snappedf(to.angle(), PI / 4.0)
 	var dir := Vector2.from_angle(ang)
 	var side := dir.orthogonal()
-	var c := vs * 0.5 + dir * 70.0
+	var c := _anchor(vs, w) + dir * 70.0
 	var a := clampf((dist - 110.0) / 60.0, 0.0, 1.0) * (0.8 + 0.2 * sin(Time.get_ticks_msec() * 0.004))
 	var col := Color(0.49, 1.0, 0.82, a)
 	draw_colored_polygon(PackedVector2Array([c + dir * 14.0, c - dir * 7.0 + side * 10.0, c - dir * 2.0, c - dir * 7.0 - side * 10.0]), col)
@@ -697,12 +707,12 @@ func _draw_all(vs: Vector2, w: Node) -> void:
 		# wciśnięcie klawisza widać: podpowiedź opada, rozbłyska i ma jasną ramkę
 		var fx: float = clampf(w.press_fx / 0.3, 0.0, 1.0)
 		var dy := 3.0 * fx
-		var pbox := Rect2(vs.x * 0.5 - pw * 0.5 - 6, vs.y * 0.5 + 25 + dy, pw + 12, 24)
+		var pbox := Rect2(_anchor(vs, w).x - pw * 0.5 - 6, _anchor(vs, w).y + 25 + dy, pw + 12, 24)
 		draw_rect(pbox, Color(0.02, 0.03, 0.07, 0.7))
 		if fx > 0.0:
 			draw_rect(pbox, Color(1, 1, 1, 0.35 * fx))
 			draw_rect(pbox.grow(2.0 * fx), Color(1, 1, 1, fx), false, 1.5)
-		ric(vs.x * 0.5, vs.y * 0.5 + 29 + dy, Game.prompt, 9)
+		ric(_anchor(vs, w).x, _anchor(vs, w).y + 29 + dy, Game.prompt, 9)
 	if w.press_fx > 0.0:
 		# krąg wokół androida: "dotknąłem"
 		var pc: Vector2 = w.get_viewport().get_canvas_transform() * (w.player.position + Vector2(0, -7))
@@ -714,8 +724,8 @@ func _draw_all(vs: Vector2, w: Node) -> void:
 		var shake := sin(t * 60.0) * 3.0 * clampf(Game.why_t - 3.6, 0.0, 0.4) / 0.4
 		var ww := minf(vs.x - 60.0, 460.0)
 		var wh: float = font.get_multiline_string_size(Game.why, HORIZONTAL_ALIGNMENT_CENTER, ww - 20.0, 11).y + 12.0
-		var wx := vs.x * 0.5 - ww * 0.5 + shake
-		var wy := vs.y * 0.5 + 56.0
+		var wx := _anchor(vs, w).x - ww * 0.5 + shake
+		var wy := _anchor(vs, w).y + 56.0
 		if Game.why_ok:
 			draw_rect(Rect2(wx - shake, wy, ww, wh), Color(0.03, 0.1, 0.1, 0.88 * wa))
 			draw_rect(Rect2(wx - shake, wy, ww, 2), Color(0.29, 0.88, 0.82, wa))
@@ -725,7 +735,7 @@ func _draw_all(vs: Vector2, w: Node) -> void:
 			draw_rect(Rect2(wx, wy, ww, 2), Color(1.0, 0.6, 0.23, wa))
 			draw_multiline_string(font, Vector2(wx + 10, wy + 16), Game.why, HORIZONTAL_ALIGNMENT_CENTER, ww - 20.0, 11, -1, Color(1.0, 0.86, 0.7, wa))
 	if w.player.charging and int(t * 3.0) % 2 == 0:
-		Icons.icon(self, "spark", Vector2(vs.x * 0.5 - 8, vs.y * 0.5 - 62), 2.0)
+		Icons.icon(self, "spark", Vector2(_anchor(vs, w).x - 8, _anchor(vs, w).y - 62), 2.0)
 	_draw_tip(vs)
 	if lore_t > 0.0 and banner_t <= 0.0 and frag_t <= 0.0:
 		ric(vs.x * 0.5, 60, "#scan #%s #check" % lore_icon, 8, 1.0, minf(1.0, lore_t))

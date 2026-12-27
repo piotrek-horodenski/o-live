@@ -116,8 +116,12 @@ func _run() -> void:
 		Game.travel_open = false
 		sw.player.position = sw.crash + sw.SITE_OFFS["cradle"] + Vector2(-10, 34)
 		sw.cam.position = sw.player.position
+		sw.look_to = Vector2(30, 24)
+		sw.look = Vector2(30, 24)
 		await wait(1.0)
 		await shot("s9_brothers")
+		sw.look_to = Vector2.ZERO
+		sw.look = Vector2.ZERO
 		for cr in sw.creatures:
 			if ["szpon", "bagnik", "kasacz", "rogacz", "pierzak"].has(cr.kind):
 				cr.position = sw.player.position + Vector2(randf_range(-110, 110), randf_range(-60, 70))
