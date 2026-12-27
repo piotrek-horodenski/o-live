@@ -150,6 +150,15 @@ func _run() -> void:
 		main.ui.get_child(0).cur = {}
 		await wait(0.8)
 		await shot("s11_iso")
+		Game.say("Skoro pamięć da się wgrać, da się też patrzeć cudzymi oczami. Bracia są zbudowani tak samo jak ty. Klawisz N: wybierasz brata z listy i przez półtorej minuty sterujesz nim jak sobą: możesz coś zebrać, zbudować albo zbadać. Potem wracasz do własnego ciała.", "O-LIVE")
+		for rk3 in [2, 3, 5]:
+			Game.iso_rot = rk3
+			sw.player.facing = Vector2(-1, -1).normalized() if rk3 == 2 else Vector2(1, 0)
+			await wait(1.3)
+			await shot("s11_r%d" % rk3)
+		Game.iso_rot = 0
+		Game.msg_queue.clear()
+		main.ui.get_child(0).cur = {}
 		sw.player.position = sw.crash + Vector2(150, -120)
 		sw.cam.position = sw.player.position
 		await wait(0.8)
@@ -626,6 +635,17 @@ func _run() -> void:
 		w.step_up = 3
 		assert(not w.too_steep(w.tpos(dspot), w.tpos(east)))
 		w.step_up = 2
+		# wyjście awaryjne: napieranie na stromą ścianę przez chwilę kończy się wdrapaniem
+		Game.touch_vec = Game.to_screen(Vector2.RIGHT).normalized()
+		w.player.frozen = 0.0
+		w.climb_t = 0.0
+		for ck2 in 30:
+			w._climb_tick(0.05, w.player.position)
+		Game.touch_vec = Vector2.ZERO
+		assert(w.tile_at(w.player.position) != w.T.ROCK and int(w.player.position.x / w.TS) == east.x)
+		w.player.position = w.tpos(dspot)
+		w.player.frozen = 0.0
+		w.player.jump_t = 0.0
 		w._dig(true)   # kopanie w bok: warstwa schodzi z kafla przed bohaterem
 		assert(w.lvl(east.x, east.y) == l0 - 1 and not w.too_steep(w.tpos(dspot), w.tpos(east)) and Game.dirt == 3)
 		Game.dirt = Game.dirt_max()

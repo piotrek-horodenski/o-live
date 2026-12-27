@@ -983,6 +983,24 @@ func _draw_tip(vs: Vector2) -> void:
 
 
 var msg_side := 0.0
+var msg_lines: Array = []      # [początek wiersza w tekście, tekst wiersza]
+var msg_lines_key := ""
+const MSG_MAX_LINES := 3
+
+
+func _msg_layout(full: String, tw: float, fs: int) -> void:
+	## Dzieli tekst na wiersze raz, a nie co klatkę.
+	var key := "%s|%d|%d" % [full, int(tw), fs]
+	if key == msg_lines_key:
+		return
+	msg_lines_key = key
+	msg_lines = []
+	var tp := TextParagraph.new()
+	tp.width = tw
+	tp.add_string(full, font, fs)
+	for li in tp.get_line_count():
+		var r: Vector2i = tp.get_line_range(li)
+		msg_lines.append([r.x, full.substr(r.x, r.y - r.x).strip_edges(false, true)])
 
 
 func _draw_message(vs: Vector2) -> void:
@@ -990,27 +1008,51 @@ func _draw_message(vs: Vector2) -> void:
 		return
 	var who: String = cur["who"]
 	var full: String = cur["text"]
-	var shown := full.substr(0, int(msg_t * 45.0))
-	# Okno ma zasłaniać jak najmniej: ikona mówiącego stoi obok tekstu, a nie
-	# nad nim, długie teksty dostają mniejszą czcionkę i zawsze idą na dół
-	# (tam jest najwięcej miejsca), a okno u góry jest niskie i szerokie.
-	var n := full.length()
-	var fs := 13 if n <= 110 else (11 if n <= 220 else 10)
-	var want_top: bool = Game.msg_top and n <= 220
-	msg_side = move_toward(msg_side, 1.0 if want_top else 0.0, 0.07)
+	# Okno ma zasłaniać jak najmniej: ma najwyżej trzy wiersze, ikona mówiącego
+	# stoi obok tekstu. Tekst wypisuje się od góry; gdy jest dłuższy, powoli
+	# przewija się w górę w tempie do czytania.
+	var fs := 13 if full.length() <= 110 else 11
+	msg_side = move_toward(msg_side, 1.0 if Game.msg_top else 0.0, 0.07)
 	var top := msg_side > 0.5
 	var bx := 150.0 if top else (250.0 if Game.touch_ui else 100.0)
 	var bw := vs.x - bx - (140.0 if top else (170.0 if Game.touch_ui else 128.0))
 	var tw := bw - 40.0
-	var th: float = font.get_multiline_string_size(full, HORIZONTAL_ALIGNMENT_LEFT, tw, fs).y
-	var bh := maxf(28.0, th + 14.0)
+	_msg_layout(full, tw, fs)
+	var total := msg_lines.size()
+	var lh := fs + 4.0
+	var vis := mini(total, MSG_MAX_LINES)
+	var bh := maxf(28.0, vis * lh + 11.0)
 	var by := 6.0 if top else vs.y - 10.0 - bh
 	var a := clampf((msg_dur - msg_t) * 3.0, 0.0, 1.0) * clampf(absf(msg_side - 0.5) * 4.0, 0.0, 1.0)
 	draw_rect(Rect2(bx, by, bw, bh), Color(0.03, 0.05, 0.09, (0.78 if top else 0.86) * a))
 	var wc := Color("#49e0d0") if who == "ŁÓŻKO" else Color("#ffd9a0")
 	draw_rect(Rect2(bx, by, 3, bh), Color(wc.r, wc.g, wc.b, a))
 	ri(Vector2(bx + 9, by + 6), who_markup(who), 9, 1.0, a)
-	para(Vector2(bx + 32, by + 6.0 + fs), shown, tw, fs, Color(0.94, 0.96, 1.0, a))
+	# przewijanie: chwila na pierwsze wiersze, potem równo do końca, chwila na ostatnie
+	var scroll := 0.0
+	if total > MSG_MAX_LINES:
+		scroll = clampf((msg_t - 2.5) / maxf(0.5, msg_dur - 5.0), 0.0, 1.0) * float(total - MSG_MAX_LINES)
+	var typed := int(msg_t * 45.0)
+	# to, co już przewinięte poza okno, nie wstrzymuje wypisywania reszty
+	if total > MSG_MAX_LINES:
+		typed = maxi(typed, int(msg_lines[mini(total - 1, int(scroll) + MSG_MAX_LINES - 1)][0]))
+	for li in range(int(floor(scroll)), mini(total, int(floor(scroll)) + MSG_MAX_LINES + 1)):
+		var off := float(li) - scroll
+		var la := 1.0
+		if off < 0.0:
+			la = clampf(1.0 + off * 1.8, 0.0, 1.0)
+		elif off > float(MSG_MAX_LINES - 1):
+			la = clampf(float(MSG_MAX_LINES) - off, 0.0, 1.0)
+		if la <= 0.01:
+			continue
+		var st: int = msg_lines[li][0]
+		var ls: String = msg_lines[li][1]
+		var show_n := clampi(typed - st, 0, ls.length())
+		if show_n <= 0:
+			continue
+		var lp := Vector2(bx + 32, by + 5.0 + fs + off * lh)
+		draw_string(font, lp + Vector2(1, 1), ls.substr(0, show_n), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(0, 0, 0, 0.75 * a * la))
+		draw_string(font, lp, ls.substr(0, show_n), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(0.94, 0.96, 1.0, a * la))
 
 
 func _draw_banner(vs: Vector2) -> void:

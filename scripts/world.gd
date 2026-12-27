@@ -87,9 +87,11 @@ var herd_day := -1
 var auto_day := -1
 var auto_t := 0.0
 var reflex_cd := 0.0
+var climb_t := 0.0
 var step_up := 2   # o ile poziomów w górę da się wejść jednym krokiem (w skoku więcej)
 var view_iso := false
 var view_rot := 0
+var cap_node: Node2D = null
 var fin := Transform2D.IDENTITY      # rzut docelowy (po zakończeniu obrotu)
 var ent_up := Transform2D.IDENTITY   # odwrotność rzutu bieżącego: postacie stoją prosto także w trakcie obrotu
 var tall_slices: Dictionary = {}
@@ -178,6 +180,13 @@ class Hopper extends Node2D:
 
 class Capsule extends Node2D:
 	func _draw() -> void:
+		if Game.world.view_iso:
+			# bryła z klocków w układzie świata (postać ma własny, wyprostowany układ)
+			var L: Transform2D = Game.iso_basis()
+			draw_set_transform_matrix(Transform2D(L.x, L.y, Vector2.ZERO))
+			Game.world.obj3(self, Vector2.ZERO, "capsule", position)
+			draw_set_transform_matrix(Transform2D.IDENTITY)
+			return
 		draw_set_transform(Vector2(0, -Game.world.height_at(position)))
 		var t := Time.get_ticks_msec() * 0.001
 		draw_rect(Rect2(-22, -3, 44, 8), Color(0, 0, 0, 0.35))
@@ -224,6 +233,7 @@ func _ready() -> void:
 	add_child(ents)
 	var cap: Node2D = Capsule.new() if Game.region == 0 else Hopper.new()
 	cap.position = crash
+	cap_node = cap
 	ents.add_child(cap)
 	player = PlayerS.new()
 	player.world = self
@@ -679,6 +689,8 @@ func apply_view() -> void:
 			if not view_iso:
 				(n as Node2D).z_index = 0
 	ents.y_sort_enabled = not view_iso
+	if cap_node != null and is_instance_valid(cap_node):
+		cap_node.queue_redraw()  # kapsuła ma inny rysunek w każdym widoku
 	_rebuild_slices()
 
 
@@ -823,6 +835,8 @@ func _view_tick() -> void:
 		Game.iso_turn = turn_from * (1.0 - e) if turn_k < 1.0 else 0.0
 		transform = Game.iso_basis()
 		ent_up = transform.affine_inverse()
+		if cap_node != null and is_instance_valid(cap_node):
+			cap_node.queue_redraw()
 	# w rzucie izometrycznym postacie stoją prosto, a kolejność rysowania
 	# wynika z głębi: kto dalej od widza, ten rysuje się wcześniej
 	for n in ents.get_children():
@@ -1006,6 +1020,42 @@ func _shift_level(c: Vector2i, by: int) -> void:
 		for ox2 in range(-1, 2):
 			for s3 in tall_slices.get(Vector2i(c.x / CHUNK + ox2, c.y / CHUNK + oy2), []):
 				s3.queue_redraw()
+
+
+func _climb_tick(delta: float, before_p: Vector2) -> void:
+	## Wyjście awaryjne z dołu: kto przez chwilę napiera na zbyt stromą ścianę,
+	## ten się na nią wdrapuje. Wolno i za energię, ale nie da się utknąć.
+	var want: Vector2 = Game.to_world(Input.get_vector("mv_l", "mv_r", "mv_u", "mv_d"))
+	if Game.touch_vec.length() > 0.3:
+		want = Game.to_world(Game.touch_vec)
+	if want.length() < 0.3 or player.frozen > 0.0 or player.position.distance_to(before_p) > 0.05:
+		climb_t = 0.0
+		return
+	var here := Vector2i(int(player.position.x / TS), int(player.position.y / TS))
+	var fd := Vector2i(int(signf(want.x)), 0) if absf(want.x) >= absf(want.y) else Vector2i(0, int(signf(want.y)))
+	var front := here + fd
+	if front.x < 1 or front.y < 1 or front.x >= W - 1 or front.y >= H - 1:
+		climb_t = 0.0
+		return
+	var diff := top(front) - top(here)
+	var ft: int = tiles[front.y * W + front.x]
+	# wdrapać się da na ziemię o dowolnej wysokości i na skałę do trzech poziomów; nie przez wodę
+	if diff < 2 or ft == T.WATER or ft == T.ACID or (_is_block(ft) and diff > 3):
+		climb_t = 0.0
+		return
+	climb_t += delta
+	if Game.prompt == "":
+		Game.prompt = "#walk #clock %d" % int(ceil(maxf(0.0, 1.2 - climb_t) * 10.0))
+	if climb_t < 1.2:
+		return
+	climb_t = 0.0
+	player.position = tpos(front)
+	player.frozen = 0.45
+	player.jump_t = player.JUMP_TIME
+	Game.energy = maxf(0.0, Game.energy - 2.0)
+	Sfx.play("dash", -8.0)
+	if Game.once("climb_first"):
+		Game.say("Wdrapałeś się. Nieładnie, ale skutecznie. Kto napiera na stromą ścianę przez chwilę, ten na nią wejdzie.")
 
 
 func too_steep(from: Vector2, to: Vector2) -> bool:
@@ -1593,8 +1643,10 @@ func _process(delta: float) -> void:
 		Game.say("Świt. Dzień %d." % Game.day)
 
 	step_up = (4 if Game.knows("antigrav") else 3) if player.jump_t > 0.0 else 2
+	var before_p: Vector2 = player.position
 	player.tick(delta)
 	step_up = 2
+	_climb_tick(delta, before_p)
 	for c in creatures:
 		c.tick(delta)
 	for bro in bros:
@@ -3885,6 +3937,92 @@ func draw_tall(ci: CanvasItem, cells: Array) -> void:
 		_draw_rock(ci, t, px, py, h, _tile(x, y - 1), _tile(x, y + 1), _tile(x - 1, y), _tile(x + 1, y))
 
 
+# Bryły: każdy obiekt to lista klocków ustawionych w świecie, więc z każdej
+# strony widać inne ściany. Klocek: [x, y, szerokość, głębokość, wysokość
+# podstawy nad ziemią, wysokość, kolor]. x i y liczone od środka obiektu.
+const OBJ3D := {
+	"capsule": [
+		[-22, -6, 5, 12, 0, 8, "#59616c"], [-18, -9, 34, 18, 0, 11, "#9aa4b0"], [14, -6, 9, 12, 0, 7, "#7d8794"],
+		[-8, -6, 15, 12, 11, 6, "#1d3344"], [-6, -4, 11, 8, 17, 1, "#6fd0e0"], [9, -9, 5, 1, 4, 4, "#e06a3a"],
+		[-15, -2, 2, 2, 11, 22, "#d9e4ea"], [-16, -3, 4, 4, 33, 3, "#ffb04a"],
+	],
+	"still": [
+		[-8, -6, 12, 12, 0, 18, "#8a94a0"], [-7, -5, 10, 10, 18, 2, "#6fb4dc"], [4, -1, 8, 2, 12, 2, "#59616c"],
+		[10, -1, 2, 2, 5, 9, "#59616c"], [7, -4, 8, 8, 0, 5, "#b8c2cc"], [8, -3, 6, 6, 5, 1, "#2f6f9a"],
+	],
+	"garden": [
+		[-14, -10, 28, 20, 0, 3, "#3a2c22"],
+		[-11, -7, 3, 3, 3, 5, "#3c9a5c"], [-3, -7, 3, 3, 3, 6, "#3c9a5c"], [5, -7, 3, 3, 3, 5, "#3c9a5c"],
+		[-11, 0, 3, 3, 3, 6, "#3c9a5c"], [-3, 0, 3, 3, 3, 5, "#3c9a5c"], [5, 0, 3, 3, 3, 6, "#3c9a5c"],
+		[-11, -7, 3, 3, 8, 2, "#e0504a"], [5, -7, 3, 3, 8, 2, "#e0504a"], [-3, 0, 3, 3, 8, 2, "#e0504a"],
+		[11, 5, 2, 2, 3, 9, "#8a94a0"],
+	],
+	"shelter": [
+		[-14, -10, 28, 20, 0, 14, "#8a94a0"], [-3, 10, 6, 1, 0, 10, "#22303f"], [-14, -4, 1, 6, 6, 5, "#6fb4dc"],
+		[-16, -12, 32, 24, 14, 3, "#59616c"], [-11, -8, 22, 16, 17, 3, "#6a7480"], [-6, -4, 12, 8, 20, 2, "#7d8794"],
+	],
+	"dryer": [
+		[-13, -7, 2, 2, 0, 20, "#8a94a0"], [11, -7, 2, 2, 0, 20, "#8a94a0"], [-13, 5, 2, 2, 0, 20, "#8a94a0"], [11, 5, 2, 2, 0, 20, "#8a94a0"],
+		[-13, -7, 26, 2, 20, 2, "#b8c2cc"], [-13, 5, 26, 2, 20, 2, "#b8c2cc"],
+		[-9, -7, 3, 1, 10, 10, "#c0443a"], [-2, -7, 3, 1, 11, 9, "#c0443a"], [5, -7, 3, 1, 10, 10, "#a8382f"],
+		[-6, 5, 3, 1, 10, 10, "#c0443a"], [2, 5, 3, 1, 11, 9, "#a8382f"], [8, 5, 3, 1, 10, 10, "#c0443a"],
+	],
+	"lab": [
+		[-13, -7, 2, 2, 0, 9, "#8a8496"], [11, -7, 2, 2, 0, 9, "#8a8496"], [-13, 5, 2, 2, 0, 9, "#8a8496"], [11, 5, 2, 2, 0, 9, "#8a8496"],
+		[-14, -8, 28, 16, 9, 2, "#b8c2cc"],
+		[-9, -5, 4, 4, 11, 7, "#e0504a"], [-2, -4, 4, 4, 11, 5, "#6fb4dc"], [5, -5, 4, 4, 11, 6, "#ffd35a"],
+		[-12, 3, 2, 2, 11, 13, "#8a94a0"], [-12, 3, 11, 2, 24, 2, "#ffb04a"], [-3, 3, 2, 2, 19, 5, "#ffb04a"],
+	],
+	"forge": [
+		[-11, -5, 10, 10, 0, 6, "#59616c"], [-13, -4, 14, 8, 6, 4, "#8a94a0"],
+		[3, -7, 10, 14, 0, 15, "#3a3550"], [4, 7, 8, 1, 3, 7, "#ff9a3a"], [5, -5, 6, 10, 15, 1, "#ffb04a"], [7, -3, 3, 3, 16, 9, "#59616c"],
+	],
+	"cradle": [
+		[-9, -7, 18, 14, 0, 3, "#59616c"], [-2, -2, 4, 4, 3, 17, "#d9e4ea"], [-2, -2, 4, 4, 20, 4, "#2a2233"],
+		[-7, -5, 14, 10, 3, 23, "#6fb4dc66"], [-9, -7, 18, 14, 26, 3, "#8a94a0"], [9, -2, 3, 4, 3, 10, "#3a3550"],
+	],
+	"monolith": [
+		[-5, -3, 10, 6, 0, 3, "#2a2640"], [-4, -2, 8, 4, 3, 24, "#3a3550"], [-4, 2, 8, 1, 10, 10, "#7dffd0"],
+	],
+}
+
+
+func obj3(ci: CanvasItem, origin: Vector2, id: String, at: Vector2) -> void:
+	## Rysuje bryłę z klocków. origin: gdzie w układzie rysowania leży środek
+	## obiektu; at: gdzie obiekt stoi w świecie (do wysokości gruntu).
+	var gh := height_at(at)
+	var parts: Array = []
+	var list: Array = OBJ3D[id]
+	for i in list.size():
+		var b: Array = list[i]
+		var cen := Vector2(float(b[0]) + float(b[2]) * 0.5, float(b[1]) + float(b[3]) * 0.5)
+		# dalsze i niższe klocki najpierw; kolejność z listy rozstrzyga remisy
+		parts.append([_depth(cen) + float(b[4]) * 0.6 + i * 0.001, b])
+	parts.sort_custom(func(p1: Array, p2: Array) -> bool: return p1[0] < p2[0])
+	for pp in parts:
+		var b2: Array = pp[1]
+		_box3(ci, origin, Rect2(float(b2[0]), float(b2[1]), float(b2[2]), float(b2[3])), gh + float(b2[4]), float(b2[5]), Color(b2[6] as String))
+
+
+func _box3(ci: CanvasItem, o: Vector2, r: Rect2, z0: float, h: float, col: Color) -> void:
+	## Jeden klocek: dwie ściany od strony widza (jeśli je widać) i wierzch.
+	var a := o + r.position
+	var b := o + r.end
+	var l0 := lift_of(z0)
+	var l1 := lift_of(z0 + h)
+	var ey: float = b.y if near_y > 0 else a.y
+	var ex: float = b.x if near_x > 0 else a.x
+	var cy := col.darkened(0.38)
+	var cx := col.darkened(0.2)
+	cy.a = col.a
+	cx.a = col.a
+	if face_y:
+		ci.draw_colored_polygon(PackedVector2Array([Vector2(a.x, ey) + l0, Vector2(b.x, ey) + l0, Vector2(b.x, ey) + l1, Vector2(a.x, ey) + l1]), cy)
+	if face_x:
+		ci.draw_colored_polygon(PackedVector2Array([Vector2(ex, a.y) + l0, Vector2(ex, b.y) + l0, Vector2(ex, b.y) + l1, Vector2(ex, a.y) + l1]), cx)
+	ci.draw_colored_polygon(PackedVector2Array([a + l1, Vector2(b.x, a.y) + l1, b + l1, Vector2(a.x, b.y) + l1]), col)
+
+
 func _draw_top(x: int, y: int) -> int:
 	## Wysokość wierzchu kafla do rysowania: grunt, a dla skały i muru także bryła.
 	if x < 0 or y < 0 or x >= W or y >= H:
@@ -4235,6 +4373,13 @@ func draw_items(ci: CanvasItem, only: Array = []) -> void:
 				ci.draw_rect(Rect2(pos.x - 5, pos.y - 1, 10, 2), Color(0, 0, 0, 0.28))
 				Icons.icon(ci, "part", c2 + Vector2(-8, -8), 2.0)
 			"monolith":
+				if view_iso:
+					flat(ci)
+					obj3(ci, pos, "monolith", pos)
+					upright(ci, pos)
+					if Game.monoliths.has(it["data"]):
+						ci.draw_rect(Rect2(pos.x - 1, pos.y - 34 - height_at(pos) * 0.0, 3, 3), Color("#7dffd0"))
+					continue
 				var read: bool = Game.monoliths.has(it["data"])
 				ci.draw_rect(Rect2(pos.x - 7, pos.y - 1, 14, 4), Color(0, 0, 0, 0.3))
 				ci.draw_colored_polygon(PackedVector2Array([pos + Vector2(-6, 2), pos + Vector2(-5, -24), pos + Vector2(1, -28), pos + Vector2(6, -22), pos + Vector2(6, 2)]), Color("#23222e"))
@@ -4369,7 +4514,8 @@ func _draw_site(ci: CanvasItem, pos: Vector2, sid: String) -> void:
 		ci.draw_rect(Rect2(pos.x - 1, pos.y - 8, 1, 8), Color("#d9e4ea"))
 		ci.draw_rect(Rect2(pos.x, pos.y - 8, 4, 3), Color("#ffb04a"))
 		return
-	ci.draw_rect(Rect2(pos.x - 13, pos.y + 6, 26, 4), Color(0, 0, 0, 0.3))
+	if not view_iso:
+		ci.draw_rect(Rect2(pos.x - 13, pos.y + 6, 26, 4), Color(0, 0, 0, 0.3))
 	if Game.broken.has(sid):
 		if int(anim * 3.0) % 2 == 0:
 			ci.draw_rect(Rect2(pos.x - 1, pos.y - 34, 3, 7), Color("#ff9a3a"))
@@ -4378,6 +4524,12 @@ func _draw_site(ci: CanvasItem, pos: Vector2, sid: String) -> void:
 			for i in 9:
 				var a := anim * (2.0 + i * 0.37) + i * 1.7
 				ci.draw_rect(Rect2(pos.x + cos(a) * (8.0 + i), pos.y - 10 + sin(a * 1.3) * 8.0, 1, 1), Color("#1b1b26"))
+	if view_iso and OBJ3D.has(sid):
+		# bryła z klocków: z każdej strony wygląda inaczej
+		flat(ci)
+		obj3(ci, pos, sid, pos)
+		upright(ci, pos)
+		return
 	match sid:
 		"still":
 			ci.draw_rect(Rect2(pos.x - 8, pos.y - 14, 12, 20), Color("#8a94a0"))

@@ -21,6 +21,20 @@ const BODY := [
 	"s.wwwwww.s",
 	"..dddddd..",
 ]
+# widok od tyłu: zamiast twarzy włosy, na plecach nie ma świecącego rdzenia
+const BODY_BACK := [
+	"...hhhh...",
+	"..hhhhhh..",
+	"..hhhhhh..",
+	"..hhhhhh..",
+	"..shhhhs..",
+	"...ssss...",
+	".wwwwwwww.",
+	"wwwwddwwww",
+	"swwwddwwws",
+	"s.wwwwww.s",
+	"..dddddd..",
+]
 const LEGS_A := ["..dd..dd..", "..dd..dd..", "..bb..bb.."]
 const LEGS_B := ["..dd..dd..", ".dd....dd.", ".bb....bb."]
 const LEGS_C := ["..dd..dd..", "...dddd...", "...bbbb..."]
@@ -127,6 +141,13 @@ func start_attack() -> void:
 	world.start_combo()
 
 
+func body_now() -> Array:
+	## W rzucie izometrycznym bohater idący w głąb ekranu pokazuje plecy.
+	if Game.iso() and Game.to_screen(facing).y < -0.25:
+		return BODY_BACK
+	return BODY
+
+
 func _draw() -> void:
 	var hop := sin(PI * (1.0 - jump_t / JUMP_TIME)) * 13.0 if jump_t > 0.0 else 0.0
 	if hop > 0.0:
@@ -175,7 +196,7 @@ func _sprite(off: Vector2, tint: Color) -> void:
 	var at := off + Vector2(-5, -14)
 	var ol: bool = tint.a > 0.9
 	Pix.draw(self, legs_now(), PAL, at + Vector2(0, 11), 1.0, face_left, tint, ol)
-	Pix.draw(self, BODY, PAL, at, 1.0, face_left, tint, ol)
+	Pix.draw(self, body_now(), PAL, at, 1.0, face_left, tint, ol)
 	# mrugnięcie
 	if ol and fmod(Time.get_ticks_msec() * 0.001, 3.7) < 0.12:
 		draw_rect(Rect2(at.x + 2, at.y + 3, 6, 1), PAL["s"])
