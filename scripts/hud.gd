@@ -498,13 +498,13 @@ func rir(rx: float, y: float, s: String, fs: int = 8, px: float = 1.0, a: float 
 	Icons.rich_r(self, font, rx, y, s, fs, maxf(px, 2.0), a)
 
 
-func bar(p: Vector2, w: float, v: float, col: Color, icon_id: String) -> void:
+func bar(p: Vector2, w: float, v: float, col: Color, icon_id: String, warn: bool = true) -> void:
 	Icons.icon(self, icon_id, p + Vector2(0, -4), 2.0)
 	var bx := p.x + 21.0
 	draw_rect(Rect2(bx - 1, p.y - 1, w + 2, 10), Color(0, 0, 0, 0.6))
 	draw_rect(Rect2(bx, p.y, w, 8), Color(0.12, 0.13, 0.18))
 	var c := col
-	if v < 25.0 and int(t * 4.0) % 2 == 0:
+	if warn and v < 25.0 and int(t * 4.0) % 2 == 0:
 		c = Color("#ff5a4a")
 	draw_rect(Rect2(bx, p.y, w * clampf(v / 100.0, 0.0, 1.0), 8), c)
 	draw_rect(Rect2(bx, p.y, w * clampf(v / 100.0, 0.0, 1.0), 2), c.lightened(0.3))
@@ -590,15 +590,22 @@ func _draw_all(vs: Vector2, w: Node) -> void:
 	var ecap: float = Game.energy_cap()
 	bar(Vector2(8, 9), 86.0 * ecap / 100.0, Game.energy / ecap * 100.0, Color("#ffd35a"), "energy")
 	bar(Vector2(8, 28), 86, Game.integrity, Color("#49e0d0"), "shield")
-	ri(Vector2(8, 44), "#scrap %d  #crystal %d  #part %d/3" % [Game.scrap, Game.crystals, Game.parts.size()])
+	# bank energii (bateria z paneli) stoi tuż pod integralnością, jako trzeci pasek
+	var oy := 0.0
+	if Game.knows("panels"):
+		bar(Vector2(8, 47), 86, Game.bank, Color("#6fb4dc"), "bank", false)
+		oy = 19.0
+	# w widoku izometrycznym zasoby i skróty klawiszy są mniejsze, żeby mniej zasłaniać
+	var small: bool = Game.iso()
+	ri(Vector2(8, 44 + oy), "#scrap %d  #crystal %d  #part %d/3" % [Game.scrap, Game.crystals, Game.parts.size()])
 	# puste sloty: widać, że coś jeszcze śpi
 	var known := Game.skills.size()
 	for i in Game.SKILL_ORDER.size() - 1:
 		var filled := i < known
-		draw_rect(Rect2(8 + i * 8, 64, 6, 6), Color("#49e0d0") if filled else Color(0.2, 0.24, 0.3, 0.8))
+		draw_rect(Rect2(8 + i * 8, 64 + oy, 6, 6), Color("#49e0d0") if filled else Color(0.2, 0.24, 0.3, 0.8))
 		if not filled:
-			draw_rect(Rect2(10 + i * 8, 66, 2, 2), Color(0.05, 0.06, 0.1))
-	var sy := 75.0
+			draw_rect(Rect2(10 + i * 8, 66 + oy, 2, 2), Color(0.05, 0.06, 0.1))
+	var sy := 75.0 + oy
 	# zasoby w wąskiej kolumnie: trzy w rzędzie, w stałej siatce, żeby nie
 	# zasłaniały świata szerokim paskiem
 	var cells: Array = []
@@ -622,10 +629,16 @@ func _draw_all(vs: Vector2, w: Node) -> void:
 	for pair in [["meat", Game.meat], ["hide", Game.hide], ["jerky", Game.jerky], ["smoked", Game.smoked], ["leather", Game.leather], ["toxin", Game.toxin]]:
 		if int(pair[1]) > 0:
 			cells.append(pair)
-	for ci2 in cells.size():
-		ri(Vector2(8 + (ci2 % 3) * 40.0, sy + (ci2 / 3) * 18.0), "#%s %d" % [cells[ci2][0], int(cells[ci2][1])])
-	if not cells.is_empty():
-		sy += ((cells.size() + 2) / 3) * 18.0 + 1.0
+	if small:
+		for ci2 in cells.size():
+			Icons.rich(self, font, Vector2(8 + (ci2 % 4) * 29.0, sy + (ci2 / 4) * 12.0), "#%s %d" % [cells[ci2][0], int(cells[ci2][1])], 6, 1.25)
+		if not cells.is_empty():
+			sy += ((cells.size() + 3) / 4) * 12.0 + 3.0
+	else:
+		for ci2 in cells.size():
+			ri(Vector2(8 + (ci2 % 3) * 40.0, sy + (ci2 / 3) * 18.0), "#%s %d" % [cells[ci2][0], int(cells[ci2][1])])
+		if not cells.is_empty():
+			sy += ((cells.size() + 2) / 3) * 18.0 + 1.0
 	if Game.bonded and not Game.wary:
 		ri(Vector2(8, sy), "#pestka %d/5  #%s" % [Game.pet_level(), Game.PET_MODES[Game.pet_mode]["icon"]])
 		var pw2 := Icons.rich_w(font, "#pestka %d/5  #%s" % [Game.pet_level(), Game.PET_MODES[Game.pet_mode]["icon"]], 8, 2.0)
@@ -647,9 +660,8 @@ func _draw_all(vs: Vector2, w: Node) -> void:
 			bs += " #%s" % bid
 		ri(Vector2(8, sy), bs, 8, 1.0, 0.6 + 0.4 * absf(sin(t * 3.0)))
 		sy += 19.0
-	if Game.knows("panels"):
-		ri(Vector2(8, sy), "#bank %d%%" % int(Game.bank))
 	_draw_minimap(vs, w)
+	_draw_compass(vs)
 	# pora dnia i numer dnia
 	rir(vs.x - 8, 5, "%s%d #%s" % ["#rain  " if Game.raining else "", Game.day, "moon" if Game.is_night() else "sun"], 9)
 	# cel
@@ -709,7 +721,10 @@ func _draw_all(vs: Vector2, w: Node) -> void:
 	hints.append("@T #scan  @TAB #journal  @ESC #pause")
 	for i in hints.size():
 		var hs: String = hints[hints.size() - 1 - i]
-		rir(vs.x - 8, vs.y - 24 - i * 19, hs, 8, 1.0, 0.85)
+		if small:
+			Icons.rich_r(self, font, vs.x - 6, vs.y - 16 - i * 12.5, hs, 6, 1.25, 0.85)
+		else:
+			rir(vs.x - 8, vs.y - 24 - i * 19, hs, 8, 1.0, 0.85)
 	# podpowiedź akcji
 	if Game.prompt != "" and not Game.journal_open and not Game.choice_open and not Game.lab_open:
 		var pw := Icons.rich_w(font, Game.prompt, 9, 2.0)
@@ -1270,6 +1285,27 @@ func _draw_map(vs: Vector2, w: Node) -> void:
 	draw_rect(Rect2(pp.x - 1, pp.y - 1, 3, 3), Color("#49e0d0"))
 	Icons.icon(self, "map", Vector2(o.x - 26, o.y), 2.0)
 	ri(Vector2(o.x - 26, o.y + msize.y - 12), "@M")
+
+
+func _draw_compass(vs: Vector2) -> void:
+	## Kompas nad minimapą (widok izometryczny): pokazuje, gdzie na ekranie
+	## jest północ po obróceniu widoku. Mapa i minimapa mają północ zawsze u góry.
+	if not Game.iso() or Game.map_open or Game.journal_open or Game.lab_open or Game.choice_open:
+		return
+	var c := Vector2(30.0, vs.y - 100.0)
+	var r := 17.0
+	draw_circle(c, r + 3.0, Color(0.02, 0.03, 0.07, 0.75))
+	draw_arc(c, r + 3.0, 0.0, TAU, 28, Color(0.29, 0.88, 0.82, 0.6), 1.0)
+	var names := ["N", "E", "S", "W"]
+	var dirs := [Vector2(0, -1), Vector2(1, 0), Vector2(0, 1), Vector2(-1, 0)]
+	for i in 4:
+		var d: Vector2 = Game.to_screen(dirs[i]).normalized()
+		var lp := c + d * (r - 3.0)
+		var col := Color("#ff5a4a") if i == 0 else Color(0.8, 0.86, 0.92, 0.75)
+		draw_string(font, lp + Vector2(-3.0, 3.0), names[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 7, col)
+	var nd: Vector2 = Game.to_screen(Vector2(0, -1)).normalized()
+	var side := nd.orthogonal() * 2.2
+	draw_colored_polygon(PackedVector2Array([c + nd * 3.5, c - nd * 1.5 + side, c - nd * 1.5 - side]), Color("#ff5a4a"))
 
 
 func _draw_minimap(vs: Vector2, w: Node) -> void:
