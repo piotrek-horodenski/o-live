@@ -1754,7 +1754,7 @@ func settled() -> bool:
 
 
 func pad_pos() -> Vector2:
-	return crash + Vector2(-116, -36)
+	return crash + Vector2(-100, -32)
 
 
 func _harvest_tick(delta: float) -> void:
@@ -1835,10 +1835,12 @@ func _draw_auto(ci: CanvasItem) -> void:
 			if not Game.works(sid):
 				continue
 			var sp: Vector2 = crash + SITE_OFFS[sid]
-			ci.draw_line(hub, sp, Color(0.35, 0.4, 0.48, 0.85), 1.5)
+			# rura do suszarni omija kapsułę bokiem
+			var via: Vector2 = crash + Vector2(58, -12) if sid == "dryer" else sp.lerp(hub, 0.5)
+			ci.draw_polyline(PackedVector2Array([sp, via, hub]), Color(0.35, 0.4, 0.48, 0.85), 1.5)
 			# porcja płynie rurą do zbiornika
 			var fk := fmod(anim * 0.35 + k * 0.33, 1.0)
-			var dot := sp.lerp(hub, fk)
+			var dot := sp.lerp(via, fk * 2.0) if fk < 0.5 else via.lerp(hub, fk * 2.0 - 1.0)
 			ci.draw_rect(Rect2(dot.x - 1, dot.y - 1, 2, 2), Color("#7dffd0"))
 			k += 1
 		_blk(ci, hub, Rect2(-6, -6, 12, 12), 0.0, 9.0, Color("#59616c"))
@@ -1863,7 +1865,7 @@ func _draw_auto(ci: CanvasItem) -> void:
 			for cy2 in [-9.0, 7.0]:
 				_blk(ci, pd, Rect2(cx2, cy2, 2, 2), 1.5, 0.6, Color("#ffd35a") if int(anim * 2.0) % 2 == 0 else Color("#a08020"))
 	if Game.knows("warp"):
-		var gt: Vector2 = crash + Vector2(-112, 54)
+		var gt: Vector2 = crash + Vector2(-34, 110)
 		_blk(ci, gt, Rect2(-10, -2, 3, 4), 0.0, 18.0, Color("#6a4aa8"))
 		_blk(ci, gt, Rect2(7, -2, 3, 4), 0.0, 18.0, Color("#6a4aa8"))
 		_blk(ci, gt, Rect2(-10, -2, 20, 4), 18.0, 3.0, Color("#b08aff"))

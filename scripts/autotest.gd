@@ -150,6 +150,23 @@ func _run() -> void:
 		main.ui.get_child(0).cur = {}
 		await wait(0.8)
 		await shot("s11_iso")
+		# osada z widoczną automatyzacją i dronami zbieraczami
+		for kid9 in ["autocollect", "autocraft", "autoqueue", "drone", "dronefab", "harvestdrone", "warp"]:
+			if not Game.known.has(kid9):
+				Game.known.append(kid9)
+		var keep_sp: Vector2 = sw.player.position
+		sw.player.position = sw.crash + Vector2(-30, 40)
+		sw.cam.position = sw.player.position
+		await wait(1.2)
+		await shot("s11b_auto_iso")
+		Game.iso_pref = false
+		await wait(0.8)
+		await shot("s11c_auto_top")
+		Game.iso_pref = true
+		Game.known.erase("harvestdrone")
+		Game.known.erase("warp")
+		sw.player.position = keep_sp
+		await wait(0.5)
 		Game.say("Skoro pamięć da się wgrać, da się też patrzeć cudzymi oczami. Bracia są zbudowani tak samo jak ty. Klawisz N: wybierasz brata z listy i przez półtorej minuty sterujesz nim jak sobą: możesz coś zebrać, zbudować albo zbadać. Potem wracasz do własnego ciała.", "O-LIVE")
 		for rk3 in [2, 3, 5]:
 			Game.iso_rot = rk3
