@@ -170,6 +170,10 @@ func _run() -> void:
 		await wait(0.4)
 		await shot("s12b_globe")
 		Game.compass_globe = false
+		Game.iso_turn = -PI / 8.0   # w połowie obrotu: litery mają być w położeniu pośrednim
+		await wait(0.2)
+		await shot("s12c_compass_mid")
+		Game.iso_turn = 0.0
 		var pc2 := Vector2i(int(sw.player.position.x / sw.TS), int(sw.player.position.y / sw.TS))
 		for dv2 in [Vector2i(0, 0), Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1)]:
 			if sw.diggable(pc2 + dv2):

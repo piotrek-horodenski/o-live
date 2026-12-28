@@ -1525,20 +1525,29 @@ func _draw_compass(vs: Vector2) -> void:
 	var r := 17.0
 	draw_circle(c, r + 3.0, Color(0.02, 0.03, 0.07, 0.75))
 	draw_arc(c, r + 3.0, 0.0, TAU, 28, Color(0.29, 0.88, 0.82, 0.6), 1.0)
-	var nd: Vector2 = Game.to_screen(Vector2(0, -1)).normalized()
-	var ed: Vector2 = Game.to_screen(Vector2(1, 0)).normalized()
+	# Tarcza jest okrągła, jak kompas trzymany przed sobą: liczy się sam kąt
+	# obrotu widoku (razem z trwającą animacją), bez spłaszczenia rzutu. Dzięki
+	# temu litery leżą co 90 stopni i suną płynnie, gdy widok się obraca.
+	var ang := Game.iso_angle()
+	var nd := Vector2(0, -1).rotated(ang)
+	var ed := Vector2(1, 0).rotated(ang)
 	if Game.compass_globe:
 		_draw_globe(c, r - 3.0, nd, ed)
 		return
 	var names := ["N", "E", "S", "W"]
-	var dirs := [Vector2(0, -1), Vector2(1, 0), Vector2(0, 1), Vector2(-1, 0)]
 	for i in 4:
-		var d: Vector2 = Game.to_screen(dirs[i]).normalized()
-		var lp := c + d * (r - 3.0)
+		var d := nd.rotated(i * PI * 0.5)
 		var col := Color("#ff5a4a") if i == 0 else Color(0.8, 0.86, 0.92, 0.75)
-		draw_string(font, lp + Vector2(-3.0, 3.0), names[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 7, col)
-	var side := nd.orthogonal() * 2.2
-	draw_colored_polygon(PackedVector2Array([c + nd * 3.5, c - nd * 1.5 + side, c - nd * 1.5 - side]), Color("#ff5a4a"))
+		var ssz := font.get_string_size(names[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 7)
+		draw_string(font, c + d * (r - 4.0) + Vector2(-ssz.x * 0.5, 2.5), names[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 7, col)
+		# kreski pośrednie (NE, SE, SW, NW)
+		var dm := nd.rotated(i * PI * 0.5 + PI * 0.25)
+		draw_line(c + dm * (r - 1.0), c + dm * (r + 2.0), Color(0.8, 0.86, 0.92, 0.45), 1.0)
+	# igła: czerwona połowa wskazuje północ, szara południe
+	var side := nd.orthogonal() * 2.0
+	draw_colored_polygon(PackedVector2Array([c + nd * 7.5, c + side, c - side]), Color("#ff5a4a"))
+	draw_colored_polygon(PackedVector2Array([c - nd * 7.5, c + side, c - side]), Color(0.8, 0.86, 0.92, 0.7))
+	draw_circle(c, 1.0, Color(0.02, 0.03, 0.07))
 
 
 func _draw_globe(c: Vector2, r: float, nd: Vector2, ed: Vector2) -> void:
