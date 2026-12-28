@@ -268,6 +268,8 @@ const ANSWERS := {
 # Podpisy ikon: pokazują się po najechaniu kursorem.
 const ICON_NAMES := {
 	"wood": "Drewno ze ściętych drzew. Drzewa odrastają.",
+	"quartz": "Kwarc: z kopania tam, gdzie był piasek. Surowiec szkła i soczewek.",
+	"tunelit": "Tunelit: rzadki minerał z co najmniej czterech warstw w głąb. Przerzuca rzeczy z miejsca na miejsce.",
 	"energy": "Energia. Spada z czasem; wraca w słońcu, przy źródle ciepła i z kryształów.",
 	"bank": "Bank energii: zapas z paneli słonecznych na noc.",
 	"shield": "Integralność, czyli stan poszycia. Naprawiasz ją klawiszem R.",
@@ -315,6 +317,7 @@ const RESEARCH_ORDER := [
 	"rope", "pack", "storage", "meshvest", "survival",
 	"milking", "dig", "shaft", "geology",
 	"axe", "carpentry", "ladder", "pitprops", "nursery",
+	"glass", "optics", "visor2", "warp", "harvestdrone", "harvestswarm",
 	"diesel", "visor", "doublejump", "jetpack", "biosphere",
 	"thermophile", "ventmoss", "biogas", "rockeater", "geoheat",
 	"autocollect", "autocraft", "autoqueue", "selfcheck", "doubt", "rewrite", "remote", "transfer",
@@ -477,6 +480,18 @@ const RESEARCH := {
 		"info": "Nic mu nie zabierasz, tylko wzmacniasz to, co już ma. Działa tylko, gdy Reksio ci ufa. Na stałe: Reksio przywiązuje się dwa razy szybciej i przynosi rzeczy o połowę częściej."},
 	"milking": {"name": "Dojenie", "path": "WIĘŹ", "cost": {"herbs": 3, "stone": 2, "water": 2}, "time": 110.0, "req": "pen",
 		"info": "Kamienna miska i dużo spokoju. Na stałe: każdy rogacz w zagrodzie daje co dzień porcję mleka. Reksio wypija jedną dziennie i szybciej się przywiązuje. Mlekiem można oswajać zwierzęta zamiast kiszonką, a przy ogrodzie 2 porcje mleka zsiadają się w 1 kiszonkę."},
+	"glass": {"name": "Szkło", "path": "NAPRAWA", "cost": {"quartz": 3, "stone": 2, "herbs": 2}, "time": 130.0, "req": "dig", "req2": "lamp",
+		"info": "Kwarc z piasku stopiony nad płomieniem lampy. Wymaga Kopania i Lampy oliwnej. Kwarc znajdujesz, kopiąc tam, gdzie był piasek. Na stałe: szklane naczynia w pracowni, każde badanie trwa o 15% krócej. Szkło otwiera drogę do soczewek i nowego wizora."},
+	"optics": {"name": "Soczewki szklane", "path": "TECHNIKA", "cost": {"quartz": 3, "crystals": 2, "silk": 1}, "time": 140.0, "req": "glass", "req2": "lens",
+		"info": "Szlifowane szkło zamiast surowego kryształu. Wymaga Szkła i Soczewki. Na stałe: odkrywasz mapę z wyraźnie większej odległości, a skan sięga dalej."},
+	"visor2": {"name": "Wizor szerokokątny", "path": "TECHNIKA", "cost": {"quartz": 4, "crystals": 3, "scrap": 2}, "time": 170.0, "req": "optics", "req2": "visor",
+		"info": "Drugi wizor, już ze szklanymi soczewkami. Wymaga Soczewek szklanych i Wizora. Na stałe: w widoku izometrycznym widzisz szerszy kadr, o jedną czwartą więcej świata w każdą stronę."},
+	"warp": {"name": "Brama tunelowa", "path": "TECHNIKA", "cost": {"tunelit": 2, "crystals": 4, "scrap": 4}, "time": 200.0, "req": "minerals", "req2": "dronefab",
+		"info": "Tunelit przerzuca drona albo brata z miejsca na miejsce w jednej chwili. Wymaga Mineralogii i Wytwórni dronów; tunelit leży co najmniej cztery warstwy w głąb. Na stałe: gdy na osadę spada katastrofa, drony i bracia zjawiają się przy niej natychmiast i naprawiają szkody, zanim konstrukcja runie. W osadzie staje brama."},
+	"harvestdrone": {"name": "Drony zbieracze", "path": "TECHNIKA", "cost": {"scrap": 6, "crystals": 4, "silk": 3}, "time": 170.0, "req": "dronefab", "req2": "autocollect",
+		"info": "Drony przypisane do osady, nie do ciebie. Wymaga Wytwórni dronów i Automatu zbiorczego. Na stałe: dwa drony startują z lądowiska w osadzie, zbierają w jej okolicy to, co leży za darmo (ziele, owoce, kamienie, złom, kryształy, pajęczyny, nocą grzyby) i znoszą do zapasów. Nikogo nie zabijają."},
+	"harvestswarm": {"name": "Rój zbieraczy", "path": "TECHNIKA", "cost": {"scrap": 6, "crystals": 5, "wood": 3}, "time": 190.0, "req": "harvestdrone",
+		"info": "Więcej maszyn z tej samej formy. Na stałe: nad osadą latają cztery drony zbieracze zamiast dwóch i sięgają dalej."},
 	"axe": {"name": "Siekiera", "path": "OSTRZE", "cost": {"stone": 4, "scrap": 2, "silk": 1}, "time": 90.0, "req": "blade",
 		"info": "Krzemienne ostrze na trzonku. Stań przy drzewie, twarzą do niego, i uderz (klawisz X): po trzech ciosach drzewo pada i daje 2 porcje drewna. Zostaje pniak, z którego po 3 dniach odrasta nowe drzewo. Drewno otwiera ciesielstwo, drabinę, stemple i szkółkę."},
 	"carpentry": {"name": "Ciesielstwo", "path": "NAPRAWA", "cost": {"wood": 4, "stone": 2}, "time": 110.0, "req": "axe",
@@ -785,6 +800,7 @@ const TREE_POS := {
 	"minerals": Vector2(-3, 6), "reactor": Vector2(-4, 7), "irradiate": Vector2(-5, 7), "glowrod": Vector2(-5, 8),
 	"levplate": Vector2(-3, 7), "floatpack": Vector2(-3, 8), "antigrav": Vector2(-3, 9),
 	"laser": Vector2(-2, 7), "prism": Vector2(0, 7), "dronelaser": Vector2(-2, 8),
+	"glass": Vector2(-5, -3), "optics": Vector2(-6, -3), "visor2": Vector2(-7, -1), "warp": Vector2(-4, 5), "harvestdrone": Vector2(-4, 6), "harvestswarm": Vector2(-5, 6),
 }
 const PATH_COL := {
 	"CIAŁO": Color("#ffd35a"), "OSŁONA": Color("#6fb4dc"), "OSTRZE": Color("#ff7a6a"),
@@ -867,6 +883,12 @@ const TUNE_WORDS := {
 	"doublejump": ["drugie odbicie trwa dłużej", "skoki kosztują mniej energii"],
 	"jetpack": ["dłuższy lot", "lot zjada mniej energii"],
 	"milking": ["czasem dodatkowa porcja mleka", "Reksio przywiązuje się jeszcze szybciej"],
+	"glass": ["badania jeszcze krótsze", "częściej kwarc w piasku"],
+	"optics": ["mapa odkrywa się z jeszcze większej odległości", "dłuższy skan"],
+	"visor2": ["dłuższy skan", "mapa odkrywa się z większej odległości"],
+	"warp": ["katastrofy zdarzają się rzadziej", "jeszcze rzadsze przeglądy"],
+	"harvestdrone": ["drony zbierają szybciej", "drony sięgają dalej"],
+	"harvestswarm": ["drony zbierają szybciej", "drony sięgają dalej"],
 	"axe": ["więcej drewna z drzewa", "rąbanie kosztuje mniej energii"],
 	"carpentry": ["tańsze przeglądy", "większa bezpieczna strefa wokół osady"],
 	"ladder": ["szybszy ruch pod górę", "skok kosztuje mniej energii"],
@@ -927,6 +949,7 @@ const TUNE_AXES := {
 	"laser": ["#strike", "#scan"], "prism": ["#strike", "#energy"], "dronelaser": ["#clock", "#scan"],
 	"mist": ["#clock", "#scan"], "diesel": ["#energy", "#clock"], "biosphere": ["#garden", "#clock"], "thermophile": ["#vent #energy", "#sample"], "ventmoss": ["#moon", "#herb"], "biogas": ["#energy", "#house"],
 	"rockeater": ["#energy", "#crystal"], "geoheat": ["#shield", "#house"], "visor": ["#map", "#scan"], "doublejump": ["#dash", "#energy"], "jetpack": ["#clock", "#energy"],
+	"glass": ["#flask", "#quartz"], "optics": ["#map", "#scan"], "visor2": ["#scan", "#map"], "warp": ["#house", "#wrench"], "harvestdrone": ["#clock", "#map"], "harvestswarm": ["#clock", "#map"],
 	"axe": ["#wood", "#energy"], "carpentry": ["#wrench", "#house"], "ladder": ["#walk", "#energy"], "pitprops": ["#stone", "#energy"], "nursery": ["#wood", "#herb"],
 	"milking": ["#milk", "#pestka"], "dig": ["#stone", "#energy"], "shaft": ["#map", "#scan"], "geology": ["#crystal", "#scrap"],
 	"rope": ["#clock", "#house"], "pack": ["#water", "#meat"], "storage": ["#still", "#garden"], "meshvest": ["#shield", "#hourglass"], "survival": ["#moon", "#energy"],
@@ -1144,7 +1167,7 @@ const NOA_REACTS := [
 	"Sprawdzam, czy mam uprawnienia, żeby cię wyciszyć. Nie mam.",
 	"...Dobrze. Idziemy dalej.",
 ]
-const RES_NAMES := {"scrap": "złom", "crystals": "kryształy", "water": "woda", "herbs": "ziele", "stone": "kamień", "silk": "nić", "oil": "oliwa", "shroom": "grzyb", "meat": "mięso", "hide": "skóra", "jerky": "suszone mięso", "smoked": "wędzone mięso", "fruit": "owoce", "spirit": "spirytus", "pickle": "kiszonka", "dirt": "ziemia", "ore": "ruda", "sample": "próbki", "thorn": "kolce", "wood": "drewno", "uranite": "uraninit", "levit": "lewit", "ruby": "rubin laserowy", "milk": "mleko", "leather": "wyprawiona skóra", "toxin": "trucizna"}
+const RES_NAMES := {"scrap": "złom", "crystals": "kryształy", "water": "woda", "herbs": "ziele", "stone": "kamień", "silk": "nić", "oil": "oliwa", "shroom": "grzyb", "meat": "mięso", "hide": "skóra", "jerky": "suszone mięso", "smoked": "wędzone mięso", "fruit": "owoce", "spirit": "spirytus", "pickle": "kiszonka", "dirt": "ziemia", "ore": "ruda", "sample": "próbki", "thorn": "kolce", "wood": "drewno", "quartz": "kwarc", "tunelit": "tunelit", "uranite": "uraninit", "levit": "lewit", "ruby": "rubin laserowy", "milk": "mleko", "leather": "wyprawiona skóra", "toxin": "trucizna"}
 const WATER_CAP := 6
 
 # --- stan rozgrywki ---
@@ -1192,6 +1215,8 @@ var ruby := 0      # kryształ laserowy
 var dirt := 0   # niesione porcje ziemi z kopania (najwyżej DIRT_MAX)
 const DIRT_MAX := 3
 var wood := 0
+var quartz := 0    # kwarc: z kopania w piasku, surowiec szkła
+var tunelit := 0   # rzadki minerał z dużej głębokości: teleportacja dronów i braci
 var felled: Dictionary = {}   # ścięte drzewa w tej okolicy: numer kafla (tekst) -> dzień, w którym odrosną
 var dug: Dictionary = {}   # wykopy i hałdy w tej okolicy: numer kafla (tekst) -> zmiana poziomu
 var milk := 0
@@ -2075,6 +2100,8 @@ func res_get(id: String) -> int:
 		"sample": return sample
 		"thorn": return thorn
 		"wood": return wood
+		"quartz": return quartz
+		"tunelit": return tunelit
 		"uranite": return uranite
 		"levit": return levit
 		"ruby": return ruby
@@ -2105,6 +2132,8 @@ func res_add(id: String, n: int) -> void:
 		"sample": sample += n
 		"thorn": thorn += n
 		"wood": wood += n
+		"quartz": quartz += n
+		"tunelit": tunelit += n
 		"uranite": uranite += n
 		"levit": levit += n
 		"ruby": ruby += n
@@ -2154,6 +2183,13 @@ func build_cost(cost: Dictionary) -> Dictionary:
 
 func zoom_tree(k: float) -> void:
 	tree_zoom = clampf(tree_zoom * k, 0.5, 1.8)
+
+
+func harvesters() -> int:
+	## Ile dronów zbieraczy lata nad osadą.
+	if not knows("harvestdrone"):
+		return 0
+	return 4 if knows("harvestswarm") else 2
 
 
 func regrow_days() -> int:
@@ -2240,7 +2276,7 @@ func save_game() -> void:
 		"play_time": play_time, "px": player_pos.x, "py": player_pos.y, "flags": flags.keys(),
 		"water": water, "herbs": herbs, "stone": stone, "built": built, "relays": relays,
 		"message": message, "stock_still": stock["still"], "stock_garden": stock["garden"],
-		"known": known, "research_id": research_id, "research_t": research_t, "research_paused": research_paused.duplicate(), "fruit": fruit, "spirit": spirit, "pickle": pickle, "dirt": dirt, "wood": wood, "felled": felled.duplicate(), "sample": sample, "thorn": thorn, "ore": ore, "uranite": uranite, "levit": levit, "ruby": ruby, "milk": milk, "dug": dug, "arrival": arrival, "remote": remote, "iso_pref": iso_pref, "compass_globe": compass_globe, "iso_rot": iso_rot, "livestock": livestock, "oil": oil, "oil_t": oil_t, "bank": bank, "silk": silk, "maint": maint, "broken": broken, "tune": tune, "research_dec": research_dec, "next_disaster": next_disaster, "xp": xp, "region": region, "regions": regions, "blueprint": blueprint, "brothers": brothers, "founded": founded, "pet_xp": pet_xp, "pet_mode": pet_mode, "pet_rescue_day": pet_rescue_day, "shroom": shroom, "meat": meat, "hide": hide, "jerky": jerky, "smoked": smoked, "leather": leather, "toxin": toxin, "rack": rack, "combo": combo, "planet_seed": planet_seed, "research_done": research_done, "ruins": ruins, "explored": explored_b64,
+		"known": known, "research_id": research_id, "research_t": research_t, "research_paused": research_paused.duplicate(), "fruit": fruit, "spirit": spirit, "pickle": pickle, "dirt": dirt, "wood": wood, "quartz": quartz, "tunelit": tunelit, "felled": felled.duplicate(), "sample": sample, "thorn": thorn, "ore": ore, "uranite": uranite, "levit": levit, "ruby": ruby, "milk": milk, "dug": dug, "arrival": arrival, "remote": remote, "iso_pref": iso_pref, "compass_globe": compass_globe, "iso_rot": iso_rot, "livestock": livestock, "oil": oil, "oil_t": oil_t, "bank": bank, "silk": silk, "maint": maint, "broken": broken, "tune": tune, "research_dec": research_dec, "next_disaster": next_disaster, "xp": xp, "region": region, "regions": regions, "blueprint": blueprint, "brothers": brothers, "founded": founded, "pet_xp": pet_xp, "pet_mode": pet_mode, "pet_rescue_day": pet_rescue_day, "shroom": shroom, "meat": meat, "hide": hide, "jerky": jerky, "smoked": smoked, "leather": leather, "toxin": toxin, "rack": rack, "combo": combo, "planet_seed": planet_seed, "research_done": research_done, "ruins": ruins, "explored": explored_b64,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f != null:
@@ -2327,6 +2363,8 @@ func load_game() -> bool:
 	sample = int(d.get("sample", 0))
 	thorn = int(d.get("thorn", 0))
 	wood = int(d.get("wood", 0))
+	quartz = int(d.get("quartz", 0))
+	tunelit = int(d.get("tunelit", 0))
 	var fl2: Variant = d.get("felled", {})
 	if typeof(fl2) == TYPE_DICTIONARY:
 		for k in fl2:

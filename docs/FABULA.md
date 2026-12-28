@@ -1127,6 +1127,30 @@ Towarzysz nazywa się teraz **Reksio** (dawniej Pestka) i jest rodzaju
 męskiego we wszystkich tekstach gry. W kodzie identyfikatory zostały po
 staremu (`pestka`, `pet_*`), żeby zapisy gry działały bez zmian.
 
+## 5ż-9. Szkło, tunelit, drony osady i widoczna automatyzacja [JEST]
+
+**Szkło.** Kopiąc tam, gdzie był piasek, znajduje się **kwarc** (co drugie
+kopnięcie). Trzy odkrycia: **Szkło** (Kopanie i Lampa oliwna; badania o 15%
+krótsze), **Soczewki szklane** (Szkło i Soczewka; mapa odkrywa się z
+większej odległości), **Wizor szerokokątny** (Soczewki szklane i Wizor; w
+rzucie kamera pokazuje o jedną czwartą więcej świata). To pierwsza wersja
+tej drogi, do poprawienia później.
+
+**Tunelit.** Rzadki minerał z co najmniej czterech warstw w głąb (po
+Mineralogii). **Brama tunelowa** (Mineralogia i Wytwórnia dronów): gdy na
+osadę spada katastrofa, drony i bracia zjawiają się przy niej natychmiast
+i ratują konstrukcję. W osadzie staje brama.
+
+**Drony zbieracze.** Należą do osady, nie do bohatera. **Drony zbieracze**
+(Wytwórnia dronów i Automat zbiorczy): dwa drony startują z lądowiska,
+zbierają w okolicy osady to, co leży za darmo, i dokładają do zapasów.
+**Rój zbieraczy**: cztery drony i większy zasięg. Nikogo nie zabijają.
+Pracują tylko w okolicy, w której akurat jest bohater.
+
+**Widoczna automatyzacja.** Zbadane rzeczy stoją w osadzie: zbiornik z
+rurami (Automat zbiorczy), taśma (Linia przetwórcza), ramię przy pracowni
+(Kolejka badań), lądowisko (drony), brama (Brama tunelowa).
+
 ## 6. Czym zachęcamy do dalszej gry
 
 - **Puste sloty.** Gracz zawsze widzi, ile umiejętności jeszcze śpi, i nigdy

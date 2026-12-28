@@ -518,6 +518,8 @@ func _run() -> void:
 		Game.ore = 5
 		Game.sample = 5
 		Game.wood = 8
+		Game.quartz = 8
+		Game.tunelit = 5
 		Game.uranite = 5
 		Game.levit = 5
 		Game.ruby = 5
@@ -678,6 +680,36 @@ func _run() -> void:
 				assert(cmp9.position.x > w.tpos(tc9).x - 2.0)   # Reksio wchodzi między pnie
 				cmp9.position = keep9
 	assert(tr_ok)
+	# drony zbieracze: należą do osady, zbierają same i nikogo nie ruszają
+	assert(Game.knows("harvestdrone") and Game.knows("harvestswarm") and Game.knows("warp") and Game.knows("glass") and Game.knows("visor2"))
+	assert(w.settled() and w.sand_map.size() == w.W * w.H)
+	var taken0: int = Game.taken.size()
+	var alive0: int = w.creatures.size()
+	var far_p: Vector2 = w.player.position
+	w.player.position = w.crash + Vector2(900, 0)   # bohater daleko: drony i tak pracują przy osadzie
+	for k10 in 400:
+		w._harvest_tick(0.1)
+	w.player.position = far_p
+	assert(w.harv.size() == 4 and Game.taken.size() > taken0 and w.creatures.size() == alive0)
+	Game.known.erase("harvestswarm")
+	w._harvest_tick(0.1)
+	assert(w.harv.size() == 2)
+	Game.known.erase("harvestdrone")
+	w._harvest_tick(0.1)
+	assert(w.harv.is_empty())
+	# brama tunelowa: katastrofa uderza, ale konstrukcja zostaje; bez bramy przepada
+	var dsid9: String = Game.built[0]
+	var built9: Array = Game.built.duplicate()
+	assert(Game.drones() > 0)
+	w.disaster = {"sid": dsid9, "kind": "fire", "t": 1.45, "done": false}
+	w._disaster_tick(0.1)
+	assert(Game.built.has(dsid9) and w.disaster.get("saved", false))
+	w.disaster = {}
+	w.cam.offset = Vector2.ZERO
+	Game.known.erase("warp")
+	Game.known.erase("visor2")   # dalsze próby liczą kadr i katastrofy po staremu
+	assert(Game.built == built9)
+	print("settlement test ok")
 	# pajęczyny i grzyby odrastają tak jak ziele
 	for kind7 in ["web", "shroom"]:
 		var it7: Dictionary = {}

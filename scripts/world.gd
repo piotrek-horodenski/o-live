@@ -90,6 +90,8 @@ var gather_t := 0.0
 var herd_day := -1
 var auto_day := -1
 var tree_day := -1
+var sand_map := PackedByteArray()   # gdzie pierwotnie był piasek (kwarc), także po rozkopaniu
+var harv: Array = []                 # drony zbieracze osady: {pos, it, cd}
 var chop_hits: Dictionary = {}   # numer kafla -> ile ciosów siekierą już dostało drzewo
 var auto_t := 0.0
 var grow_t := 0.0
@@ -936,6 +938,9 @@ func _build_heights() -> void:
 			xmap[y * W + x] = ex
 	dmap.resize(W * H)
 	dmap.fill(8)
+	sand_map.resize(W * H)
+	for si in W * H:
+		sand_map[si] = 1 if tiles[si] == T.SAND else 0
 	for k in Game.dug:
 		var di := int(k)
 		if di >= 0 and di < W * H:
@@ -996,6 +1001,11 @@ func _dig(sideways: bool = false) -> void:
 	# urobek bohater bierze ze sobą i kładzie, gdzie chce (klawisz L)
 	Game.energy -= 3.0 * (0.5 / Game.ta("rockeater") if Game.knows("rockeater") else 1.0)
 	Game.dirt += 1
+	if sand_map[target.y * W + target.x] == 1 and randf() < 0.5 * (Game.tb("glass") if Game.knows("glass") else 1.0):
+		Game.quartz += 1
+		tell("W piasku był kwarc. Kwarcu: %d." % Game.quartz)
+		if Game.once("quartz_first"):
+			Game.say("Przezroczyste ziarna, twarde jak moje soczewki. Tam, gdzie piasek, jest tego więcej. Dałoby się to stopić.")
 	_shift_level(target, -1)
 	player.frozen = 0.45
 	player.hand_out = maxf(player.hand_out, 0.4)
@@ -1012,7 +1022,9 @@ func _dig(sideways: bool = false) -> void:
 		var rare := Game.tb("minerals")
 		var got := ""
 		var roll := randf()
-		if depth >= 3 and roll < 0.10 * luck * rare:
+		if depth >= 4 and roll < 0.07 * luck * rare:
+			got = "tunelit"
+		elif depth >= 3 and roll < 0.10 * luck * rare:
 			got = "ruby"
 		elif depth >= 2 and roll < 0.22 * luck * rare:
 			got = "levit"
@@ -1023,6 +1035,8 @@ func _dig(sideways: bool = false) -> void:
 		if got != "":
 			Game.res_add(got, 1)
 			tell("Spod łopaty wyszło: %s." % Game.RES_NAMES[got])
+			if got == "tunelit" and Game.once("tunelit_first"):
+				Game.say("Ten kamień jest w dwóch miejscach naraz. Trzymam go w ręce i jednocześnie leży w dole. Zapisuję: nie upuszczać.")
 			if got != "ore" and Game.once("rare_first"):
 				Game.say("To nie jest zwykły kamień. Niżej jest tego więcej. Im głębszy dół, tym ciekawsze rzeczy.")
 	if Game.once("dig_first"):
@@ -1210,7 +1224,7 @@ func explore() -> void:
 	if c == last_cell:
 		return
 	last_cell = c
-	var see := 9.5 + (3.0 * Game.tb("lens") if Game.knows("lens") else 0.0)
+	var see := 9.5 + (3.0 * Game.tb("lens") if Game.knows("lens") else 0.0) + (3.0 * Game.ta("optics") if Game.knows("optics") else 0.0)
 	if Game.drones() > 0:
 		see += 4.0 * Game.ta("drone") + (2.0 * Game.tb("dronefab") if Game.knows("dronefab") else 0.0)
 	if Game.knows("scope") and explored[0] == 0:
@@ -1732,6 +1746,137 @@ func _draw_hedge(ci: CanvasItem) -> void:
 			ci.draw_rect(Rect2(bp.x - 2, bp.y - 6, 2, 2), Color("#e0504a") if i % 3 == 0 else Color("#3c9a5c"))
 			ci.draw_rect(Rect2(bp.x - 7, bp.y - 3, 2, 1), Color("#d9e4ea"))
 			ci.draw_rect(Rect2(bp.x + 5, bp.y - 5, 2, 1), Color("#d9e4ea"))
+
+
+func settled() -> bool:
+	## Czy w tej okolicy stoi osada (dom albo założona kolonia).
+	return not Game.underground() and (Game.region == 0 or Game.founded) and Game.built.size() > 0
+
+
+func pad_pos() -> Vector2:
+	return crash + Vector2(-116, -36)
+
+
+func _harvest_tick(delta: float) -> void:
+	## Drony zbieracze należą do osady: startują z lądowiska, zbierają w jej
+	## okolicy to, co leży za darmo, i wracają. Nikogo nie atakują.
+	var n: int = Game.harvesters() if settled() else 0
+	while harv.size() < n:
+		harv.append({"pos": pad_pos(), "it": {}, "cd": 1.0 + harv.size() * 1.3})
+	while harv.size() > n:
+		harv.pop_back()
+	if n == 0:
+		return
+	var reach := 250.0 * (1.35 if Game.knows("harvestswarm") else 1.0) * Game.tb("harvestdrone") * (Game.tb("harvestswarm") if Game.knows("harvestswarm") else 1.0)
+	var quick: float = Game.ta("harvestdrone") * (Game.ta("harvestswarm") if Game.knows("harvestswarm") else 1.0)
+	var night := Game.darkness() >= 0.5
+	for i in harv.size():
+		var h: Dictionary = harv[i]
+		var it: Dictionary = h["it"]
+		if it.is_empty():
+			var rest: Vector2 = pad_pos() + Vector2(cos(anim * 0.9 + i * 1.7) * 12.0, sin(anim * 1.1 + i) * 7.0)
+			h["pos"] = (h["pos"] as Vector2).move_toward(rest, 70.0 * delta)
+			h["cd"] = float(h["cd"]) - delta * quick
+			if float(h["cd"]) > 0.0:
+				continue
+			h["cd"] = 2.0
+			# najbliższa osadzie rzecz, której nie upatrzył sobie inny dron
+			var best: Dictionary = {}
+			var bd := reach
+			for cand in items:
+				if cand["taken"]:
+					continue
+				var kind: String = cand["kind"]
+				if not (kind == "herb" or kind == "fruit" or kind == "scrap" or kind == "crystal" or kind == "stone" or kind == "web" or (kind == "shroom" and night)):
+					continue
+				var dd: float = (cand["pos"] as Vector2).distance_to(crash)
+				if dd >= bd:
+					continue
+				var busy := false
+				for o in harv:
+					if not (o["it"] as Dictionary).is_empty() and int(o["it"]["idx"]) == int(cand["idx"]):
+						busy = true
+				if not busy:
+					bd = dd
+					best = cand
+			h["it"] = best
+		elif it["taken"]:
+			h["it"] = {}
+		else:
+			var goal: Vector2 = it["pos"]
+			h["pos"] = (h["pos"] as Vector2).move_toward(goal, 95.0 * delta)
+			if (h["pos"] as Vector2).distance_to(goal) < 3.0:
+				take_item(it)
+				h["it"] = {}
+				h["cd"] = 3.0
+				if Game.once("harvest_first"):
+					tell("Dron zbieracz przyniósł pierwszą rzecz do zapasów osady. Będą tak latać same.")
+
+
+func _blk(ci: CanvasItem, p: Vector2, r: Rect2, z: float, h: float, col: Color) -> void:
+	## Klocek urządzenia: bryła w rzucie, prostokąt ze ścianką w widoku z góry.
+	if view_iso:
+		_box3(ci, p, r, height_at(p) + z, h, col)
+	else:
+		var top_r := Rect2(p + r.position + Vector2(0, -z - h), r.size)
+		ci.draw_rect(Rect2(top_r.position, r.size + Vector2(0, h)), col.darkened(0.3))
+		ci.draw_rect(top_r, col)
+
+
+func _draw_auto(ci: CanvasItem) -> void:
+	## To, co zbadane, widać w osadzie: rury automatu, taśma linii przetwórczej,
+	## ramię przy pracowni, lądowisko dronów, brama tunelowa i same drony zbieracze.
+	if not settled():
+		return
+	if Game.knows("autocollect"):
+		var hub: Vector2 = crash + Vector2(36, 72)
+		var k := 0
+		for sid in ["still", "garden", "dryer"]:
+			if not Game.works(sid):
+				continue
+			var sp: Vector2 = crash + SITE_OFFS[sid]
+			ci.draw_line(hub, sp, Color(0.35, 0.4, 0.48, 0.85), 1.5)
+			# porcja płynie rurą do zbiornika
+			var fk := fmod(anim * 0.35 + k * 0.33, 1.0)
+			var dot := sp.lerp(hub, fk)
+			ci.draw_rect(Rect2(dot.x - 1, dot.y - 1, 2, 2), Color("#7dffd0"))
+			k += 1
+		_blk(ci, hub, Rect2(-6, -6, 12, 12), 0.0, 9.0, Color("#59616c"))
+		_blk(ci, hub, Rect2(-4, -4, 8, 8), 9.0, 2.0, Color("#6fb4dc"))
+	if Game.knows("autocraft"):
+		var ln: Vector2 = crash + Vector2(48, 108)
+		_blk(ci, ln, Rect2(-14, -3, 28, 6), 0.0, 4.0, Color("#3a3f4a"))
+		for bi in 3:
+			var bx := fmod(anim * 6.0 + bi * 9.3, 26.0) - 13.0
+			_blk(ci, ln, Rect2(bx - 1.5, -1.5, 3, 3), 4.0, 2.5, Color("#ffd35a") if bi % 2 == 0 else Color("#e0504a"))
+		_blk(ci, ln, Rect2(13, -4, 5, 8), 0.0, 9.0, Color("#8a94a0"))
+	if Game.knows("autoqueue") and Game.built.has("lab"):
+		var ab: Vector2 = crash + SITE_OFFS["lab"] + Vector2(20, 6)
+		_blk(ci, ab, Rect2(-1.5, -1.5, 3, 3), 0.0, 15.0, Color("#8a94a0"))
+		var reach2 := 5.0 + sin(anim * 1.7) * 4.0
+		_blk(ci, ab, Rect2(-10, -1, 10, 2), 15.0, 2.0, Color("#ffb04a"))
+		_blk(ci, ab, Rect2(-10 - 1, -1.5, 3, 3), 15.0 - reach2, reach2, Color("#59616c"))
+	if Game.knows("dronefab") or Game.knows("harvestdrone"):
+		var pd := pad_pos()
+		_blk(ci, pd, Rect2(-10, -10, 20, 20), 0.0, 1.5, Color("#2a2f3a"))
+		for cx2 in [-9.0, 7.0]:
+			for cy2 in [-9.0, 7.0]:
+				_blk(ci, pd, Rect2(cx2, cy2, 2, 2), 1.5, 0.6, Color("#ffd35a") if int(anim * 2.0) % 2 == 0 else Color("#a08020"))
+	if Game.knows("warp"):
+		var gt: Vector2 = crash + Vector2(-112, 54)
+		_blk(ci, gt, Rect2(-10, -2, 3, 4), 0.0, 18.0, Color("#6a4aa8"))
+		_blk(ci, gt, Rect2(7, -2, 3, 4), 0.0, 18.0, Color("#6a4aa8"))
+		_blk(ci, gt, Rect2(-10, -2, 20, 4), 18.0, 3.0, Color("#b08aff"))
+		var pulse := 0.35 + 0.3 * absf(sin(anim * 2.2))
+		_blk(ci, gt, Rect2(-7, -0.5, 14, 1), 1.0, 16.0, Color(0.69, 0.54, 1.0, pulse))
+	for h in harv:
+		var hp: Vector2 = h["pos"]
+		upright(ci, hp)
+		var bob := sin(anim * 3.0 + hp.x * 0.1) * 2.0
+		shade(ci, Rect2(hp.x - 4, hp.y + 1, 8, 2), 0.2)
+		Icons.icon(ci, "drone", hp + Vector2(-5, -27 + bob), 1.25)
+		ci.draw_rect(Rect2(hp.x - 0.5, hp.y - 22.5 + bob, 1.5, 1.5), Color("#6fd06a") if (h["it"] as Dictionary).is_empty() else Color("#ffd35a"))
+	flat(ci)
 
 
 func _plant_sample() -> void:
@@ -2782,7 +2927,7 @@ func lab_pick(id: String) -> void:
 		Game.research_paused.erase(id)
 	else:
 		Game.pay(r["cost"])
-		Game.research_t = float(r["time"]) * (0.75 / Game.ta("rewrite") if Game.knows("rewrite") else 1.0)
+		Game.research_t = float(r["time"]) * (0.75 / Game.ta("rewrite") if Game.knows("rewrite") else 1.0) * (0.85 / Game.ta("glass") if Game.knows("glass") else 1.0)
 	Game.research_id = id
 	Game.research_dec = 0
 	Game.research_done = false
@@ -3233,6 +3378,14 @@ func _disaster_tick(delta: float) -> void:
 		cam.offset = Vector2(randf_range(-3, 3), randf_range(-3, 3))
 	else:
 		cam.offset = Vector2.ZERO
+	if dt >= 1.5 and not disaster["done"] and Game.knows("warp") and (Game.drones() > 0 or Game.brothers.size() > 0):
+		# brama tunelowa: drony i bracia są na miejscu w tej samej chwili i ratują konstrukcję
+		disaster["done"] = true
+		disaster["saved"] = true
+		Game.broken.erase(dsid)
+		Sfx.play("build")
+		Game.say("%s: uderzyło, ale drony i bracia byli tam w tej samej sekundzie. Tunelit przerzucił ich prosto na miejsce. Naprawione, zanim opadł kurz." % Game.STRUCTS[dsid]["name"])
+		Game.save_game()
 	if dt >= 1.5 and not disaster["done"]:
 		disaster["done"] = true
 		Game.built.erase(dsid)
@@ -3402,6 +3555,12 @@ func _production(delta: float) -> void:
 	_automation(delta)
 	_livestock_day()
 	_trust_tick()
+	_harvest_tick(get_process_delta_time())
+	# wizor szerokokątny: w rzucie kamera odsuwa się i pokazuje więcej świata
+	var zt := 1.6 if (Game.knows("visor2") and Game.iso()) else 2.0
+	if absf(cam.zoom.x - zt) > 0.005:
+		var zn := lerpf(cam.zoom.x, zt, 0.08)
+		cam.zoom = Vector2(zn, zn)
 	_trees_day()
 	_chop_tick()
 	_maintenance()
@@ -4840,6 +4999,7 @@ func draw_items(ci: CanvasItem, only: Array = []) -> void:
 	if only.is_empty():
 		_draw_stumps(ci)
 		_draw_hedge(ci)
+		_draw_auto(ci)
 	if Game.mist_t > 0.0 and only.is_empty():
 		# mgiełka: blade kręgi wokół bohatera, gasną pod koniec
 		var ma := clampf(Game.mist_t / 4.0, 0.0, 1.0)
