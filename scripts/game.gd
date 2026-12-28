@@ -191,6 +191,7 @@ const STRUCTS := {
 	"lab": {"name": "Pracownia", "cost": {"stone": 4, "scrap": 2}, "info": "tu prowadzisz badania i wytwarzasz preparaty"},
 	"cradle": {"name": "Kolebka", "cost": {"stone": 5, "scrap": 4, "crystals": 2}, "info": "tu składasz swoich braci"},
 	"forge": {"name": "Zbrojownia", "cost": {"stone": 4, "scrap": 3}, "info": "tu składasz własny sposób ataku z pojedynczych ruchów"},
+	"mill": {"name": "Młyn oliwny", "cost": {"stone": 4, "scrap": 2, "herbs": 2}, "info": "tu wyciskasz oliwę z ziela: 2 ziela na porcję"},
 }
 # Zbrojownia: atak to sekwencja ruchów, którą gracz układa sam.
 #   need: warunek dostępności ("" zawsze, "s:x" umiejętność, "k:x" odkrycie, "r:x" trzeba mieć zasób)
@@ -321,7 +322,7 @@ const RESEARCH_ORDER := [
 ]
 const RESEARCH := {
 	"oil": {"name": "Oliwa", "path": "CIAŁO", "cost": {"herbs": 2}, "time": 60.0, "req": "",
-		"info": "Przepis na oliwę z ziela. Klawisz G: smarujesz stawy na 3 minuty. Błoto i woda nie spowalniają, zryw nic nie kosztuje, ruch zużywa mniej energii."},
+		"info": "Przepis na oliwę z ziela i pierwsza porcja na próbę. Przy osadzie pojawia się znacznik młyna oliwnego: zbuduj go i tam wyciskaj oliwę (E przy młynie, 2 ziela na porcję). Klawisz G: smarujesz stawy na 3 minuty. Błoto i woda nie spowalniają, zryw nic nie kosztuje, ruch zużywa mniej energii."},
 	"leaf": {"name": "Powłoka liściowa", "path": "CIAŁO", "cost": {"herbs": 3, "water": 2}, "time": 90.0, "req": "oil",
 		"info": "Liście ziela fotosyntetyzują lepiej niż twoja skóra. Na stałe: ładujesz się za dnia także w ruchu, a stojąc szybciej."},
 	"parasol": {"name": "Liść-parasol", "path": "CIAŁO", "cost": {"herbs": 4, "silk": 3}, "time": 120.0, "req": "leaf",
@@ -933,6 +934,8 @@ const MAINT := {
 		"done": "Dach załatany. Jeśli runie, to przynajmniej szybko."},
 	"dryer": {"cost": {"herbs": 1}, "what": "suszone ziele ściągnęło chmarę owadów",
 		"done": "Okadzone. Owady odleciały. Te, które nie zdążyły, też się ususzą. Będzie chrupiąco."},
+	"mill": {"cost": {"stone": 1}, "what": "kamień młyński się zatarł, rynna zarosła osadem",
+		"done": "Młyn znów się kręci. Skrzypi jak ja przed oliwą. Ironia nie uszła mojej uwadze."},
 	"forge": {"cost": {"scrap": 1}, "what": "kowadło pękło, ostrzałka się stępiła",
 		"done": "Naostrzone. Sprawdziłem na palcu. Palec odrośnie. Chyba."},
 	"lab": {"cost": {"water": 1}, "what": "szkło zarosło osadem, próbki zaczęły żyć własnym życiem",
@@ -2000,8 +2003,7 @@ func knows(id: String) -> bool:
 func lab_options() -> Array:
 	var out: Array = []
 	if knows("oil"):
-		out.append({"id": "craft_oil", "tag": "PREPARAT", "label": "%s  #arrow #oil %d" % [cost_icons({"herbs": 2}), oil], "ok": herbs >= 2,
-			"info": "Jedna porcja oliwy. Użycie: klawisz G."})
+		pass  # oliwę wyciska się w młynie oliwnym, nie w pracowni
 	for id in RESEARCH_ORDER:
 		var r: Dictionary = RESEARCH[id]
 		var label := ""

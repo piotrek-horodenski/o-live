@@ -116,6 +116,7 @@ const ART := {
 	"jerky": ["........", "nn......", ".nrn....", "..nrnn..", "...nrrn.", "....nnrn", "......nn", "........"],
 	"leather": ["........", ".nnnnnn.", ".nooonn.", ".nonnon.", ".noooon.", ".nnnnnn.", "..n..n..", "........"],
 	"toxin": ["...ss...", "...gg...", "..gggg..", ".gggggg.", ".ggkgkg.", ".gggggg.", "..gkkg..", "...gg..."],
+	"mill": ["...nn...", "..ssss..", ".svvvvs.", "nnnnnnnn", ".svvvvs.", ".ssssss.", "..dddd.y", "..dddd.y"],
 	"forge": ["..oyo...", "...o....", "dddddddd", ".dddddd.", "...dd...", "..dddd..", ".dddddd.", "........"],
 	"cut": [".......s", "......s.", ".....s..", "r...s...", ".r.s....", "..r.....", ".r.r....", "r...r..."],
 	"push": ["........", "w...w...", ".w...w..", "..w...w.", ".w...w..", "w...w...", "........", "........"],

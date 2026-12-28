@@ -1079,6 +1079,15 @@ zwykłe uwagi bohatera:
 Gra nie rozstrzyga, czy ma rację. To celowe: odpowiedź należy do dalszych
 etapów i do wizji sieciowej.
 
+## 5ż-4. Młyn oliwny [JEST]
+
+Oliwy nie robi się już w pracowni, przez kliknięcie w odkrycie. Odkrycie
+**Oliwa** daje przepis i jedną porcję na próbę, a przy osadzie pojawia się
+znacznik **młyna oliwnego** (kamień 4, złom 2, ziele 2). W młynie E wyciska
+porcję oliwy z 2 ziela, tak jak destylator daje wodę, a suszarnia mięso.
+Młyn wymaga przeglądów jak inne konstrukcje; Linia przetwórcza tłoczy oliwę
+sama tylko wtedy, gdy młyn stoi i działa.
+
 ## 6. Czym zachęcamy do dalszej gry
 
 - **Puste sloty.** Gracz zawsze widzi, ile umiejętności jeszcze śpi, i nigdy

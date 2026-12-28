@@ -48,6 +48,9 @@ const SIDES := ["N", "S", "W", "E"]
 const SIDE_NAMES := {"N": "północ", "S": "południe", "W": "zachód", "E": "wschód"}
 const WALK := [T.GRASS, T.GRASS2, T.DUST, T.CRYSTAL, T.RUIN, T.MUD, T.SCORCH, T.SAND]
 const SITE_OFFS := {"still": Vector2(-56, 64), "garden": Vector2(72, 44), "shelter": Vector2(-92, 6), "dryer": Vector2(-20, -74), "lab": Vector2(60, -72), "forge": Vector2(-64, -62), "cradle": Vector2(104, -26)}
+# Budowle dodane później stoją na osobnej liście: ich znaczniki dopisują się na
+# końcu listy przedmiotów, żeby numery przedmiotów w starszych zapisach się nie przesunęły.
+const EXTRA_SITES := {"mill": Vector2(8, 98)}
 const RELAY_COST := {"scrap": 2, "crystals": 2}
 
 var tiles := PackedByteArray()
@@ -1424,6 +1427,8 @@ func _place_items() -> void:
 	else:
 		_scatter("fruit", 7, frng, true, [T.GRASS2, T.MUD, T.GRASS])
 		_scatter("fruit", 16, frng, false, [T.GRASS2, T.MUD, T.GRASS])
+	for xsid in EXTRA_SITES:
+		_item("site", crash + EXTRA_SITES[xsid], xsid)
 
 
 func _assign_herbs(rng: RandomNumberGenerator) -> void:
@@ -1597,7 +1602,7 @@ func _automation(delta: float) -> void:
 		return
 	var keep := int(6.0 / Game.tb("autocraft"))
 	var made: Array = []
-	if Game.knows("oil") and Game.herbs >= keep + 4:
+	if Game.knows("oil") and Game.works("mill") and Game.herbs >= keep + 4:
 		var no := mini(int(2 * Game.ta("autocraft")), (Game.herbs - keep) / 2)
 		Game.herbs -= no * 2
 		Game.oil += no
@@ -2461,6 +2466,10 @@ func asleep(what: String) -> void:
 	deny("%s: ciało jeszcze tego nie pamięta. Ta umiejętność obudzi się sama, w odpowiedniej chwili." % what)
 
 
+func site_off(sid: String) -> Vector2:
+	return SITE_OFFS[sid] if SITE_OFFS.has(sid) else EXTRA_SITES[sid]
+
+
 func site_hidden(sid: String) -> bool:
 	## Pracownia pojawia się z Metodą, zbrojownia z Ciosem.
 	if Game.built.has(sid):
@@ -2475,6 +2484,8 @@ func site_hidden(sid: String) -> bool:
 		return not Game.has("method")
 	if sid == "forge":
 		return not Game.has("strike")
+	if sid == "mill":
+		return not Game.knows("oil")   # młyn pojawia się, gdy bohater wymyśli oliwę
 	return false
 
 
@@ -2531,6 +2542,8 @@ func _site(sid: String, press: bool) -> void:
 					Game.prompt = "@E #flask"
 			"forge":
 				Game.prompt = "@E #forge"
+			"mill":
+				Game.prompt = "@E #mill   #herb 2 #arrow #oil   #oil %d" % Game.oil
 			"cradle":
 				if Game.brothers.size() < Game.BROTHER_MAX:
 					Game.prompt = "@E #face ++1   %s" % Game.cost_icons(Game.BROTHER_COST)
@@ -2582,10 +2595,7 @@ func lab_pick(id: String) -> void:
 		choice_delay = 0.4
 		return
 	if id == "craft_oil":
-		if Game.herbs >= 2:
-			Game.herbs -= 2
-			Game.oil += 1
-			Sfx.play("oil")
+		deny("Oliwę wyciska się w młynie oliwnym. Jego znacznik stoi przy osadzie.")
 		return
 	var r: Dictionary = Game.RESEARCH[id]
 	if Game.research_id != "" or Game.knows(id) or not Game.can_pay(r["cost"]):
@@ -2738,6 +2748,17 @@ func _use_struct(sid: String) -> void:
 				else:
 					Game.say("Kolejny brat. Zaczyna wam się robić rodzina.")
 				Game.save_game()
+		"mill":
+			if Game.herbs < 2:
+				deny("Na porcję oliwy trzeba 2 ziela. Masz %d." % Game.herbs)
+			else:
+				Game.herbs -= 2
+				Game.oil += 1
+				Game.gain("herb")
+				player.frozen = 0.7
+				Sfx.play("oil")
+				if Game.once("mill_first"):
+					Game.say("Kamień się kręci, z rynny kapie złote. Dwa ziela, jedna porcja. Tak się to robi: w młynie, nie w głowie.")
 		"forge":
 			choice_delay = 0.35
 			Game.forge_open = true
@@ -3051,7 +3072,7 @@ func _disaster_tick(delta: float) -> void:
 func _draw_disaster(ci: CanvasItem) -> void:
 	if disaster.is_empty():
 		return
-	var pos: Vector2 = crash + SITE_OFFS[disaster["sid"]]
+	var pos: Vector2 = crash + site_off(disaster["sid"])
 	var dt: float = disaster["t"]
 	if disaster["kind"] == "worm":
 		var rise := clampf(dt / 1.2, 0.0, 1.0) * clampf((4.5 - dt) / 1.2, 0.0, 1.0)
@@ -4199,6 +4220,10 @@ const OBJ3D := {
 		[-9, -7, 18, 14, 0, 3, "#59616c"], [-2, -2, 4, 4, 3, 17, "#d9e4ea"], [-2, -2, 4, 4, 20, 4, "#2a2233"],
 		[-7, -5, 14, 10, 3, 23, "#6fb4dc66"], [-9, -7, 18, 14, 26, 3, "#8a94a0"], [9, -2, 3, 4, 3, 10, "#3a3550"],
 	],
+	"mill": [
+		[-9, -9, 18, 18, 0, 5, "#6a6478"], [-7, -7, 14, 14, 5, 5, "#8a8496"], [-1, -1, 2, 2, 10, 9, "#8a5a3a"],
+		[-13, -1, 26, 2, 15, 2, "#8a5a3a"], [9, -2, 6, 4, 2, 2, "#59616c"], [14, -3, 6, 6, 0, 6, "#ffd35a"], [15, -2, 4, 4, 6, 1, "#fff0c0"],
+	],
 	"monolith": [
 		[-5, -3, 10, 6, 0, 3, "#2a2640"], [-4, -2, 8, 4, 3, 24, "#3a3550"], [-4, 2, 8, 1, 10, 10, "#7dffd0"],
 	],
@@ -4884,6 +4909,16 @@ func _draw_site(ci: CanvasItem, pos: Vector2, sid: String) -> void:
 			ci.draw_rect(Rect2(pos.x - 9, pos.y - 22, 18, 2), Color("#b8c2cc"))
 			ci.draw_rect(Rect2(pos.x + 10, pos.y - 12, 3, 8), Color("#59616c"))
 			ci.draw_rect(Rect2(pos.x + 11, pos.y - 11, 1, 1), Color("#5aff9a") if int(anim * 2.0) % 2 == 0 else Color("#1b1b26"))
+		"mill":
+			# widok z góry: kamień młyński z dyszlem, rynna i dzban
+			ci.draw_circle(pos + Vector2(-2, 0), 9.0, Color("#6a6478"))
+			ci.draw_circle(pos + Vector2(-2, 0), 7.0, Color("#8a8496"))
+			ci.draw_circle(pos + Vector2(-2, 0), 2.0, Color("#3a3550"))
+			var ma := anim * 0.8
+			ci.draw_line(pos + Vector2(-2, 0), pos + Vector2(-2, 0) + Vector2(cos(ma), sin(ma)) * 12.0, Color("#8a5a3a"), 2.0)
+			ci.draw_rect(Rect2(pos.x + 6, pos.y + 2, 6, 2), Color("#59616c"))
+			ci.draw_rect(Rect2(pos.x + 11, pos.y + 1, 5, 6), Color("#ffd35a"))
+			ci.draw_rect(Rect2(pos.x + 12, pos.y + 2, 3, 2), Color("#fff0c0"))
 		"forge":
 			ci.draw_rect(Rect2(pos.x - 13, pos.y - 2, 12, 9), Color("#59616c"))
 			ci.draw_rect(Rect2(pos.x - 15, pos.y - 5, 16, 4), Color("#8a94a0"))

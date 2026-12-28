@@ -267,9 +267,8 @@ func _lab_input() -> void:
 		if st == "open" and Game.research_id == "" and Game.can_pay(Game.RESEARCH[tsel]["cost"]):
 			Sfx.play("ui_confirm")
 			w.lab_pick(tsel)
-		elif st == "known" and tsel == "oil" and Game.herbs >= 2:
-			Sfx.play("ui_confirm")
-			w.lab_pick("craft_oil")
+		elif st == "known" and tsel == "oil":
+			w.lab_pick("craft_oil")   # tylko przypomina, że oliwę robi się w młynie
 		else:
 			# nie da się: brak surowców, inne badanie trwa albo nic tu do zrobienia
 			deny_t = 0.6
@@ -1388,8 +1387,7 @@ func _draw_lab(vs: Vector2) -> void:
 			words = "Zbadane."
 			marks = Game.tune_markup(tsel)
 			if tsel == "oil":
-				words = "Zbadane. Stuknij ponownie: wytłocz porcję oliwy." if Game.touch_ui else "Zbadane. ENTER: wytłocz porcję oliwy."
-				marks = "%s  #arrow #oil %d   %s" % [Game.cost_icons({"herbs": 2}), Game.oil, marks]
+				words = "Zbadane. Oliwę wyciskasz w młynie oliwnym przy osadzie (2 ziela na porcję)."
 		elif ss == "running":
 			words = "Badanie trwa: jeszcze %d s. Możesz odejść, wyniki odbierzesz tutaj." % int(ceil(Game.research_t))
 		elif Game.research_id != "":

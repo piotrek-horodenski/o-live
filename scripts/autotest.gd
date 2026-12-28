@@ -530,9 +530,15 @@ func _run() -> void:
 		assert(not Game.tune_open and Game.knows(rid) and Game.tb(rid) > 1.05)
 		await wait(0.1)
 	assert(Game.oil == 1 and Game.fragments.has("f_oil"))
+	# oliwę wyciska się w młynie: znacznik pojawia się po odkryciu oliwy, trzeba go zbudować
+	assert(not w.site_hidden("mill") and not Game.built.has("mill"))
 	Game.herbs = 4
 	w.lab_pick("craft_oil")
+	assert(Game.oil == 1 and Game.herbs == 4)
+	Game.built.append("mill")
+	w._use_struct("mill")
 	assert(Game.oil == 2 and Game.herbs == 2)
+	Game.built.erase("mill")   # dalsze próby liczą konstrukcje osady bez młyna
 	await press_action("oil")
 	Game.lab_open = false
 	await wait(2.0)
@@ -677,9 +683,16 @@ func _run() -> void:
 	assert(Game.herbs >= hb0 + 3 and int(Game.stock["garden"]) == 0)
 	Game.herbs = 40
 	var oil0: int = Game.oil
+	# bez młyna linia przetwórcza oliwy nie zrobi; z młynem tak
+	w.auto_day = Game.day - 1
+	w._automation(0.1)
+	assert(Game.oil == oil0)
+	Game.built.append("mill")
+	Game.herbs = 40
 	w.auto_day = Game.day - 1
 	w._automation(0.1)
 	assert(Game.oil > oil0)
+	Game.built.erase("mill")
 	Game.oil = oil0
 	var xp0: int = int(Game.xp.get("stone", 0))
 	Game.gain("stone")

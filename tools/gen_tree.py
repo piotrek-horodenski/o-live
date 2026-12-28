@@ -226,7 +226,7 @@ th{color:var(--muted);font-weight:500}
 <p>Każdy etap zaczyna się wtedy, gdy graczowi wydaje się, że osiągnął cel. Trzy pierwsze działają w grze; kolejne to plan.</p>
 <div class="tablewrap"><table id="stages"><thead><tr><th>Etap</th><th>Stan</th><th>O czym jest</th></tr></thead><tbody></tbody></table></div>
 
-<h2>Osada: siedem konstrukcji</h2>
+<h2>Osada: osiem konstrukcji</h2>
 <p>Stawiane przy znacznikach wokół kapsuły (i w każdej kolonii). Większość co kilka dni wymaga przeglądu, a katastrofa może ją zniszczyć.</p>
 <div class="tablewrap"><table id="structs"><thead><tr><th>Konstrukcja</th><th>Koszt budowy</th><th>Co daje</th><th>Przegląd</th></tr></thead><tbody></tbody></table></div>
 </div>
@@ -397,7 +397,7 @@ for (const [name, state, txt] of D.stages){ const tr = el('tr'); const n = el('t
 
 /* ---- osada */
 const tb = $('#structs tbody');
-for (const id of ['still','garden','shelter','dryer','lab','forge','cradle']){ const s = D.structs[id], m = D.maint[id] || {what:'nie wymaga przeglądu', cost:{}}; const tr = el('tr');
+for (const id of ['still','garden','shelter','dryer','lab','mill','forge','cradle']){ const s = D.structs[id], m = D.maint[id] || {what:'nie wymaga przeglądu', cost:{}}; const tr = el('tr');
   const n = el('td'); const w = el('div'); w.style.cssText='display:flex;gap:10px;align-items:center'; w.append(icon(id,16), el('b',null,s.name)); n.append(w); tr.append(n);
   const c = el('td'); c.append(costEl(s.cost)); tr.append(c); tr.append(el('td',null,s.info.charAt(0).toUpperCase()+s.info.slice(1)+'.'));
   const mt = el('td'); mt.append(el('div',null,m.what.charAt(0).toUpperCase()+m.what.slice(1)+'.'), costEl(m.cost)); tr.append(mt); tb.append(tr); }
