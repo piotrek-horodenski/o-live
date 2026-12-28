@@ -28,7 +28,7 @@ slightly bitcrushed, warm analog synth, no voice, no music* (dla efektów).
 | `hurt.mp3` | Bohater dostaje obrażenia | 0,4 s | Metal body impact with a brief electrical glitch crackle, android taking damage, lo-fi |
 | `pickup_scrap.mp3` | Podniesienie złomu | 0,3 s | Small metal scrap pieces picked up, light clink and rattle, short |
 | `pickup_crystal.mp3` | Podniesienie kryształu | 0,5 s | Bright crystalline ping with shimmering tail, small energy crystal collected, short |
-| `pestka_chirp.mp3` | Pestka się cieszy / przynosi prezent | 0,5 s | Cute small alien creature chirp, curious rising trill, like a mix of a fox kit and a songbird, friendly |
+| `pestka_chirp.mp3` | Reksio się cieszy / przynosi prezent | 0,5 s | Cute small alien creature chirp, curious rising trill, like a mix of a fox kit and a songbird, friendly |
 | `solar_open.mp3` | Otwierają się panele słoneczne | 1,5 s | Tiny solar panels unfolding with soft servo clicks, followed by a warm rising electrical hum, gentle |
 
 ## Priorytet 2 — ważne momenty (11 plików)
@@ -43,7 +43,7 @@ slightly bitcrushed, warm analog synth, no voice, no music* (dla efektów).
 | `hit_creature.mp3` | Trafienie stworzenia | 0,3 s | Soft fleshy thump with a short squeaky alien yelp, small creature hit |
 | `creature_die.mp3` | Śmierć stworzenia | 0,8 s | Small alien creature dying: falling squeal fading out, slightly sad, not gory |
 | `cierniak_growl.mp3` | Cierniak zauważa bohatera | 1 s | Low rattling predatory growl of a spiny alien predator, clicking throat sounds, threatening |
-| `pestka_warn.mp3` | Pestka ostrzega przed drapieżnikiem | 0,7 s | Small alien creature alarmed warning call, sharp falling staccato chirps, nervous |
+| `pestka_warn.mp3` | Reksio ostrzega przed drapieżnikiem | 0,7 s | Small alien creature alarmed warning call, sharp falling staccato chirps, nervous |
 | `acid_sizzle.mp3` | Bohater stoi w kwasie | 0,5 s | Acid sizzling on metal, hissing and bubbling, short |
 | `shutdown.mp3` | Wyczerpanie energii / restart | 2 s | Machine powering down: descending synth tone, slowing motor, final soft click, lo-fi |
 

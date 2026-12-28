@@ -33,7 +33,7 @@ albo A/D, potwierdzenie: ENTER.
 | Rzut siecią albo z procy (po odkryciu) | Z | wciśnięcie prawego drążka |
 | Mgiełka uspokajająca (po odkryciu) | V | przycisk dotykowy |
 | Mapa (po odkryciu) | M | przycisk Guide |
-| Polecenie dla Pestki: zmiana trybu (od 2. poziomu więzi) | C | krzyżak w górę |
+| Polecenie dla Reksia: zmiana trybu (od 2. poziomu więzi) | C | krzyżak w górę |
 | Schowaj albo pokaż panel wiedzy | T | brak |
 | Dziennik | TAB | Back |
 | Pauza | ESC | Start |
@@ -47,7 +47,7 @@ Na urządzeniach z ekranem dotykowym pojawia się drążek i przyciski.
 |---|---|
 | `scripts/game.gd` | Stan gry, teksty fabularne, umiejętności, zapis, sterowanie |
 | `scripts/world.gd` | Mapa, przedmioty, zasady przetrwania, wyzwalacze umiejętności |
-| `scripts/player.gd`, `creature.gd`, `companion.gd` | Android, fauna, Pestka |
+| `scripts/player.gd`, `creature.gd`, `companion.gd` | Android, fauna, Reksio |
 | `scripts/hud.gd`, `touch.gd` | Interfejs, dziennik, sterowanie dotykowe |
 | `scripts/intro.gd`, `screens.gd` | Intro, ekran tytułowy, zakończenia |
 | `scripts/sfx.gd` | Dźwięk: pliki z `audio/` albo zastępcze bipy |

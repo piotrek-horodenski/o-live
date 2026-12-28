@@ -24,7 +24,7 @@ AXW = {
  "cell": ["jeszcze większa pojemność energii", "kryształy oddają więcej energii"],
  "lens": ["dłuższy skan", "mapa odkrywa się z większej odległości"],
  "resonator": ["większa bezpieczna strefa wokół osady", "dłuższy skan"],
- "whistle": ["Pestka przynosi znaleziska częściej", "większa szansa na podwójne znalezisko"],
+ "whistle": ["Reksio przynosi znaleziska częściej", "większa szansa na podwójne znalezisko"],
  "herd": ["skoczki grzeją mocniej", "szybciej poznajesz stworzenia"],
  "balm": ["maść naprawia więcej", "maść zużywa 1 ziele zamiast 2"],
  "bait": ["napastnik kicha dłużej", "przynęta działa częściej"],
@@ -43,7 +43,7 @@ PATHW = {
  "OSŁONA": "Jak przetrwać spotkanie, nikogo nie zabijając.",
  "OSTRZE": "Jak zabijać skuteczniej. Zabójstwa budzą Oczyszczanie.",
  "TECHNIKA": "Kryształy i sygnał: pojemność, skan, moc nadajnika.",
- "WIĘŹ": "Widoczna dopiero, gdy Pestka ci zaufa.",
+ "WIĘŹ": "Widoczna dopiero, gdy Reksio ci zaufa.",
  "NAPRAWA": "Jak się naprawiać bez złomu: kamieniem, kryształem albo samoczynnie.",
 }
 TRIG = {
@@ -53,7 +53,7 @@ TRIG = {
  "scan": "Pierwszy zmierzch.",
  "repair": "Dotknięcie kapsuły ze złomem albo niska integralność ze złomem przy sobie.",
  "decode": "Dotknięcie pierwszego kamienia ze znakami.",
- "bond": "Stanie spokojnie w pobliżu Pestki, aż sama podejdzie.",
+ "bond": "Stanie spokojnie w pobliżu Reksia, aż sam podejdzie.",
  "filter": "Pierwsze nabranie wody ze stawu.",
  "herbal": "Trzecie zerwane ziele.",
  "build": "Podejście do znacznika osady z trzema kamieniami.",
@@ -90,7 +90,7 @@ html = r'''<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>O-LIVE drzewo rozwoju</title>
-<meta name="claude:search" content="Interaktywne drzewo rozwoju gry O-LIVE po polsku. Klikasz węzły badań, żeby zobaczyć koszt, czas, wymagania, działanie i dwa kierunki strojenia; układasz też próbną sekwencję ataku w zbrojowni. Ciemna strona w stylu retro z pikselowymi ikonami; zawiera też umiejętności pamięci mięśniowej, poziomy Pestki, konstrukcje osady, drugi rozdział z braćmi i koloniami oraz plan etapów. Drzewko technologii, tech tree, skill tree.">
+<meta name="claude:search" content="Interaktywne drzewo rozwoju gry O-LIVE po polsku. Klikasz węzły badań, żeby zobaczyć koszt, czas, wymagania, działanie i dwa kierunki strojenia; układasz też próbną sekwencję ataku w zbrojowni. Ciemna strona w stylu retro z pikselowymi ikonami; zawiera też umiejętności pamięci mięśniowej, poziomy Reksia, konstrukcje osady, drugi rozdział z braćmi i koloniami oraz plan etapów. Drzewko technologii, tech tree, skill tree.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -206,7 +206,7 @@ th{color:var(--muted);font-weight:500}
 <p>Tych nie da się zbadać. Budzą się same, gdy sytuacja ich wymaga, i dopiero wtedy pojawiają się w dzienniku.</p>
 <div class="cards" id="skills"></div>
 
-<h2>Pestka: pięć poziomów więzi</h2>
+<h2>Reksio: pięć poziomów więzi</h2>
 <p>Więź rośnie z czasem spędzonym razem, z fioletowym zielem (widłak) i z suszonym mięsem. Od drugiego poziomu klawisz C zmienia tryb.</p>
 <div class="cards" id="pet"></div>
 <div class="cards" id="petmodes" style="margin-top:12px"></div>
@@ -301,7 +301,7 @@ function detail(id){ const d = $('#detail'); d.replaceChildren(); d.style.setPro
   let need = r.req ? 'najpierw: '+D.research[r.req].name : 'nic, dostępne od razu';
   if (r.req2) need = 'dwa odkrycia naraz: '+D.research[r.req].name+' oraz '+D.research[r.req2].name;
   if (r.req3) need = 'trzy odkrycia naraz: '+D.research[r.req].name+', '+D.research[r.req2].name+' oraz '+D.research[r.req3].name;
-  if (r.path=='WIĘŹ' && !r.req) need = 'zaufanie Pestki (bez niego ścieżki nie widać)';
+  if (r.path=='WIĘŹ' && !r.req) need = 'zaufanie Reksia (bez niego ścieżki nie widać)';
   dl.append(el('dt',null,'Wymaga'), el('dd',null,need));
   const kids = D.order.filter(k => D.research[k].req==id || D.research[k].req2==id || D.research[k].req3==id).map(k => D.research[k].name);
   dl.append(el('dt',null,'Otwiera'), el('dd',null, kids.length ? kids.join(', ') : 'koniec gałęzi'));
@@ -356,7 +356,7 @@ const sk = $('#skills');
 for (const id of D.skill_order){ const s = D.skills[id]; const c = el('div','card'); c.append(icon(D.skill_icon[id],32)); const t = el('div');
   t.append(el('h3',null,s.name.charAt(0)+s.name.slice(1).toLowerCase()), el('div','k','Budzi ją: '+D.trig[id]), el('p',null,s.desc)); c.append(t); sk.append(c); }
 
-/* ---- Pestka */
+/* ---- Reksio */
 const pet = $('#pet');
 D.pet_perks.forEach((txt,i) => { const c = el('div','card'); c.append(el('div','lvl',String(i+1))); const t = el('div'); t.append(el('div','k', i ? 'od '+D.pet_levels[i]+' punktów więzi' : 'od oswojenia'), el('p',null,txt)); c.append(t); pet.append(c); });
 const pm = $('#petmodes');
@@ -366,9 +366,9 @@ for (const k in D.pet_modes){ const m = D.pet_modes[k]; const c = el('div','card
 const costWords = c => Object.keys(c).map(k => c[k]+' × '+D.res[k]).join(', ');
 const ch2 = $('#ch2');
 [
- ['ark','Poziom rozwoju','Punkty za umiejętności, odkrycia, konstrukcje, maszty, więź z Pestką, braci i kolonie. Poziom 2 otwiera Kolebkę, poziom 3 podróże.'],
+ ['ark','Poziom rozwoju','Punkty za umiejętności, odkrycia, konstrukcje, maszty, więź z Reksiem, braci i kolonie. Poziom 2 otwiera Kolebkę, poziom 3 podróże.'],
  ['face','Bracia','Duplikaty androida składane w Kolebce. Koszt: '+costWords(D.brother_cost)+'. Najwyżej '+D.brother_max+' w jednej okolicy. Każdy dziedziczy wzorzec bohatera: jego odkrycia i sekwencję ataku z pierwszego rozdziału.'],
- ['planet','Okolice','Planeta ma '+D.region_count+' okolice: kotlinę i trzy inne. Każda to osobna losowa mapa z czterema z ośmiu biomów. Lot kosztuje '+costWords(D.travel_cost)+'. Plecak, odkrycia i Pestka lecą z bohaterem.'],
+ ['planet','Okolice','Planeta ma '+D.region_count+' okolice: kotlinę i trzy inne. Każda to osobna losowa mapa z czterema z ośmiu biomów. Lot kosztuje '+costWords(D.travel_cost)+'. Plecak, odkrycia i Reksio lecą z bohaterem.'],
  ['house','Kolonie','W nowej okolicy przy skoczku zakładasz kolonię: '+costWords(D.colony_cost)+'. Pojawiają się wtedy znaczniki osady. Każda okolica pamięta swoje budowle i braci.'],
  ['hourglass','Zakończenie','Przy kapsule można przeczekać jedenaście lat. Tekst zakończenia zależy od wiadomości nadanej do Arki, liczby kolonii i braci, osady i tego, jak bohater traktował stworzenia.'],
 ].forEach(([ic,name,txt]) => { const c = el('div','card'); c.append(icon(ic,32)); const t = el('div'); t.append(el('h3',null,name), el('p',null,txt)); c.append(t); ch2.append(c); });

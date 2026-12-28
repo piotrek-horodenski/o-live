@@ -21,7 +21,7 @@ d['actions'] = {
     "mv_u": "ruch w górę", "mv_d": "ruch w dół", "mv_l": "ruch w lewo", "mv_r": "ruch w prawo",
     "interact": "użyj, podnieś, zbuduj, rozmawiaj", "dash": "zryw (unik)", "attack": "cios; z Siekierą także rąbanie drzewa",
     "throw": "rzut z procy albo strzał", "crystal": "rozładuj kryształ w siebie (energia)", "scan": "skan okolicy",
-    "repair": "naprawa poszycia złomem", "oil": "nasmaruj stawy oliwą", "pet": "polecenie dla Pestki",
+    "repair": "naprawa poszycia złomem", "oil": "nasmaruj stawy oliwą", "pet": "polecenie dla Reksia",
     "mist": "mgiełka uspokajająca (spirytus i kiszonka)", "view": "przełącz widok: z góry albo izometryczny (po Wizorze)",
     "rot_l": "obróć widok w lewo o 45 stopni (także Ctrl ze strzałką)", "rot_r": "obróć widok w prawo o 45 stopni (także Ctrl ze strzałką)",
     "jump": "skok (w widoku izometrycznym)", "dig": "kop: zdejmij warstwę ziemi", "dirt": "połóż niesioną ziemię",
@@ -202,7 +202,7 @@ const CATS = [
   ['skill','Umiejętności','Odruchy ciała, które budzą się same, gdy sytuacja ich wymaga.'],
   ['creature','Stworzenia','Mieszkańcy planety: liczby wprost z gry.'],
   ['move','Walka','Ruchy, z których w zbrojowni składa się własny atak.'],
-  ['pet','Pestka','Poziomy zaufania i polecenia.'],
+  ['pet','Reksio','Poziomy zaufania i polecenia.'],
   ['job','Bracia','Zajęcia braci złożonych w kolebce.'],
   ['world','Świat','Okolice, podróże, zioła i liczby rządzące dobą.'],
   ['keys','Sterowanie','Klawisze wprost z mapy sterowania gry oraz lista „więcej” na telefonie.'],
@@ -321,7 +321,7 @@ for (const id of D.move_order){ const mv = D.moves[id];
   }, mv.info);
 }
 add('move','_combo','Długość ataku','forge',(box)=>{ box.append(el('p',null,'Własny atak składa się z najwyżej '+D.consts.combo_max+' ruchów. Układa się go w zbrojowni; kolejność ma znaczenie.')); },'zbrojownia kombinacja');
-/* Pestka */
+/* Reksio */
 D.pet_perks.forEach((p, i) => add('pet','lvl'+(i+1),'Poziom '+(i+1),'pestka',(box)=>{ box.append(el('p',null,p)); const dl = el('dl'); row(dl,'Próg zaufania', D.pet_levels[i]+' punktów'); box.append(dl); }, p));
 for (const id in D.pet_modes){ const pm = D.pet_modes[id]; add('pet', id, 'Polecenie: '+pm.name, pm.icon, (box)=>{ box.append(el('p',null,pm.info)); }, pm.info); }
 /* bracia */

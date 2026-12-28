@@ -3,7 +3,7 @@
 Gra ma rosnąć etapami. Każdy etap zaczyna się wtedy, gdy graczowi wydaje się,
 że osiągnął cel: zamiast napisów końcowych dostaje nowy horyzont. Bramką do
 kolejnego etapu jest **poziom rozwoju** (liczony z odkryć, budowli, braci,
-kolonii i więzi z Pestką) oraz jedno wydarzenie fabularne.
+kolonii i więzi z Reksiem) oraz jedno wydarzenie fabularne.
 
 Stan: **[JEST]** działa w grze, **[CZĘŚCIOWO]**, **[PLAN]**.
 
@@ -26,7 +26,7 @@ Kolejność i treść etapów od 4 w górę to moja propozycja do poprawienia.
 
 - **Cel pozorny:** przetrwać i znaleźć trzy części nadajnika.
 - **Mechaniki:** pamięć mięśniowa, energia i integralność, dzień i noc,
-  Pestka, kamienie Gałązki-4.
+  Reksio, kamienie Gałązki-4.
 - **Koniec etapu:** złożony nadajnik i pierwsza nadana wiadomość.
 
 ### 2. Sygnał [JEST]
@@ -63,7 +63,7 @@ Kolejność i treść etapów od 4 w górę to moja propozycja do poprawienia.
 - **Bramka:** odkrycie Soczewka + wpis wiedzy o kryształach („rosną tam,
   gdzie pod ziemią płynie prąd”).
 - **Pomysł:** zejście pod kotlinę. Jaskinie jako nowy typ mapy: ciemno,
-  ciasno, liczy się światło (lampa, mech, Pestka).
+  ciasno, liczy się światło (lampa, mech, Reksio).
 - **Nowe:** biomy podziemne, górnictwo, rudy do stopów lepszych niż złom,
   stworzenia bez oczu, źródło prądu.
 - **Fabuła:** pod planetą coś pracuje. Starsze niż Gałązka-4.
@@ -150,7 +150,7 @@ Kolejność i treść etapów od 4 w górę to moja propozycja do poprawienia.
 
 - **Pory roku:** zima zmienia zasady energii i wymusza zapasy.
 - **Oswajanie:** stado skoczków jako zwierzęta gospodarskie, rogacze pociągowe.
-- **Rodzina Pestki:** młode, gniazdo, gatunek jako sojusznik osady.
+- **Rodzina Reksia:** młode, gniazdo, gatunek jako sojusznik osady.
 - **Archeologia:** więcej kamieni i obozów poprzedników w każdej okolicy.
 - **Zbrojownia 2:** własne ruchy składane z efektów, nie tylko z gotowych klocków.
 - **Języki:** 37 wersji językowych z angielskim jako zapasowym.
@@ -159,7 +159,7 @@ Kolejność i treść etapów od 4 w górę to moja propozycja do poprawienia.
 ## Poziom rozwoju: jak liczony
 
 Punkty: każda umiejętność 1, każde odkrycie 1, każda konstrukcja 2 (we
-wszystkich okolicach), każdy maszt 2, poziom więzi z Pestką, każdy brat 2,
+wszystkich okolicach), każdy maszt 2, poziom więzi z Reksiem, każdy brat 2,
 każda kolonia 4. Poziom to 1 plus jedna dwunasta punktów (zaokrąglona w dół).
 
 | Poziom | Co odblokowuje |

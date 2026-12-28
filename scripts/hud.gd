@@ -210,11 +210,16 @@ func _lab_input() -> void:
 	var tapped_ok := false
 	var tp := _take_tap()
 	if tp != Vector2.INF:
+		for zi in 2:
+			if _zoom_btn(size, zi).grow(3.0).has_point(tp):
+				Game.zoom_tree(1.25 if zi == 0 else 0.8)
+				Sfx.play("ui_select")
+				return
 		var lc := _lab_center(size)
 		var hit := ""
-		var hd := 27.0
+		var hd := maxf(16.0, 27.0 * Game.tree_zoom)
 		for vid in _tree_visible():
-			var np: Vector2 = lc + (Game.TREE_POS[vid] - tcam) * Vector2(86, 60)
+			var np: Vector2 = lc + (Game.TREE_POS[vid] - tcam) * _tcell()
 			if np.distance_to(tp) < hd:
 				hd = np.distance_to(tp)
 				hit = vid
@@ -392,6 +397,16 @@ func _input(event: InputEvent) -> void:
 	## Wskaźnik w menu: krótkie stuknięcie albo kliknięcie wybiera, a przeciągnięcie
 	## w pracowni przesuwa drzewo rozwoju w dowolną stronę.
 	var menu: bool = Game.paused or Game.choice_open or Game.lab_open or Game.travel_open or Game.tune_open
+	if Game.lab_open and event is InputEventMouseButton and event.pressed and (event.button_index == MOUSE_BUTTON_WHEEL_UP or event.button_index == MOUSE_BUTTON_WHEEL_DOWN):
+		Game.zoom_tree(1.1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0 / 1.1)
+		get_viewport().set_input_as_handled()
+		return
+	if Game.lab_open and event is InputEventKey and event.pressed:
+		var kc: int = (event as InputEventKey).keycode
+		if kc == KEY_PLUS or kc == KEY_EQUAL or kc == KEY_KP_ADD:
+			Game.zoom_tree(1.25)
+		elif kc == KEY_MINUS or kc == KEY_KP_SUBTRACT:
+			Game.zoom_tree(0.8)
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed and not menu and _compass_tap(event.position):
 			get_viewport().set_input_as_handled()
@@ -411,12 +426,23 @@ func _input(event: InputEvent) -> void:
 		_tree_drag(event.relative)
 
 
+func _tcell() -> Vector2:
+	## Odstęp między węzłami drzewa przy obecnym przybliżeniu.
+	return Vector2(86, 60) * Game.tree_zoom
+
+
+func _zoom_btn(vs: Vector2, i: int) -> Rect2:
+	## Przyciski przybliżenia w pracowni: 0 to plus, 1 to minus.
+	var x := vs.x - (62.0 + Game.touch_right if Game.touch_ui else 52.0) + i * 24.0
+	return Rect2(x, 126.0 if Game.touch_ui else 30.0, 20.0, 20.0)
+
+
 func _tree_drag(rel: Vector2) -> void:
 	press_moved += rel.length()
 	Game.tap_moved += rel.length()
 	if press_moved < 4.0 and Game.tap_moved < 4.0:
 		return
-	tcam -= rel / Vector2(86, 60)
+	tcam -= rel / _tcell()
 	# drzewo zostaje tam, gdzie je przeciągnięto, dopóki gracz czegoś nie zaznaczy
 	tree_free = true
 	var lo := Vector2(-9, -7)
@@ -1251,7 +1277,7 @@ func _draw_travel(vs: Vector2) -> void:
 				"Wybierz brata. Przez półtorej minuty sterujesz nim jak sobą, potem wracasz do własnego ciała. Klawisz N wraca wcześniej.")
 		return
 	_draw_menu(vs, Game.travel_options(), trsel, "planet", "OKOLICE PLANETY",
-		"Lot kosztuje %s. W nowej okolicy możesz założyć kolonię: własną osadę i własnych braci. Plecak, odkrycia i Pestka lecą z tobą." % Game.cost_text(Game.travel_cost()))
+		"Lot kosztuje %s. W nowej okolicy możesz założyć kolonię: własną osadę i własnych braci. Plecak, odkrycia i Reksio lecą z tobą." % Game.cost_text(Game.travel_cost()))
 
 
 func _travel_input() -> void:
@@ -1287,7 +1313,8 @@ func _draw_lab(vs: Vector2) -> void:
 	## Drzewo rozwoju: panel, po którym chodzi się w każdą stronę. Widać tylko
 	## to, co zbadane, i najbliższe osiągalne kroki; dalsze to ledwie ślad.
 	draw_rect(Rect2(Vector2.ZERO, vs), Color(0.02, 0.03, 0.07, 0.94))
-	var cell := Vector2(86, 60)
+	var cell := _tcell()
+	var z: float = Game.tree_zoom
 	if not tree_free:
 		tcam = tcam.lerp(Game.TREE_POS[tsel], 0.14)
 	var c := _lab_center(vs)
@@ -1334,7 +1361,7 @@ func _draw_lab(vs: Vector2) -> void:
 		var col := Color("#7dffd0")
 		if id != "origin":
 			col = Game.PATH_COL[Game.RESEARCH[id]["path"]]
-		var box := Rect2(p.x - 15, p.y - 15, 30, 30)
+		var box := Rect2(p.x - 15 * z, p.y - 15 * z, 30 * z, 30 * z)
 		draw_rect(box, Color(0.05, 0.07, 0.11))
 		if st2 == "known":
 			draw_rect(box, Color(col.r, col.g, col.b, 0.22))
@@ -1343,11 +1370,11 @@ func _draw_lab(vs: Vector2) -> void:
 			draw_rect(box, col, false, 1.0)
 			var total: float = Game.RESEARCH[id]["time"]
 			var k2 := 1.0 - Game.research_t / total
-			draw_rect(Rect2(box.position.x, box.end.y + 2, 30.0 * k2, 3), col)
+			draw_rect(Rect2(box.position.x, box.end.y + 2, box.size.x * k2, 3), col)
 		else:
 			var pulse := 0.35 + 0.3 * absf(sin(t * 2.5))
 			draw_rect(box, Color(col.r, col.g, col.b, pulse), false, 1.0)
-		Icons.icon(self, "flask" if id == "origin" else id, p - Vector2(8, 8), 2.0, 1.0 if st2 != "open" else 0.75)
+		Icons.icon(self, "flask" if id == "origin" else id, p - Vector2(8, 8) * z, 2.0 * z, 1.0 if st2 != "open" else 0.75)
 		if st2 == "known" and id != "origin":
 			Icons.icon(self, "check", Vector2(box.end.x - 6, box.position.y - 3))
 		elif st2 == "running":
@@ -1358,7 +1385,19 @@ func _draw_lab(vs: Vector2) -> void:
 		if id == tsel:
 			draw_rect(box.grow(3.0), Color.WHITE, false, 1.0)
 		var nm: String = "pracownia" if id == "origin" else Game.RESEARCH[id]["name"]
-		txt(Vector2(p.x - 46, box.end.y + 15), nm, 7, Color(col.r, col.g, col.b, 1.0 if id == tsel else 0.75), HORIZONTAL_ALIGNMENT_CENTER, 92)
+		if z >= 0.75 or id == tsel:   # z daleka podpisy by się zlewały: zostaje tylko zaznaczony
+			var fs := clampi(int(round(7.0 * z)), 7, 11)
+			var lw := 92.0 * maxf(1.0, z)
+			txt(Vector2(p.x - lw * 0.5, box.end.y + 8.0 + fs), nm, fs, Color(col.r, col.g, col.b, 1.0 if id == tsel else 0.75), HORIZONTAL_ALIGNMENT_CENTER, lw)
+	# przyciski przybliżenia
+	for zi in 2:
+		var zb := _zoom_btn(vs, zi)
+		draw_rect(zb, Color(0.05, 0.07, 0.11, 0.9))
+		draw_rect(zb, Color(0.49, 1.0, 0.82, 0.6), false, 1.0)
+		var zc := zb.get_center()
+		draw_rect(Rect2(zc.x - 5, zc.y - 1, 10, 2), Color("#7dffd0"))
+		if zi == 0:
+			draw_rect(Rect2(zc.x - 1, zc.y - 5, 2, 10), Color("#7dffd0"))
 	# górny pasek: zasoby
 	draw_rect(Rect2(0, 0, vs.x, 22), Color(0.02, 0.03, 0.07, 0.85))
 	ri(Vector2(10, 7), "#flask")
@@ -1421,7 +1460,7 @@ func _draw_lab(vs: Vector2) -> void:
 	if Game.touch_ui:
 		txt(Vector2(0, vs.y - 6), "Przeciągnij palcem, żeby przesunąć drzewo. Stuknij odkrycie, żeby je zaznaczyć; drugi raz albo opis u góry, żeby zacząć badanie.", 8, Color(0.6, 0.67, 0.75), HORIZONTAL_ALIGNMENT_CENTER, vs.x)
 	else:
-		txt(Vector2(0, vs.y - 5), "WASD / strzałki: poruszanie      przeciągnij myszką: przesuń drzewo      ENTER albo kliknięcie: wybór      ESC: zamknij", 7, Color(0.55, 0.62, 0.7), HORIZONTAL_ALIGNMENT_RIGHT, vs.x - 10)
+		txt(Vector2(0, vs.y - 5), "WASD / strzałki: poruszanie      przeciągnij myszką: przesuń drzewo      kółko myszy albo + / −: przybliżenie      ENTER albo kliknięcie: wybór      ESC: zamknij", 7, Color(0.55, 0.62, 0.7), HORIZONTAL_ALIGNMENT_RIGHT, vs.x - 10)
 
 
 func _draw_tune(vs: Vector2) -> void:

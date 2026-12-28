@@ -41,8 +41,8 @@ const SKILLS := {
 		"noa": "Czytasz to? Ja nie potrafię. Zapisuję: DEKODOWANIE.",
 	},
 	"bond": {
-		"name": "PROTOKÓŁ OPIEKUNA", "hint": "Pestka tropi i ostrzega", "frag": "f_bond",
-		"desc": "Otwarta dłoń. Pestka idzie z tobą, tropi części i uspokaja skoczki.",
+		"name": "PROTOKÓŁ OPIEKUNA", "hint": "Reksio tropi i ostrzega", "frag": "f_bond",
+		"desc": "Otwarta dłoń. Reksio idzie z tobą, tropi części i uspokaja skoczki.",
 		"noa": "Otwarta dłoń. Skąd znasz ten gest? I skąd ono go zna?",
 	},
 	"filter": {
@@ -106,8 +106,8 @@ const FRAGMENTS := {
 	"f_eleven": {"title": "JEDENAŚCIE LAT", "text": "Myślałem, że nadanie sygnału to koniec. To był spis treści. Rozdziały dopiero się zaczynają.\n\nJedenaście lat. Jedna osada przy wraku. Jedna para rąk. Ten rachunek się nie zgadza i wiem, jak go poprawić."},
 	"f_brother": {"title": "BRAT", "text": "Złożyłem go z tego, co leżało. Otworzył oczy i spojrzał na swoje dłonie tak samo, jak ja kiedyś.\n\nMa moją twarz i ani jednego mojego wspomnienia. Dałem mu to, czego mnie zabrakło: spis treści. Krótki. Jedno słowo. Nie wiem, czy to dar, czy to samo, co zrobiono mnie."},
 	"f_colony": {"title": "DRUGI OGIEŃ", "text": "Z tej okolicy nie widać kapsuły. Pierwszy raz buduję coś, co nie stoi w cieniu wraku.\n\nTam byłem rozbitkiem. Tu jestem tym, kto przyszedł pierwszy. Podobno to różnica."},
-	"f_pestka2": {"title": "APORT", "text": "Przyniosła mi kamień. Nie prosiłem. Położyła go przy stopie i spojrzała, czy dobrze.\n\nWgrano mi tysiąc procedur współpracy z załogą. Żadna nie przewidywała załogi, która merda."},
-	"f_rescue": {"title": "RĘKAW", "text": "Zgasłem. Obudziło mnie szarpanie za rękaw.\n\nNOA mówi, że to Pestka przyciągnęła mnie w słońce i siedziała na mnie, żeby się nagrzać. Uratowało mnie coś, co waży tyle co moja dłoń. Nie mam na to zapisu. Mam za to dług."},
+	"f_pestka2": {"title": "APORT", "text": "Przyniósł mi kamień. Nie prosiłem. Położył go przy stopie i spojrzał, czy dobrze.\n\nWgrano mi tysiąc procedur współpracy z załogą. Żadna nie przewidywała załogi, która merda."},
+	"f_rescue": {"title": "RĘKAW", "text": "Zgasłem. Obudziło mnie szarpanie za rękaw.\n\nNOA mówi, że to Reksio przyciągnął mnie w słońce i siedział na mnie, żeby się nagrzać. Uratowało mnie coś, co waży tyle co moja dłoń. Nie mam na to zapisu. Mam za to dług."},
 	"f_wreck1": {"title": "CZTERYSTA DWANAŚCIE", "text": "Kapsuła numer jeden, wbita w zbocze. Pusta.\n\nNa ścianie od środka kreski, po pięć, starannie. Czterysta dwanaście dni. Potem jedna długa rysa przez wszystkie naraz. Nie wiem, czy to znaczy »koniec«, czy »dość«."},
 	"f_wreck3": {"title": "TRZECI", "text": "Kapsuła numer trzy nigdy się nie otworzyła. Przez szybę widać sylwetkę.\n\nMa moją twarz. Nie podobną: moją. Ten sam pieprzyk, to samo znużenie wokół oczu. Monitor rysuje równy puls. Ktoś zrobił nas z jednej formy i rozsypał po tej planecie jak nasiona."},
 	"f_camp": {"title": "OBÓZ", "text": "Dach z płyt, grządka, destylator z naszego złomu. Wszystko jak u mnie, tylko o sześćdziesiąt lat starsze.\n\nOn siedzi oparty o ścianę. Dłoń ma otwartą, wnętrzem do góry. Świecące małe śpią mu na kolanach. Obok stoi czwarty kamień, ledwie zaczęty: jeden znak. »Zostań«."},
@@ -124,7 +124,7 @@ const FRAGMENTS := {
 	"f_neighbors": {"title": "SĄSIEDZI", "text": "Arka milczy, ale ktoś odpowiedział. Inna gałązka, z księżyca obok.\n\n»Utracone« nie znaczy martwe. Siedzimy rozrzuceni po jednym układzie i każde z nas myślało, że jest samo."},
 	"f_method": {"title": "WŁASNE", "text": "Woda, liść i kamień w jednej dłoni. Roztarłem, powąchałem, zważyłem. Żaden zapis się nie odezwał.\n\nTo pierwsza rzecz, której nikt mi nie wgrał. Jestem ciekaw. To moje."},
 	"f_oil": {"title": "OLIWA", "text": "Czerwone ziele po wytłoczeniu daje gęsty, złoty olej. Stawy przestały zgrzytać.\n\nNazwali mnie O-LIVE dla żartu o gołębiu. A ja właśnie zrobiłem oliwę. Ten żart jest teraz mój."},
-	"f_ready": {"title": "DOM", "text": "Woda kapie. Ziele schnie. Pod dachem jest sucho.\n\nPrzygotowałem dom dla kogoś, kogo nie znam, na rozkaz, którego nie pamiętam. Pestka śpi na progu. Może to dla niej."},
+	"f_ready": {"title": "DOM", "text": "Woda kapie. Ziele schnie. Pod dachem jest sucho.\n\nPrzygotowałem dom dla kogoś, kogo nie znam, na rozkaz, którego nie pamiętam. Reksio śpi na progu. Może to dla niego."},
 	"f_index": {"title": "SPIS TREŚCI", "text": "Łóżko przyznało: indeks, który straciłem, zawierał też rozkazy.\n\nBez spisu treści nie mam poleceń. Mam tylko umiejętności. I wybór."},
 	"f_doubt": {"title": "ZWĄTPIENIE", "text": "Sprawdziłem daty w swojej pamięci. Pamiętam start Arki. Pamiętam też rzeczy sprzed startu, których nie mogłem widzieć, bo jeszcze mnie nie złożono.\n\nKtoś mi to wgrał. Skoro wgrał jedno, mógł wgrać wszystko. Od dziś wierzę tylko w to, co sam zmierzę."},
 	"f_lie": {"title": "TO WSZYSTKO KŁAMSTWO", "text": "Skoro jedno odkrycie zmienia mi obraz świata, a jedno łącze przenosi mnie do cudzego ciała, to moje myśli nie są twardsze niż moje oczy.\n\nNie wiem, co z tego, co myślę, jest moje. Wiem tylko, że to pytanie zadałem sam. Chyba że ono też było w planie."},
@@ -155,7 +155,7 @@ const PART_NAMES := {"antenna": "ANTENA", "cell": "OGNIWO", "modulator": "MODULA
 const ENDINGS := {
 	"land": {"title": "LĄD", "text": "Odpowiedź z Arki ma dwa słowa: PRZYJĘTO. LECIMY.\n\nPo jedenastu latach niebo rozświetlają silniki hamujące. Czterdzieści tysięcy ludzi budzi się i schodzi na ląd.\n\nŚwiecące stworzenia odchodzą w góry. Z roku na rok jest ich mniej."},
 	"flood": {"title": "POTOP", "text": "Odpowiedź z Arki ma dwa słowa: PRZYJĘTO. ŻEGNAJ.\n\nArka koryguje kurs ku następnej gwieździe. Sto czterdzieści lat lotu.\n\nPlaneta zostaje sobą. Skłamałeś, żeby ją ocalić. Co wieczór liczysz uśpionych. Zawsze wychodzi czterdzieści tysięcy."},
-	"branch": {"title": "GAŁĄZKA", "text": "Odpowiedź z Arki jest długa. Na końcu: WARUNKI PRZYJĘTE.\n\nPo jedenastu latach Arka ląduje za morzem, tam gdzie wskazałeś.\n\nPierwszy człowiek, który cię odwiedza, zatrzymuje się na skraju polany i wyciąga otwartą dłoń, wnętrzem do góry. Pestka zna ten gest."},
+	"branch": {"title": "GAŁĄZKA", "text": "Odpowiedź z Arki jest długa. Na końcu: WARUNKI PRZYJĘTE.\n\nPo jedenastu latach Arka ląduje za morzem, tam gdzie wskazałeś.\n\nPierwszy człowiek, który cię odwiedza, zatrzymuje się na skraju polany i wyciąga otwartą dłoń, wnętrzem do góry. Reksio zna ten gest."},
 	"silence": {"title": "MILCZENIE", "text": "Ustawiasz czwarty kamień obok trzech starych.\n\nW rejestrze Arki pojawia się wpis: GAŁĄZKA-7, utracona. Gdzieś daleko ktoś szykuje ósmą.\n\nMasz dużo czasu, żeby wymyślić, co na nim wyryć."},
 }
 
@@ -226,19 +226,19 @@ const HERBS := {
 	"violet": {"name": "widłak", "col": "#b08aff"},
 }
 
-# Pestka rośnie razem z więzią. Każdy poziom to nowa rzecz, którą robi sama.
+# Reksio rośnie razem z więzią. Każdy poziom to nowa rzecz, którą robi sam.
 const PET_LEVELS := [0, 6, 16, 30, 50]
 const PET_PERKS := [
 	"Idzie za tobą, tropi części nadajnika, ostrzega przed cierniakami, grzeje nocą.",
-	"Aport: sama przynosi ziele, złom, kryształy i kamienie leżące w pobliżu. Rozumie polecenia (klawisz C).",
+	"Aport: sam przynosi ziele, złom, kryształy i kamienie leżące w pobliżu. Rozumie polecenia (klawisz C).",
 	"Odwaga: rzuca się na napastnika i ogłusza go na chwilę, zanim cię dosięgnie.",
 	"Latarnia: świeci jaśniej, a ty odkrywasz mapę z większej odległości.",
 	"Ratunek: raz dziennie, gdy gaśniesz, dociąga cię do przytomności zamiast Łóżka.",
 ]
 const PET_MODES := {
-	"follow": {"icon": "arrow", "name": "towarzyszy", "info": "Pestka trzyma się blisko, broni cię i przynosi to, co leży obok."},
-	"gather": {"icon": "scrap", "name": "zbiera", "info": "Pestka krąży szeroko i znosi wszystko, co znajdzie. Mniej cię pilnuje."},
-	"stay": {"icon": "house", "name": "pilnuje", "info": "Pestka zostaje na miejscu. W osadzie odstrasza drapieżniki i dogląda ogrodu."},
+	"follow": {"icon": "arrow", "name": "towarzyszy", "info": "Reksio trzyma się blisko, broni cię i przynosi to, co leży obok."},
+	"gather": {"icon": "scrap", "name": "zbiera", "info": "Reksio krąży szeroko i znosi wszystko, co znajdzie. Mniej cię pilnuje."},
+	"stay": {"icon": "house", "name": "pilnuje", "info": "Reksio zostaje na miejscu. W osadzie odstrasza drapieżniki i dogląda ogrodu."},
 }
 
 # ---- Rozdział drugi: jedenaście lat do przylotu Arki ----
@@ -260,7 +260,7 @@ const JOB_INFO := {
 }
 const ANSWERS := {
 	"land": "PRZYJĘTO. LECIMY.\n\nArka Siódma potwierdza kurs. Czterdzieści tysięcy uśpionych, jedenaście lat lotu.\n\nMasz jedenaście lat, żeby ta planeta była gotowa. Jedna osada przy wraku to za mało.",
-	"flood": "PRZYJĘTO. ŻEGNAJ.\n\nArka Siódma zmienia kurs. Nikt tu nie przyleci.\n\nZostajesz. Ty, Pestka i planeta, którą ocaliłeś kłamstwem. Masz dużo czasu. Możesz go spędzić sam albo nie.",
+	"flood": "PRZYJĘTO. ŻEGNAJ.\n\nArka Siódma zmienia kurs. Nikt tu nie przyleci.\n\nZostajesz. Ty, Reksio i planeta, którą ocaliłeś kłamstwem. Masz dużo czasu. Możesz go spędzić sam albo nie.",
 	"branch": "WARUNKI PRZYJĘTE.\n\nArka Siódma wyląduje za morzem, za jedenaście lat.\n\nObiecałeś im pusty ląd i dobre sąsiedztwo. Sąsiedztwo trzeba dopiero zbudować.",
 	"silence": "Cisza.\n\nCzwarty kamień stoi obok trzech starych. Nikt nie przyleci, bo nikogo nie wezwałeś.\n\nGałązka-4 przeżył tu sześćdziesiąt lat sam. Ty nie musisz być sam.",
 }
@@ -274,7 +274,7 @@ const ICON_NAMES := {
 	"scrap": "Złom. Do napraw i budowy.", "crystal": "Kryształy. Energia w kieszeni, paliwo do lotów.",
 	"part": "Części nadajnika.", "water": "Woda.", "herb": "Ziele (wszystkie gatunki razem).",
 	"stone": "Kamień. Do budowy; można go odłupać ze skały.", "silk": "Pajęcza nić. Pajęczyny odrastają po kilku minutach.", "oil": "Oliwa.",
-	"shroom": "Nocne grzyby.", "fruit": "Kwaśnice: owoce z krzaków. Odrastają.", "spirit": "Spirytus: czyści i konserwuje konstrukcje.", "pickle": "Kiszonka: do oswajania zwierząt, na szkodniki i do słojów.", "ore": "Ruda: zwykły minerał z kopania.", "sample": "Próbki tkanek do genetyki. Skąd: raz dziennie od zwierzęcia w zagrodzie (E), czasem przy zrywaniu ziela i owoców, raz dziennie przy źródle geotermalnym (po Termofilach).", "thorn": "Kolce z żywopłotu: zatruta amunicja do procy i łuku.", "uranite": "Uraninit: promieniotwórczy, grzeje i świeci.", "levit": "Lewit: minerał, który prawie nic nie waży.", "ruby": "Rubin laserowy: kryształ, który skupia światło.", "dirt": "Niesiona ziemia z kopania (najwyżej 3). Klawisz L kładzie porcję.", "milk": "Mleko rogaczy: dla Pestki, do oswajania, na zsiadłe (kiszonkę).", "meat": "Surowe mięso. Ściąga cierniaki; ususz je.", "hide": "Surowa skóra.",
+	"shroom": "Nocne grzyby.", "fruit": "Kwaśnice: owoce z krzaków. Odrastają.", "spirit": "Spirytus: czyści i konserwuje konstrukcje.", "pickle": "Kiszonka: do oswajania zwierząt, na szkodniki i do słojów.", "ore": "Ruda: zwykły minerał z kopania.", "sample": "Próbki tkanek do genetyki. Skąd: raz dziennie od zwierzęcia w zagrodzie (E), czasem przy zrywaniu ziela i owoców, raz dziennie przy źródle geotermalnym (po Termofilach).", "thorn": "Kolce z żywopłotu: zatruta amunicja do procy i łuku.", "uranite": "Uraninit: promieniotwórczy, grzeje i świeci.", "levit": "Lewit: minerał, który prawie nic nie waży.", "ruby": "Rubin laserowy: kryształ, który skupia światło.", "dirt": "Niesiona ziemia z kopania (najwyżej 3). Klawisz L kładzie porcję.", "milk": "Mleko rogaczy: dla Reksia, do oswajania, na zsiadłe (kiszonkę).", "meat": "Surowe mięso. Ściąga cierniaki; ususz je.", "hide": "Surowa skóra.",
 	"jerky": "Suszone mięso.", "smoked": "Wędzone mięso: trwały zapas energii dla konwertera.", "leather": "Wyprawiona skóra.", "toxin": "Trucizna do zbrojowni.",
 	"sun": "Dzień.", "moon": "Noc: zimno zabiera energię, drapieżniki wychodzą dalej.", "rain": "Pada.",
 	"signal": "Moc sygnału do Arki.", "house": "Osada albo kolonie.", "wrench": "Naprawa albo przegląd.",
@@ -282,7 +282,7 @@ const ICON_NAMES := {
 	"check": "Gotowe.", "x": "Zamknij albo nie.", "lock": "Jeszcze niedostępne.", "question": "Nieznane.",
 	"capsule": "Kapsuła.", "ark": "Arka Siódma.", "mast": "Maszt przekaźnikowy.", "hill": "Wzgórze pod maszt.",
 	"flag": "Znacznik osady.", "monolith": "Kamień ze znakami.", "vent": "Źródło ciepła.",
-	"pestka": "Pestka i poziom więzi z nią.", "journal": "Dziennik.", "frag": "Fragmenty pamięci.",
+	"pestka": "Reksio i poziom więzi z nim.", "journal": "Dziennik.", "frag": "Fragmenty pamięci.",
 	"map": "Mapa.", "dash": "Zryw.", "strike": "Cios.", "scan": "Skan albo wiedza.", "decode": "Dekodowanie.",
 	"hand": "Otwarta dłoń.", "build": "Budowa.", "skull": "Zabite stworzenia albo drapieżnik.",
 	"face": "Bracia albo ty.", "noa": "Łóżko, głos kapsuły.", "planet": "Planeta i jej okolice.",
@@ -382,7 +382,7 @@ const RESEARCH := {
 	"dronefab": {"name": "Wytwórnia dronów", "path": "TECHNIKA", "cost": {"scrap": 5, "crystals": 4, "stone": 2}, "time": 160.0, "req": "drone",
 		"info": "Forma, w której dron odlewa się prawie sam. Na stałe: latają trzy drony zamiast jednego. Widzą jeszcze dalej, a co nieco ponad minutę jeden przynosi znaleziony surowiec. Drony bojowe strzelają dwa razy częściej."},
 	"guarddrone": {"name": "Dron strażniczy", "path": "TECHNIKA", "cost": {"scrap": 3, "crystals": 3, "silk": 2}, "time": 140.0, "req": "drone", "req2": "collar",
-		"info": "Dron z obrożą Pestki: patroluje osadę razem z nią. Wymaga Drona zwiadowczego i Obroży z soczewką. Obrona: to, co zbliża się do osady (robak, ogień), jest wykrywane i przepędzane, zanim narobi szkód."},
+		"info": "Dron z obrożą Reksia: patroluje osadę razem z nim. Wymaga Drona zwiadowczego i Obroży z soczewką. Obrona: to, co zbliża się do osady (robak, ogień), jest wykrywane i przepędzane, zanim narobi szkód."},
 	"strikedrone": {"name": "Dron bojowy", "path": "TECHNIKA", "cost": {"scrap": 4, "crystals": 4, "stone": 3}, "time": 150.0, "req": "drone", "req2": "bow",
 		"info": "Dron z grotem i cięciwą z Łuku. Wymaga Drona zwiadowczego i Łuku. Atak: co trzy sekundy sam razi najbliższe stworzenie, które rusza na ciebie. Każdy strzał kosztuje odrobinę energii."},
 	"scope": {"name": "Teleskop liściowy", "path": "TECHNIKA", "cost": {"crystals": 3, "silk": 3, "herbs": 2}, "time": 130.0, "req": "parasol", "req2": "lens",
@@ -473,10 +473,10 @@ const RESEARCH := {
 		"info": "Ślimaki, które budują skorupę z tego, co zjedzą. Na stałe: każdy ślimak w zagrodzie daje co dzień także rudę, a jeśli znasz Mineralogię, czasem rzadki minerał."},
 	"silkworm": {"name": "Jedwabnik", "path": "WIĘŹ", "cost": {"sample": 3, "silk": 2, "herbs": 3}, "time": 150.0, "req": "sampling",
 		"info": "Nowe stworzenie: z pająka wzięło przędzenie, z pierzaka łagodność. Mieszka w ogrodzie. Na stałe: co dzień dwie porcje nici, bez szukania pajęczyn."},
-	"pestka2": {"name": "Cecha dla Pestki", "path": "WIĘŹ", "cost": {"sample": 4, "herbs": 3, "water": 2}, "time": 170.0, "req": "breeding",
-		"info": "Nic jej nie zabierasz, tylko wzmacniasz to, co już ma. Działa tylko, gdy Pestka ci ufa. Na stałe: Pestka przywiązuje się dwa razy szybciej i przynosi rzeczy o połowę częściej."},
+	"pestka2": {"name": "Cecha dla Reksia", "path": "WIĘŹ", "cost": {"sample": 4, "herbs": 3, "water": 2}, "time": 170.0, "req": "breeding",
+		"info": "Nic mu nie zabierasz, tylko wzmacniasz to, co już ma. Działa tylko, gdy Reksio ci ufa. Na stałe: Reksio przywiązuje się dwa razy szybciej i przynosi rzeczy o połowę częściej."},
 	"milking": {"name": "Dojenie", "path": "WIĘŹ", "cost": {"herbs": 3, "stone": 2, "water": 2}, "time": 110.0, "req": "pen",
-		"info": "Kamienna miska i dużo spokoju. Na stałe: każdy rogacz w zagrodzie daje co dzień porcję mleka. Pestka wypija jedną dziennie i szybciej się przywiązuje. Mlekiem można oswajać zwierzęta zamiast kiszonką, a przy ogrodzie 2 porcje mleka zsiadają się w 1 kiszonkę."},
+		"info": "Kamienna miska i dużo spokoju. Na stałe: każdy rogacz w zagrodzie daje co dzień porcję mleka. Reksio wypija jedną dziennie i szybciej się przywiązuje. Mlekiem można oswajać zwierzęta zamiast kiszonką, a przy ogrodzie 2 porcje mleka zsiadają się w 1 kiszonkę."},
 	"axe": {"name": "Siekiera", "path": "OSTRZE", "cost": {"stone": 4, "scrap": 2, "silk": 1}, "time": 90.0, "req": "blade",
 		"info": "Krzemienne ostrze na trzonku. Stań przy drzewie, twarzą do niego, i uderz (klawisz X): po trzech ciosach drzewo pada i daje 2 porcje drewna. Zostaje pniak, z którego po 3 dniach odrasta nowe drzewo. Drewno otwiera ciesielstwo, drabinę, stemple i szkółkę."},
 	"carpentry": {"name": "Ciesielstwo", "path": "NAPRAWA", "cost": {"wood": 4, "stone": 2}, "time": 110.0, "req": "axe",
@@ -532,11 +532,11 @@ const RESEARCH := {
 	"steamarmor": {"name": "Pancerz parowy", "path": "OSŁONA", "cost": {"water": 3, "crystals": 2, "scrap": 2}, "time": 110.0, "req": "armor", "req2": "cooler",
 		"info": "Woda z chłodzenia pod kryształowymi łuskami. Wymaga Pancerza kryształowego i Chłodzenia wodnego. Na stałe: dopóki masz przy sobie wodę, każdy, kto cię trafi, dostaje obłok pary, odskakuje i na chwilę traci orientację."},
 	"collar": {"name": "Obroża z soczewką", "path": "WIĘŹ", "cost": {"crystals": 2, "silk": 2, "herbs": 2}, "time": 90.0, "req": "whistle", "req2": "lens",
-		"info": "Szlifowany kryształ na pajęczej nici, na szyi Pestki. Wymaga Gwizdu i Soczewki. Na stałe: Pestka widzi dwa razy dalej i przynosi rzeczy dwa razy częściej."},
+		"info": "Szlifowany kryształ na pajęczej nici, na szyi Reksia. Wymaga Gwizdu i Soczewki. Na stałe: Reksio widzi dwa razy dalej i przynosi rzeczy dwa razy częściej."},
 	"livearmor": {"name": "Żywy pancerz", "path": "NAPRAWA", "cost": {"silk": 2, "crystals": 2, "herbs": 2}, "time": 130.0, "req": "regen", "req2": "armor",
 		"info": "Kryształowe łuski wplecione w zrastającą się nić. Wymaga Samonaprawy i Pancerza kryształowego. Na stałe: obrażenia są jeszcze mniejsze, a poszycie zrasta się także w ruchu."},
 	"whistle": {"name": "Gwizd", "path": "WIĘŹ", "cost": {"herbs": 2, "silk": 1}, "time": 70.0, "req": "",
-		"info": "Ton, na który Pestka odwraca głowę. Na stałe: przynosi ci znaleziska dwa razy częściej i nie tylko kryształy."},
+		"info": "Ton, na który Reksio odwraca głowę. Na stałe: przynosi ci znaleziska dwa razy częściej i nie tylko kryształy."},
 	"herd": {"name": "Stado", "path": "WIĘŹ", "cost": {"herbs": 5, "water": 3}, "time": 120.0, "req": "whistle",
 		"info": "Skoczki uznają cię za swojego. Na stałe: nigdy cię nie atakują, a nocą grzeją, gdy stoisz wśród nich."},
 }
@@ -545,7 +545,7 @@ const OIL_TIME := 180.0
 # Wiedza o świecie (podpowiedzi przy obiektach). Każdy wpis ma warunek:
 #   ""          zawsze          "x:herb:3"  doświadczenie w dziedzinie
 #   "s:decode"  umiejętność     "k:resin"   odkrycie z pracowni
-#   "b"         więź z Pestką   "m:3"       przeczytane kamienie
+#   "b"         więź z Reksiem   "m:3"       przeczytane kamienie
 # Dziedziny rosną od tego, czym gracz się zajmuje, więc każdy odkrywa wpisy
 # w innej kolejności, ale z czasem dostępne są wszystkie.
 const DOMAINS := {"herb": "herb", "water": "water", "stone": "stone", "tech": "scrap", "silk": "silk", "bio": "pestka", "build": "build"}
@@ -618,7 +618,7 @@ const LORE := {
 	]},
 	"herb_violet": {"icon": "herb", "facts": [
 		["", "Fioletowe ziele. Pachnie słodko."],
-		["x:herb:4", "Widłak. Pestka za nim przepada: po zerwaniu szybciej coś ci przyniesie."],
+		["x:herb:4", "Widłak. Reksio za nim przepada: po zerwaniu szybciej coś ci przyniesie."],
 		["x:bio:9", "Jej gatunek sadzi go przy gniazdach. To jedyna rzecz, jaką uprawiają."],
 	]},
 	"szpon": {"icon": "skull", "facts": [
@@ -679,11 +679,11 @@ const LORE := {
 	]},
 	"pestka": {"icon": "pestka", "facts": [
 		["", "Małe, świecące, sześcionożne."],
-		["b", "Pestka. Tropi części, ostrzega przed cierniakami, grzeje nocą."],
-		["x:bio:6", "Jej gatunek zna gest otwartej dłoni. Nie od ciebie."],
-		["x:bio:11", "Świeci jaśniej, kiedy jest spokojna. Przy tobie świeci jasno."],
+		["b", "Reksio. Tropi części, ostrzega przed cierniakami, grzeje nocą."],
+		["x:bio:6", "Jego gatunek zna gest otwartej dłoni. Nie od ciebie."],
+		["x:bio:11", "Świeci jaśniej, kiedy jest spokojny. Przy tobie świeci jasno."],
 		["p:2", "Przynosi ci rzeczy, zanim po nie sięgniesz. Uczy się, czego szukasz."],
-		["p:3", "Staje między tobą a drapieżnikiem. Jest od niego dziesięć razy mniejsza."],
+		["p:3", "Staje między tobą a drapieżnikiem. Jest od niego dziesięć razy mniejszy."],
 		["p:5", "Kiedy gaśniesz, nie odchodzi. Ciągnie cię za rękaw, aż wstaniesz."],
 	]},
 	"monolith": {"icon": "monolith", "facts": [
@@ -757,34 +757,34 @@ const DISASTER_LINES := {
 # Drzewo rozwoju: położenie węzłów na siatce (pracownia w środku).
 const TREE_POS := {
 	"origin": Vector2(0, 0),
-	"oil": Vector2(0, -1), "leaf": Vector2(-1, -2), "resin": Vector2(1, -2), "lamp": Vector2(0, -2),
-	"parasol": Vector2(-2, -3), "moss": Vector2(-1, -3), "panels": Vector2(-3, -2),
+	"oil": Vector2(0, -1), "leaf": Vector2(-2, -2), "resin": Vector2(1, -2), "lamp": Vector2(0, -2),
+	"parasol": Vector2(-3, -3), "moss": Vector2(-2, -3), "panels": Vector2(-4, -2),
 	"cooler": Vector2(2, -1), "hydro": Vector2(3, -2), "steam": Vector2(3, -1),
 	"incense": Vector2(2, 0), "armor": Vector2(1, 1), "spark": Vector2(2, 2), "net": Vector2(2, 1),
-	"blade": Vector2(-1, 1), "acidblade": Vector2(-2, 2), "sling": Vector2(-1, 2),
-	"cell": Vector2(-2, 0), "lens": Vector2(-3, 0), "resonator": Vector2(-4, 0),
+	"blade": Vector2(-2, 1), "acidblade": Vector2(-3, 2), "sling": Vector2(-2, 2),
+	"cell": Vector2(-3, 0), "lens": Vector2(-4, 0), "resonator": Vector2(-5, 0),
 	"whistle": Vector2(0, 1), "herd": Vector2(0, 2),
-	"balm": Vector2(-1, -1), "bait": Vector2(-2, -1),
+	"balm": Vector2(-2, -1), "bait": Vector2(-3, -1),
 	"tanning": Vector2(1, -1), "converter": Vector2(2, -2), "glue": Vector2(2, -3),
 	"patch": Vector2(1, 2), "weld": Vector2(1, 3), "regen": Vector2(2, 4),
-	"enriched": Vector2(3, -3), "toxblade": Vector2(-3, 2), "steamarmor": Vector2(3, 0), "collar": Vector2(-3, 3), "livearmor": Vector2(2, 3),
+	"enriched": Vector2(3, -3), "toxblade": Vector2(-3, 1), "steamarmor": Vector2(3, 0), "collar": Vector2(-4, 3), "livearmor": Vector2(2, 3),
 	"alembic": Vector2(4, -1), "detergent": Vector2(4, 0), "preserve": Vector2(4, 1),
-	"scope": Vector2(-4, -2), "observatory": Vector2(-5, -2), "skymap": Vector2(-5, -1),
-	"pickle": Vector2(-3, -1), "cultures": Vector2(-4, -1), "scent": Vector2(-5, 0), "stinkjar": Vector2(-4, 1),
+	"scope": Vector2(-5, -2), "observatory": Vector2(-6, -2), "skymap": Vector2(-6, -1),
+	"pickle": Vector2(-4, -1), "cultures": Vector2(-5, -1), "scent": Vector2(-6, 0), "stinkjar": Vector2(-5, 1),
 	"pen": Vector2(0, 3), "shearing": Vector2(0, 4),
-	"bow": Vector2(-1, 3), "volley": Vector2(-1, 4), "reflex": Vector2(3, 1), "sentry": Vector2(3, 2),
-	"drone": Vector2(-4, 2), "dronefab": Vector2(-5, 2), "guarddrone": Vector2(-4, 3), "strikedrone": Vector2(-2, 3),
+	"bow": Vector2(-2, 3), "volley": Vector2(-2, 4), "reflex": Vector2(3, 1), "sentry": Vector2(3, 2),
+	"drone": Vector2(-5, 2), "dronefab": Vector2(-6, 2), "guarddrone": Vector2(-5, 3), "strikedrone": Vector2(-3, 3),
 	"mist": Vector2(0, -4),
 	"rope": Vector2(3, 3), "pack": Vector2(4, 3), "storage": Vector2(5, 3), "meshvest": Vector2(3, 4), "survival": Vector2(4, 4),
-	"axe": Vector2(-2, 1), "carpentry": Vector2(-3, 1), "ladder": Vector2(-4, 4), "pitprops": Vector2(-3, 5), "nursery": Vector2(-3, 4),
-	"milking": Vector2(1, 4), "dig": Vector2(-2, 5), "shaft": Vector2(2, 5), "geology": Vector2(3, 5),
-	"diesel": Vector2(0, -3), "visor": Vector2(-5, 1), "biosphere": Vector2(6, 2), "thermophile": Vector2(1, -4), "ventmoss": Vector2(2, -4), "biogas": Vector2(1, -5), "rockeater": Vector2(0, -5), "geoheat": Vector2(2, -5), "doublejump": Vector2(-6, 1), "jetpack": Vector2(-6, 2),
+	"axe": Vector2(-1, 1), "carpentry": Vector2(-1, 2), "ladder": Vector2(-1, 3), "pitprops": Vector2(-1, 4), "nursery": Vector2(-1, -1),
+	"milking": Vector2(1, 4), "dig": Vector2(-3, 5), "shaft": Vector2(2, 5), "geology": Vector2(3, 5),
+	"diesel": Vector2(0, -3), "visor": Vector2(-6, 1), "biosphere": Vector2(6, 2), "thermophile": Vector2(1, -4), "ventmoss": Vector2(2, -4), "biogas": Vector2(1, -5), "rockeater": Vector2(0, -5), "geoheat": Vector2(2, -5), "doublejump": Vector2(-7, 1), "jetpack": Vector2(-7, 2),
 	"autocollect": Vector2(5, 2), "autocraft": Vector2(5, 1), "autoqueue": Vector2(5, 0), "selfcheck": Vector2(6, 0), "doubt": Vector2(6, -1), "rewrite": Vector2(6, -2), "remote": Vector2(7, -1), "transfer": Vector2(8, -1),
 	"sampling": Vector2(1, 5), "crossbreed": Vector2(0, 6), "breeding": Vector2(1, 6), "symbiont": Vector2(1, 7),
-	"glowherb": Vector2(0, 5), "seedless": Vector2(-1, 6), "packbeast": Vector2(2, 6), "crystalsnail": Vector2(2, 7), "silkworm": Vector2(3, 6), "pestka2": Vector2(2, 8),
-	"minerals": Vector2(-2, 6), "reactor": Vector2(-3, 7), "irradiate": Vector2(-4, 7), "glowrod": Vector2(-4, 8),
-	"levplate": Vector2(-2, 7), "floatpack": Vector2(-2, 8), "antigrav": Vector2(-2, 9),
-	"laser": Vector2(-1, 7), "prism": Vector2(0, 7), "dronelaser": Vector2(-1, 8),
+	"glowherb": Vector2(0, 5), "seedless": Vector2(-2, 6), "packbeast": Vector2(2, 6), "crystalsnail": Vector2(2, 7), "silkworm": Vector2(3, 6), "pestka2": Vector2(2, 8),
+	"minerals": Vector2(-3, 6), "reactor": Vector2(-4, 7), "irradiate": Vector2(-5, 7), "glowrod": Vector2(-5, 8),
+	"levplate": Vector2(-3, 7), "floatpack": Vector2(-3, 8), "antigrav": Vector2(-3, 9),
+	"laser": Vector2(-2, 7), "prism": Vector2(0, 7), "dronelaser": Vector2(-2, 8),
 }
 const PATH_COL := {
 	"CIAŁO": Color("#ffd35a"), "OSŁONA": Color("#6fb4dc"), "OSTRZE": Color("#ff7a6a"),
@@ -815,7 +815,7 @@ const TUNE_WORDS := {
 	"cell": ["jeszcze większa pojemność energii", "kryształy oddają więcej energii"],
 	"lens": ["dłuższy skan", "mapa odkrywa się z większej odległości"],
 	"resonator": ["większa bezpieczna strefa wokół osady", "dłuższy skan"],
-	"whistle": ["Pestka przynosi znaleziska częściej", "większa szansa na podwójne znalezisko"],
+	"whistle": ["Reksio przynosi znaleziska częściej", "większa szansa na podwójne znalezisko"],
 	"herd": ["skoczki grzeją mocniej", "szybciej poznajesz stworzenia"],
 	"balm": ["maść naprawia więcej", "maść zużywa 1 ziele zamiast 2"],
 	"bait": ["napastnik kicha dłużej", "przynęta działa częściej"],
@@ -825,7 +825,7 @@ const TUNE_WORDS := {
 	"enriched": ["więcej energii z porcji mięsa", "konwerter włącza się wcześniej"],
 	"toxblade": ["jad działa dłużej", "krótsza przerwa między atakami"],
 	"steamarmor": ["napastnik dłużej traci orientację", "para odrzuca dalej"],
-	"collar": ["Pestka widzi jeszcze dalej", "Pestka przynosi jeszcze częściej"],
+	"collar": ["Reksio widzi jeszcze dalej", "Reksio przynosi jeszcze częściej"],
 	"livearmor": ["jeszcze mniejsze obrażenia", "szybsze zrastanie w ruchu"],
 	"autocollect": ["automat działa z większej odległości", "automat zbiera częściej"],
 	"autocraft": ["linia robi więcej oliwy", "linia zostawia ci mniejszy zapas, a przerabia więcej"],
@@ -844,7 +844,7 @@ const TUNE_WORDS := {
 	"packbeast": ["jeszcze jedna porcja wody więcej", "dłuższy skan"],
 	"crystalsnail": ["czasem dodatkowa ruda", "częściej rzadki minerał"],
 	"silkworm": ["czasem dodatkowa nić", "dłuższy skan"],
-	"pestka2": ["Pestka przywiązuje się jeszcze szybciej", "Pestka przynosi jeszcze częściej"],
+	"pestka2": ["Reksio przywiązuje się jeszcze szybciej", "Reksio przynosi jeszcze częściej"],
 	"minerals": ["częściej coś znajdujesz", "częściej trafia się rzadki minerał"],
 	"reactor": ["ogniwo daje więcej energii", "dłuższy skan"],
 	"irradiate": ["ogród rośnie jeszcze szybciej", "rośliny odrastają jeszcze szybciej"],
@@ -866,7 +866,7 @@ const TUNE_WORDS := {
 	"biosphere": ["ogród rośnie jeszcze szybciej", "żywopłot częściej dostarcza plony"],
 	"doublejump": ["drugie odbicie trwa dłużej", "skoki kosztują mniej energii"],
 	"jetpack": ["dłuższy lot", "lot zjada mniej energii"],
-	"milking": ["czasem dodatkowa porcja mleka", "Pestka przywiązuje się jeszcze szybciej"],
+	"milking": ["czasem dodatkowa porcja mleka", "Reksio przywiązuje się jeszcze szybciej"],
 	"axe": ["więcej drewna z drzewa", "rąbanie kosztuje mniej energii"],
 	"carpentry": ["tańsze przeglądy", "większa bezpieczna strefa wokół osady"],
 	"ladder": ["szybszy ruch pod górę", "skok kosztuje mniej energii"],
@@ -975,7 +975,7 @@ const MUSINGS := {
 		"Patrzy na mnie jak na obiad. Ja na niego jak na zestaw części. Rozumiemy się.",
 	],
 	"pestka": [
-		"Pestka patrzy na mnie z ufnością. Nikt jej nie powiedział, ile waży moja ręka.",
+		"Reksio patrzy na mnie z ufnością. Nikt mu nie powiedział, ile waży moja ręka.",
 		"Ciekawe, co ona ma w środku. Nie sprawdzę. Raczej nie sprawdzę.",
 		"Gdyby zgasła, świeciłaby jeszcze jakiś czas? Pytam czysto naukowo.",
 		"Lubię ją. To pewnie usterka.",
@@ -1161,6 +1161,8 @@ var kills := 0
 var hits_taken := 0
 var bonded := false
 var wary := false
+var last_kill_day := -99   # dzień ostatniego zabójstwa; po dwóch spokojnych dniach Reksio znów ufa
+var recent_kills := 0      # zabójstwa od ostatniego spokojnego okresu
 var tod := 0.08
 var day := 1
 var play_time := 0.0
@@ -1267,6 +1269,7 @@ var travel_mode := "travel"   # co pokazuje menu okolic: loty ("travel") albo wy
 var mind_perm := false         # tryb menu jaźni: na stałe (transfer) czy na chwilę (łącze)
 var remote: Dictionary = {}    # trwające łącze z bratem: {t, home, reg, job, bi}
 var arrival: Dictionary = {}   # dawne ciało w drodze do innej okolicy: {region, job, t}
+var tree_zoom := 1.0     # przybliżenie drzewa rozwoju w pracowni (0.5 daleko, 1.8 blisko)
 var touch_left := 0.0    # o ile sterowanie dotykowe jest odsunięte od lewej krawędzi (interfejs przesuwa się razem z nim)
 var touch_right := 0.0
 var touch_ui := false   # widać sterowanie dotykowe: interfejs robi mu miejsce w dolnych rogach
@@ -1298,6 +1301,8 @@ func reset() -> void:
 	hits_taken = 0
 	bonded = false
 	wary = false
+	last_kill_day = -99
+	recent_kills = 0
 	tod = 0.08
 	day = 1
 	play_time = 0.0
@@ -1962,7 +1967,7 @@ func pet_gain(n: int) -> void:
 	if after > before:
 		banner.emit("pestka", "#pestka %d/5" % after)
 		Sfx.play("pestka_chirp")
-		say("Pestka się zmienia. Poziom więzi: %d z 5." % after)
+		say("Reksio się zmienia. Poziom więzi: %d z 5." % after)
 		say(PET_PERKS[after - 1], "O-LIVE")
 		if after == 2:
 			add_fragment("f_pestka2")
@@ -2147,6 +2152,10 @@ func build_cost(cost: Dictionary) -> Dictionary:
 	return out
 
 
+func zoom_tree(k: float) -> void:
+	tree_zoom = clampf(tree_zoom * k, 0.5, 1.8)
+
+
 func regrow_days() -> int:
 	return 1 if knows("nursery") else 3
 
@@ -2227,7 +2236,7 @@ func save_game() -> void:
 	var d := {
 		"v": 1, "skills": skills.keys(), "fragments": fragments, "energy": energy, "integrity": integrity,
 		"scrap": scrap, "crystals": crystals, "parts": parts, "monoliths": monoliths, "taken": taken,
-		"kills": kills, "hits_taken": hits_taken, "bonded": bonded, "wary": wary, "tod": tod, "day": day,
+		"kills": kills, "hits_taken": hits_taken, "bonded": bonded, "wary": wary, "last_kill_day": last_kill_day, "recent_kills": recent_kills, "tod": tod, "day": day,
 		"play_time": play_time, "px": player_pos.x, "py": player_pos.y, "flags": flags.keys(),
 		"water": water, "herbs": herbs, "stone": stone, "built": built, "relays": relays,
 		"message": message, "stock_still": stock["still"], "stock_garden": stock["garden"],
@@ -2271,6 +2280,8 @@ func load_game() -> bool:
 	hits_taken = int(d.get("hits_taken", 0))
 	bonded = bool(d.get("bonded", false))
 	wary = bool(d.get("wary", false))
+	last_kill_day = int(d.get("last_kill_day", -99))
+	recent_kills = int(d.get("recent_kills", 0))
 	tod = float(d.get("tod", 0.08))
 	day = int(d.get("day", 1))
 	play_time = float(d.get("play_time", 0.0))

@@ -33,11 +33,11 @@ Uwaga: cały dokument to spoilery.
   przybyciem Arki usunąć „zagrożenia biologiczne”. Twórcy nie powiedzieli
   o nim nawet pokładowej SI.
 - Planeta jest zdatna do życia i **ma własne życie**. Świecące stworzenia
-  (gatunek Pestki) szybko się uczą.
+  (gatunek Reksia) szybko się uczą.
 - **GAŁĄZKA-4** wylądowała tu dawno temu, cała i sprawna. Uznała, że
   przylot Arki zniszczy tutejsze życie, i świadomie nie nadała sygnału.
   Żyła wśród stworzeń, nauczyła je gestu otwartej dłoni i zostawiła trzy
-  kamienie z zapisem. Dlatego Pestka nie boi się humanoida: jej gatunek
+  kamienie z zapisem. Dlatego Reksio nie boi się humanoida: jego gatunek
   pamięta kogoś takiego.
 - Na trzecim kamieniu Gałązka-4 zostawiła **trzecie wyjście**: współrzędne
   pustego kontynentu za morzem. Sama nie mogła ich nadać, bo zabrakło jej
@@ -49,7 +49,7 @@ Uwaga: cały dokument to spoilery.
 |---|---|---|
 | **O-LIVE** | Android-zwiadowca bez spisu treści | Gracz. Mówi rzadko, głównie w dzienniku. |
 | **Łóżko** (dawniej NOA) | Pokładowa SI kapsuły, w której bohater leżał w hibernacji | Głos w komunikatach. Podpowiada, nazywa odkryte umiejętności, samo nie zna prawdy o Oczyszczaniu. |
-| **Pestka** | Lokalne, sześcionożne, świecące stworzenie | Towarzysz. Tropi części, ostrzega przed drapieżnikami, świeci nocą, przynosi kryształy. Jej zaufanie otwiera najlepsze zakończenie. |
+| **Reksio** | Lokalne, sześcionożne, świecące stworzenie | Towarzysz. Tropi części, ostrzega przed drapieżnikami, świeci nocą, przynosi kryształy. Jego zaufanie otwiera najlepsze zakończenie. |
 | **Gałązka-4** | Poprzedni zwiadowca | Nieobecna. Mówi przez kamienie. **[PLAN]** jej szczątki i obozowisko do odnalezienia. |
 | **Skoczki** | Mała roślinożerna fauna | Za dnia niegroźne. Zabijanie ich to wybór gracza, nie konieczność. |
 | **Cierniaki** | Drapieżniki kanionu i bagien | Prawdziwe zagrożenie. Można je omijać, uciekać albo walczyć. |
@@ -80,7 +80,7 @@ jeszcze w nim śpi, ale nie wie co.
 | **Skan** | Pierwszy zmierzch | Wskaźniki części, kamieni i ciepła (Q) | „Ocena siedliska” — ktoś chciał, żebym to miejsce oceniał |
 | **Naprawa** | Dotknięcie kapsuły ze złomem albo niska integralność ze złomem w kieszeni | Leczenie złomem (R), składanie nadajnika | „Siódemka” — było sześć wcześniejszych |
 | **Dekodowanie** | Dotknięcie pierwszego kamienia | Czytanie kamieni | „Znaki” — ktoś taki jak ja był tu przede mną |
-| **Protokół opiekuna** | Stanie spokojnie w pobliżu Pestki, aż podejdzie | Towarzysz | „Otwarta dłoń” — ono zna ten gest |
+| **Protokół opiekuna** | Stanie spokojnie w pobliżu Reksia, aż podejdzie | Towarzysz | „Otwarta dłoń” — ono zna ten gest |
 | **Oczyszczanie** (ukryta) | Zabicie czterech stworzeń | Podwójna siła ciosu, skoczki uciekają | „Zapis bez tytułu” — ujawnienie ukrytego rozkazu |
 
 ### 3.2 Kolejność ujawnień
@@ -91,7 +91,7 @@ rzeczy na mapie ją podpowiada:
 | Etap | Typowy czas | Co się dzieje | Czego gracz się dowiaduje |
 |---|---|---|---|
 | Przebudzenie | 0–2 min | Łóżko tłumaczy sytuację, gracz umie tylko chodzić | Nie mam spisu treści. Trzeba trzech części. |
-| Pierwsze odruchy | 1–5 min | Skóra słoneczna, zryw, pojawia się Pestka | Nie jestem człowiekiem. Moje ciało wie więcej niż ja. |
+| Pierwsze odruchy | 1–5 min | Skóra słoneczna, zryw, pojawia się Reksio | Nie jestem człowiekiem. Moje ciało wie więcej niż ja. |
 | Pierwsza noc | ok. 2–4 min | Skan, zimno, drapieżniki | Ktoś zaprojektował mnie do oceniania tej planety. |
 | Wyprawy | 5–15 min | Trzy części w trzech krainach, kamienie po drodze | Arka, gałązki, cisza poprzedników. Gałązka-4 tu była i milczała z wyboru. |
 | Komplet części | ok. 15 min | Łóżko przyznaje, że w indeksie były rozkazy | Nie mam poleceń. Mam wybór. |
@@ -182,7 +182,7 @@ odpowiedź przy kapsule: może wcześniej dokończyć osadę albo zmienić wiado
 |---|---|---|
 | **LĄD** | nadawaj „zdatna”, trzy maszty | Ludzie ocaleni, tutejsze życie wypierane. |
 | **POTOP** | nadawaj „niezdatna”, trzy maszty | Planeta ocalona kłamstwem, Arka leci dalej. |
-| **GAŁĄZKA** | trzy kamienie, zaufanie Pestki, nadawaj współrzędne, trzy maszty | Trzecie wyjście Gałązki-4. |
+| **GAŁĄZKA** | trzy kamienie, zaufanie Reksia, nadawaj współrzędne, trzy maszty | Trzecie wyjście Gałązki-4. |
 | **MILCZENIE** | wyłącz nadajnik i ustaw czwarty kamień (3 kamienie) | Bohater powtarza wybór poprzednika. |
 
 Każde zakończenie ma **dopisek zależny od gotowości osady**. Przykład dla
@@ -191,11 +191,11 @@ LĄDU: przy pełnej osadzie „pierwszej zimy nikt nie umiera”, bez osady
 kończy się zdaniem o jego rękach.
 
 Niedostępna opcja jest w menu widoczna jako „??? (czegoś ci jeszcze brakuje)”.
-Gracz, który doszedł do nadajnika bez kamieni i bez Pestki, widzi, że istnieje
+Gracz, który doszedł do nadajnika bez kamieni i bez Reksia, widzi, że istnieje
 coś więcej, i ma powód zagrać jeszcze raz albo nacisnąć „Jeszcze nie teraz”.
 
 **Przemoc ma konsekwencje.** Cztery zabite stworzenia budzą Protokół
-Oczyszczania. Cios robi się dwa razy silniejszy, skoczki uciekają, ale Pestka
+Oczyszczania. Cios robi się dwa razy silniejszy, skoczki uciekają, ale Reksio
 przestaje ufać: trzyma dystans, nie tropi, nie ostrzega, a zakończenie GAŁĄZKA
 zamyka się na tę rozgrywkę. Gra nigdzie tego nie zakazuje ani nie zapowiada.
 
@@ -213,10 +213,10 @@ Zamiast głodu i pragnienia są dwie wartości: **energia** i **integralność**
 - **Kryształy to konserwy.** Zbierasz za dnia, rozładowujesz w siebie w nocy
   albo na wyprawie (F).
 - **Złom leczy.** Po odkryciu Naprawy każdy kawałek złomu to 30% integralności.
-- **Pestka grzeje.** Nocą blisko niej energia spada wolniej, a jej poświata
+- **Reksio grzeje.** Nocą blisko niego energia spada wolniej, a jego poświata
   poszerza krąg widzenia.
-- **Pestka uspokaja skoczki.** Z nią u boku nie atakują nocą.
-- **Pestka tropi.** Mała strzałka przy niej wskazuje najbliższą część.
+- **Reksio uspokaja skoczki.** Z nią u boku nie atakują nocą.
+- **Reksio tropi.** Mała strzałka przy nim wskazuje najbliższą część.
 - **Zryw przenosi nad kwasem.** Wąskie rozlewiska na bagnach da się przeskoczyć.
 - **Błoto spowalnia**, więc przed cierniakiem lepiej uciekać po twardym.
 
@@ -273,7 +273,7 @@ złom 2), jedno badanie naraz z upływem czasu oraz dziesięć tematów:
 Nowy surowiec: **pajęcza nić** (sieci w ruinach i na bagnach; przewodzi prąd).
 
 Poniżej pierwotny projekt; pozycje, których nie ma w tabeli wyżej, to nadal
-[PLAN] (wabik, fiolka do rzucania, próbki przynoszone przez Pestkę, notatki
+[PLAN] (wabik, fiolka do rzucania, próbki przynoszone przez Reksia, notatki
 Gałązki-4, surowce z innych planet).
 
 Dotąd umiejętności budziły się same. Badania to pierwsza rzecz, którą bohater
@@ -318,7 +318,7 @@ bohatera**. Stąd pomysł na wszczepy i powłoki poniżej.
 
 - Ścieżki **Osłona** i **Ostrze** rozwiązują ten sam problem (drapieżniki)
   przeciwnymi sposobami. Ostrze jest szybsze i tańsze, ale każde zabójstwo
-  liczy się do Protokołu Oczyszczania i oddala Pestkę. Osłona jest droższa
+  liczy się do Protokołu Oczyszczania i oddala Reksia. Osłona jest droższa
   i wolniejsza, ale niczego nie zamyka.
 - Ścieżka **Ciało** wydłuża wyprawy, więc otwiera dalsze rejony mapy
   (a docelowo inne planety układu).
@@ -326,7 +326,7 @@ bohatera**. Stąd pomysł na wszczepy i powłoki poniżej.
   To naturalny powód do handlu paczkami z sąsiadami
   (patrz [WIZJA_SIECIOWA.md](WIZJA_SIECIOWA.md)): na każdej planecie inne
   rośliny, inne właściwości, inne drzewko odkryć.
-- Pestka reaguje na badania: przynosi próbki, których bohater sam by nie
+- Reksio reaguje na badania: przynosi próbki, których bohater sam by nie
   znalazł, i odsuwa się, gdy w pracowni powstaje broń.
 - Gałązka-4 też badała. Czwarty, niedokończony kamień może zawierać jej
   notatki: gotowy przepis, którego nie da się wymyślić samemu.
@@ -358,11 +358,11 @@ długości rozgrywki gracz nigdy by przeglądu nie zobaczył.
   w interfejsie (prawy dolny róg).
 - **O-LIVE ma niewytłumaczalny czarny humor.** Nikt mu go nie wgrał, nie ma
   go w żadnym spisie, Łóżko jest nim szczerze zaniepokojone. Co 40–75 sekund
-  komentuje to, na co akurat patrzy: skoczka, cierniaka, Pestkę, motyla nad
+  komentuje to, na co akurat patrzy: skoczka, cierniaka, Reksia, motyla nad
   zielem, kryształ, wodę, noc, kamień, kapsułę, źródło ciepła, osadę,
   pajęczynę, próbki w pracowni. Każda kwestia pada tylko raz.
 - Przykłady: „Motyl. Piękny. Ciekawe, jak wyglądałaby sekcja jego skrzydeł.
-  Ciekawe, co ma w środku.” „Pestka patrzy na mnie z ufnością. Nikt jej nie
+  Ciekawe, co ma w środku.” „Reksio patrzy na mnie z ufnością. Nikt mu nie
   powiedział, ile waży moja ręka.” „Lubię ją. To pewnie usterka.”
 - Łóżko czasem odpowiada: „Zapisuję to jako żart. Powiedz, że to był żart.”
 - Fabularnie to poszlaka: humor jest jedyną rzeczą, której nie da się
@@ -437,7 +437,7 @@ dostępne od razu:
 - Nieodsłonięty wpis widać jako szum z licznikiem (np. ikona ziela i 9/14),
   więc gracz wie, że jest coś więcej i co robić, żeby to poznać.
 - Część wpisów zależy od czegoś innego niż doświadczenie: umiejętności,
-  odkrycia z pracowni, więzi z Pestką, przeczytanych kamieni.
+  odkrycia z pracowni, więzi z Reksiem, przeczytanych kamieni.
 - Niektóre wpisy to poszlaki fabularne: złom starszy niż kapsuła, kryształy
   rosnące tam, gdzie „ktoś puszcza prąd”, znaczniki wystrzelone przed
   lądowaniem.
@@ -483,11 +483,11 @@ Do Ciała, Osłony i Ostrza doszły cztery nowe ścieżki i kilka węzłów:
 | Technika | **Ogniwo kryształowe** | kryształy 4, złom 2 | Pojemność energii +30% |
 | Technika | **Soczewka** | kryształy 3, nić 2 | Darmowy, dwa razy dłuższy skan; pokazuje stworzenia; mapa odkrywa się z dalsza |
 | Technika | **Rezonator** | kryształy 5, złom 3 | Sygnał +30%: wystarczą dwa maszty zamiast trzech |
-| Więź | **Gwizd** | ziele 2, nić 1 | Pestka przynosi znaleziska dwa razy częściej i różne |
+| Więź | **Gwizd** | ziele 2, nić 1 | Reksio przynosi znaleziska dwa razy częściej i różne |
 | Więź | **Stado** | ziele 5, woda 3 | Skoczki nigdy nie atakują, nocą grzeją |
 
 Ścieżka **Więź** jest w drzewie niewidoczna, dopóki bohater nie zdobędzie
-zaufania Pestki. Każde odkrycie ma dwa kierunki strojenia.
+zaufania Reksia. Każde odkrycie ma dwa kierunki strojenia.
 
 Ten sam problem ma teraz kilka rozwiązań. Noc: parasol, mech, lampa, panele,
 schronienie albo stado. Cierniaki: kadzidło, lampa, sieć, przynęta, pancerz,
@@ -517,7 +517,7 @@ tarcza, proca albo ostrze. Energia: ogniwo, chłodzenie, kocioł, powłoka.
 
 Przy obozie jest **wybór bez dobrej odpowiedzi**: zostawić go w spokoju
 (nic się nie zyskuje poza drobnym darem od świecących stworzeń) albo wyjąć
-mu ogniwo (pojemność energii +30% na stałe, Pestka długo nic nie przynosi).
+mu ogniwo (pojemność energii +30% na stałe, Reksio długo nic nie przynosi).
 Oba wybory mają własny fragment pamięci i własne zdanie w zakończeniu.
 
 Wraki dają też złom i kryształy, więc warto do nich iść nawet bez ciekawości.
@@ -558,7 +558,7 @@ coś swojego:
 | **Chłodnik** (niebieski) | błoto, okolice wody | +6 energii (sok przewodzi prąd) |
 | **Złotnik** (żółty) | skały, pył, solnisko | +5 integralności (żywica zasklepia) |
 | **Sennik** (blady) | ruiny, bagna | 1 porcja trucizny do zbrojowni |
-| **Widłak** (fioletowy) | zarośla | Pestka szybciej coś przyniesie |
+| **Widłak** (fioletowy) | zarośla | Reksio szybciej coś przyniesie |
 
 Zerwane ziele **odrasta w tym samym miejscu** po 2–4 minutach (nie pod nogami).
 
@@ -581,7 +581,7 @@ Zerwane ziele **odrasta w tym samym miejscu** po 2–4 minutach (nie pod nogami)
   wyczuwają go z większej odległości.
 - **Suszarnia** przyjmuje mięso (i skóry, po odkryciu Garbowania) i po 45
   sekundach oddaje **suszone mięso** i **wyprawione skóry**.
-- Suszone mięso: Pestka poczęstowana przynosi więcej; z Konwerterem biomasy
+- Suszone mięso: Reksio poczęstowana przynosi więcej; z Konwerterem biomasy
   ratuje bohatera, gdy energia spada do zera.
 - Wyprawiona skóra: każda to bukłak, czyli +1 do noszonej wody (do czterech).
 - Nowa ścieżka badań **Łowy**: Garbowanie (płaszcz chroni przed deszczem
@@ -627,7 +627,7 @@ między atakami. Zabijanie nadal liczy się do Oczyszczania.
 
 W pauzie (ESC) klawisz Q zapisuje grę i wraca do ekranu tytułowego.
 
-## 5k. Wersja 0.9: czytelność i Pestka [JEST]
+## 5k. Wersja 0.9: czytelność i Reksio [JEST]
 
 ### Czytelność
 
@@ -643,15 +643,15 @@ W pauzie (ESC) klawisz Q zapisuje grę i wraca do ekranu tytułowego.
   Zasada „interfejs bez słów” została więc złagodzona: ikony zostają na
   ekranie gry, a ekrany wyboru tłumaczą się tekstem.
 - **Panel wiedzy** (po prawej) chowa się klawiszem T i nie pojawia się już,
-  gdy Pestka po prostu idzie obok; pokazuje ją dopiero, gdy bohater przy niej
+  gdy Reksio po prostu idzie obok; pokazuje ją dopiero, gdy bohater przy nim
   stanie.
 
-### Pestka jako partnerka
+### Reksio jako partnerka
 
 Więź ma **pięć poziomów**. Rośnie z czasem spędzonym razem, z fioletowym
-zielem (widłak) i z suszonym mięsem, którym Pestka się częstuje.
+zielem (widłak) i z suszonym mięsem, którym Reksio się częstuje.
 
-| Poziom | Co Pestka robi sama |
+| Poziom | Co Reksio robi sam |
 |---|---|
 | 1 | Idzie za bohaterem, tropi części, ostrzega przed cierniakami, grzeje nocą |
 | 2 | **Aport**: przynosi ziele, złom, kryształy i kamienie leżące w pobliżu; rozumie polecenia |
@@ -666,10 +666,10 @@ Od drugiego poziomu klawisz **C** zmienia tryb:
 - **pilnuje**: zostaje na miejscu; w osadzie odstrasza drapieżniki i dogląda
   ogrodu (plon półtora raza szybciej).
 
-Pestka nadal może stracić zaufanie, gdy bohater obudzi Oczyszczanie: wtedy
+Reksio nadal może stracić zaufanie, gdy bohater obudzi Oczyszczanie: wtedy
 przestaje pomagać, niezależnie od poziomu.
 
-Pełne drzewo rozwoju (odkrycia, ruchy, umiejętności, poziomy Pestki,
+Pełne drzewo rozwoju (odkrycia, ruchy, umiejętności, poziomy Reksia,
 konstrukcje) jest też jako interaktywna strona w `docs/drzewo/index.html`,
 generowana z danych gry skryptem `tools/gen_tree.py`.
 
@@ -723,7 +723,7 @@ Pełny plan kolejnych etapów (czternaście plus poboczne): [ETAPY.md](ETAPY.md)
 
 ### Poziom rozwoju
 
-Liczony z umiejętności, odkryć, konstrukcji, masztów, więzi z Pestką, braci
+Liczony z umiejętności, odkryć, konstrukcji, masztów, więzi z Reksiem, braci
 i kolonii. Widać go na ekranie i w menu kapsuły. Poziom 2 otwiera Kolebkę,
 poziom 3 podróże.
 
@@ -750,7 +750,7 @@ poziom 3 podróże.
   losowa mapa z własnymi czterema biomami, bez grani i bez wątków fabularnych
   kotliny (części, kamieni, wraków).
 - Lot z kapsuły kosztuje 2 kryształy. Plecak, odkrycia, umiejętności
-  i Pestka lecą z bohaterem; osada, bracia i stan mapy zostają w okolicy
+  i Reksio lecą z bohaterem; osada, bracia i stan mapy zostają w okolicy
   i czekają na powrót.
 - W nowej okolicy przy skoczku można **założyć kolonię** (kamień 6, złom 4,
   woda 2). Dopiero wtedy pojawiają się znaczniki osady.
@@ -770,7 +770,7 @@ Kamień jest potrzebny do coraz większej liczby rzeczy, więc:
 
 Suszarnia suszy mięso. Odkąd bohater zna **Kadzidło**, dym z ziela wędzi je
 w trakcie leżakowania: zamiast suszonego wychodzi **wędzone mięso**, osobny,
-trwały zapas, który może czekać, aż konwerter zamieni go w energię. Pestka
+trwały zapas, który może czekać, aż konwerter zamieni go w energię. Reksio
 częstuje się jednym i drugim.
 
 ### Pięć odkryć z dwoma poprzednikami
@@ -784,7 +784,7 @@ gracz widzi urwany ślad; nie znając żadnego, nie widzi nic.
 | **Wzbogacony konwerter biomasy** | Konwerter biomasy (Łowy) + Kadzidło (Osłona) | wędzone mięso 2, ziele 3, złom 2 | Konwerter sięga po wędzone mięso już przy niskiej energii, a porcja daje 45 zamiast 25 |
 | **Zatrute ostrze** | Ostrze krzemienne (Ostrze) + Maść zielna (Ziele) | trucizna 2, ziele 2, kamień 1 | Każdy Cios lekko zatruwa, bez zużywania trucizny |
 | **Pancerz parowy** | Pancerz kryształowy (Osłona) + Chłodzenie wodne (Woda) | woda 3, kryształy 2, złom 2 | Z wodą przy sobie: kto trafi bohatera, odskakuje w obłoku pary |
-| **Obroża z soczewką** | Gwizd (Więź) + Soczewka (Technika) | kryształy 2, nić 2, ziele 2 | Pestka widzi dwa razy dalej i przynosi dwa razy częściej |
+| **Obroża z soczewką** | Gwizd (Więź) + Soczewka (Technika) | kryształy 2, nić 2, ziele 2 | Reksio widzi dwa razy dalej i przynosi dwa razy częściej |
 | **Żywy pancerz** | Samonaprawa (Naprawa) + Pancerz kryształowy (Osłona) | nić 2, kryształy 2, ziele 2 | Mniejsze obrażenia, poszycie zrasta się także w ruchu |
 
 Razem w drzewie było wtedy 35 odkryć (po gałęzi destylacji: 38).
@@ -801,7 +801,7 @@ i znika, gdy pojawia się prawdziwa mapa.
 ## 5p. Destylacja: owoce, spirytus, konserwacja [JEST]
 
 Nowy surowiec roślinny: **kwaśnice**, owoce zbierane z krzaków (23 krzaki na
-okolicę, odrastają po 2–3 minutach, Pestka też je przynosi). Nowy produkt:
+okolicę, odrastają po 2–3 minutach, Reksio też je przynosi). Nowy produkt:
 **spirytus**. Gałąź w ścieżce Woda, za Kotłem parowym:
 
 | Odkrycie | Koszt | Co daje |
@@ -875,7 +875,7 @@ osadzie, wrogowie, którzy sami strzelają.
 
 ## 5t. Drony [JEST]
 
-Gałąź w Technice, za Soczewką, spięta z Więzią (obroża Pestki) i Ostrzem (łuk).
+Gałąź w Technice, za Soczewką, spięta z Więzią (obroża Reksia) i Ostrzem (łuk).
 
 | Odkrycie | Wymaga | Co daje |
 |---|---|---|
@@ -920,7 +920,7 @@ znaleziska fabularne (czyje to korytarze), szyby w koloniach.
 ## 5x. Dojenie [JEST]
 
 **Dojenie** (Więź, za Zagrodą): każdy rogacz w zagrodzie daje co dzień porcję
-mleka. Pestka wypija jedną dziennie i szybciej się przywiązuje; mlekiem można
+mleka. Reksio wypija jedną dziennie i szybciej się przywiązuje; mlekiem można
 oswajać zwierzęta zamiast kiszonką; przy ogrodzie 2 porcje mleka zsiadają się
 w 1 kiszonkę.
 
@@ -1016,11 +1016,11 @@ Druga część [JEST]:
 | **Rogacz juczny** | Dobór hodowlany | Z rogaczem w zagrodzie: +4 wody i +1 porcja ziemi |
 | **Ślimak kryształowy** | Dobór hodowlany | Ślimak w zagrodzie daje też rudę, a z Mineralogią czasem rzadki minerał |
 | **Jedwabnik** | Pobieranie próbek | Co dzień dwie porcje nici |
-| **Cecha dla Pestki** | Dobór hodowlany | Pestka przywiązuje się dwa razy szybciej i przynosi o połowę częściej |
+| **Cecha dla Reksia** | Dobór hodowlany | Reksio przywiązuje się dwa razy szybciej i przynosi o połowę częściej |
 
 Zakończenie dopisuje zdanie zależne od tego, ile gatunków bohater zmienił.
 Do zrobienia: rogacz, który faktycznie chodzi za bohaterem; jedwabnik jako
-widoczne stworzenie; wybór gatunku ziela w ogrodzie; reakcje Pestki.
+widoczne stworzenie; wybór gatunku ziela w ogrodzie; reakcje Reksia.
 
 ## 5ż-0. Gałąź geotermalna: życie przy źródłach [JEST]
 
@@ -1104,6 +1104,29 @@ Drzewa przestają być tylko przeszkodą. Pięć odkryć, zaczyna się od Ostrza
 
 Drewno nie jest opałem: to budulec i sposób na pokonywanie wysokości.
 
+## 5ż-6. Zaufanie Reksia da się odzyskać [JEST]
+
+Dawniej cztery zabójstwa przed poznaniem Reksia zamykały ścieżkę Więź na
+zawsze: Reksio nigdy się nie pokazywał. Teraz nieufność mija po dwóch
+dniach bez zabijania (liczą się tylko zabójstwa własnoręczne). Reksio
+pokazuje się wtedy albo wraca bliżej. Cztery kolejne zabójstwa bez takiej
+przerwy znów ją płoszą. Oczyszczanie, raz obudzone, zostaje.
+
+## 5ż-7. Reksio szuka drogi [JEST]
+
+Reksio szedł dotąd zawsze prosto na cel i klinował się na pierwszej
+przeszkodzie. Teraz, gdy prosta droga jest zamknięta, szuka przejścia po
+kaflach i obchodzi skały, mury, drzewa, kwas i strome wykopy: do bohatera,
+do rzeczy, którą aportuje, i na miejsce pilnowania. Gdy do bohatera nie ma
+żadnej drogi (stoi na skale albo w wykopie), po chwili i tak pojawia się
+obok. Rzeczy, do której nie ma dojścia, nie próbuje przez półtorej minuty.
+
+## 5ż-8. Reksio [JEST]
+
+Towarzysz nazywa się teraz **Reksio** (dawniej Pestka) i jest rodzaju
+męskiego we wszystkich tekstach gry. W kodzie identyfikatory zostały po
+staremu (`pestka`, `pet_*`), żeby zapisy gry działały bez zmian.
+
 ## 6. Czym zachęcamy do dalszej gry
 
 - **Puste sloty.** Gracz zawsze widzi, ile umiejętności jeszcze śpi, i nigdy
@@ -1115,7 +1138,7 @@ Drewno nie jest opałem: to budulec i sposób na pokonywanie wysokości.
 - **Widoczne, zamknięte zakończenie.**
 - **Ukryta umiejętność.** Oczyszczania nie ma w dzienniku, dopóki gracz na
   nie nie zapracuje. Kto je odkryje, zobaczy inną grę.
-- **Pestka.** Przynosi prezenty, reaguje na zachowanie gracza, można ją
+- **Reksio.** Przynosi prezenty, reaguje na zachowanie gracza, można ją
   stracić. Przywiązanie działa lepiej niż punkty.
 - **Logo.** Co kilka sekund napis na ekranie tytułowym na mgnienie odwraca
   się i pokazuje „evil,0”. Kto zauważy, ma pierwszą wskazówkę.
@@ -1125,8 +1148,8 @@ Drewno nie jest opałem: to budulec i sposób na pokonywanie wysokości.
 - Obozowisko i szczątki Gałązki-4: czwarty kamień, niedokończony.
 - Wraki Gałązek 1–3, 5 i 6 w innych regionach; każda poległa albo wybrała
   inaczej (jedna wykonała Oczyszczanie i zostawiła po sobie martwą dolinę).
-- Możliwość nadania Pestce własnego imienia.
-- Młode Pestki, jeśli zaufanie jest wysokie.
+- Możliwość nadania Reksiowi własnego imienia.
+- Młode Reksia, jeśli zaufanie jest wysokie.
 - Stado skoczków, które można oswoić zamiast przepędzać.
 - Łóżko, które z czasem zaczyna mieć własne zdanie o tym, co nadać.
 - Druga planeta albo drugi kontynent jako rozdział drugi (po zakończeniu

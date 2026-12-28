@@ -1,5 +1,5 @@
 extends Node2D
-## Pestka: lokalne stworzenie, które zainteresowało się dziwnym, chodzącym
+## Reksio: lokalne stworzenie, które zainteresowało się dziwnym, chodzącym
 ## osobnikiem. Najpierw obserwuje z daleka. Podejdzie, gdy gracz stanie
 ## spokojnie w pobliżu. Wtedy ciało androida samo wyciąga otwartą dłoń.
 
@@ -38,6 +38,13 @@ var fetch_t := 0.0
 var distract_cd := 0.0
 var stay_pos := Vector2.ZERO
 var carry := 0.0
+# szukanie drogi: gdy prosta droga jest zamknięta, Reksio idzie kafel po kaflu dookoła przeszkody
+var path: Array = []             # kolejne kafle do przejścia
+var path_goal := Vector2i(-999, -999)
+var path_age := 0.0
+var stuck_t := 0.0
+var no_path_t := 0.0             # jak długo nie ma żadnej drogi do celu
+var skip_items: Dictionary = {}  # rzeczy, do których nie ma dojścia: numer -> do kiedy je omijać
 
 
 func tick(delta: float) -> void:
@@ -54,7 +61,7 @@ func tick(delta: float) -> void:
 			if Game.bonded:
 				position = p + Vector2(20, 6)
 				state = S.FOLLOW
-			elif Game.play_time > 35.0 and not Game.has("purge"):
+			elif Game.play_time > 35.0 and not Game.wary:
 				position = world.free_spot_near(p, 150.0)
 				state = S.CURIOUS
 				visible = true
@@ -62,7 +69,7 @@ func tick(delta: float) -> void:
 					Game.say("Coś cię obserwuje. Małe, ciepłe, czworonożne... nie, sześcionożne. Nie wygląda groźnie.")
 		S.CURIOUS:
 			visible = true
-			if Game.has("purge"):
+			if Game.wary:
 				_go((position - p).normalized(), 95.0, delta)
 				if d > 400.0:
 					state = S.HIDDEN
@@ -86,7 +93,7 @@ func tick(delta: float) -> void:
 				state = S.CURIOUS
 				near_still = 0.0
 			elif d > 15.0:
-				_go((p - position).normalized(), 32.0, delta)
+				_go_to(p, 32.0, delta)
 			else:
 				_bond(pl)
 		S.FOLLOW:
@@ -104,9 +111,12 @@ func tick(delta: float) -> void:
 				# aport: biegnie po upatrzoną rzecz
 				fetch_t += delta
 				var fp: Vector2 = fetch["pos"]
-				if fetch["taken"] or fetch_t > 7.0:
+				if fetch["taken"] or fetch_t > 16.0 or no_path_t > 0.6:
+					if not fetch["taken"]:
+						skip_items[fetch["idx"]] = Game.play_time + 90.0   # nie ma dojścia: przez chwilę jej nie próbuje
 					fetch = {}
 					fetch_cd = 2.0
+					no_path_t = 0.0
 				elif position.distance_to(fp) < 8.0:
 					world.take_item(fetch)
 					fetch = {}
@@ -120,16 +130,21 @@ func tick(delta: float) -> void:
 						chirp_cd = 6.0
 						Sfx.play("pestka_chirp", -8.0)
 				else:
-					_go((fp - position).normalized(), 128.0, delta)
+					_go_to(fp, 128.0, delta, 2.0)   # po znalezisko nie idzie długim objazdem
 			elif mode == "stay":
 				if position.distance_to(stay_pos) > 6.0:
-					_go((stay_pos - position).normalized(), 70.0, delta)
+					_go_to(stay_pos, 70.0, delta)
 			else:
 				var keep := 62.0 if Game.wary else (46.0 if mode == "gather" else 22.0)
 				if d > 420.0:
 					position = world.free_spot_near(p, 40.0)
 				elif d > keep:
-					_go((p - position).normalized(), 110.0 if d > 70.0 else 68.0, delta)
+					_go_to(p, 110.0 if d > 70.0 else 68.0, delta)
+					if no_path_t > 1.5:
+						# żadnej drogi (bohater na skale, w wykopie, za wodą): Reksio i tak do niego dociera
+						position = world.free_spot_near(p, 18.0)
+						no_path_t = 0.0
+						path = []
 				elif Game.wary and d < 40.0:
 					_go((position - p).normalized(), 70.0, delta)
 			if not Game.wary:
@@ -139,6 +154,9 @@ func tick(delta: float) -> void:
 					if Game.knows("collar"):
 						reach *= 2.0 * Game.ta("collar")
 					var found: Dictionary = world.fetchable_near(position if mode == "gather" else p, reach)
+					if not found.is_empty() and float(skip_items.get(found["idx"], 0.0)) > Game.play_time:
+						found = {}
+						fetch_cd = 1.5
 					if not found.is_empty():
 						fetch = found
 						fetch_t = 0.0
@@ -153,7 +171,7 @@ func tick(delta: float) -> void:
 							fetch = {}
 							Sfx.play("pestka_warn")
 							if Game.once("pestka_distract"):
-								Game.say("Pestka skoczyła mu na łeb. Ma tupet odwrotnie proporcjonalny do masy.")
+								Game.say("Reksio skoczył mu na łeb. Ma tupet odwrotnie proporcjonalny do masy.")
 							break
 				gift_t += delta
 				var every := 35.0 / Game.ta("whistle") if Game.knows("whistle") else 75.0
@@ -179,12 +197,12 @@ func tick(delta: float) -> void:
 					else:
 						Game.crystals += n
 					if Game.once("pestka_gift"):
-						Game.say("Pestka położyła ci coś pod nogami. Skąd wiedziała, czego szukasz?")
+						Game.say("Reksio położył ci coś pod nogami. Skąd wiedział, czego szukasz?")
 	queue_redraw()
 
 
 func guarding() -> bool:
-	## Pestka pilnuje osady: stoi w trybie "pilnuje" niedaleko kapsuły.
+	## Reksio pilnuje osady: stoi w trybie "pilnuje" niedaleko kapsuły.
 	return state == S.FOLLOW and Game.bonded and not Game.wary and Game.pet_mode == "stay" and Game.pet_level() >= 2 and position.distance_to(world.crash) < 150.0
 
 
@@ -197,7 +215,7 @@ func _bond(pl: Node2D) -> void:
 	Sfx.play("pestka_chirp")
 	Game.unlock("bond")
 	Game.say("Nadaję mu oznaczenie F-1. Chyba że wolisz inaczej.")
-	Game.say("Pestka. Niech będzie Pestka.", "O-LIVE")
+	Game.say("Reksio. Niech będzie Reksio.", "O-LIVE")
 
 
 func _warn() -> void:
@@ -207,12 +225,73 @@ func _warn() -> void:
 		if c.kind == "cierniak" and c.position.distance_to(position) < 135.0:
 			warn_cd = 14.0
 			Sfx.play("pestka_warn")
-			Game.say("Pestka jeży grzbiet i patrzy w jedną stronę. Coś tam jest.")
+			Game.say("Reksio jeży grzbiet i patrzy w jedną stronę. Coś tam jest.")
 			return
 
 
+func _route(here: Vector2i, goal: Vector2i, detour: float) -> Array:
+	## Droga do celu. detour > 0: gdy objazd jest dużo dłuższy niż prosta droga
+	## (ponad detour razy plus cztery kafle, albo ponad 30 kafli), Reksio uznaje,
+	## że nie warto, i drogi "nie ma".
+	var out: Array = world.find_path(here, goal, true)
+	if detour > 0.0 and not out.is_empty():
+		var straight := absi(goal.x - here.x) + absi(goal.y - here.y)
+		if out.size() > 30 or float(out.size()) > straight * detour + 4.0:
+			return []
+	return out
+
+
+func _go_to(target: Vector2, sp: float, delta: float, detour: float = 0.0) -> void:
+	## Idzie do celu. Najpierw prosto; gdy coś zagradza drogę, szuka przejścia
+	## dookoła i idzie nim kafel po kaflu. no_path_t rośnie, gdy przejścia nie ma.
+	var ts: float = world.TS
+	var here := Vector2i(int(floor(position.x / ts)), int(floor(position.y / ts)))
+	var goal := Vector2i(int(floor(target.x / ts)), int(floor(target.y / ts)))
+	path_age += delta
+	if not path.is_empty():
+		# cel się przesunął albo droga jest stara: policz od nowa
+		if absi(goal.x - path_goal.x) + absi(goal.y - path_goal.y) > 2 or path_age > 3.0:
+			path = _route(here, goal, detour)
+			path_goal = goal
+			path_age = 0.0
+			if path.is_empty():
+				no_path_t += 1.0   # objazd zrobił się za długi albo droga znikła
+		while not path.is_empty() and (world.tpos(path[0]) as Vector2).distance_to(position) < 5.0:
+			path.pop_front()
+		if not path.is_empty():
+			var before: Vector2 = position
+			_go(((world.tpos(path[0]) as Vector2) - position).normalized(), sp, delta)
+			if position.distance_to(before) < sp * delta * 0.2:
+				stuck_t += delta
+				if stuck_t > 0.5:
+					path = []   # coś się zmieniło po drodze
+					stuck_t = 0.0
+			else:
+				stuck_t = 0.0
+			return
+	var was: Vector2 = position
+	_go((target - position).normalized(), sp, delta)
+	if position.distance_to(was) >= sp * delta * 0.45:
+		stuck_t = 0.0
+		no_path_t = 0.0
+		return
+	stuck_t += delta
+	if stuck_t < 0.25:
+		return
+	stuck_t = 0.0
+	path = _route(here, goal, detour)
+	path_goal = goal
+	path_age = 0.0
+	if path.is_empty():
+		no_path_t += 0.25
+	else:
+		no_path_t = 0.0
+
+
 func _go(dir: Vector2, sp: float, delta: float) -> void:
+	world.pass_trees = true   # drzewa nie zatrzymują Reksia
 	position = world.move(position, dir * sp * delta)
+	world.pass_trees = false
 	moving = true
 	if absf(dir.x) > 0.2:
 		face_left = Game.to_screen(dir).x < 0.0

@@ -373,7 +373,7 @@ func _run() -> void:
 		await wait(0.9)
 	assert(Game.has("strike"))
 	await shot("11_strike")
-	# Pestka
+	# Reksio
 	Game.play_time = 40.0
 	await wait(0.6)
 	w.companion.position = w.player.position + Vector2(60, 10)
@@ -602,6 +602,82 @@ func _run() -> void:
 	for rk6 in Game.RES_NAMES:
 		Game.res_add(rk6, int(keep_res[rk6]) - Game.res_get(rk6))
 	Game.lab_open = false
+	# zaufanie Reksia wraca po dwóch dniach bez zabijania, a cztery zabójstwa z rzędu znów je odbierają
+	var keep_w: bool = Game.wary
+	var keep_lk: int = Game.last_kill_day
+	var keep_rk: int = Game.recent_kills
+	Game.wary = true
+	Game.last_kill_day = Game.day - 1
+	w._trust_tick()
+	assert(Game.wary)
+	Game.last_kill_day = Game.day - 2
+	Game.recent_kills = 3
+	w._trust_tick()
+	assert(not Game.wary and Game.recent_kills == 0)
+	Game.wary = keep_w
+	Game.last_kill_day = keep_lk
+	Game.recent_kills = keep_rk
+	# szukanie drogi: Reksio obchodzi ścianę, zamiast w nią wbiegać
+	var pf_ok := false
+	for ty8 in range(6, w.H - 6):
+		for tx8 in range(6, w.W - 6):
+			if pf_ok:
+				continue
+			# skała z wolnym kaflem po lewej i po prawej: prosta droga jest zamknięta
+			var mid := Vector2i(tx8, ty8)
+			var lf8 := mid + Vector2i(-1, 0)
+			var rt8 := mid + Vector2i(1, 0)
+			if w.tiles[ty8 * w.W + tx8] == w.T.ROCK and not w._is_block(w.tiles[lf8.y * w.W + lf8.x]) and not w._is_block(w.tiles[rt8.y * w.W + rt8.x]) and not w.can_step(lf8, mid):
+				var pth: Array = w.find_path(lf8, rt8)
+				if pth.size() >= 3:
+					pf_ok = true
+					assert(pth[pth.size() - 1] == rt8 and not pth.has(mid))
+					var prev8: Vector2i = lf8
+					for stp in pth:
+						assert(absi(stp.x - prev8.x) + absi(stp.y - prev8.y) == 1 and w.can_step(prev8, stp))
+						prev8 = stp
+					# i naprawdę tam dochodzi
+					var cmp8: Node2D = w.companion
+					var keep_cp: Vector2 = cmp8.position
+					cmp8.position = w.tpos(lf8)
+					cmp8.path = []
+					for k8 in 400:
+						cmp8._go_to(w.tpos(rt8), 110.0, 0.02)
+						if cmp8.position.distance_to(w.tpos(rt8)) < 6.0:
+							break
+					assert(cmp8.position.distance_to(w.tpos(rt8)) < 6.0)
+					cmp8.position = keep_cp
+					cmp8.path = []
+	assert(pf_ok)
+	print("path test ok")
+	# długi objazd: do bohatera idzie, po znalezisko nie
+	var cmpd: Node2D = w.companion
+	var far_a := Vector2i(w.CRASH_T.x, w.CRASH_T.y + 2)
+	var far_b := Vector2i(w.CRASH_T.x + 12, w.CRASH_T.y + 2)
+	var full: Array = w.find_path(far_a, far_b, true)
+	assert(not full.is_empty() and cmpd._route(far_a, far_b, 0.0).size() == full.size())
+	assert(cmpd._route(far_a, far_b, 2.0).size() == (full.size() if full.size() <= 28 else 0))
+	assert(cmpd._route(far_a, far_b, 0.1).is_empty())   # przy takim progu każda droga jest za długa
+	# drzewa nie zatrzymują Reksia, a bohatera tak
+	var tr_ok := false
+	for ty9 in range(6, w.H - 6):
+		for tx9 in range(6, w.W - 6):
+			var tc9 := Vector2i(tx9, ty9)
+			var lf9 := tc9 + Vector2i(-1, 0)
+			if not tr_ok and w.tiles[ty9 * w.W + tx9] == w.T.TREE and not w._is_block(w.tiles[lf9.y * w.W + lf9.x]) and w.lvl(tx9, ty9) == w.lvl(lf9.x, lf9.y):
+				tr_ok = true
+				assert(not w.can_step(lf9, tc9) and w.can_step(lf9, tc9, true))
+				var from9: Vector2 = w.tpos(lf9)
+				assert(w.move(from9, Vector2(10, 0)).x < w.tpos(tc9).x - 7.0)   # bohater staje przed pniem
+				var cmp9: Node2D = w.companion
+				var keep9: Vector2 = cmp9.position
+				cmp9.position = from9
+				cmp9.path = []
+				for k9 in 60:
+					cmp9._go(Vector2(1, 0), 100.0, 0.02)
+				assert(cmp9.position.x > w.tpos(tc9).x - 2.0)   # Reksio wchodzi między pnie
+				cmp9.position = keep9
+	assert(tr_ok)
 	# pajęczyny i grzyby odrastają tak jak ziele
 	for kind7 in ["web", "shroom"]:
 		var it7: Dictionary = {}
@@ -868,7 +944,7 @@ func _run() -> void:
 		var purge0: bool = Game.has("purge")
 		w._laser()
 		await wait(0.1)
-		Game.kills = kills0   # ta próba nie ma zmieniać stosunku Pestki do bohatera
+		Game.kills = kills0   # ta próba nie ma zmieniać stosunku Reksia do bohatera
 		Game.wary = wary0
 		if not purge0:
 			Game.skills.erase("purge")
@@ -1114,7 +1190,11 @@ func _run() -> void:
 	w.regrow_t = 0.0
 	await wait(0.4)
 	assert(not w.items[hi]["taken"])
-	# Pestka: poziomy, aport, tryby, odwracanie uwagi
+	# Reksio: poziomy, aport, tryby, odwracanie uwagi
+	# scenariusz zabił wcześniej kilka stworzeń pod rząd, więc Reksio zdążyła się spłoszyć (nowa reguła czterech zabójstw)
+	assert(Game.wary and Game.recent_kills >= 4)
+	Game.wary = false
+	Game.recent_kills = -100000   # dalsze próby Reksia nie mają zależeć od liczby zabójstw w scenariuszu
 	assert(Game.bonded and Game.pet_level() >= 1)
 	Game.pet_xp = 15
 	Game.pet_gain(1)

@@ -97,6 +97,7 @@ var hedge_day := -1
 const HEDGE_R := 152.0   # promień żywopłotu wokół kapsuły
 var reflex_cd := 0.0
 var climb_t := 0.0
+var pass_trees := false   # na czas ruchu Reksia: mały zwierzak przeciska się między pniami
 var step_up := 2   # o ile poziomów w górę da się wejść jednym krokiem (w skoku więcej)
 var view_iso := false
 var view_rot := 0
@@ -1345,6 +1346,8 @@ func _stops(p: Vector2, q: Vector2) -> bool:
 	## wysokości jest dość mała (podsypana ziemia, skok).
 	var a := Vector2i(int(floor(p.x / TS)), int(floor(p.y / TS)))
 	var ta := top(a)
+	if pass_trees and a.x >= 0 and a.y >= 0 and a.x < W and a.y < H and tiles[a.y * W + a.x] == T.TREE:
+		ta = lvl(a.x, a.y)   # pod drzewem stoi się na ziemi, nie na koronie
 	for off in [Vector2(-4, -3), Vector2(4, -3), Vector2(-4, 2), Vector2(4, 2)]:
 		var cq: Vector2 = q + off
 		var b := Vector2i(int(floor(cq.x / TS)), int(floor(cq.y / TS)))
@@ -1353,12 +1356,64 @@ func _stops(p: Vector2, q: Vector2) -> bool:
 		if b.x < 0 or b.y < 0 or b.x >= W or b.y >= H:
 			return true
 		var tb: int = tiles[b.y * W + b.x]
-		if _is_block(tb):
+		if pass_trees and tb == T.TREE:
+			if lvl(b.x, b.y) - ta >= step_up:
+				return true
+		elif _is_block(tb):
 			if top(b) - ta >= step_up:
 				return true
 		elif too_steep(p, cq):
 			return true
 	return false
+
+
+func can_step(a: Vector2i, b: Vector2i, trees_ok: bool = false) -> bool:
+	## Czy pieszo (bez skoku) da się przejść z kafla a na sąsiedni kafel b.
+	## trees_ok: drzewa nie zagradzają drogi (Reksio przeciska się między pniami).
+	if b.x < 0 or b.y < 0 or b.x >= W or b.y >= H:
+		return false
+	var tb: int = tiles[b.y * W + b.x]
+	if tb == T.ACID:
+		return false
+	var ha := top(a)
+	if trees_ok and tiles[a.y * W + a.x] == T.TREE:
+		ha = lvl(a.x, a.y)
+	if trees_ok and tb == T.TREE:
+		return lvl(b.x, b.y) - ha < 2
+	if _is_block(tb):
+		return top(b) - ha < 2
+	return not too_steep(tpos(a), tpos(b))
+
+
+func find_path(from: Vector2i, to: Vector2i, trees_ok: bool = false, limit: int = 2600) -> Array:
+	## Najkrótsza droga po kaflach, krokami w cztery strony. Zwraca kolejne
+	## kafle bez startowego; pustą listę, gdy drogi nie ma albo cel jest za daleko.
+	if from == to or to.x < 0 or to.y < 0 or to.x >= W or to.y >= H:
+		return []
+	var came: Dictionary = {from: from}
+	var queue: Array = [from]
+	var head := 0
+	var found := false
+	while head < queue.size() and head < limit:
+		var cur: Vector2i = queue[head]
+		head += 1
+		if cur == to:
+			found = true
+			break
+		for dv in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var nb: Vector2i = cur + dv
+			if came.has(nb) or not can_step(cur, nb, trees_ok):
+				continue
+			came[nb] = cur
+			queue.append(nb)
+	if not found:
+		return []
+	var out: Array = []
+	var at: Vector2i = to
+	while at != from:
+		out.push_front(at)
+		at = came[at]
+	return out
 
 
 func free_spot_near(p: Vector2, dist: float) -> Vector2:
@@ -1830,7 +1885,7 @@ func _livestock_day() -> void:
 						Game.res_add(rare2, 1)
 						got[Game.RES_NAMES[rare2]] = int(got.get(Game.RES_NAMES[rare2], 0)) + 1
 	if Game.milk > 0 and Game.bonded and not Game.wary:
-		# Pestka wypija porcję dziennie
+		# Reksio wypija porcję dziennie
 		Game.milk -= 1
 		Game.pet_gain(int(4 * Game.tb("milking")))
 	var parts: Array = []
@@ -1959,7 +2014,7 @@ func _pickups() -> void:
 
 
 func fetchable_near(center: Vector2, r: float) -> Dictionary:
-	## Najbliższa rzecz, którą Pestka może przynieść.
+	## Najbliższa rzecz, którą Reksio może przynieść.
 	var best: Dictionary = {}
 	var bd := r
 	var night := Game.darkness() >= 0.5
@@ -1977,7 +2032,7 @@ func fetchable_near(center: Vector2, r: float) -> Dictionary:
 
 
 func take_item(it: Dictionary) -> void:
-	## Zabranie przedmiotu ze świata: przez bohatera albo przyniesione przez Pestkę.
+	## Zabranie przedmiotu ze świata: przez bohatera albo przyniesione przez Reksia.
 	var kind: String = it["kind"]
 	if not it["taken"]:
 		it["taken"] = true
@@ -2799,7 +2854,7 @@ func _finish_research() -> void:
 			Game.oil += 1
 			Game.say("Pierwsza porcja oliwy gotowa. Tego odkrycia nie ma w żadnym zapisie. Jest twoje.")
 		"blade", "acidblade":
-			Game.say("Ostrze. Pestka obwąchała je i odeszła na drugi koniec osady.")
+			Game.say("Ostrze. Reksio obwąchał je i odszedł na drugi koniec osady.")
 		"spark":
 			Game.say("Tarcza, która nikogo nie rani. Podoba mi się, jak myślisz.")
 		"panels":
@@ -2912,7 +2967,7 @@ func _use_struct(sid: String) -> void:
 					Game.gain("build")
 					Sfx.play("pickup_scrap")
 					if Game.once("jerky_first"):
-						Game.say("Suszone mięso. Nie psuje się i nie ściąga drapieżników. Pestka patrzy na nie bardzo uważnie.")
+						Game.say("Suszone mięso. Nie psuje się i nie ściąga drapieżników. Reksio patrzy na nie bardzo uważnie.")
 			elif Game.meat > 0 or (Game.hide > 0 and Game.knows("tanning")):
 				rk["meat"] = Game.meat
 				Game.meat = 0
@@ -3063,7 +3118,7 @@ func _tooltip(delta: float) -> void:
 		if d < best:
 			best = d
 			key = c.kind
-	# Pestka chodzi za tobą cały czas: jej opis tylko wtedy, gdy przy niej staniesz
+	# Reksio chodzi za tobą cały czas: jego opis tylko wtedy, gdy przy nim staniesz
 	if companion.visible and player.still_t > 0.8 and companion.position.distance_to(p) < minf(best, 34.0):
 		key = "pestka"
 	if key != "":
@@ -3346,6 +3401,7 @@ func _production(delta: float) -> void:
 	_drones(delta)
 	_automation(delta)
 	_livestock_day()
+	_trust_tick()
 	_trees_day()
 	_chop_tick()
 	_maintenance()
@@ -3386,7 +3442,7 @@ func _production(delta: float) -> void:
 func _hydro() -> float:
 	var k := 2.0 * Game.ta("hydro") if Game.knows("hydro") else 1.0
 	if companion.guarding():
-		k *= 1.5  # Pestka dogląda osady
+		k *= 1.5  # Reksio dogląda osady
 	return k
 
 
@@ -3611,7 +3667,7 @@ func _survival(delta: float) -> void:
 		_repair_self()
 
 	if Game.energy <= 0.0 and Game.bonded and not Game.wary and Game.pet_level() >= 5 and Game.pet_rescue_day != Game.day:
-		# Pestka dociąga bohatera do przytomności: raz dziennie
+		# Reksio dociąga bohatera do przytomności: raz dziennie
 		Game.pet_rescue_day = Game.day
 		Game.energy = 28.0
 		player.frozen = 2.0
@@ -3929,7 +3985,7 @@ func _skills_input() -> void:
 		_throw()
 	if Input.is_action_just_pressed("pet") and Game.bonded and not Game.wary:
 		if Game.pet_level() < 2:
-			deny("Pestka jeszcze nie rozumie poleceń. Potrzeba więzi 2. poziomu: spędzajcie razem czas.")
+			deny("Reksio jeszcze nie rozumie poleceń. Potrzeba więzi 2. poziomu: spędzajcie razem czas.")
 		else:
 			var order := ["follow", "gather", "stay"]
 			Game.pet_mode = order[(order.find(Game.pet_mode) + 1) % 3]
@@ -4234,13 +4290,34 @@ func _kill(c: Node2D, counted: bool = true) -> void:
 			Game.say("Wydajniej niż kopać. Zapisuję. Nie, nie zapisuję. Udajmy, że tego nie pomyślałem.", "O-LIVE")
 	if counted and Game.kills == 1 and Game.once("first_kill"):
 		Game.say("Przestało się ruszać. Zapisuję: jedno stworzenie mniej.")
+	if counted:
+		Game.last_kill_day = Game.day
+		Game.recent_kills += 1
 	if counted and Game.kills >= 4 and not Game.has("purge"):
 		Game.unlock("purge")
 		if Game.bonded:
 			Game.wary = true
-			Game.say("Pestka cofa się. Patrzy na twoje ręce.")
+			Game.say("Reksio cofa się. Patrzy na twoje ręce.")
 		else:
 			Game.wary = true
+	elif counted and Game.recent_kills >= 4 and not Game.wary:
+		# zaufanie odzyskane, a potem znów cztery zabójstwa z rzędu
+		Game.wary = true
+		if Game.bonded:
+			Game.say("Reksio znowu się cofa. Liczył. Cztery to dla niego za dużo.")
+
+
+func _trust_tick() -> void:
+	## Dwa spokojne dni bez zabijania i Reksio znów ufa (albo w ogóle się pokazuje).
+	if Game.day - Game.last_kill_day < 2:
+		return
+	Game.recent_kills = 0
+	if Game.wary:
+		Game.wary = false
+		if Game.bonded:
+			Game.say("Reksio podszedł bliżej niż wczoraj. Dwa dni bez krwi na rękach. Zauważył.")
+		else:
+			Game.say("Dwa dni bez zabijania. Coś małego znów cię obserwuje z zarośli.")
 
 
 # ---------------------------------------------------------------- rysowanie
@@ -5130,7 +5207,7 @@ func scan_targets() -> Array:
 
 
 func pestka_target() -> Variant:
-	## Najbliższa nieznaleziona część; Pestka potrafi ją wytropić.
+	## Najbliższa nieznaleziona część; Reksio potrafi ją wytropić.
 	var best: Variant = null
 	var bd := 1e9
 	for it in items:

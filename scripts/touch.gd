@@ -25,7 +25,7 @@ const MORE := [
 	["dig", "build", "Kop", "k:dig"],
 	["dirt", "dirt", "Połóż ziemię", "k:dig"],
 	["mist", "spirit", "Mgiełka", "k:mist"],
-	["pet", "pestka", "Pestka", "pet"],
+	["pet", "pestka", "Reksio", "pet"],
 	["view", "planet", "Widok", "k:visor"],
 	["rot_r", "arrow", "Obróć widok", "iso"],
 	["mind", "face", "Łącze", "k:remote"],
@@ -47,6 +47,7 @@ var free_pos := Vector2.ZERO
 # gest obrotu: dwa palce w wolnym miejscu kręcą się wokół siebie jak śruba
 var free_touches: Dictionary = {}   # numer palca -> pozycja
 var twist_last := 0.0
+var pinch_last := 0.0             # odstęp dwóch palców: w pracowni przybliża i oddala drzewo
 var twist_acc := 0.0
 var twisted := false
 const TWIST_STEP := 0.38            # ile radianów skrętu palców daje jeden krok obrotu widoku (około 22 stopni)
@@ -214,6 +215,7 @@ func _input(event: InputEvent) -> void:
 				# drugi palec: zaczyna się gest obrotu, to już nie jest stuknięcie
 				var ks: Array = free_touches.keys()
 				twist_last = (free_touches[ks[1]] - free_touches[ks[0]]).angle()
+				pinch_last = (free_touches[ks[1]] - free_touches[ks[0]]).length()
 				twist_acc = 0.0
 				twisted = true
 				Game.tree_drag_ok = false
@@ -245,6 +247,12 @@ func _input(event: InputEvent) -> void:
 		var d: InputEventScreenDrag = event
 		if free_touches.has(d.index):
 			free_touches[d.index] = d.position
+			if free_touches.size() == 2 and Game.lab_open:
+				var kp: Array = free_touches.keys()
+				var dist: float = (free_touches[kp[1]] - free_touches[kp[0]]).length()
+				if pinch_last > 12.0 and dist > 12.0:
+					Game.zoom_tree(dist / pinch_last)
+				pinch_last = dist
 			if free_touches.size() == 2 and Game.iso() and not menu_mode():
 				# skręt dwóch palców: zgodnie z zegarem obraca widok w prawo, przeciwnie w lewo
 				var ks2: Array = free_touches.keys()
