@@ -70,12 +70,34 @@ func menu_mode() -> bool:
 	return Game.paused or Game.choice_open or Game.lab_open or Game.forge_open or Game.travel_open or Game.tune_open or Game.journal_open or Game.map_open
 
 
+func _insets() -> Vector3:
+	## Ile odsunąć sterowanie od krawędzi: (z lewej, z prawej, od dołu). Przy
+	## krawędzi ekranu leżą przyciski systemowe telefonu (wstecz, ekran główny,
+	## ostatnie aplikacje) i wycięcie na aparat; palec nie może o nie zahaczać.
+	var base := Vector3(34.0, 34.0, 10.0)
+	var ws: Vector2 = DisplayServer.window_get_size()
+	if ws.x <= 0.0 or size.x <= 0.0:
+		return base
+	var sa: Rect2 = DisplayServer.get_display_safe_area()
+	var k := size.x / ws.x
+	# obszar bezpieczny podaje system; do tego stały zapas, bo pasek przycisków
+	# potrafi się wysunąć także w trybie pełnoekranowym
+	var l := maxf(0.0, sa.position.x) * k
+	var r := maxf(0.0, ws.x - sa.end.x) * k
+	var b := maxf(0.0, ws.y - sa.end.y) * k
+	if l > size.x * 0.25 or r > size.x * 0.25 or b > size.y * 0.25:
+		return base  # system podał coś bez sensu: zostaje sam stały zapas
+	return Vector3(base.x + l, base.y + r, base.z + b)
+
+
 func pad_c() -> Vector2:
-	return Vector2(PAD_OFF.x, size.y + PAD_OFF.y)
+	var ins := _insets()
+	return Vector2(PAD_OFF.x + ins.x, size.y + PAD_OFF.y - ins.z)
 
 
 func act_c() -> Vector2:
-	return Vector2(size.x + ACT_OFF.x, size.y + ACT_OFF.y)
+	var ins := _insets()
+	return Vector2(size.x + ACT_OFF.x - ins.y, size.y + ACT_OFF.y - ins.z)
 
 
 func _ok(cond: String) -> bool:
@@ -133,7 +155,7 @@ func _more_rect(i: int, n: int) -> Rect2:
 	var chh := 30.0
 	var cols := 4
 	var rows := int(ceil(n / float(cols)))
-	var ox := size.x - 12.0 - cols * (cw + 4.0)
+	var ox := size.x - 12.0 - _insets().y - cols * (cw + 4.0)
 	var oy := size.y - 150.0 - rows * (chh + 4.0)
 	return Rect2(ox + (i % cols) * (cw + 4.0), oy + (i / cols) * (chh + 4.0), cw, chh)
 
@@ -250,6 +272,8 @@ func _process(delta: float) -> void:
 		if point_t <= 0.0:
 			Game.touch_point = Vector2.INF
 	if visible:
+		Game.touch_left = _insets().x
+		Game.touch_right = _insets().y
 		if menu_mode() and stick_id != -1:
 			stick_id = -1
 			Game.touch_vec = Vector2.ZERO

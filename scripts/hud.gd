@@ -1050,8 +1050,8 @@ func _draw_message(vs: Vector2) -> void:
 	var fs := 13 if full.length() <= 110 else 11
 	msg_side = move_toward(msg_side, 1.0 if Game.msg_top else 0.0, 0.07)
 	var top := msg_side > 0.5
-	var bx := 150.0 if top else (250.0 if Game.touch_ui else 100.0)
-	var bw := vs.x - bx - (140.0 if top else (170.0 if Game.touch_ui else 128.0))
+	var bx := 150.0 if top else (296.0 + Game.touch_left if Game.touch_ui else 100.0)
+	var bw := vs.x - bx - (140.0 if top else (170.0 + Game.touch_right if Game.touch_ui else 128.0))
 	var tw := bw - 40.0
 	_msg_layout(full, tw, fs)
 	var total := msg_lines.size()
@@ -1501,7 +1501,7 @@ func _draw_map(vs: Vector2, w: Node) -> void:
 
 
 func _compass_c(vs: Vector2) -> Vector2:
-	return Vector2(266.0 if Game.touch_ui else 30.0, vs.y - (40.0 if Game.touch_ui else 100.0))
+	return Vector2(266.0 + Game.touch_left if Game.touch_ui else 30.0, vs.y - (40.0 if Game.touch_ui else 100.0))
 
 
 func _compass_on() -> bool:
@@ -1585,7 +1585,7 @@ func _draw_minimap(vs: Vector2, w: Node) -> void:
 		return
 	var cells := Vector2(40, 30)
 	var px := 2.0
-	var o := Vector2(160.0 if Game.touch_ui else 10.0, vs.y - cells.y * px - 12.0)
+	var o := Vector2(160.0 + Game.touch_left if Game.touch_ui else 10.0, vs.y - cells.y * px - 12.0)
 	var pc := Vector2(w.player.position.x / w.TS, w.player.position.y / w.TS)
 	var src := Rect2(pc - cells * 0.5, cells)
 	src.position.x = clampf(src.position.x, 0.0, w.W - cells.x)
