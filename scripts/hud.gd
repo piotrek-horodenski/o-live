@@ -724,7 +724,7 @@ func _draw_all(vs: Vector2, w: Node) -> void:
 		cells.append(["oil", Game.oil])
 	if Game.dirt > 0 or Game.knows("dig"):
 		cells.append(["dirt", Game.dirt])
-	for pair in [["sample", Game.sample], ["ore", Game.ore], ["uranite", Game.uranite], ["levit", Game.levit], ["ruby", Game.ruby]]:
+	for pair in [["thorn", Game.thorn], ["sample", Game.sample], ["ore", Game.ore], ["uranite", Game.uranite], ["levit", Game.levit], ["ruby", Game.ruby]]:
 		if int(pair[1]) > 0:
 			cells.append(pair)
 	for pair in [["meat", Game.meat], ["hide", Game.hide], ["jerky", Game.jerky], ["smoked", Game.smoked], ["leather", Game.leather], ["toxin", Game.toxin]]:
@@ -1276,10 +1276,12 @@ func _draw_lab(vs: Vector2) -> void:
 		else:
 			pc.a = 0.9 if st == "known" else 0.4
 			draw_line(a, b, pc, 2.0 if st == "known" else 1.0)
-		if r.has("req2"):
-			# druga gałąź prowadząca do tego samego odkrycia
-			var a2: Vector2 = c + (Game.TREE_POS[r["req2"]] - tcam) * cell
-			var pc2: Color = Game.PATH_COL[Game.RESEARCH[r["req2"]]["path"]]
+		for rk in ["req2", "req3"]:
+			if not r.has(rk):
+				continue
+			# kolejna gałąź prowadząca do tego samego odkrycia
+			var a2: Vector2 = c + (Game.TREE_POS[r[rk]] - tcam) * cell
+			var pc2: Color = Game.PATH_COL[Game.RESEARCH[r[rk]]["path"]]
 			if st == "hint":
 				for k in 4:
 					var p1 := a2.lerp(b, 0.25 + k * 0.1)

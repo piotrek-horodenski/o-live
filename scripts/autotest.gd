@@ -745,6 +745,55 @@ func _run() -> void:
 	w.player.jump_t = 0.0
 	w._air_tick(0.1)
 	assert(w.player.jumps == 0 and not w.player.djump)
+	# samorosnący ogród: trzy poprzedniki naraz; plony przybywają same
+	assert(Game.knows("biosphere") and Game.RESEARCH["biosphere"].has("req3"))
+	var kn3: Array = Game.known.duplicate()
+	Game.known.erase("biosphere")
+	Game.known.erase("autocraft")
+	assert(Game.node_state("biosphere") == "hint")
+	Game.known = kn3
+	var hb3: int = Game.herbs
+	w.grow_t = 100.0
+	w._automation(0.1)
+	assert(Game.herbs > hb3)
+	# żywopłot: drapieżnik na pierścieniu zostaje pokłuty i odrzucony; raz na dobę kolce i trucizna
+	assert(w.hedge_up())
+	var hog: Node2D = null
+	for cr5 in w.creatures:
+		if cr5.kind == "cierniak" and not cr5.tame:
+			hog = cr5
+			break
+	if hog != null:
+		hog.position = w.crash + Vector2(w.HEDGE_R, 0)
+		hog.stun = 0.0
+		var hp5: int = hog.hp
+		w._hedge_tick()
+		assert(hog.hp < hp5 and hog.stun > 0.0)
+	var th0: int = Game.thorn
+	w.hedge_day = Game.day - 1
+	w._automation(0.1)
+	assert(Game.thorn == th0 + 3)
+	# gałąź geotermalna: przy źródle raz dziennie próbka
+	assert(Game.knows("thermophile") and Game.knows("geoheat"))
+	var vent_it: Dictionary = {}
+	for it5 in w.items:
+		if it5["kind"] == "vent":
+			vent_it = it5
+			break
+	if not vent_it.is_empty():
+		var keep5: Vector2 = w.player.position
+		w.player.position = vent_it["pos"]
+		var sm5: int = Game.sample
+		w._survival(0.05)
+		assert(Game.sample > sm5)
+		var sm6: int = Game.sample
+		w._survival(0.05)
+		assert(Game.sample == sm6)
+		w.player.position = keep5
+	# zwątpienie: wpisy mają swoje warunki i fragmenty dziennika istnieją
+	for dd2 in Game.DOUBTS:
+		assert((dd2["need"] as String).begins_with("f:") or Game.RESEARCH.has((dd2["need"] as String).substr(2)))
+		assert(not dd2.has("frag") or Game.FRAGMENTS.has(dd2["frag"]))
 	# mgiełka: stworzenie w zasięgu nie atakuje i stoi
 	assert(Game.knows("mist"))
 	var calm_c: Node2D = null

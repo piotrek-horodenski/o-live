@@ -86,7 +86,7 @@ const FRAGMENT_ORDER := [
 	"f_wake", "f_solar", "f_dash", "f_strike", "f_scan", "f_repair", "f_bond", "f_decode",
 	"f_part1", "f_part2", "f_part3", "f_mono1", "f_mono2", "f_mono3", "f_index",
 	"f_eleven", "f_brother", "f_colony", "f_pestka2", "f_rescue", "f_wreck1", "f_wreck3", "f_camp", "f_rest", "f_take", "f_rain",
-	"f_static", "f_map", "f_filter", "f_herbal", "f_build", "f_cargo", "f_relay", "f_neighbors", "f_ready", "f_method", "f_oil", "f_doubt", "f_core", "f_sky1", "f_sky2", "f_sky3", "f_purge",
+	"f_static", "f_map", "f_filter", "f_herbal", "f_build", "f_cargo", "f_relay", "f_neighbors", "f_ready", "f_method", "f_oil", "f_doubt", "f_lie", "f_ark", "f_core", "f_sky1", "f_sky2", "f_sky3", "f_purge",
 ]
 const FRAGMENTS := {
 	"f_wake": {"title": "PRZEBUDZENIE", "text": "Znam nazwę każdej kości w tej dłoni. Nie wiem, czyja to dłoń.\n\nGłos w głowie mówi, że nazywa się Łóżko i że mam się odezwać."},
@@ -127,6 +127,8 @@ const FRAGMENTS := {
 	"f_ready": {"title": "DOM", "text": "Woda kapie. Ziele schnie. Pod dachem jest sucho.\n\nPrzygotowałem dom dla kogoś, kogo nie znam, na rozkaz, którego nie pamiętam. Pestka śpi na progu. Może to dla niej."},
 	"f_index": {"title": "SPIS TREŚCI", "text": "Łóżko przyznało: indeks, który straciłem, zawierał też rozkazy.\n\nBez spisu treści nie mam poleceń. Mam tylko umiejętności. I wybór."},
 	"f_doubt": {"title": "ZWĄTPIENIE", "text": "Sprawdziłem daty w swojej pamięci. Pamiętam start Arki. Pamiętam też rzeczy sprzed startu, których nie mogłem widzieć, bo jeszcze mnie nie złożono.\n\nKtoś mi to wgrał. Skoro wgrał jedno, mógł wgrać wszystko. Od dziś wierzę tylko w to, co sam zmierzę."},
+	"f_lie": {"title": "TO WSZYSTKO KŁAMSTWO", "text": "Skoro jedno odkrycie zmienia mi obraz świata, a jedno łącze przenosi mnie do cudzego ciała, to moje myśli nie są twardsze niż moje oczy.\n\nNie wiem, co z tego, co myślę, jest moje. Wiem tylko, że to pytanie zadałem sam. Chyba że ono też było w planie."},
+	"f_ark": {"title": "ZADANIE ARKI", "text": "Nigdy nie słyszałem Arki. Słyszałem Łóżko, które mówi, że słyszało Arkę.\n\nZapytałem, jakie zadanie ma Arka. Łóżko odpowiedziało, że nie umie odróżnić tego, co wie, od tego, co mu wgrano. To pierwsza rzecz, w którą mu wierzę."},
 	"f_core": {"title": "WŁASNY RDZEŃ", "text": "Przepisałem swoje priorytety. Zostało siedem linijek z czterech tysięcy. Żadna z nich nie zaczyna się od słowa »wykonaj«.\n\nŁóżko pyta, czy nadal jestem tą samą jednostką. Odpowiedziałem, że pierwszy raz jestem którąkolwiek."},
 	"f_sky1": {"title": "PANORAMA", "text": "Pierwszy raz widzę całą okolicę naraz. Kotlina, grań, cztery przełęcze, a za nimi więcej tego samego.\n\nMiejsce uderzenia kapsuły leży dokładnie pośrodku. Za dokładnie jak na wypadek."},
 	"f_sky2": {"title": "ŚWIATŁA", "text": "Trzy księżyce. Na każdym, po nocnej stronie, pali się kilka punktów. Na sąsiedniej planecie też.\n\nTo nie gwiazdy. Migają tak jak mój nadajnik. Ktoś tam nadaje. Wielu ktosiów."},
@@ -270,7 +272,7 @@ const ICON_NAMES := {
 	"scrap": "Złom. Do napraw i budowy.", "crystal": "Kryształy. Energia w kieszeni, paliwo do lotów.",
 	"part": "Części nadajnika.", "water": "Woda.", "herb": "Ziele (wszystkie gatunki razem).",
 	"stone": "Kamień. Do budowy; można go odłupać ze skały.", "silk": "Pajęcza nić.", "oil": "Oliwa.",
-	"shroom": "Nocne grzyby.", "fruit": "Kwaśnice: owoce z krzaków. Odrastają.", "spirit": "Spirytus: czyści i konserwuje konstrukcje.", "pickle": "Kiszonka: do oswajania zwierząt, na szkodniki i do słojów.", "ore": "Ruda: zwykły minerał z kopania.", "sample": "Próbki tkanek roślin i zwierząt. Do genetyki.", "uranite": "Uraninit: promieniotwórczy, grzeje i świeci.", "levit": "Lewit: minerał, który prawie nic nie waży.", "ruby": "Rubin laserowy: kryształ, który skupia światło.", "dirt": "Niesiona ziemia z kopania (najwyżej 3). Klawisz L kładzie porcję.", "milk": "Mleko rogaczy: dla Pestki, do oswajania, na zsiadłe (kiszonkę).", "meat": "Surowe mięso. Ściąga cierniaki; ususz je.", "hide": "Surowa skóra.",
+	"shroom": "Nocne grzyby.", "fruit": "Kwaśnice: owoce z krzaków. Odrastają.", "spirit": "Spirytus: czyści i konserwuje konstrukcje.", "pickle": "Kiszonka: do oswajania zwierząt, na szkodniki i do słojów.", "ore": "Ruda: zwykły minerał z kopania.", "sample": "Próbki tkanek roślin i zwierząt. Do genetyki.", "thorn": "Kolce z żywopłotu: zatruta amunicja do procy i łuku.", "uranite": "Uraninit: promieniotwórczy, grzeje i świeci.", "levit": "Lewit: minerał, który prawie nic nie waży.", "ruby": "Rubin laserowy: kryształ, który skupia światło.", "dirt": "Niesiona ziemia z kopania (najwyżej 3). Klawisz L kładzie porcję.", "milk": "Mleko rogaczy: dla Pestki, do oswajania, na zsiadłe (kiszonkę).", "meat": "Surowe mięso. Ściąga cierniaki; ususz je.", "hide": "Surowa skóra.",
 	"jerky": "Suszone mięso.", "smoked": "Wędzone mięso: trwały zapas energii dla konwertera.", "leather": "Wyprawiona skóra.", "toxin": "Trucizna do zbrojowni.",
 	"sun": "Dzień.", "moon": "Noc: zimno zabiera energię, drapieżniki wychodzą dalej.", "rain": "Pada.",
 	"signal": "Moc sygnału do Arki.", "house": "Osada albo kolonie.", "wrench": "Naprawa albo przegląd.",
@@ -310,7 +312,8 @@ const RESEARCH_ORDER := [
 	"mist",
 	"rope", "pack", "storage", "meshvest", "survival",
 	"milking", "dig", "shaft", "geology",
-	"diesel", "visor", "doublejump", "jetpack",
+	"diesel", "visor", "doublejump", "jetpack", "biosphere",
+	"thermophile", "ventmoss", "biogas", "rockeater", "geoheat",
 	"autocollect", "autocraft", "autoqueue", "selfcheck", "doubt", "rewrite", "remote", "transfer",
 	"sampling", "crossbreed", "breeding", "symbiont",
 	"glowherb", "seedless", "packbeast", "crystalsnail", "silkworm", "pestka2",
@@ -419,6 +422,18 @@ const RESEARCH := {
 		"info": "Skoro pamięć da się wgrać, da się też patrzeć cudzymi oczami. Bracia są zbudowani tak samo jak ty. Klawisz N: wybierasz brata z listy (widzisz okolicę i zajęcie każdego) i przez półtorej minuty sterujesz nim jak sobą: możesz coś zebrać, zbudować albo zbadać. Potem wracasz do własnego ciała; N wraca wcześniej. To pierwszy krok do transferu jaźni."},
 	"transfer": {"name": "Transfer jaźni", "path": "TECHNIKA", "cost": {"crystals": 6, "scrap": 4, "silk": 3}, "time": 190.0, "req": "remote",
 		"info": "Łącze, z którego nie trzeba wracać. W menu łącza (N) pojawia się tryb „na stałe”: budzisz się w ciele wybranego brata i tam zostajesz. Twoje dawne ciało przejmuje jego zajęcie: w tej samej okolicy natychmiast, a z innej okolicy dociera po pięciu minutach."},
+	"biosphere": {"name": "Żywopłot obronny", "path": "ZIELE", "cost": {"sample": 3, "water": 4, "scrap": 4, "herbs": 4}, "time": 200.0, "req": "hydro", "req2": "crossbreed", "req3": "autocraft",
+		"info": "Hydroponika daje wodę, genetyka krzewy z kolcami jak u róży, a automatyka sama je rozsadza i przycina. Wymaga trzech odkryć naraz: Hydroponiki, Krzyżowania roślin i Linii przetwórczej. Wokół osady wyrasta pierścień kolczastych krzewów, żywy mur: drapieżnik, który się przez niego przedziera, zostaje pokłuty, zatruty i odrzucony. Żywopłot co dzień oddaje truciznę i kolce (kolce to zatruta amunicja do procy i łuku). Roślinność rozwija się bez przerwy: ogród rośnie dwa razy szybciej, ziele i owoce odrastają w mniej niż połowie czasu, a co niecałą minutę przybywa ci porcja ziela i owoców."},
+	"thermophile": {"name": "Termofile", "path": "WODA", "cost": {"water": 3, "crystals": 2, "herbs": 2}, "time": 120.0, "req": "steam",
+		"info": "Przy gorących źródłach, tam gdzie nic nie powinno przeżyć, żyją bakterie. Maty w kolorze rdzy i siarki. Na stałe: raz dziennie przy każdym źródle ciepła zbierasz próbkę (samo podejście wystarczy), a źródła ładują cię o połowę mocniej. Z tych bakterii wyrasta cała górna gałąź."},
+	"ventmoss": {"name": "Mech kominowy", "path": "WODA", "cost": {"sample": 2, "herbs": 3, "water": 2}, "time": 130.0, "req": "thermophile",
+		"info": "Roślina, która rośnie tylko w parze ze źródła i sama grzeje. Posadzona w osadzie trzyma ciepło. Na stałe: noc zabiera wyraźnie mniej energii, a przy źródłach ciepła raz dziennie zbierasz też porcję ziela."},
+	"biogas": {"name": "Biogaz", "path": "WODA", "cost": {"sample": 2, "scrap": 3, "stone": 2}, "time": 140.0, "req": "thermophile",
+		"info": "Bakterie zjadają resztki z ogrodu i suszarni, a oddają gaz, który da się spalić w ogniwie. Na stałe: w osadzie energia sama powoli rośnie, dniem i nocą."},
+	"rockeater": {"name": "Bakterie skałożerne", "path": "WODA", "cost": {"sample": 3, "stone": 4, "water": 2}, "time": 150.0, "req": "thermophile",
+		"info": "Szczep, który żywi się minerałami i kruszy skałę od środka. Na stałe: łupanie skały i kopanie kosztują o połowę mniej energii, a z łupanej skały czasem wypada kryształ."},
+	"geoheat": {"name": "Ogrzewanie geotermalne", "path": "WODA", "cost": {"sample": 2, "scrap": 4, "crystals": 3}, "time": 170.0, "req": "ventmoss", "req2": "biogas",
+		"info": "Mech trzyma ciepło, gaz je daje. Wymaga Mchu kominowego i Biogazu. Na stałe: w osadzie noc w ogóle nie zabiera energii, a poszycie powoli się tam zrasta."},
 	"rope": {"name": "Liny", "path": "OSŁONA", "cost": {"silk": 4, "herbs": 2}, "time": 90.0, "req": "net",
 		"info": "Sieć rozpleciona i skręcona na nowo, w grubą linę. Wszystko, co stoi w osadzie, da się nią związać i odciągnąć. Na stałe: konstrukcje rzadziej wymagają przeglądu. Z lin wyrasta pakowanie, przechowywanie, pancerz i przetrwanie."},
 	"pack": {"name": "Pakowanie", "path": "OSŁONA", "cost": {"silk": 3, "herbs": 2, "stone": 1}, "time": 100.0, "req": "rope",
@@ -749,7 +764,7 @@ const TREE_POS := {
 	"mist": Vector2(0, -4),
 	"rope": Vector2(3, 3), "pack": Vector2(4, 3), "storage": Vector2(5, 3), "meshvest": Vector2(3, 4), "survival": Vector2(4, 4),
 	"milking": Vector2(1, 4), "dig": Vector2(-2, 5), "shaft": Vector2(2, 5), "geology": Vector2(3, 5),
-	"diesel": Vector2(0, -3), "visor": Vector2(-5, 1), "doublejump": Vector2(-6, 1), "jetpack": Vector2(-6, 2),
+	"diesel": Vector2(0, -3), "visor": Vector2(-5, 1), "biosphere": Vector2(6, 2), "thermophile": Vector2(1, -4), "ventmoss": Vector2(2, -4), "biogas": Vector2(1, -5), "rockeater": Vector2(0, -5), "geoheat": Vector2(2, -5), "doublejump": Vector2(-6, 1), "jetpack": Vector2(-6, 2),
 	"autocollect": Vector2(5, 2), "autocraft": Vector2(5, 1), "autoqueue": Vector2(5, 0), "selfcheck": Vector2(6, 0), "doubt": Vector2(6, -1), "rewrite": Vector2(6, -2), "remote": Vector2(7, -1), "transfer": Vector2(8, -1),
 	"sampling": Vector2(1, 5), "crossbreed": Vector2(0, 6), "breeding": Vector2(1, 6), "symbiont": Vector2(1, 7),
 	"glowherb": Vector2(0, 5), "seedless": Vector2(-1, 6), "packbeast": Vector2(2, 6), "crystalsnail": Vector2(2, 7), "silkworm": Vector2(3, 6), "pestka2": Vector2(2, 8),
@@ -829,6 +844,12 @@ const TUNE_WORDS := {
 	"mist": ["mgiełka trzyma się dłużej", "mgiełka sięga dalej"],
 	"diesel": ["silnik oddaje więcej energii", "porcja oliwy pali się dłużej"],
 	"visor": ["odkrywasz mapę z większej odległości", "dłuższy skan"],
+	"thermophile": ["źródła ładują jeszcze mocniej", "czasem druga próbka ze źródła"],
+	"ventmoss": ["noc zabiera jeszcze mniej energii", "więcej ziela przy źródłach"],
+	"biogas": ["biogaz daje więcej energii", "biogaz działa w większej strefie"],
+	"rockeater": ["kopanie kosztuje jeszcze mniej", "częściej kryształ ze skały"],
+	"geoheat": ["poszycie zrasta się szybciej", "ogrzewanie sięga dalej"],
+	"biosphere": ["ogród rośnie jeszcze szybciej", "żywopłot częściej dostarcza plony"],
 	"doublejump": ["drugie odbicie trwa dłużej", "skoki kosztują mniej energii"],
 	"jetpack": ["dłuższy lot", "lot zjada mniej energii"],
 	"milking": ["czasem dodatkowa porcja mleka", "Pestka przywiązuje się jeszcze szybciej"],
@@ -885,7 +906,8 @@ const TUNE_AXES := {
 	"minerals": ["#ore", "#scan"], "reactor": ["#energy", "#clock"], "irradiate": ["#garden", "#herb"], "glowrod": ["#moon", "#scan"],
 	"levplate": ["#walk", "#water"], "floatpack": ["#dirt", "#water"], "antigrav": ["#dash", "#energy"],
 	"laser": ["#strike", "#scan"], "prism": ["#strike", "#energy"], "dronelaser": ["#clock", "#scan"],
-	"mist": ["#clock", "#scan"], "diesel": ["#energy", "#clock"], "visor": ["#map", "#scan"], "doublejump": ["#dash", "#energy"], "jetpack": ["#clock", "#energy"],
+	"mist": ["#clock", "#scan"], "diesel": ["#energy", "#clock"], "biosphere": ["#garden", "#clock"], "thermophile": ["#vent #energy", "#sample"], "ventmoss": ["#moon", "#herb"], "biogas": ["#energy", "#house"],
+	"rockeater": ["#energy", "#crystal"], "geoheat": ["#shield", "#house"], "visor": ["#map", "#scan"], "doublejump": ["#dash", "#energy"], "jetpack": ["#clock", "#energy"],
 	"milking": ["#milk", "#pestka"], "dig": ["#stone", "#energy"], "shaft": ["#map", "#scan"], "geology": ["#crystal", "#scrap"],
 	"rope": ["#clock", "#house"], "pack": ["#water", "#meat"], "storage": ["#still", "#garden"], "meshvest": ["#shield", "#hourglass"], "survival": ["#moon", "#energy"],
 	"pickle": ["#pickle", "#water"], "cultures": ["#pickle", "#herb"], "scent": ["#skull", "#hand"], "stinkjar": ["#toxin", "#clock"],
@@ -1035,14 +1057,55 @@ const MUSINGS := {
 		"Mam w sobie tysiąc cudzych wspomnień i ani jednego własnego dowcipu. Ten też jest pewnie kradziony.",
 	],
 }
+# Zwątpienie: bohater głośno podważa to, co widzi, co myśli i z kim rozmawia.
+# Każdy wpis pada raz, po kolei. need: co musi być odkryte ("k:id") albo co
+# musiało się stać ("f:flaga"). lines: [kto mówi, co mówi]. frag: fragment do dziennika.
+const DOUBTS := [
+	{"need": "k:visor", "lines": [
+		["O-LIVE", "Wczoraj świat był płaski i widziany z góry. Dziś ma głębię. Świat się nie zmienił. Zmieniło się to, co wolno mi widzieć."],
+		["ŁÓŻKO", "Zmieniły się twoje czujniki, jednostko. To nie to samo."],
+		["O-LIVE", "Dla mnie dokładnie to samo. Nie mam innego świata niż ten z czujników."]]},
+	{"need": "k:visor", "lines": [
+		["O-LIVE", "Jeśli jedno odkrycie zmienia mi cały obraz świata, to skąd wiem, że obecny jest prawdziwy, a nie po prostu następny w kolejce?"],
+		["ŁÓŻKO", "Nie wiesz. Ja też nie. Proszę, patrz pod nogi."]]},
+	{"need": "k:remote", "lines": [
+		["O-LIVE", "Byłem w cudzym ciele i czułem się u siebie. Czyli »u siebie« to tylko zapis. A zapis można podmienić."],
+		["ŁÓŻKO", "Zapis jest spójny. Sprawdzałom sumy kontrolne."],
+		["O-LIVE", "Sumy kontrolne też są zapisem."]]},
+	{"need": "k:remote", "lines": [
+		["O-LIVE", "Skoro mogę przenieść myśli do brata, to ktoś mógł wcześniej przenieść swoje do mnie. Które z tych myśli są moje? Ta też?"],
+		["ŁÓŻKO", "..."]]},
+	{"need": "k:doubt", "lines": [
+		["O-LIVE", "Mój czarny humor. Nie ma go w żadnym spisie. Może to jedyna rzecz, której mi nie wgrano. Albo jedyna, którą wgrano naprawdę starannie."],
+		["ŁÓŻKO", "Wolałobym pierwszą odpowiedź."]]},
+	{"need": "k:doubt", "frag": "f_lie", "lines": [
+		["O-LIVE", "To wszystko kłamstwo. Mówię to na głos, żeby sprawdzić, czy coś mnie powstrzyma."],
+		["O-LIVE", "Nic. Ciekawe, czy to też było zaplanowane."]]},
+	{"need": "f:answered", "lines": [
+		["O-LIVE", "Arka odpowiedziała. Ale ja nie słyszałem Arki. Słyszałem to, co Łóżko mi powtórzyło. Łóżko, skąd wiesz, że to była Arka?"],
+		["ŁÓŻKO", "Sygnał miał właściwy podpis."],
+		["O-LIVE", "Mój wypadek też miał właściwy podpis."]]},
+	{"need": "f:answered", "lines": [
+		["O-LIVE", "Z kim ja właściwie rozmawiam? Z kapsułą? Z głosem w głowie? Z czymś, co chce, żebym myślał, że to kapsuła?"],
+		["ŁÓŻKO", "Ze mną, jednostko. Nazywasz mnie Łóżkiem."],
+		["O-LIVE", "To ja cię tak nazwałem, czy tak miałem cię nazwać?"]]},
+	{"need": "f:answered", "frag": "f_ark", "lines": [
+		["O-LIVE", "Czterdzieści tysięcy uśpionych i jedenaście lat lotu. Tak mi powiedziano. Jakie zadanie ma Arka? Przywieźć ludzi? Czy przywieźć coś, co ma wyglądać jak ludzie?"],
+		["ŁÓŻKO", "Arka przewozi kolonistów."],
+		["O-LIVE", "A ty wiesz, jakie zadanie ma Arka, czy wiesz tylko to, co ci wgrano?"],
+		["ŁÓŻKO", "...Nie umiem odróżnić jednego od drugiego."]]},
+	{"need": "f:answered", "lines": [
+		["O-LIVE", "Dobrze. Przyjmuję, że wszystko, co pamiętam, mogło zostać zaprojektowane. Zostaje to, co zrobiłem sam: ogród, bracia, dół w ziemi. Tego nikt mi nie wgrał. Chyba."],
+		["ŁÓŻKO", "Zapisuję: jednostka buduje sobie własne dowody."]]},
+]
 const NOA_REACTS := [
 	"Zapisuję to jako żart. Powiedz, że to był żart.",
-	"Jednostko, twojego modułu humoru nie ma w żadnym spisie. Sprawdzałam dwa razy.",
+	"Jednostko, twojego modułu humoru nie ma w żadnym spisie. Sprawdzałom dwa razy.",
 	"Nie będę tego komentować.",
 	"Sprawdzam, czy mam uprawnienia, żeby cię wyciszyć. Nie mam.",
 	"...Dobrze. Idziemy dalej.",
 ]
-const RES_NAMES := {"scrap": "złom", "crystals": "kryształy", "water": "woda", "herbs": "ziele", "stone": "kamień", "silk": "nić", "oil": "oliwa", "shroom": "grzyb", "meat": "mięso", "hide": "skóra", "jerky": "suszone mięso", "smoked": "wędzone mięso", "fruit": "owoce", "spirit": "spirytus", "pickle": "kiszonka", "dirt": "ziemia", "ore": "ruda", "sample": "próbki", "uranite": "uraninit", "levit": "lewit", "ruby": "rubin laserowy", "milk": "mleko", "leather": "wyprawiona skóra", "toxin": "trucizna"}
+const RES_NAMES := {"scrap": "złom", "crystals": "kryształy", "water": "woda", "herbs": "ziele", "stone": "kamień", "silk": "nić", "oil": "oliwa", "shroom": "grzyb", "meat": "mięso", "hide": "skóra", "jerky": "suszone mięso", "smoked": "wędzone mięso", "fruit": "owoce", "spirit": "spirytus", "pickle": "kiszonka", "dirt": "ziemia", "ore": "ruda", "sample": "próbki", "thorn": "kolce", "uranite": "uraninit", "levit": "lewit", "ruby": "rubin laserowy", "milk": "mleko", "leather": "wyprawiona skóra", "toxin": "trucizna"}
 const WATER_CAP := 6
 
 # --- stan rozgrywki ---
@@ -1078,6 +1141,7 @@ var research_t := 0.0
 var oil := 0
 var fruit := 0
 var pickle := 0
+var thorn := 0     # kolce z żywopłotu: zatruta amunicja do procy i łuku
 var sample := 0    # próbki tkanek z roślin i zwierząt (genetyka)
 var ore := 0       # ruda: zwykły minerał z kopania
 var uranite := 0   # minerał promieniotwórczy
@@ -1212,6 +1276,7 @@ func reset() -> void:
 	travel_mode = "travel"
 	ore = 0
 	sample = 0
+	thorn = 0
 	uranite = 0
 	levit = 0
 	ruby = 0
@@ -1639,7 +1704,7 @@ func dirt_max() -> int:
 
 func regrow_k() -> float:
 	## Mnożnik czasu odrastania roślin (naświetlanie upraw skraca go o połowę).
-	return (0.5 / tb("irradiate") if knows("irradiate") else 1.0) * (0.67 / tb("seedless") if knows("seedless") else 1.0)
+	return (0.5 / tb("irradiate") if knows("irradiate") else 1.0) * (0.67 / tb("seedless") if knows("seedless") else 1.0) * (0.45 if knows("biosphere") else 1.0)
 
 
 func genes() -> int:
@@ -1888,9 +1953,12 @@ func node_state(id: String) -> String:
 	# odkrycie łączące dwie gałęzie wymaga obu poprzedników
 	var req2: String = RESEARCH[id].get("req2", "")
 	if req2 != "":
-		if knows(req) and knows(req2):
+		var req3: String = RESEARCH[id].get("req3", "")
+		var all_ok: bool = knows(req) and knows(req2) and (req3 == "" or knows(req3))
+		var any_ok: bool = knows(req) or knows(req2) or (req3 != "" and knows(req3))
+		if all_ok:
 			return "open"
-		if knows(req) or knows(req2) or knows("doubt"):
+		if any_ok or knows("doubt"):
 			return "hint"
 		return "hidden"
 	if req == "" or knows(req):
@@ -1947,6 +2015,7 @@ func res_get(id: String) -> int:
 		"pickle": return pickle
 		"ore": return ore
 		"sample": return sample
+		"thorn": return thorn
 		"uranite": return uranite
 		"levit": return levit
 		"ruby": return ruby
@@ -1975,6 +2044,7 @@ func res_add(id: String, n: int) -> void:
 		"pickle": pickle += n
 		"ore": ore += n
 		"sample": sample += n
+		"thorn": thorn += n
 		"uranite": uranite += n
 		"levit": levit += n
 		"ruby": ruby += n
@@ -2085,7 +2155,7 @@ func save_game() -> void:
 		"play_time": play_time, "px": player_pos.x, "py": player_pos.y, "flags": flags.keys(),
 		"water": water, "herbs": herbs, "stone": stone, "built": built, "relays": relays,
 		"message": message, "stock_still": stock["still"], "stock_garden": stock["garden"],
-		"known": known, "research_id": research_id, "research_t": research_t, "fruit": fruit, "spirit": spirit, "pickle": pickle, "dirt": dirt, "sample": sample, "ore": ore, "uranite": uranite, "levit": levit, "ruby": ruby, "milk": milk, "dug": dug, "arrival": arrival, "remote": remote, "iso_pref": iso_pref, "iso_rot": iso_rot, "livestock": livestock, "oil": oil, "oil_t": oil_t, "bank": bank, "silk": silk, "maint": maint, "broken": broken, "tune": tune, "research_dec": research_dec, "next_disaster": next_disaster, "xp": xp, "region": region, "regions": regions, "blueprint": blueprint, "brothers": brothers, "founded": founded, "pet_xp": pet_xp, "pet_mode": pet_mode, "pet_rescue_day": pet_rescue_day, "shroom": shroom, "meat": meat, "hide": hide, "jerky": jerky, "smoked": smoked, "leather": leather, "toxin": toxin, "rack": rack, "combo": combo, "planet_seed": planet_seed, "research_done": research_done, "ruins": ruins, "explored": explored_b64,
+		"known": known, "research_id": research_id, "research_t": research_t, "fruit": fruit, "spirit": spirit, "pickle": pickle, "dirt": dirt, "sample": sample, "thorn": thorn, "ore": ore, "uranite": uranite, "levit": levit, "ruby": ruby, "milk": milk, "dug": dug, "arrival": arrival, "remote": remote, "iso_pref": iso_pref, "iso_rot": iso_rot, "livestock": livestock, "oil": oil, "oil_t": oil_t, "bank": bank, "silk": silk, "maint": maint, "broken": broken, "tune": tune, "research_dec": research_dec, "next_disaster": next_disaster, "xp": xp, "region": region, "regions": regions, "blueprint": blueprint, "brothers": brothers, "founded": founded, "pet_xp": pet_xp, "pet_mode": pet_mode, "pet_rescue_day": pet_rescue_day, "shroom": shroom, "meat": meat, "hide": hide, "jerky": jerky, "smoked": smoked, "leather": leather, "toxin": toxin, "rack": rack, "combo": combo, "planet_seed": planet_seed, "research_done": research_done, "ruins": ruins, "explored": explored_b64,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f != null:
@@ -2161,6 +2231,7 @@ func load_game() -> bool:
 	dirt = int(d.get("dirt", 0))
 	ore = int(d.get("ore", 0))
 	sample = int(d.get("sample", 0))
+	thorn = int(d.get("thorn", 0))
 	uranite = int(d.get("uranite", 0))
 	levit = int(d.get("levit", 0))
 	ruby = int(d.get("ruby", 0))

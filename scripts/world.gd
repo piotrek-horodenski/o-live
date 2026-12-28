@@ -86,6 +86,9 @@ var gather_t := 0.0
 var herd_day := -1
 var auto_day := -1
 var auto_t := 0.0
+var grow_t := 0.0
+var hedge_day := -1
+const HEDGE_R := 152.0   # promień żywopłotu wokół kapsuły
 var reflex_cd := 0.0
 var climb_t := 0.0
 var step_up := 2   # o ile poziomów w górę da się wejść jednym krokiem (w skoku więcej)
@@ -944,7 +947,7 @@ func _dig(sideways: bool = false) -> void:
 		deny("Niesiesz już tyle ziemi, ile uniesiesz (%d). Odłóż którąś porcję klawiszem L." % Game.dirt_max())
 		return
 	# urobek bohater bierze ze sobą i kładzie, gdzie chce (klawisz L)
-	Game.energy -= 3.0
+	Game.energy -= 3.0 * (0.5 / Game.ta("rockeater") if Game.knows("rockeater") else 1.0)
 	Game.dirt += 1
 	_shift_level(target, -1)
 	player.frozen = 0.45
@@ -1532,6 +1535,24 @@ func _automation(delta: float) -> void:
 				_use_struct("dryer")
 			if Game.once("auto_first"):
 				tell("Automat zbiorczy działa: woda, ziele i suszone mięso same trafiają do plecaka, gdy jesteś w osadzie.")
+	if Game.knows("biosphere") and Game.works("garden"):
+		# roślinność rozwija się sama: osada regularnie dostarcza plony
+		grow_t += delta * Game.tb("biosphere")
+		if grow_t >= 50.0:
+			grow_t = 0.0
+			Game.herbs += 1
+			Game.fruit += 1
+			if Game.once("bio_first"):
+				tell("Żywopłot rośnie sam i karmi osadę: co niecałą minutę przybywa ci porcja ziela i owoców, gdziekolwiek jesteś.")
+		# raz na dobę żywopłot oddaje to, czym się broni: sok (truciznę) i kolce
+		if hedge_day != Game.day:
+			var first_h := hedge_day < 0
+			hedge_day = Game.day
+			if not first_h:
+				Game.toxin += 1
+				Game.thorn += 3
+				Game.say("Żywopłot dał dziś: trucizna 1, kolce 3.")
+	_hedge_tick()
 	if not Game.knows("autocraft") or auto_day == Game.day:
 		return
 	var first := auto_day < 0
@@ -1556,6 +1577,52 @@ func _automation(delta: float) -> void:
 		made.append("kiszonka 1")
 	if not made.is_empty():
 		Game.say("Linia przetwórcza zrobiła dziś: %s." % ", ".join(made))
+
+
+func hedge_up() -> bool:
+	## Żywopłot obronny stoi wokół osady w kotlinie, dopóki działa ogród.
+	return Game.knows("biosphere") and Game.region == 0 and Game.works("garden")
+
+
+func _hedge_tick() -> void:
+	## Kolczasty żywopłot wokół osady: drapieżnik, który się przez niego
+	## przedziera, zostaje pokłuty, zatruty i odrzucony na zewnątrz.
+	if not hedge_up():
+		return
+	for c in creatures:
+		if c.tame or c.dmg <= 0.0 or c.stun > 0.0:
+			continue
+		if absf(c.position.distance_to(crash) - HEDGE_R) > 9.0:
+			continue
+		c.hit(1, crash)
+		c.poison(2, 1)
+		c.stun = 0.9
+		c.fear_t = 4.0
+		if c.hp <= 0:
+			pending_kills.append(c)
+
+
+func _draw_hedge(ci: CanvasItem) -> void:
+	## Pierścień krzewów z kolcami. W rzucie krzewy są niskimi bryłami.
+	if not hedge_up():
+		return
+	var n := 56
+	for i in n:
+		var ang := TAU * i / float(n)
+		var bp: Vector2 = crash + Vector2(cos(ang), sin(ang)) * HEDGE_R
+		if not on_screen(bp) or _is_block(tile_at(bp)) or tile_at(bp) == T.WATER:
+			continue
+		var tall := 6.0 + float((i * 7) % 4)
+		if view_iso:
+			var gh := height_at(bp)
+			_box3(ci, bp, Rect2(-5, -5, 10, 10), gh, tall, Color("#2e7a4a"))
+			_box3(ci, bp, Rect2(-2, -2, 4, 4), gh + tall, 2.0, Color("#e0504a") if i % 3 == 0 else Color("#3c9a5c"))
+		else:
+			ci.draw_rect(Rect2(bp.x - 6, bp.y - 6, 12, 11), Color("#256a3e"))
+			ci.draw_rect(Rect2(bp.x - 5, bp.y - 8, 10, 9), Color("#2e7a4a"))
+			ci.draw_rect(Rect2(bp.x - 2, bp.y - 6, 2, 2), Color("#e0504a") if i % 3 == 0 else Color("#3c9a5c"))
+			ci.draw_rect(Rect2(bp.x - 7, bp.y - 3, 2, 1), Color("#d9e4ea"))
+			ci.draw_rect(Rect2(bp.x + 5, bp.y - 5, 2, 1), Color("#d9e4ea"))
 
 
 func _livestock_day() -> void:
@@ -2008,6 +2075,8 @@ func _interaction() -> void:
 			var qcost := 4.0
 			if Game.knows("dig"):
 				qcost = 2.5 / Game.tb("dig")
+			if Game.knows("rockeater"):
+				qcost *= 0.5 / Game.ta("rockeater")
 			Game.prompt = "@E #build #arrow #stone   #energy -%d" % int(ceil(qcost))
 			if press:
 				if Game.energy < 8.0:
@@ -2015,6 +2084,9 @@ func _interaction() -> void:
 				else:
 					Game.energy -= qcost
 					Game.stone += 2 if Game.knows("dig") else 1
+					if Game.knows("rockeater") and randf() < 0.2 * Game.tb("rockeater"):
+						Game.crystals += 1
+						tell("Skała pękła wzdłuż żyły: kryształ.")
 					if Game.knows("dig") and randf() < 0.25 * Game.ta("dig"):
 						var found2: String = "crystals" if randf() < 0.4 else "scrap"
 						Game.res_add(found2, 1)
@@ -2991,6 +3063,20 @@ func _muse(delta: float) -> void:
 	if muse_t > 0.0 or Game.msg_queue.size() > 0 or player.frozen > 0.0:
 		return
 	muse_t = randf_range(40.0, 75.0)
+	# zwątpienie ma pierwszeństwo przed zwykłymi uwagami, ale nie zawsze: co drugi raz
+	if randf() < 0.55:
+		for di in Game.DOUBTS.size():
+			var dd: Dictionary = Game.DOUBTS[di]
+			var need: String = dd["need"]
+			var ok: bool = Game.flags.has(need.substr(2)) if need.begins_with("f:") else Game.knows(need.substr(2))
+			if not ok or Game.flags.has("doubt_%d" % di):
+				continue
+			Game.flags["doubt_%d" % di] = true
+			for ln in dd["lines"]:
+				Game.say(ln[1], ln[0])
+			if dd.has("frag"):
+				Game.add_fragment(dd["frag"])
+			return
 	var p: Vector2 = player.position
 	var ctx: Array = []
 	for c in creatures:
@@ -3050,7 +3136,7 @@ func _production(delta: float) -> void:
 	if Game.works("still"):
 		Game.stock["still"] = minf(Game.stock_cap(), float(Game.stock["still"]) + delta / 30.0 * _hydro())
 	if Game.works("garden"):
-		Game.stock["garden"] = minf(Game.stock_cap(), float(Game.stock["garden"]) + delta / 45.0 * _hydro() * (2.0 * Game.ta("irradiate") if Game.knows("irradiate") else 1.0) * (1.5 * Game.ta("crossbreed") if Game.knows("crossbreed") else 1.0))
+		Game.stock["garden"] = minf(Game.stock_cap(), float(Game.stock["garden"]) + delta / 45.0 * _hydro() * (2.0 * Game.ta("irradiate") if Game.knows("irradiate") else 1.0) * (1.5 * Game.ta("crossbreed") if Game.knows("crossbreed") else 1.0) * (2.0 * Game.ta("biosphere") if Game.knows("biosphere") else 1.0))
 	_research_tick(delta)
 	_regrow(delta)
 	# zbieracze: każdy co 50 sekund przynosi jeden surowiec, z każdej okolicy
@@ -3200,6 +3286,10 @@ func _survival(delta: float) -> void:
 		drain += 0.45
 		if Game.knows("survival"):
 			drain -= 0.15 * Game.ta("survival")
+		if Game.knows("ventmoss"):
+			drain -= 0.15 * Game.ta("ventmoss")
+		if Game.knows("geoheat") and crash.distance_to(player.position) < 160.0 * Game.tb("geoheat") and Game.built.size() > 0:
+			drain -= 0.45   # ogrzewana osada: noc nic nie kosztuje
 		if Game.knows("tanning"):
 			drain -= 0.1 * Game.tb("tanning")
 		if Game.knows("moss"):
@@ -3218,6 +3308,20 @@ func _survival(delta: float) -> void:
 		if Game.knows("steam"):
 			drain = -18.0 * Game.ta("steam")
 			Game.integrity = minf(100.0, Game.integrity + 1.5 * Game.tb("steam") * delta)
+		if Game.knows("thermophile"):
+			drain *= 1.5 * Game.ta("thermophile")
+			# raz dziennie przy każdym źródle: próbka bakterii, a z mchem kominowym także ziele
+			var vt: Dictionary = _near_item("vent", 22.0)
+			if int(vt.get("vday", -1)) != Game.day:
+				vt["vday"] = Game.day
+				var vs2 := 2 if randf() < (Game.tb("thermophile") - 1.0) * 3.0 else 1
+				Game.sample += vs2
+				var extra := ""
+				if Game.knows("ventmoss"):
+					var vh := int(round(2.0 * Game.tb("ventmoss")))
+					Game.herbs += vh
+					extra = ", ziele %d" % vh
+				tell("Ze źródła zebrane: próbki %d%s." % [vs2, extra])
 		if Game.once("first_vent"):
 			Game.say("Źródło geotermalne. Twoje ogniwa to lubią. Zapamiętaj to miejsce na noc.")
 	elif Game.has("solar") and Game.darkness() < 0.3 and player.still_t > 1.0 and not Game.raining:
@@ -3239,6 +3343,10 @@ func _survival(delta: float) -> void:
 			drain = minf(drain, -4.0)
 	if Game.knows("reactor"):
 		drain -= 0.3 * Game.ta("reactor")  # ogniwo izotopowe grzeje bez przerwy
+	if Game.knows("biogas") and Game.built.size() > 0 and crash.distance_to(player.position) < 160.0 * Game.tb("biogas"):
+		drain -= 0.6 * Game.ta("biogas")   # biogaz z osady
+	if Game.knows("geoheat") and Game.built.size() > 0 and crash.distance_to(player.position) < 160.0 * Game.tb("geoheat"):
+		Game.integrity = minf(100.0, Game.integrity + 0.3 * Game.ta("geoheat") * delta)
 	if Game.knows("diesel") and Game.oil_t > 0.0 and player.moving:
 		drain = -0.25 * Game.ta("diesel")  # silnik na oliwę: ruch ładuje zamiast męczyć
 	Game.energy = clampf(Game.energy - drain * delta, 0.0, Game.energy_cap())
@@ -3499,7 +3607,8 @@ func _laser() -> void:
 func _throw() -> void:
 	## Rzut: sieć (unieruchamia, nie rani) ma pierwszeństwo przed procą.
 	var use_net: bool = Game.knows("net") and Game.silk > 0
-	var use_sling: bool = Game.knows("sling") and Game.stone > 0
+	var use_thorn: bool = Game.knows("sling") and Game.thorn > 0   # kolce z żywopłotu: lżejsze niż kamień i zatrute
+	var use_sling: bool = Game.knows("sling") and (Game.stone > 0 or use_thorn)
 	var use_jar: bool = Game.knows("stinkjar") and Game.pickle > 0 and not use_net
 	if Game.knows("laser") and not use_net and Game.energy >= 6.0:
 		_laser()
@@ -3540,7 +3649,10 @@ func _throw() -> void:
 			best.netted = best.stun
 	else:
 		if not (Game.knows("volley") and randf() < (Game.tb("volley") - 1.0) * 3.0):
-			Game.stone -= 1
+			if use_thorn:
+				Game.thorn -= 1
+			else:
+				Game.stone -= 1
 		if best != null:
 			var hits: Array = [best]
 			if Game.knows("volley"):
@@ -3556,6 +3668,8 @@ func _throw() -> void:
 				if hc != best and randf() < (Game.ta("volley") - 1.0) * 3.0:
 					sd += 1
 				hc.hit(sd, player.position)
+				if use_thorn:
+					hc.poison(2, 1)
 				hc.kb *= Game.ta("sling") * (Game.tb("bow") if Game.knows("bow") else 1.0)
 				if hc.hp <= 0:
 					_kill(hc)
@@ -4361,6 +4475,8 @@ func draw_items(ci: CanvasItem, only: Array = []) -> void:
 	## only puste: warstwa efektów (mgiełka, drony, rzut, pyłki) i, w widoku
 	## z góry, wszystkie przedmioty. only niepuste: przedmioty jednej warstwy głębi.
 	var p: Vector2 = cam.position
+	if only.is_empty():
+		_draw_hedge(ci)
 	if Game.mist_t > 0.0 and only.is_empty():
 		# mgiełka: blade kręgi wokół bohatera, gasną pod koniec
 		var ma := clampf(Game.mist_t / 4.0, 0.0, 1.0)

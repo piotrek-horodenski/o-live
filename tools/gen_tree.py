@@ -177,7 +177,7 @@ th{color:var(--muted);font-weight:500}
   <p>Wszystko, co android może odkryć, zbudować i czego może się nauczyć w obecnej wersji gry, razem z drugim rozdziałem i planem kolejnych etapów. Dane pochodzą wprost z plików gry, więc koszty i czasy są takie same jak na ekranie.</p>
 </header>
 
-<h2>Pracownia: 97 odkryć w dziewięciu ścieżkach</h2>
+<h2>Pracownia: 103 odkrycia w dziewięciu ścieżkach</h2>
 <p>Kliknij węzeł, żeby zobaczyć koszt, czas, wymagania i działanie. Drzewo przesuwasz myszą lub palcem, a strzałkami przechodzisz między węzłami jak w grze. W grze widać tylko to, co zbadane, i najbliższe osiągalne kroki; tutaj pokazane jest wszystko.</p>
 <div class="chips" id="chips"></div>
 <div class="treegrid">
@@ -278,9 +278,9 @@ for (const id of D.order){ const r = D.research[id], a = P(r.req || 'origin'), b
   const l = document.createElementNS('http://www.w3.org/2000/svg','line');
   l.setAttribute('x1',a.x); l.setAttribute('y1',a.y); l.setAttribute('x2',b.x); l.setAttribute('y2',b.y);
   l.setAttribute('stroke', colOf(id)); l.setAttribute('stroke-width', 2); l.setAttribute('stroke-opacity', .55); l.dataset.id = id; svg.append(l);
-  if (r.req2){ const a2 = P(r.req2), l2 = document.createElementNS('http://www.w3.org/2000/svg','line');
+  for (const rq of [r.req2, r.req3]){ if (!rq) continue; const a2 = P(rq), l2 = document.createElementNS('http://www.w3.org/2000/svg','line');
     l2.setAttribute('x1',a2.x); l2.setAttribute('y1',a2.y); l2.setAttribute('x2',b.x); l2.setAttribute('y2',b.y);
-    l2.setAttribute('stroke', colOf(r.req2)); l2.setAttribute('stroke-width', 2); l2.setAttribute('stroke-opacity', .55); l2.dataset.id2 = id; svg.append(l2); } }
+    l2.setAttribute('stroke', colOf(rq)); l2.setAttribute('stroke-width', 2); l2.setAttribute('stroke-opacity', .55); l2.dataset.id2 = id; svg.append(l2); } }
 for (const id of ids){ const b = el('button','node'); b.type='button'; b.style.left=P(id).x+'px'; b.style.top=P(id).y+'px'; b.style.setProperty('--c', colOf(id));
   const box = el('div','box'); box.append(icon(id=='origin'?'flask':id, 32)); b.append(box, el('span', null, id=='origin'?'pracownia':D.research[id].name));
   b.addEventListener('click', () => select(id, false)); world.append(b); nodes[id] = b; }
@@ -300,9 +300,10 @@ function detail(id){ const d = $('#detail'); d.replaceChildren(); d.style.setPro
   dl.append(el('dt',null,'Czas badania'), el('dd',null, r.time+' s (w tle, można odejść)'));
   let need = r.req ? 'najpierw: '+D.research[r.req].name : 'nic, dostępne od razu';
   if (r.req2) need = 'dwa odkrycia naraz: '+D.research[r.req].name+' oraz '+D.research[r.req2].name;
+  if (r.req3) need = 'trzy odkrycia naraz: '+D.research[r.req].name+', '+D.research[r.req2].name+' oraz '+D.research[r.req3].name;
   if (r.path=='WIĘŹ' && !r.req) need = 'zaufanie Pestki (bez niego ścieżki nie widać)';
   dl.append(el('dt',null,'Wymaga'), el('dd',null,need));
-  const kids = D.order.filter(k => D.research[k].req==id || D.research[k].req2==id).map(k => D.research[k].name);
+  const kids = D.order.filter(k => D.research[k].req==id || D.research[k].req2==id || D.research[k].req3==id).map(k => D.research[k].name);
   dl.append(el('dt',null,'Otwiera'), el('dd',null, kids.length ? kids.join(', ') : 'koniec gałęzi'));
   d.append(dl);
   const tn = el('div','tune'); const step = Math.round(D.tune_step*100);

@@ -1021,6 +1021,56 @@ Zakończenie dopisuje zdanie zależne od tego, ile gatunków bohater zmienił.
 Do zrobienia: rogacz, który faktycznie chodzi za bohaterem; jedwabnik jako
 widoczne stworzenie; wybór gatunku ziela w ogrodzie; reakcje Pestki.
 
+## 5ż-0. Gałąź geotermalna: życie przy źródłach [JEST]
+
+Na samej górze drzewa, nad Kotłem parowym. Bohater odkrywa, że przy gorących
+źródłach żyją bakterie i rośliny, i uczy się z nich korzystać.
+
+| Odkrycie | Wymaga | Co daje |
+|---|---|---|
+| **Termofile** | Kocioł parowy | Raz dziennie próbka przy każdym źródle ciepła; źródła ładują o połowę mocniej |
+| **Mech kominowy** | Termofile | Noc zabiera mniej energii; przy źródłach raz dziennie także ziele |
+| **Biogaz** | Termofile | W osadzie energia sama powoli rośnie |
+| **Bakterie skałożerne** | Termofile | Łupanie skały i kopanie o połowę tańsze; czasem kryształ ze skały |
+| **Ogrzewanie geotermalne** | Mech kominowy + Biogaz | W osadzie noc nie zabiera energii, poszycie powoli się zrasta |
+
+## 5ż-1. Żywopłot obronny [JEST]
+
+Pierwsze odkrycie z **trzema poprzednikami**: Hydroponika (Woda),
+Krzyżowanie roślin (genetyka) i Linia przetwórcza (automatyzacja).
+
+- **Żywy mur:** wokół osady wyrasta pierścień kolczastych krzewów. Drapieżnik,
+  który się przez niego przedziera, zostaje pokłuty, zatruty i odrzucony na
+  zewnątrz. Bohater, bracia i oswojone zwierzęta przechodzą swobodnie.
+- **Surowce:** żywopłot co dzień oddaje 1 porcję trucizny i 3 kolce. Kolce to
+  zatruta amunicja do procy i łuku, używana przed kamieniami.
+- **Nieustanny wzrost:** ogród rośnie dwa razy szybciej, zerwane ziele i owoce
+  odrastają w mniej niż połowie czasu, a co niecałą minutę przybywa porcja
+  ziela i owoców.
+
+Do zrobienia: żywopłot w koloniach, żywopłot jako prawdziwa przeszkoda z
+furtkami, różne gatunki krzewów (trujący, płonący, oplatający).
+
+## 5ż-2. Zwątpienie na głos [JEST]
+
+Od chwili, gdy odkrycia zaczynają zmieniać samego bohatera, O-LIVE głośno
+podważa to, co widzi, co myśli i z kim rozmawia. Dziesięć krótkich wymian
+zdań z Łóżkiem, każda pada raz, w ustalonej kolejności, wplecionych między
+zwykłe uwagi bohatera:
+
+- **po Wizorze:** skoro obraz świata zmienia się jednym odkryciem, to skąd
+  wiadomo, że obecny jest prawdziwy;
+- **po Łączu z bratem i Zwątpieniu metodycznym:** skoro myśli da się
+  przenieść, to mogły zostać wgrane; „to wszystko kłamstwo”, powiedziane na
+  głos, żeby sprawdzić, czy coś go powstrzyma (fragment „To wszystko kłamstwo”);
+- **po odpowiedzi Arki:** nigdy nie słyszał Arki, tylko Łóżko, które mówi, że
+  ją słyszało; z kim właściwie rozmawia; jakie zadanie ma Arka. Łóżko
+  przyznaje, że nie umie odróżnić tego, co wie, od tego, co mu wgrano
+  (fragment „Zadanie Arki”).
+
+Gra nie rozstrzyga, czy ma rację. To celowe: odpowiedź należy do dalszych
+etapów i do wizji sieciowej.
+
 ## 6. Czym zachęcamy do dalszej gry
 
 - **Puste sloty.** Gracz zawsze widzi, ile umiejętności jeszcze śpi, i nigdy
