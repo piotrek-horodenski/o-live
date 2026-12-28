@@ -1051,6 +1051,13 @@ Krzyżowanie roślin (genetyka) i Linia przetwórcza (automatyzacja).
 Do zrobienia: żywopłot w koloniach, żywopłot jako prawdziwa przeszkoda z
 furtkami, różne gatunki krzewów (trujący, płonący, oplatający).
 
+## 5ż-3. Nuda [JEST]
+
+Gdy gracz długo stoi i nic nie robi (ponad 22 sekundy bez ruchu), O-LIVE
+zaczyna sobie żartować: że pooglądałby serial, posłuchał podcastu, zrobił
+przerwę na kawę, której nie pije. Czternaście kwestii, część z ripostą Łóżka;
+padają w losowej kolejności, każda raz na obieg, mniej więcej co pół minuty.
+
 ## 5ż-2. Zwątpienie na głos [JEST]
 
 Od chwili, gdy odkrycia zaczynają zmieniać samego bohatera, O-LIVE głośno

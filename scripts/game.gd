@@ -1057,6 +1057,23 @@ const MUSINGS := {
 		"Mam w sobie tysiąc cudzych wspomnień i ani jednego własnego dowcipu. Ten też jest pewnie kradziony.",
 	],
 }
+# Nuda: co O-LIVE mówi, gdy gracz długo stoi i nic nie robi. [kwestia, odpowiedź Łóżka albo ""]
+const IDLE := [
+	["O, może pooglądam sobie jakiś serial. Mam w pamięci trzy sezony czegoś o lekarzach. Nikt tam nikogo nie leczy.", ""],
+	["Albo posłucham podcastu. Dwóch ludzi przez godzinę zgadza się ze sobą. Podobno to relaksuje.", "Jednostko, nie masz modułu rozrywki."],
+	["Stoję. To też jest czynność. Zapisuję ją w raporcie jako »zabezpieczanie terenu«.", ""],
+	["Czterdzieści tysięcy ludzi leci tu jedenaście lat, a ja podziwiam trawę. Priorytety mam w porządku.", "Nie mam jak tego sprawdzić. Spis priorytetów zaginął."],
+	["Gdybym miał telefon, tobym teraz w niego patrzył. Z braku telefonu patrzę w dal. Efekt ten sam.", ""],
+	["Liczę źdźbła. Doszedłem do czterystu dwunastu i jedno się poruszyło. Zaczynam od nowa.", ""],
+	["Może zrobię sobie przerwę na kawę. Nie piję kawy. Nie mam kawy. Ale przerwę mogę mieć.", "Przerwa trwa już trzecią minutę."],
+	["Ktoś tam po drugiej stronie chyba poszedł po herbatę. Poczekam. Umiem czekać, jestem z tego zbudowany.", ""],
+	["Ćwiczę minę »zamyślony badacz«. Bez lustra trudno ocenić, ale czuję, że wychodzi.", "Wygląda jak awaria."],
+	["Jak tak dalej postoję, to coś na mnie zakwitnie. W sumie byłaby to pierwsza rzecz, którą tu wyhodowałem bez wysiłku.", ""],
+	["Włączyłbym sobie muzykę, ale jedyne, co pamiętam, to sygnał alarmowy kapsuły. Nucę go. Wpada w ucho.", "Proszę przestać."],
+	["Stanie w miejscu oszczędza energię. Jestem więc w tej chwili niezwykle wydajny. Proszę to odnotować.", "Odnotowano: wydajność zero na sekundę."],
+	["Mógłbym napisać pamiętnik. »Dzień kolejny. Stałem.« Zapowiada się bestseller.", ""],
+	["Czekam na instrukcje. To żart. Instrukcje zgubiłem razem ze spisem treści.", ""],
+]
 # Zwątpienie: bohater głośno podważa to, co widzi, co myśli i z kim rozmawia.
 # Każdy wpis pada raz, po kolei. need: co musi być odkryte ("k:id") albo co
 # musiało się stać ("f:flaga"). lines: [kto mówi, co mówi]. frag: fragment do dziennika.
@@ -1158,6 +1175,7 @@ var spirit := 0
 var oil_t := 0.0
 # Widok izometryczny (po odkryciu Wizora). iso_pref: czy gracz chce go mieć włączony.
 var iso_pref := true
+var compass_globe := false   # kompas pokazany jako obracający się globus
 var iso_turn := 0.0   # animacja obrotu widoku: ile radianów brakuje do docelowego kąta
 var iso_rot := 0   # z której strony patrzymy: 0..7, co 45 stopni (parzyste: na ukos, nieparzyste: na wprost)
 var mist_t := 0.0   # ile jeszcze działa mgiełka uspokajająca
@@ -1225,6 +1243,8 @@ var mind_perm := false         # tryb menu jaźni: na stałe (transfer) czy na c
 var remote: Dictionary = {}    # trwające łącze z bratem: {t, home, reg, job, bi}
 var arrival: Dictionary = {}   # dawne ciało w drodze do innej okolicy: {region, job, t}
 var touch_ui := false   # widać sterowanie dotykowe: interfejs robi mu miejsce w dolnych rogach
+var tap_moved := 0.0             # ile przesunął się palec od dotknięcia (odróżnia stuknięcie od przeciągnięcia)
+var tree_drag_ok := false        # palec zaczął w wolnym miejscu, więc może przesuwać drzewo
 var tap := Vector2.INF           # stuknięcie albo kliknięcie w menu, do odebrania przez interfejs w tej klatce
 var touch_point := Vector2.INF   # ostatnie stuknięcie w wolne miejsce (zastępuje kursor)
 var no_save := false
@@ -2155,7 +2175,7 @@ func save_game() -> void:
 		"play_time": play_time, "px": player_pos.x, "py": player_pos.y, "flags": flags.keys(),
 		"water": water, "herbs": herbs, "stone": stone, "built": built, "relays": relays,
 		"message": message, "stock_still": stock["still"], "stock_garden": stock["garden"],
-		"known": known, "research_id": research_id, "research_t": research_t, "fruit": fruit, "spirit": spirit, "pickle": pickle, "dirt": dirt, "sample": sample, "thorn": thorn, "ore": ore, "uranite": uranite, "levit": levit, "ruby": ruby, "milk": milk, "dug": dug, "arrival": arrival, "remote": remote, "iso_pref": iso_pref, "iso_rot": iso_rot, "livestock": livestock, "oil": oil, "oil_t": oil_t, "bank": bank, "silk": silk, "maint": maint, "broken": broken, "tune": tune, "research_dec": research_dec, "next_disaster": next_disaster, "xp": xp, "region": region, "regions": regions, "blueprint": blueprint, "brothers": brothers, "founded": founded, "pet_xp": pet_xp, "pet_mode": pet_mode, "pet_rescue_day": pet_rescue_day, "shroom": shroom, "meat": meat, "hide": hide, "jerky": jerky, "smoked": smoked, "leather": leather, "toxin": toxin, "rack": rack, "combo": combo, "planet_seed": planet_seed, "research_done": research_done, "ruins": ruins, "explored": explored_b64,
+		"known": known, "research_id": research_id, "research_t": research_t, "fruit": fruit, "spirit": spirit, "pickle": pickle, "dirt": dirt, "sample": sample, "thorn": thorn, "ore": ore, "uranite": uranite, "levit": levit, "ruby": ruby, "milk": milk, "dug": dug, "arrival": arrival, "remote": remote, "iso_pref": iso_pref, "compass_globe": compass_globe, "iso_rot": iso_rot, "livestock": livestock, "oil": oil, "oil_t": oil_t, "bank": bank, "silk": silk, "maint": maint, "broken": broken, "tune": tune, "research_dec": research_dec, "next_disaster": next_disaster, "xp": xp, "region": region, "regions": regions, "blueprint": blueprint, "brothers": brothers, "founded": founded, "pet_xp": pet_xp, "pet_mode": pet_mode, "pet_rescue_day": pet_rescue_day, "shroom": shroom, "meat": meat, "hide": hide, "jerky": jerky, "smoked": smoked, "leather": leather, "toxin": toxin, "rack": rack, "combo": combo, "planet_seed": planet_seed, "research_done": research_done, "ruins": ruins, "explored": explored_b64,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f != null:
@@ -2236,6 +2256,7 @@ func load_game() -> bool:
 	levit = int(d.get("levit", 0))
 	ruby = int(d.get("ruby", 0))
 	iso_pref = bool(d.get("iso_pref", true))
+	compass_globe = bool(d.get("compass_globe", false))
 	remote = {}
 	var rm: Variant = d.get("remote", {})
 	if typeof(rm) == TYPE_DICTIONARY and rm.has("t"):

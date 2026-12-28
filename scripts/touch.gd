@@ -42,6 +42,8 @@ var held: Dictionary = {}
 var pulses: Dictionary = {}
 var point_t := 0.0
 var more_open := false
+var free_id := -1
+var free_pos := Vector2.ZERO
 
 
 func _ready() -> void:
@@ -177,8 +179,12 @@ func _input(event: InputEvent) -> void:
 					stick_pos = e.position
 					Game.touch_vec = ((stick_pos - pc) / ARM).limit_length(1.0)
 				return
-			# stuknięcie w wolne miejsce: w menu wybiera opcję, w grze działa jak najechanie kursorem
-			Game.tap = e.position
+			# wolne miejsce: w grze działa jak najechanie kursorem; w menu wybór
+			# zapada dopiero przy puszczeniu palca, żeby dało się też przeciągać
+			free_id = e.index
+			free_pos = e.position
+			Game.tap_moved = 0.0
+			Game.tree_drag_ok = true
 			Game.touch_point = e.position
 			point_t = 3.5
 		else:
@@ -191,6 +197,11 @@ func _input(event: InputEvent) -> void:
 			if e.index == stick_id:
 				stick_id = -1
 				Game.touch_vec = Vector2.ZERO
+			if e.index == free_id:
+				free_id = -1
+				Game.tree_drag_ok = false
+				if Game.tap_moved < 10.0:
+					Game.tap = e.position   # krótkie stuknięcie, nie przeciągnięcie
 	elif event is InputEventScreenDrag:
 		var d: InputEventScreenDrag = event
 		if d.index == stick_id:

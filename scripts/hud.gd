@@ -19,6 +19,9 @@ var csel := 0
 var lsel := 0
 var tsel := "origin"
 var tcam := Vector2.ZERO
+var tree_free := false          # drzewo przeciągnięte ręcznie: nie wraca samo do zaznaczonego węzła
+var press_pos := Vector2.INF
+var press_moved := 0.0
 var tune_sel := 0
 var trsel := 0
 var fsel := 0
@@ -163,6 +166,8 @@ func _process(delta: float) -> void:
 				map_tex = ImageTexture.create_from_image(img)
 			else:
 				map_tex.update(img)
+	if Game.tap != Vector2.INF and _compass_tap(Game.tap):
+		Game.tap = Vector2.INF
 	_pause_tap()
 	Game.tap = Vector2.INF  # nieodebrane stuknięcie nie przechodzi na następną klatkę
 	queue_redraw()
@@ -196,6 +201,7 @@ func _lab_input() -> void:
 	var w: Node = Game.world
 	if not lab_was_open:
 		lab_was_open = true
+		tree_free = false
 		tsel = _lab_default()
 	if w.choice_delay > 0.0:
 		w.choice_delay -= get_process_delta_time()
@@ -216,7 +222,7 @@ func _lab_input() -> void:
 		if hit != "" and hit != tsel:
 			tsel = hit
 			Sfx.play("ui_select")
-			return
+			return  # drzewo zostaje tam, gdzie je przesunięto: zaznaczony węzeł jest przecież w kadrze
 		elif hit == tsel and hit != "":
 			tapped_ok = true
 		elif tp.y >= panel_y and tp.y <= panel_y + 100.0:
@@ -248,6 +254,7 @@ func _lab_input() -> void:
 				best = id
 		if best != "":
 			tsel = best
+			tree_free = false   # strzałki: drzewo znów podąża za zaznaczeniem
 			Sfx.play("ui_select")
 	elif Input.is_action_just_pressed("pause"):
 		w.lab_pick("close")
@@ -383,10 +390,39 @@ func _draw_forge(vs: Vector2) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	## Na komputerze kliknięcie myszką w menu działa jak stuknięcie na telefonie.
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		if Game.paused or Game.choice_open or Game.lab_open or Game.travel_open or Game.tune_open:
-			Game.tap = event.position
+	## Wskaźnik w menu: krótkie stuknięcie albo kliknięcie wybiera, a przeciągnięcie
+	## w pracowni przesuwa drzewo rozwoju w dowolną stronę.
+	var menu: bool = Game.paused or Game.choice_open or Game.lab_open or Game.travel_open or Game.tune_open
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed and not menu and _compass_tap(event.position):
+			get_viewport().set_input_as_handled()
+			return
+		if event.pressed:
+			press_pos = event.position if menu else Vector2.INF
+			press_moved = 0.0
+		elif press_pos != Vector2.INF:
+			if press_moved < 8.0 and menu:
+				Game.tap = event.position
+			press_pos = Vector2.INF
+	elif event is InputEventMouseMotion and press_pos != Vector2.INF and Game.lab_open:
+		_tree_drag(event.relative)
+	elif event is InputEventScreenTouch and not Game.touch_ui:
+		pass
+	elif event is InputEventScreenDrag and Game.lab_open and Game.tree_drag_ok:
+		_tree_drag(event.relative)
+
+
+func _tree_drag(rel: Vector2) -> void:
+	press_moved += rel.length()
+	Game.tap_moved += rel.length()
+	if press_moved < 4.0 and Game.tap_moved < 4.0:
+		return
+	tcam -= rel / Vector2(86, 60)
+	# drzewo zostaje tam, gdzie je przeciągnięto, dopóki gracz czegoś nie zaznaczy
+	tree_free = true
+	var lo := Vector2(-9, -7)
+	var hi := Vector2(10, 11)
+	tcam = Vector2(clampf(tcam.x, lo.x, hi.x), clampf(tcam.y, lo.y, hi.y))
 
 
 func _take_tap() -> Vector2:
@@ -1251,7 +1287,8 @@ func _draw_lab(vs: Vector2) -> void:
 	## to, co zbadane, i najbliższe osiągalne kroki; dalsze to ledwie ślad.
 	draw_rect(Rect2(Vector2.ZERO, vs), Color(0.02, 0.03, 0.07, 0.94))
 	var cell := Vector2(86, 60)
-	tcam = tcam.lerp(Game.TREE_POS[tsel], 0.14)
+	if not tree_free:
+		tcam = tcam.lerp(Game.TREE_POS[tsel], 0.14)
 	var c := _lab_center(vs)
 	# siatka tła przesuwa się razem z drzewem
 	var gofs := Vector2(fposmod(-tcam.x * cell.x, 43.0), fposmod(-tcam.y * cell.y, 30.0))
@@ -1375,9 +1412,9 @@ func _draw_lab(vs: Vector2) -> void:
 			ri(Vector2(lx + ww + 10, py + 28), marks, 9, 2.0)
 		para(Vector2(lx, py + 60), sr["info"], vs.x - 40.0, 10, Color(0.9, 0.93, 1.0))
 	if Game.touch_ui:
-		txt(Vector2(0, vs.y - 6), "Stuknij odkrycie, żeby je zaznaczyć. Stuknij je drugi raz albo opis u góry, żeby zacząć badanie.", 8, Color(0.6, 0.67, 0.75), HORIZONTAL_ALIGNMENT_CENTER, vs.x)
+		txt(Vector2(0, vs.y - 6), "Przeciągnij palcem, żeby przesunąć drzewo. Stuknij odkrycie, żeby je zaznaczyć; drugi raz albo opis u góry, żeby zacząć badanie.", 8, Color(0.6, 0.67, 0.75), HORIZONTAL_ALIGNMENT_CENTER, vs.x)
 	else:
-		txt(Vector2(0, vs.y - 5), "WASD / strzałki: poruszanie      ENTER albo kliknięcie: wybór      ESC: zamknij", 7, Color(0.55, 0.62, 0.7), HORIZONTAL_ALIGNMENT_RIGHT, vs.x - 10)
+		txt(Vector2(0, vs.y - 5), "WASD / strzałki: poruszanie      przeciągnij myszką: przesuń drzewo      ENTER albo kliknięcie: wybór      ESC: zamknij", 7, Color(0.55, 0.62, 0.7), HORIZONTAL_ALIGNMENT_RIGHT, vs.x - 10)
 
 
 func _draw_tune(vs: Vector2) -> void:
@@ -1463,15 +1500,38 @@ func _draw_map(vs: Vector2, w: Node) -> void:
 	ri(Vector2(o.x - 26, o.y + msize.y - 12), "@M")
 
 
+func _compass_c(vs: Vector2) -> Vector2:
+	return Vector2(266.0 if Game.touch_ui else 30.0, vs.y - (40.0 if Game.touch_ui else 100.0))
+
+
+func _compass_on() -> bool:
+	return Game.iso() and not (Game.map_open or Game.journal_open or Game.lab_open or Game.choice_open or Game.paused or Game.travel_open or Game.tune_open)
+
+
+func _compass_tap(p: Vector2) -> bool:
+	## Kliknięcie albo stuknięcie w kompas przełącza go w globus i z powrotem.
+	if not _compass_on() or p.distance_to(_compass_c(size)) > 24.0:
+		return false
+	Game.compass_globe = not Game.compass_globe
+	Sfx.play("ui_select")
+	return true
+
+
 func _draw_compass(vs: Vector2) -> void:
 	## Kompas nad minimapą (widok izometryczny): pokazuje, gdzie na ekranie
 	## jest północ po obróceniu widoku. Mapa i minimapa mają północ zawsze u góry.
-	if not Game.iso() or Game.map_open or Game.journal_open or Game.lab_open or Game.choice_open:
+	## Po kliknięciu zamienia się w obracający się globus o tej samej osi.
+	if not _compass_on():
 		return
-	var c := Vector2(266.0 if Game.touch_ui else 30.0, vs.y - (40.0 if Game.touch_ui else 100.0))
+	var c := _compass_c(vs)
 	var r := 17.0
 	draw_circle(c, r + 3.0, Color(0.02, 0.03, 0.07, 0.75))
 	draw_arc(c, r + 3.0, 0.0, TAU, 28, Color(0.29, 0.88, 0.82, 0.6), 1.0)
+	var nd: Vector2 = Game.to_screen(Vector2(0, -1)).normalized()
+	var ed: Vector2 = Game.to_screen(Vector2(1, 0)).normalized()
+	if Game.compass_globe:
+		_draw_globe(c, r - 3.0, nd, ed)
+		return
 	var names := ["N", "E", "S", "W"]
 	var dirs := [Vector2(0, -1), Vector2(1, 0), Vector2(0, 1), Vector2(-1, 0)]
 	for i in 4:
@@ -1479,9 +1539,45 @@ func _draw_compass(vs: Vector2) -> void:
 		var lp := c + d * (r - 3.0)
 		var col := Color("#ff5a4a") if i == 0 else Color(0.8, 0.86, 0.92, 0.75)
 		draw_string(font, lp + Vector2(-3.0, 3.0), names[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 7, col)
-	var nd: Vector2 = Game.to_screen(Vector2(0, -1)).normalized()
 	var side := nd.orthogonal() * 2.2
 	draw_colored_polygon(PackedVector2Array([c + nd * 3.5, c - nd * 1.5 + side, c - nd * 1.5 - side]), Color("#ff5a4a"))
+
+
+func _draw_globe(c: Vector2, r: float, nd: Vector2, ed: Vector2) -> void:
+	## Globus: oś biegnie tam, gdzie na ekranie jest północ i południe, a
+	## powierzchnia obraca się z zachodu na wschód, czyli w stronę, w którą
+	## na ekranie leży wschód.
+	var perp := nd.orthogonal()
+	if perp.dot(ed) < 0.0:
+		perp = -perp   # "w bok" globusa to kierunek wschodni na ekranie
+	var spin := t * 0.9
+	draw_circle(c, r, Color("#1d4a6a"))
+	draw_circle(c - nd * r * 0.25 - perp * r * 0.25, r * 0.55, Color(0.44, 0.7, 0.86, 0.18))
+	# lądy: plamy na sferze, widoczne tylko po stronie zwróconej do widza
+	var lands := [[0.3, 0.4, 3.2], [1.4, -0.3, 2.6], [2.6, 0.7, 2.2], [3.5, -0.6, 3.0], [4.4, 0.1, 3.4], [5.4, 0.5, 2.4], [0.9, -0.9, 2.0]]
+	for ld in lands:
+		var lon: float = float(ld[0]) + spin
+		var lat: float = ld[1]
+		var depth := cos(lon) * cos(lat)
+		if depth <= 0.05:
+			continue
+		var p := c + perp * sin(lon) * cos(lat) * r + nd * sin(lat) * r
+		draw_circle(p, float(ld[2]) * (0.5 + 0.5 * depth), Color(0.36, 0.78, 0.5, 0.55 + 0.4 * depth))
+	# południki obracają się razem z powierzchnią, równik stoi
+	for k in 3:
+		var ph := spin + k * PI / 3.0
+		var wdt := sin(ph)
+		var pts := PackedVector2Array()
+		for s in 13:
+			var a := -PI * 0.5 + PI * s / 12.0
+			pts.append(c + nd * sin(a) * r + perp * cos(a) * r * wdt)
+		draw_polyline(pts, Color(0.75, 0.9, 1.0, 0.3), 1.0)
+	draw_line(c - perp * r, c + perp * r, Color(0.75, 0.9, 1.0, 0.35), 1.0)
+	draw_arc(c, r, 0.0, TAU, 28, Color(0.6, 0.85, 1.0, 0.8), 1.0)
+	# oś: północ na czerwono, z literą
+	draw_line(c + nd * r, c + nd * (r + 4.0), Color("#ff5a4a"), 1.5)
+	draw_line(c - nd * r, c - nd * (r + 4.0), Color(0.8, 0.86, 0.92, 0.8), 1.5)
+	draw_string(font, c + nd * (r + 1.0) + perp * 3.0 + Vector2(-2.0, 3.0), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 6, Color("#ff5a4a"))
 
 
 func _draw_minimap(vs: Vector2, w: Node) -> void:

@@ -3109,6 +3109,23 @@ func _muse(delta: float) -> void:
 	if muse_t > 0.0 or Game.msg_queue.size() > 0 or player.frozen > 0.0:
 		return
 	muse_t = randf_range(40.0, 75.0)
+	# nuda: gdy bohater długo stoi bez ruchu, zaczyna sobie żartować
+	if player.still_t > 22.0:
+		muse_t = randf_range(24.0, 38.0)   # nudzi się częściej, niż komentuje świat
+		var start := randi() % Game.IDLE.size()
+		for k in Game.IDLE.size():
+			var ii := (start + k) % Game.IDLE.size()
+			if Game.flags.has("idle_%d" % ii):
+				continue
+			Game.flags["idle_%d" % ii] = true
+			Game.say(Game.IDLE[ii][0], "O-LIVE")
+			if Game.IDLE[ii][1] != "":
+				Game.say(Game.IDLE[ii][1])
+			return
+		# wszystkie już padły: zaczynamy od nowa, żeby nuda się nie skończyła
+		for k2 in Game.IDLE.size():
+			Game.flags.erase("idle_%d" % k2)
+		return
 	# zwątpienie ma pierwszeństwo przed zwykłymi uwagami, ale nie zawsze: co drugi raz
 	if randf() < 0.55:
 		for di in Game.DOUBTS.size():

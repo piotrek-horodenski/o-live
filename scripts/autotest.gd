@@ -166,6 +166,10 @@ func _run() -> void:
 		main.ui.get_child(0).cur = {}
 		await wait(0.2)
 		await shot("s12_iso_rocks")
+		Game.compass_globe = true
+		await wait(0.4)
+		await shot("s12b_globe")
+		Game.compass_globe = false
 		var pc2 := Vector2i(int(sw.player.position.x / sw.TS), int(sw.player.position.y / sw.TS))
 		for dv2 in [Vector2i(0, 0), Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1)]:
 			if sw.diggable(pc2 + dv2):
