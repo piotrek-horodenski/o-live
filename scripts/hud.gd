@@ -759,6 +759,8 @@ func _draw_all(vs: Vector2, w: Node) -> void:
 		cells.append(["oil", Game.oil])
 	if Game.dirt > 0 or Game.knows("dig"):
 		cells.append(["dirt", Game.dirt])
+	if Game.wood > 0 or Game.knows("axe"):
+		cells.append(["wood", Game.wood])
 	for pair in [["thorn", Game.thorn], ["sample", Game.sample], ["ore", Game.ore], ["uranite", Game.uranite], ["levit", Game.levit], ["ruby", Game.ruby]]:
 		if int(pair[1]) > 0:
 			cells.append(pair)

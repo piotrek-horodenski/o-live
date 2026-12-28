@@ -89,6 +89,8 @@ var bros: Array = []
 var gather_t := 0.0
 var herd_day := -1
 var auto_day := -1
+var tree_day := -1
+var chop_hits: Dictionary = {}   # numer kafla -> ile ciosów siekierą już dostało drzewo
 var auto_t := 0.0
 var grow_t := 0.0
 var hedge_day := -1
@@ -937,6 +939,10 @@ func _build_heights() -> void:
 		if di >= 0 and di < W * H:
 			dmap[di] = clampi(int(Game.dug[k]), -8, 7) + 8
 			tiles[di] = T.DUST
+	for k in Game.felled:
+		var fi := int(k)
+		if fi >= 0 and fi < W * H and tiles[fi] == T.TREE:
+			tiles[fi] = T.GRASS   # ścięte drzewo: do odrośnięcia stoi tu pniak
 
 
 func lvl(x: int, y: int) -> int:
@@ -976,7 +982,7 @@ func _dig(sideways: bool = false) -> void:
 	if not diggable(target):
 		deny("Tu nie da się kopać: skała, woda, ruiny albo za blisko kapsuły.")
 		return
-	if lvl(target.x, target.y) <= DIG_MIN:
+	if lvl(target.x, target.y) <= (DIG_MIN - 2 if Game.knows("pitprops") else DIG_MIN):
 		deny("Głębiej już nie pójdzie: lita skała.")
 		return
 	if Game.energy < 8.0:
@@ -1672,6 +1678,108 @@ func _draw_hedge(ci: CanvasItem) -> void:
 			ci.draw_rect(Rect2(bp.x + 5, bp.y - 5, 2, 1), Color("#d9e4ea"))
 
 
+func _plant_sample() -> void:
+	## Przy zrywaniu ziela i owoców czasem trafia się próbka rośliny (po Pobieraniu próbek).
+	if Game.knows("sampling") and randf() < 0.2 * Game.tb("sampling"):
+		Game.sample += 1
+		tell("Przy okazji: próbka rośliny. Próbek: %d." % Game.sample)
+
+
+func _tile_changed(c: Vector2i) -> void:
+	## Kafel zmienił rodzaj (drzewo padło albo odrosło): przerysuj grunt, cienie i warstwy głębi wokół.
+	map_dirty = true
+	for ch in get_children():
+		if ch is Chunk and absi(ch.cx + CHUNK / 2 - c.x) <= CHUNK / 2 + 3 and absi(ch.cy + CHUNK / 2 - c.y) <= CHUNK / 2 + 3:
+			_rebuild_chunk(ch)
+
+
+func _chop_tick() -> void:
+	## Siekiera: cios (X) w drzewo, przy którym stoi bohater. Trzy ciosy i drzewo pada.
+	if not Game.knows("axe") or not Input.is_action_just_pressed("attack") or player.frozen > 0.0:
+		return
+	if Game.map_open or Game.lab_open or Game.journal_open or Game.choice_open or Game.paused:
+		return
+	chop(false)
+
+
+func chop(whole: bool) -> bool:
+	## Jeden cios w drzewo przed bohaterem; whole = od razu ścina (dla prób).
+	var here := Vector2i(int(player.position.x / TS), int(player.position.y / TS))
+	var f: Vector2 = player.facing
+	var sx := int(signf(f.x)) if absf(f.x) > 0.3 else 0
+	var sy := int(signf(f.y)) if absf(f.y) > 0.3 else 0
+	var cands: Array = [here + Vector2i(sx, 0), here + Vector2i(0, sy)] if absf(f.x) >= absf(f.y) else [here + Vector2i(0, sy), here + Vector2i(sx, 0)]
+	cands.append(here + Vector2i(sx, sy))
+	var c := Vector2i(-1, -1)
+	for cc in cands:
+		if cc != here and cc.x >= 0 and cc.y >= 0 and cc.x < W and cc.y < H and tiles[cc.y * W + cc.x] == T.TREE:
+			c = cc
+			break
+	if c.x < 0:
+		return false
+	if Game.energy < 4.0:
+		deny("Za mało energii na rąbanie. Naładuj się najpierw.")
+		return false
+	var i := c.y * W + c.x
+	Game.energy -= 1.0 / Game.tb("axe")
+	chop_hits[i] = int(chop_hits.get(i, 0)) + 1
+	player.hand_out = maxf(player.hand_out, 0.35)
+	Sfx.play("pickup_stone", -3.0)
+	if not whole and int(chop_hits[i]) < 3:
+		tell("Rąbiesz: %d/3." % int(chop_hits[i]))
+		return true
+	chop_hits.erase(i)
+	tiles[i] = T.GRASS
+	var days: int = Game.regrow_days()
+	Game.felled[str(i)] = Game.day + days
+	var n := 2 + (1 if Game.knows("nursery") else 0)
+	if randf() < (Game.ta("axe") - 1.0) * 3.0 + ((Game.ta("nursery") - 1.0) * 3.0 if Game.knows("nursery") else 0.0):
+		n += 1
+	Game.wood += n
+	player.frozen = 0.4
+	_tile_changed(c)
+	tell("Drzewo ścięte: +%d drewna. Odrośnie za %d %s." % [n, days, "dzień" if days == 1 else "dni"])
+	if Game.once("wood_first"):
+		Game.say("Padło. Zostawiłem pniak, żeby miało z czego odrosnąć. Biorę tylko tyle, ile urośnie z powrotem. Taką mam nadzieję.")
+	return true
+
+
+func _trees_day() -> void:
+	## Raz na dobę: pniaki, którym minął czas, odrastają w drzewa.
+	if Game.day == tree_day:
+		return
+	tree_day = Game.day
+	var here := Vector2i(int(player.position.x / TS), int(player.position.y / TS))
+	for k in Game.felled.keys():
+		if Game.day < int(Game.felled[k]):
+			continue
+		var i := int(k)
+		var c := Vector2i(i % W, i / W)
+		if i < 0 or i >= W * H or tiles[i] != T.GRASS:
+			Game.felled.erase(k)   # ktoś tu kopał albo sypał: pniaka już nie ma
+			continue
+		if absi(c.x - here.x) <= 1 and absi(c.y - here.y) <= 1:
+			continue   # bohater stoi obok: drzewo poczeka do jutra
+		tiles[i] = T.TREE
+		Game.felled.erase(k)
+		_tile_changed(c)
+
+
+func _draw_stumps(ci: CanvasItem) -> void:
+	for k in Game.felled:
+		var i := int(k)
+		var p := tpos(Vector2i(i % W, i / W))
+		if not on_screen(p):
+			continue
+		if view_iso:
+			_box3(ci, p, Rect2(-3, -3, 6, 6), height_at(p), 3.0, Color("#6a4a34"))
+		else:
+			ci.draw_rect(Rect2(p.x - 3, p.y - 1, 6, 5), Color("#4a3428"))
+			ci.draw_rect(Rect2(p.x - 3, p.y - 3, 6, 4), Color("#a07a54"))
+			ci.draw_rect(Rect2(p.x - 1, p.y - 2, 2, 2), Color("#6a4a34"))
+	flat(ci)
+
+
 func _livestock_day() -> void:
 	## Raz na dobę: wełna, nawóz, okruchy kryształu. Nie na mięso.
 	if herd_day == Game.day:
@@ -1779,11 +1887,13 @@ func _process(delta: float) -> void:
 	step_up = (4 if Game.knows("antigrav") else 3) if player.jump_t > 0.0 else 2
 	if player.djump and player.jump_t > 0.0:
 		step_up += 1   # drugie odbicie: o poziom wyżej
+	var ladder := 1 if Game.knows("ladder") else 0
+	step_up += ladder   # drabina: wszędzie o poziom wyżej
 	if player.flying:
 		step_up = 99   # w locie żadna wysokość nie zatrzymuje
 	var before_p: Vector2 = player.position
 	player.tick(delta)
-	step_up = 2
+	step_up = 2 + ladder
 	_climb_tick(delta, before_p)
 	for c in creatures:
 		c.tick(delta)
@@ -1888,8 +1998,7 @@ func take_item(it: Dictionary) -> void:
 					Game.say("Kryształ trzyma ładunek. Możesz go rozładować w siebie, kiedy zabraknie ci energii.")
 			"herb":
 				herb_regrow[it["idx"]] = Game.play_time + randf_range(140.0, 220.0) * Game.regrow_k()
-				if Game.knows("sampling") and randf() < 0.2 * Game.tb("sampling"):
-					Game.sample += 1
+				_plant_sample()
 				_herb_effect(it["data"])
 				Game.gain("herb")
 				Game.herbs += 1
@@ -1902,6 +2011,7 @@ func take_item(it: Dictionary) -> void:
 			"fruit":
 				herb_regrow[it["idx"]] = Game.play_time + randf_range(120.0, 200.0) * Game.regrow_k()
 				Game.fruit += 1
+				_plant_sample()
 				if Game.knows("seedless"):
 					Game.fruit += 2 if randf() < (Game.ta("seedless") - 1.0) * 3.0 else 1
 				Game.gain("herb")
@@ -2491,9 +2601,9 @@ func site_hidden(sid: String) -> bool:
 
 func _site(sid: String, press: bool) -> void:
 	var st: Dictionary = Game.STRUCTS[sid]
-	var cost: Dictionary = st["cost"]
+	var cost: Dictionary = Game.build_cost(st["cost"])
 	if Game.broken.has(sid):
-		var mc: Dictionary = Game.maint_cost(sid)
+		var mc: Dictionary = Game.build_cost(Game.maint_cost(sid))
 		Game.prompt = "@E #wrench #%s   %s" % [sid, Game.cost_icons(mc)]
 		if press:
 			if not Game.can_pay(mc):
@@ -3214,6 +3324,8 @@ func _production(delta: float) -> void:
 	_drones(delta)
 	_automation(delta)
 	_livestock_day()
+	_trees_day()
+	_chop_tick()
 	_maintenance()
 	_disaster_tick(delta)
 	_muse(delta)
@@ -4627,6 +4739,7 @@ func draw_items(ci: CanvasItem, only: Array = []) -> void:
 	## z góry, wszystkie przedmioty. only niepuste: przedmioty jednej warstwy głębi.
 	var p: Vector2 = cam.position
 	if only.is_empty():
+		_draw_stumps(ci)
 		_draw_hedge(ci)
 	if Game.mist_t > 0.0 and only.is_empty():
 		# mgiełka: blade kręgi wokół bohatera, gasną pod koniec

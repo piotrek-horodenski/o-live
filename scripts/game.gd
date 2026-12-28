@@ -267,13 +267,14 @@ const ANSWERS := {
 
 # Podpisy ikon: pokazują się po najechaniu kursorem.
 const ICON_NAMES := {
+	"wood": "Drewno ze ściętych drzew. Drzewa odrastają.",
 	"energy": "Energia. Spada z czasem; wraca w słońcu, przy źródle ciepła i z kryształów.",
 	"bank": "Bank energii: zapas z paneli słonecznych na noc.",
 	"shield": "Integralność, czyli stan poszycia. Naprawiasz ją klawiszem R.",
 	"scrap": "Złom. Do napraw i budowy.", "crystal": "Kryształy. Energia w kieszeni, paliwo do lotów.",
 	"part": "Części nadajnika.", "water": "Woda.", "herb": "Ziele (wszystkie gatunki razem).",
 	"stone": "Kamień. Do budowy; można go odłupać ze skały.", "silk": "Pajęcza nić.", "oil": "Oliwa.",
-	"shroom": "Nocne grzyby.", "fruit": "Kwaśnice: owoce z krzaków. Odrastają.", "spirit": "Spirytus: czyści i konserwuje konstrukcje.", "pickle": "Kiszonka: do oswajania zwierząt, na szkodniki i do słojów.", "ore": "Ruda: zwykły minerał z kopania.", "sample": "Próbki tkanek roślin i zwierząt. Do genetyki.", "thorn": "Kolce z żywopłotu: zatruta amunicja do procy i łuku.", "uranite": "Uraninit: promieniotwórczy, grzeje i świeci.", "levit": "Lewit: minerał, który prawie nic nie waży.", "ruby": "Rubin laserowy: kryształ, który skupia światło.", "dirt": "Niesiona ziemia z kopania (najwyżej 3). Klawisz L kładzie porcję.", "milk": "Mleko rogaczy: dla Pestki, do oswajania, na zsiadłe (kiszonkę).", "meat": "Surowe mięso. Ściąga cierniaki; ususz je.", "hide": "Surowa skóra.",
+	"shroom": "Nocne grzyby.", "fruit": "Kwaśnice: owoce z krzaków. Odrastają.", "spirit": "Spirytus: czyści i konserwuje konstrukcje.", "pickle": "Kiszonka: do oswajania zwierząt, na szkodniki i do słojów.", "ore": "Ruda: zwykły minerał z kopania.", "sample": "Próbki tkanek do genetyki. Skąd: raz dziennie od zwierzęcia w zagrodzie (E), czasem przy zrywaniu ziela i owoców, raz dziennie przy źródle geotermalnym (po Termofilach).", "thorn": "Kolce z żywopłotu: zatruta amunicja do procy i łuku.", "uranite": "Uraninit: promieniotwórczy, grzeje i świeci.", "levit": "Lewit: minerał, który prawie nic nie waży.", "ruby": "Rubin laserowy: kryształ, który skupia światło.", "dirt": "Niesiona ziemia z kopania (najwyżej 3). Klawisz L kładzie porcję.", "milk": "Mleko rogaczy: dla Pestki, do oswajania, na zsiadłe (kiszonkę).", "meat": "Surowe mięso. Ściąga cierniaki; ususz je.", "hide": "Surowa skóra.",
 	"jerky": "Suszone mięso.", "smoked": "Wędzone mięso: trwały zapas energii dla konwertera.", "leather": "Wyprawiona skóra.", "toxin": "Trucizna do zbrojowni.",
 	"sun": "Dzień.", "moon": "Noc: zimno zabiera energię, drapieżniki wychodzą dalej.", "rain": "Pada.",
 	"signal": "Moc sygnału do Arki.", "house": "Osada albo kolonie.", "wrench": "Naprawa albo przegląd.",
@@ -313,6 +314,7 @@ const RESEARCH_ORDER := [
 	"mist",
 	"rope", "pack", "storage", "meshvest", "survival",
 	"milking", "dig", "shaft", "geology",
+	"axe", "carpentry", "ladder", "pitprops", "nursery",
 	"diesel", "visor", "doublejump", "jetpack", "biosphere",
 	"thermophile", "ventmoss", "biogas", "rockeater", "geoheat",
 	"autocollect", "autocraft", "autoqueue", "selfcheck", "doubt", "rewrite", "remote", "transfer",
@@ -475,6 +477,16 @@ const RESEARCH := {
 		"info": "Nic jej nie zabierasz, tylko wzmacniasz to, co już ma. Działa tylko, gdy Pestka ci ufa. Na stałe: Pestka przywiązuje się dwa razy szybciej i przynosi rzeczy o połowę częściej."},
 	"milking": {"name": "Dojenie", "path": "WIĘŹ", "cost": {"herbs": 3, "stone": 2, "water": 2}, "time": 110.0, "req": "pen",
 		"info": "Kamienna miska i dużo spokoju. Na stałe: każdy rogacz w zagrodzie daje co dzień porcję mleka. Pestka wypija jedną dziennie i szybciej się przywiązuje. Mlekiem można oswajać zwierzęta zamiast kiszonką, a przy ogrodzie 2 porcje mleka zsiadają się w 1 kiszonkę."},
+	"axe": {"name": "Siekiera", "path": "OSTRZE", "cost": {"stone": 4, "scrap": 2, "silk": 1}, "time": 90.0, "req": "blade",
+		"info": "Krzemienne ostrze na trzonku. Stań przy drzewie, twarzą do niego, i uderz (klawisz X): po trzech ciosach drzewo pada i daje 2 porcje drewna. Zostaje pniak, z którego po 3 dniach odrasta nowe drzewo. Drewno otwiera ciesielstwo, drabinę, stemple i szkółkę."},
+	"carpentry": {"name": "Ciesielstwo", "path": "NAPRAWA", "cost": {"wood": 4, "stone": 2}, "time": 110.0, "req": "axe",
+		"info": "Belki, deski i kołki. Przy budowie i przeglądach konstrukcji drewno zastępuje brakujący kamień, porcja za porcję. Kolonię postawisz z lasu, bez noszenia kamieni."},
+	"ladder": {"name": "Drabina", "path": "NAPRAWA", "cost": {"wood": 5, "silk": 2}, "time": 120.0, "req": "carpentry",
+		"info": "Lekka drabina z żerdzi, noszona na plecach. Na stałe: wchodzisz o jeden poziom wyżej niż dotąd, pieszo i w skoku. Niższe skały i ścięte zbocza przestają być przeszkodą."},
+	"pitprops": {"name": "Stemple", "path": "NAPRAWA", "cost": {"wood": 6, "stone": 3}, "time": 140.0, "req": "axe", "req2": "shaft",
+		"info": "Drewniane podpory do wykopów. Wymaga Siekiery i Szybu. Na stałe: wykop może być o 2 warstwy głębszy, a głębiej leżą cenniejsze minerały."},
+	"nursery": {"name": "Szkółka leśna", "path": "ZIELE", "cost": {"wood": 3, "water": 4, "herbs": 3}, "time": 130.0, "req": "axe", "req2": "hydro",
+		"info": "Sadzonki pędzone w pożywce. Wymaga Siekiery i Hydroponiki. Na stałe: ścięte drzewo odrasta po 1 dniu zamiast 3 i daje o 1 porcję drewna więcej."},
 	"dig": {"name": "Kopanie", "path": "NAPRAWA", "cost": {"scrap": 3, "stone": 3, "silk": 1}, "time": 110.0, "req": "weld", "req2": "visor",
 		"info": "Łopata ze spojonej blachy, kilof z kryształowym ostrzem i wizor, który pokazuje, gdzie ziemia jest wyżej, a gdzie niżej. Wymaga Spoiny kryształowej i Wizora. Klawisz K: zdejmujesz warstwę ziemi i bierzesz ją ze sobą (niesiesz najwyżej 3 porcje). Klawisz L: kładziesz porcję tam, gdzie chcesz. Stojąc w miejscu, kopiesz albo sypiesz pod sobą; trzymając kierunek, robisz to na kaflu przed sobą. Stopień wyższy o dwa poziomy jest za stromy do wejścia, chyba że skoczysz (J). Skały wystają od dwóch do pięciu poziomów, mury o trzy, drzewa o cztery: podsyp sobie ziemię i wskocz, a wejdziesz na to, co dotąd było ścianą. Na stałe: łupanie skały daje 2 kamienie i kosztuje mniej energii."},
 	"minerals": {"name": "Mineralogia", "path": "NAPRAWA", "cost": {"stone": 6, "crystals": 3, "scrap": 2}, "time": 140.0, "req": "dig",
@@ -764,6 +776,7 @@ const TREE_POS := {
 	"drone": Vector2(-4, 2), "dronefab": Vector2(-5, 2), "guarddrone": Vector2(-4, 3), "strikedrone": Vector2(-2, 3),
 	"mist": Vector2(0, -4),
 	"rope": Vector2(3, 3), "pack": Vector2(4, 3), "storage": Vector2(5, 3), "meshvest": Vector2(3, 4), "survival": Vector2(4, 4),
+	"axe": Vector2(-3, 4), "carpentry": Vector2(-4, 4), "ladder": Vector2(-5, 4), "pitprops": Vector2(-3, 5), "nursery": Vector2(-4, 5),
 	"milking": Vector2(1, 4), "dig": Vector2(-2, 5), "shaft": Vector2(2, 5), "geology": Vector2(3, 5),
 	"diesel": Vector2(0, -3), "visor": Vector2(-5, 1), "biosphere": Vector2(6, 2), "thermophile": Vector2(1, -4), "ventmoss": Vector2(2, -4), "biogas": Vector2(1, -5), "rockeater": Vector2(0, -5), "geoheat": Vector2(2, -5), "doublejump": Vector2(-6, 1), "jetpack": Vector2(-6, 2),
 	"autocollect": Vector2(5, 2), "autocraft": Vector2(5, 1), "autoqueue": Vector2(5, 0), "selfcheck": Vector2(6, 0), "doubt": Vector2(6, -1), "rewrite": Vector2(6, -2), "remote": Vector2(7, -1), "transfer": Vector2(8, -1),
@@ -854,6 +867,11 @@ const TUNE_WORDS := {
 	"doublejump": ["drugie odbicie trwa dłużej", "skoki kosztują mniej energii"],
 	"jetpack": ["dłuższy lot", "lot zjada mniej energii"],
 	"milking": ["czasem dodatkowa porcja mleka", "Pestka przywiązuje się jeszcze szybciej"],
+	"axe": ["więcej drewna z drzewa", "rąbanie kosztuje mniej energii"],
+	"carpentry": ["tańsze przeglądy", "większa bezpieczna strefa wokół osady"],
+	"ladder": ["szybszy ruch pod górę", "skok kosztuje mniej energii"],
+	"pitprops": ["częściej coś w gruzie", "kopanie kosztuje mniej energii"],
+	"nursery": ["więcej drewna z drzewa", "szybszy plon w ogrodzie"],
 	"dig": ["częściej coś w gruzie", "łupanie kosztuje jeszcze mniej energii"],
 	"shaft": ["odkrywasz mapę z większej odległości", "dłuższy skan"],
 	"geology": ["czasem potrójny kryształ", "czasem potrójny złom"],
@@ -909,6 +927,7 @@ const TUNE_AXES := {
 	"laser": ["#strike", "#scan"], "prism": ["#strike", "#energy"], "dronelaser": ["#clock", "#scan"],
 	"mist": ["#clock", "#scan"], "diesel": ["#energy", "#clock"], "biosphere": ["#garden", "#clock"], "thermophile": ["#vent #energy", "#sample"], "ventmoss": ["#moon", "#herb"], "biogas": ["#energy", "#house"],
 	"rockeater": ["#energy", "#crystal"], "geoheat": ["#shield", "#house"], "visor": ["#map", "#scan"], "doublejump": ["#dash", "#energy"], "jetpack": ["#clock", "#energy"],
+	"axe": ["#wood", "#energy"], "carpentry": ["#wrench", "#house"], "ladder": ["#walk", "#energy"], "pitprops": ["#stone", "#energy"], "nursery": ["#wood", "#herb"],
 	"milking": ["#milk", "#pestka"], "dig": ["#stone", "#energy"], "shaft": ["#map", "#scan"], "geology": ["#crystal", "#scrap"],
 	"rope": ["#clock", "#house"], "pack": ["#water", "#meat"], "storage": ["#still", "#garden"], "meshvest": ["#shield", "#hourglass"], "survival": ["#moon", "#energy"],
 	"pickle": ["#pickle", "#water"], "cultures": ["#pickle", "#herb"], "scent": ["#skull", "#hand"], "stinkjar": ["#toxin", "#clock"],
@@ -1125,7 +1144,7 @@ const NOA_REACTS := [
 	"Sprawdzam, czy mam uprawnienia, żeby cię wyciszyć. Nie mam.",
 	"...Dobrze. Idziemy dalej.",
 ]
-const RES_NAMES := {"scrap": "złom", "crystals": "kryształy", "water": "woda", "herbs": "ziele", "stone": "kamień", "silk": "nić", "oil": "oliwa", "shroom": "grzyb", "meat": "mięso", "hide": "skóra", "jerky": "suszone mięso", "smoked": "wędzone mięso", "fruit": "owoce", "spirit": "spirytus", "pickle": "kiszonka", "dirt": "ziemia", "ore": "ruda", "sample": "próbki", "thorn": "kolce", "uranite": "uraninit", "levit": "lewit", "ruby": "rubin laserowy", "milk": "mleko", "leather": "wyprawiona skóra", "toxin": "trucizna"}
+const RES_NAMES := {"scrap": "złom", "crystals": "kryształy", "water": "woda", "herbs": "ziele", "stone": "kamień", "silk": "nić", "oil": "oliwa", "shroom": "grzyb", "meat": "mięso", "hide": "skóra", "jerky": "suszone mięso", "smoked": "wędzone mięso", "fruit": "owoce", "spirit": "spirytus", "pickle": "kiszonka", "dirt": "ziemia", "ore": "ruda", "sample": "próbki", "thorn": "kolce", "wood": "drewno", "uranite": "uraninit", "levit": "lewit", "ruby": "rubin laserowy", "milk": "mleko", "leather": "wyprawiona skóra", "toxin": "trucizna"}
 const WATER_CAP := 6
 
 # --- stan rozgrywki ---
@@ -1169,6 +1188,8 @@ var levit := 0     # minerał, który prawie nic nie waży
 var ruby := 0      # kryształ laserowy
 var dirt := 0   # niesione porcje ziemi z kopania (najwyżej DIRT_MAX)
 const DIRT_MAX := 3
+var wood := 0
+var felled: Dictionary = {}   # ścięte drzewa w tej okolicy: numer kafla (tekst) -> dzień, w którym odrosną
 var dug: Dictionary = {}   # wykopy i hałdy w tej okolicy: numer kafla (tekst) -> zmiana poziomu
 var milk := 0
 var livestock: Array = []   # oswojone zwierzęta w zagrodzie (gatunki)
@@ -1271,6 +1292,7 @@ func reset() -> void:
 	monoliths = []
 	taken = []
 	dug = {}
+	felled = {}
 	kills = 0
 	hits_taken = 0
 	bonded = false
@@ -1513,7 +1535,7 @@ func region_name(i: int) -> String:
 func region_store() -> void:
 	## Zapamiętuje stan okolicy, którą bohater opuszcza.
 	regions[str(region)] = {
-		"taken": taken.duplicate(), "dug": dug.duplicate(), "built": built.duplicate(), "maint": maint.duplicate(), "broken": broken.duplicate(),
+		"taken": taken.duplicate(), "dug": dug.duplicate(), "felled": felled.duplicate(), "built": built.duplicate(), "maint": maint.duplicate(), "broken": broken.duplicate(),
 		"ruins": ruins.duplicate(), "stock": stock.duplicate(), "rack": rack.duplicate(), "explored": explored_b64,
 		"px": player_pos.x, "py": player_pos.y, "next_disaster": next_disaster, "brothers": brothers.duplicate(), "founded": founded,
 	}
@@ -1524,6 +1546,7 @@ func region_load(i: int) -> void:
 	region = i
 	taken = []
 	dug = {}
+	felled = {}
 	for k in d.get("taken", []):
 		taken.append(int(k))
 	built = []
@@ -1550,6 +1573,10 @@ func region_load(i: int) -> void:
 	for k in d.get("brothers", []):
 		brothers.append(str(k))
 	founded = bool(d.get("founded", i == 0))
+	var fl: Variant = d.get("felled", {})
+	if typeof(fl) == TYPE_DICTIONARY:
+		for k in fl:
+			felled[str(k)] = int(fl[k])
 	var dg: Variant = d.get("dug", {})
 	if typeof(dg) == TYPE_DICTIONARY:
 		for k in dg:
@@ -2040,6 +2067,7 @@ func res_get(id: String) -> int:
 		"ore": return ore
 		"sample": return sample
 		"thorn": return thorn
+		"wood": return wood
 		"uranite": return uranite
 		"levit": return levit
 		"ruby": return ruby
@@ -2069,6 +2097,7 @@ func res_add(id: String, n: int) -> void:
 		"ore": ore += n
 		"sample": sample += n
 		"thorn": thorn += n
+		"wood": wood += n
 		"uranite": uranite += n
 		"levit": levit += n
 		"ruby": ruby += n
@@ -2097,6 +2126,27 @@ func cost_text(cost: Dictionary) -> String:
 	for k in cost:
 		parts_.append("%s %d/%d" % [RES_NAMES[k], res_get(k), int(cost[k])])
 	return ", ".join(parts_)
+
+
+func build_cost(cost: Dictionary) -> Dictionary:
+	## Ciesielstwo: przy budowie i przeglądach drewno zastępuje brakujący kamień.
+	if not knows("carpentry") or not cost.has("stone"):
+		return cost
+	var need := int(cost["stone"])
+	var miss := need - stone
+	if miss <= 0 or wood < miss:
+		return cost
+	var out := cost.duplicate()
+	if need - miss > 0:
+		out["stone"] = need - miss
+	else:
+		out.erase("stone")
+	out["wood"] = int(out.get("wood", 0)) + miss
+	return out
+
+
+func regrow_days() -> int:
+	return 1 if knows("nursery") else 3
 
 
 func can_pay(cost: Dictionary) -> bool:
@@ -2179,7 +2229,7 @@ func save_game() -> void:
 		"play_time": play_time, "px": player_pos.x, "py": player_pos.y, "flags": flags.keys(),
 		"water": water, "herbs": herbs, "stone": stone, "built": built, "relays": relays,
 		"message": message, "stock_still": stock["still"], "stock_garden": stock["garden"],
-		"known": known, "research_id": research_id, "research_t": research_t, "fruit": fruit, "spirit": spirit, "pickle": pickle, "dirt": dirt, "sample": sample, "thorn": thorn, "ore": ore, "uranite": uranite, "levit": levit, "ruby": ruby, "milk": milk, "dug": dug, "arrival": arrival, "remote": remote, "iso_pref": iso_pref, "compass_globe": compass_globe, "iso_rot": iso_rot, "livestock": livestock, "oil": oil, "oil_t": oil_t, "bank": bank, "silk": silk, "maint": maint, "broken": broken, "tune": tune, "research_dec": research_dec, "next_disaster": next_disaster, "xp": xp, "region": region, "regions": regions, "blueprint": blueprint, "brothers": brothers, "founded": founded, "pet_xp": pet_xp, "pet_mode": pet_mode, "pet_rescue_day": pet_rescue_day, "shroom": shroom, "meat": meat, "hide": hide, "jerky": jerky, "smoked": smoked, "leather": leather, "toxin": toxin, "rack": rack, "combo": combo, "planet_seed": planet_seed, "research_done": research_done, "ruins": ruins, "explored": explored_b64,
+		"known": known, "research_id": research_id, "research_t": research_t, "fruit": fruit, "spirit": spirit, "pickle": pickle, "dirt": dirt, "wood": wood, "felled": felled.duplicate(), "sample": sample, "thorn": thorn, "ore": ore, "uranite": uranite, "levit": levit, "ruby": ruby, "milk": milk, "dug": dug, "arrival": arrival, "remote": remote, "iso_pref": iso_pref, "compass_globe": compass_globe, "iso_rot": iso_rot, "livestock": livestock, "oil": oil, "oil_t": oil_t, "bank": bank, "silk": silk, "maint": maint, "broken": broken, "tune": tune, "research_dec": research_dec, "next_disaster": next_disaster, "xp": xp, "region": region, "regions": regions, "blueprint": blueprint, "brothers": brothers, "founded": founded, "pet_xp": pet_xp, "pet_mode": pet_mode, "pet_rescue_day": pet_rescue_day, "shroom": shroom, "meat": meat, "hide": hide, "jerky": jerky, "smoked": smoked, "leather": leather, "toxin": toxin, "rack": rack, "combo": combo, "planet_seed": planet_seed, "research_done": research_done, "ruins": ruins, "explored": explored_b64,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f != null:
@@ -2247,6 +2297,7 @@ func load_game() -> bool:
 	fruit = int(d.get("fruit", 0))
 	pickle = int(d.get("pickle", 0))
 	dug = {}
+	felled = {}
 	var dg2: Variant = d.get("dug", {})
 	if typeof(dg2) == TYPE_DICTIONARY:
 		for k in dg2:
@@ -2256,6 +2307,11 @@ func load_game() -> bool:
 	ore = int(d.get("ore", 0))
 	sample = int(d.get("sample", 0))
 	thorn = int(d.get("thorn", 0))
+	wood = int(d.get("wood", 0))
+	var fl2: Variant = d.get("felled", {})
+	if typeof(fl2) == TYPE_DICTIONARY:
+		for k in fl2:
+			felled[str(k)] = int(fl2[k])
 	uranite = int(d.get("uranite", 0))
 	levit = int(d.get("levit", 0))
 	ruby = int(d.get("ruby", 0))

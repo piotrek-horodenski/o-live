@@ -252,7 +252,23 @@ func _run() -> void:
 		var pos := {}
 		for k in Game.TREE_POS:
 			pos[k] = [Game.TREE_POS[k].x, Game.TREE_POS[k].y]
+		# klawisze wprost z mapy sterowania gry
+		var keys := {}
+		for an in InputMap.get_actions():
+			if str(an).begins_with("ui_"):
+				continue
+			var ks: Array = []
+			for ev in InputMap.action_get_events(an):
+				if ev is InputEventKey:
+					ks.append(OS.get_keycode_string((ev as InputEventKey).physical_keycode))
+			keys[str(an)] = ks
 		var data := {
+			"icon_names": Game.ICON_NAMES, "fragments": Game.FRAGMENTS, "fragment_order": Game.FRAGMENT_ORDER,
+			"endings": Game.ENDINGS, "lore": Game.LORE, "kinds": load("res://scripts/creature.gd").KINDS,
+			"livestock_gives": Game.LIVESTOCK_GIVES, "keys": keys, "touch_more": load("res://scripts/touch.gd").MORE,
+			"idle": Game.IDLE, "doubts": Game.DOUBTS, "disaster_lines": Game.DISASTER_LINES,
+			"consts": {"day_len": Game.DAY_LEN, "water_cap": Game.WATER_CAP, "dirt_max": Game.DIRT_MAX, "livestock_max": Game.LIVESTOCK_MAX,
+				"maint_min": Game.MAINT_MIN_DAYS, "maint_max": Game.MAINT_MAX_DAYS, "oil_time": Game.OIL_TIME, "mist_time": Game.MIST_TIME, "combo_max": Game.COMBO_MAX},
 			"research": Game.RESEARCH, "order": Game.RESEARCH_ORDER, "pos": pos, "paths": paths, "axes": Game.TUNE_AXES,
 			"moves": Game.MOVES, "move_order": Game.MOVE_ORDER, "skills": Game.SKILLS, "skill_order": Game.SKILL_ORDER,
 			"skill_icon": Game.SKILL_ICON, "pet_perks": Game.PET_PERKS, "pet_levels": Game.PET_LEVELS, "pet_modes": Game.PET_MODES,
@@ -501,6 +517,7 @@ func _run() -> void:
 		Game.pickle = 5
 		Game.ore = 5
 		Game.sample = 5
+		Game.wood = 8
 		Game.uranite = 5
 		Game.levit = 5
 		Game.ruby = 5
@@ -543,6 +560,57 @@ func _run() -> void:
 	w._use_struct("mill")
 	assert(Game.oil == 2 and Game.herbs == 2)
 	Game.built.erase("mill")   # dalsze próby liczą konstrukcje osady bez młyna
+	# drewno: siekiera ścina drzewo trzema ciosami, pniak odrasta po 3 dniach
+	var tree_c := Vector2i(-1, -1)
+	var stand_c := Vector2i(-1, -1)
+	for ty in range(2, w.H - 2):
+		for tx in range(2, w.W - 2):
+			if tree_c.x < 0 and w.tiles[ty * w.W + tx] == w.T.TREE and not w._is_block(w.tiles[ty * w.W + tx - 1]) and w.tiles[ty * w.W + tx - 1] != w.T.WATER:
+				tree_c = Vector2i(tx, ty)
+				stand_c = Vector2i(tx - 1, ty)
+	assert(tree_c.x >= 0)
+	var back_p: Vector2 = w.player.position
+	var e_keep: float = Game.energy
+	Game.energy = 50.0
+	w.player.position = w.tpos(stand_c)
+	w.player.facing = Vector2(1, 0)
+	assert(Game.knows("axe") and Game.knows("carpentry"))   # zbadane wyżej, w pętli badań
+	# drabina: na stałe o poziom wyżej; dalsze próby wysokości liczą bez niej
+	assert(Game.knows("ladder"))
+	await wait(0.1)
+	assert(w.step_up == 3)
+	Game.known.erase("ladder")
+	await wait(0.1)
+	assert(w.step_up == 2)
+	Game.wood = 0
+	var ti: int = tree_c.y * w.W + tree_c.x
+	assert(w.chop(false) and w.chop(false) and w.tiles[ti] == w.T.TREE and Game.wood == 0)
+	assert(w.chop(false) and w.tiles[ti] == w.T.GRASS and Game.wood >= 2 and Game.felled.has(str(ti)))
+	assert(not w.chop(false))   # pniaka już się nie rąbie
+	w.tree_day = Game.day
+	Game.felled[str(ti)] = Game.day   # czas minął, ale bohater stoi obok: drzewo czeka
+	w.tree_day = -1
+	w._trees_day()
+	assert(w.tiles[ti] == w.T.GRASS)
+	w.player.position = back_p
+	w.tree_day = -1
+	w._trees_day()
+	assert(w.tiles[ti] == w.T.TREE and not Game.felled.has(str(ti)))
+	# ciesielstwo: drewno zastępuje brakujący kamień; bez odkrycia nie
+	Game.wood = 5
+	var st_keep: int = Game.stone
+	Game.stone = 1
+	Game.known.erase("carpentry")
+	assert(Game.build_cost({"stone": 4, "scrap": 2}) == {"stone": 4, "scrap": 2})
+	Game.known.append("carpentry")
+	assert(Game.build_cost({"stone": 4, "scrap": 2}) == {"stone": 1, "scrap": 2, "wood": 3})
+	Game.stone = 0
+	assert(Game.build_cost({"stone": 4}) == {"wood": 4})
+	Game.wood = 2
+	assert(Game.build_cost({"stone": 4}) == {"stone": 4})
+	Game.stone = st_keep
+	Game.wood = 0
+	Game.energy = e_keep
 	await press_action("oil")
 	Game.lab_open = false
 	await wait(2.0)

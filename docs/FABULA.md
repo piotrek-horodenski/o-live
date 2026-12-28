@@ -1088,6 +1088,22 @@ porcję oliwy z 2 ziela, tak jak destylator daje wodę, a suszarnia mięso.
 Młyn wymaga przeglądów jak inne konstrukcje; Linia przetwórcza tłoczy oliwę
 sama tylko wtedy, gdy młyn stoi i działa.
 
+## 5ż-5. Gałąź drewna [JEST]
+
+Drzewa przestają być tylko przeszkodą. Pięć odkryć, zaczyna się od Ostrza krzemiennego:
+
+- **Siekiera** (Ostrze krzemienne): cios (X) w drzewo, przy którym stoisz;
+  trzy ciosy i drzewo pada, dając 2 porcje drewna. Zostaje pniak, z którego
+  po 3 dniach odrasta drzewo (nie odrośnie, gdy stoisz tuż obok).
+- **Ciesielstwo** (Siekiera): przy budowie i przeglądach drewno zastępuje
+  brakujący kamień, porcja za porcję.
+- **Drabina** (Ciesielstwo): na stałe wchodzisz o poziom wyżej, pieszo i w skoku.
+- **Stemple** (Siekiera i Szyb): wykop może być o 2 warstwy głębszy.
+- **Szkółka leśna** (Siekiera i Hydroponika): drzewo odrasta po 1 dniu i
+  daje o porcję drewna więcej.
+
+Drewno nie jest opałem: to budulec i sposób na pokonywanie wysokości.
+
 ## 6. Czym zachęcamy do dalszej gry
 
 - **Puste sloty.** Gracz zawsze widzi, ile umiejętności jeszcze śpi, i nigdy
