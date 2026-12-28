@@ -717,6 +717,8 @@ func _anchor(vs: Vector2, w: Node) -> Vector2:
 	## podpowiedzi przy bohaterze nie mogą zakładać, że stoi na środku.
 	if w == null or not is_instance_valid(w) or w.player == null:
 		return vs * 0.5
+	if Game.view3d():
+		return vs * Vector2(0.5, 0.56)   # w 3D bohater jest pośrodku kadru
 	var sp: Vector2 = w.screen_xf() * w.player.position + Vector2(0, -6 - w.height_at(w.player.position)) * w.get_viewport().get_canvas_transform().get_scale().y
 	var full: Vector2 = w.get_viewport_rect().size
 	return Vector2(sp.x / full.x * vs.x, sp.y / full.y * vs.y)
@@ -909,7 +911,7 @@ func _draw_all(vs: Vector2, w: Node) -> void:
 			draw_rect(pbox, Color(1, 1, 1, 0.35 * fx))
 			draw_rect(pbox.grow(2.0 * fx), Color(1, 1, 1, fx), false, 1.5)
 		ric(_anchor(vs, w).x, _anchor(vs, w).y + 29 + dy, Game.prompt, 9)
-	if w.press_fx > 0.0:
+	if w.press_fx > 0.0 and not Game.view3d():
 		# krąg wokół androida: "dotknąłem"
 		var pc: Vector2 = w.screen_xf() * w.player.position + Vector2(0, -7 - w.height_at(w.player.position)) * w.get_viewport().get_canvas_transform().get_scale().y
 		var k: float = 1.0 - w.press_fx / 0.3
@@ -1139,6 +1141,8 @@ func _draw_banner(vs: Vector2) -> void:
 
 
 func _draw_scan(vs: Vector2, w: Node) -> void:
+	if Game.view3d():
+		return   # znaczniki skanu są liczone dla widoków płaskich
 	var ct: Transform2D = w.screen_xf()
 	var center := vs * 0.5
 	if w.scan_t > 0.0:
@@ -1576,7 +1580,7 @@ func _draw_compass(vs: Vector2) -> void:
 	# Tarcza jest okrągła, jak kompas trzymany przed sobą: liczy się sam kąt
 	# obrotu widoku (razem z trwającą animacją), bez spłaszczenia rzutu. Dzięki
 	# temu litery leżą co 90 stopni i suną płynnie, gdy widok się obraca.
-	var ang := Game.iso_angle()
+	var ang := Game.view_angle()
 	var nd := Vector2(0, -1).rotated(ang)
 	var ed := Vector2(1, 0).rotated(ang)
 	if Game.compass_globe:

@@ -1151,6 +1151,23 @@ Pracują tylko w okolicy, w której akurat jest bohater.
 rurami (Automat zbiorczy), taśma (Linia przetwórcza), ramię przy pracowni
 (Kolejka badań), lądowisko (drony), brama (Brama tunelowa).
 
+## 5ż-10. Optyka: widok w trzech wymiarach [JEST, pierwsza wersja]
+
+Odkrycie **Optyka** (po Wizorze szerokokątnym) daje dwa nowe widoki 3D:
+**oczami androida** (góra i dół to chód, lewo i prawo to obrót) oraz **z
+drona** lecącego za plecami (ruch względem kamery, klawisze , i . obracają
+ją). Klawisz B przełącza kolejno: oczy, dron, rzut izometryczny, widok z góry.
+
+Świat 3D powstaje z tych samych danych co 2D (`scripts/view3d.gd`): gładki
+teren z fakturą, skały, drzewa, woda odbijająca niebo, światło dnia i nocy,
+cienie, mgła, bryłowa sylwetka androida i braci, zwierzęta jako wytłoczone
+figurki, budowle z klocków. Logika gry zostaje w świecie 2D.
+
+Czego jeszcze nie ma w 3D: urządzeń automatyzacji i dronów, żywopłotu,
+pniaków, znaczników skanu, efektów walki. Obraz jest stylizowany, nie
+fotograficzny; co trzeba dostarczyć, żeby był realistyczny, opisuje
+`docs/SPECYFIKACJA_3D.md`.
+
 ## 6. Czym zachęcamy do dalszej gry
 
 - **Puste sloty.** Gracz zawsze widzi, ile umiejętności jeszcze śpi, i nigdy

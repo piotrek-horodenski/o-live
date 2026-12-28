@@ -317,7 +317,7 @@ const RESEARCH_ORDER := [
 	"rope", "pack", "storage", "meshvest", "survival",
 	"milking", "dig", "shaft", "geology",
 	"axe", "carpentry", "ladder", "pitprops", "nursery",
-	"glass", "optics", "visor2", "warp", "harvestdrone", "harvestswarm",
+	"glass", "optics", "visor2", "eyes", "warp", "harvestdrone", "harvestswarm",
 	"diesel", "visor", "doublejump", "jetpack", "biosphere",
 	"thermophile", "ventmoss", "biogas", "rockeater", "geoheat",
 	"autocollect", "autocraft", "autoqueue", "selfcheck", "doubt", "rewrite", "remote", "transfer",
@@ -486,6 +486,8 @@ const RESEARCH := {
 		"info": "Szlifowane szkło zamiast surowego kryształu. Wymaga Szkła i Soczewki. Na stałe: odkrywasz mapę z wyraźnie większej odległości, a skan sięga dalej."},
 	"visor2": {"name": "Wizor szerokokątny", "path": "TECHNIKA", "cost": {"quartz": 4, "crystals": 3, "scrap": 2}, "time": 170.0, "req": "optics", "req2": "visor",
 		"info": "Drugi wizor, już ze szklanymi soczewkami. Wymaga Soczewek szklanych i Wizora. Na stałe: w widoku izometrycznym widzisz szerszy kadr, o jedną czwartą więcej świata w każdą stronę."},
+	"eyes": {"name": "Optyka", "path": "TECHNIKA", "cost": {"quartz": 5, "crystals": 4, "silk": 2}, "time": 220.0, "req": "visor2",
+		"info": "Szklane soczewki we własnych oczach. Przestajesz oglądać świat z zewnątrz: widzisz go taki, jaki jest, z miejsca, w którym stoisz. Na stałe: dwa nowe widoki w trzech wymiarach. Oczami androida: góra i dół to chód, lewo i prawo to obrót. Z drona: kamera leci za tobą, a klawisze , i . obracają ją wokół ciebie. Klawisz B przełącza kolejno: oczy, dron, rzut izometryczny, widok z góry."},
 	"warp": {"name": "Brama tunelowa", "path": "TECHNIKA", "cost": {"tunelit": 2, "crystals": 4, "scrap": 4}, "time": 200.0, "req": "minerals", "req2": "dronefab",
 		"info": "Tunelit przerzuca drona albo brata z miejsca na miejsce w jednej chwili. Wymaga Mineralogii i Wytwórni dronów; tunelit leży co najmniej cztery warstwy w głąb. Na stałe: gdy na osadę spada katastrofa, drony i bracia zjawiają się przy niej natychmiast i naprawiają szkody, zanim konstrukcja runie. W osadzie staje brama."},
 	"harvestdrone": {"name": "Drony zbieracze", "path": "TECHNIKA", "cost": {"scrap": 6, "crystals": 4, "silk": 3}, "time": 170.0, "req": "dronefab", "req2": "autocollect",
@@ -800,7 +802,7 @@ const TREE_POS := {
 	"minerals": Vector2(-3, 6), "reactor": Vector2(-4, 7), "irradiate": Vector2(-5, 7), "glowrod": Vector2(-5, 8),
 	"levplate": Vector2(-3, 7), "floatpack": Vector2(-3, 8), "antigrav": Vector2(-3, 9),
 	"laser": Vector2(-2, 7), "prism": Vector2(0, 7), "dronelaser": Vector2(-2, 8),
-	"glass": Vector2(-5, -3), "optics": Vector2(-6, -3), "visor2": Vector2(-7, -1), "warp": Vector2(-4, 5), "harvestdrone": Vector2(-4, 6), "harvestswarm": Vector2(-5, 6),
+	"glass": Vector2(-5, -3), "optics": Vector2(-6, -3), "visor2": Vector2(-7, -1), "eyes": Vector2(-8, -1), "warp": Vector2(-4, 5), "harvestdrone": Vector2(-4, 6), "harvestswarm": Vector2(-5, 6),
 }
 const PATH_COL := {
 	"CIAŁO": Color("#ffd35a"), "OSŁONA": Color("#6fb4dc"), "OSTRZE": Color("#ff7a6a"),
@@ -886,6 +888,7 @@ const TUNE_WORDS := {
 	"glass": ["badania jeszcze krótsze", "częściej kwarc w piasku"],
 	"optics": ["mapa odkrywa się z jeszcze większej odległości", "dłuższy skan"],
 	"visor2": ["dłuższy skan", "mapa odkrywa się z większej odległości"],
+	"eyes": ["dłuższy skan", "mapa odkrywa się z większej odległości"],
 	"warp": ["katastrofy zdarzają się rzadziej", "jeszcze rzadsze przeglądy"],
 	"harvestdrone": ["drony zbierają szybciej", "drony sięgają dalej"],
 	"harvestswarm": ["drony zbierają szybciej", "drony sięgają dalej"],
@@ -949,7 +952,7 @@ const TUNE_AXES := {
 	"laser": ["#strike", "#scan"], "prism": ["#strike", "#energy"], "dronelaser": ["#clock", "#scan"],
 	"mist": ["#clock", "#scan"], "diesel": ["#energy", "#clock"], "biosphere": ["#garden", "#clock"], "thermophile": ["#vent #energy", "#sample"], "ventmoss": ["#moon", "#herb"], "biogas": ["#energy", "#house"],
 	"rockeater": ["#energy", "#crystal"], "geoheat": ["#shield", "#house"], "visor": ["#map", "#scan"], "doublejump": ["#dash", "#energy"], "jetpack": ["#clock", "#energy"],
-	"glass": ["#flask", "#quartz"], "optics": ["#map", "#scan"], "visor2": ["#scan", "#map"], "warp": ["#house", "#wrench"], "harvestdrone": ["#clock", "#map"], "harvestswarm": ["#clock", "#map"],
+	"glass": ["#flask", "#quartz"], "optics": ["#map", "#scan"], "visor2": ["#scan", "#map"], "eyes": ["#scan", "#map"], "warp": ["#house", "#wrench"], "harvestdrone": ["#clock", "#map"], "harvestswarm": ["#clock", "#map"],
 	"axe": ["#wood", "#energy"], "carpentry": ["#wrench", "#house"], "ladder": ["#walk", "#energy"], "pitprops": ["#stone", "#energy"], "nursery": ["#wood", "#herb"],
 	"milking": ["#milk", "#pestka"], "dig": ["#stone", "#energy"], "shaft": ["#map", "#scan"], "geology": ["#crystal", "#scrap"],
 	"rope": ["#clock", "#house"], "pack": ["#water", "#meat"], "storage": ["#still", "#garden"], "meshvest": ["#shield", "#hourglass"], "survival": ["#moon", "#energy"],
@@ -1227,6 +1230,8 @@ var spirit := 0
 var oil_t := 0.0
 # Widok izometryczny (po odkryciu Wizora). iso_pref: czy gracz chce go mieć włączony.
 var iso_pref := true
+var cam3d := 0        # widok 3D (po Optyce): 0 wyłączony, 1 z drona za plecami, 2 oczami androida
+var yaw3d := 0.0     # w którą stronę patrzy kamera 3D (0 to północ)
 var compass_globe := false   # kompas pokazany jako obracający się globus
 var iso_turn := 0.0   # animacja obrotu widoku: ile radianów brakuje do docelowego kąta
 var iso_rot := 0   # z której strony patrzymy: 0..7, co 45 stopni (parzyste: na ukos, nieparzyste: na wprost)
@@ -1744,8 +1749,18 @@ func signal_pct() -> int:
 	return mini(100, 10 + relays.size() * 30 + (30 if knows("resonator") else 0) + (int(20 * ta("skymap")) if knows("skymap") else 0))
 
 
+func view3d() -> bool:
+	return cam3d > 0 and knows("eyes")
+
+
+func view_angle() -> float:
+	## Kąt, o który świat jest obrócony na ekranie (kompas, globus).
+	return -yaw3d if view3d() else iso_angle()
+
+
 func iso() -> bool:
-	return iso_pref and knows("visor")
+	## Widok z wysokością: rzut izometryczny albo 3D.
+	return (iso_pref and knows("visor")) or view3d()
 
 
 func iso_basis() -> Transform2D:
@@ -1768,11 +1783,16 @@ func iso_final() -> Transform2D:
 
 func to_screen(v: Vector2) -> Vector2:
 	## Wektor ze świata na ekran (bez przesunięcia).
+	if view3d():
+		return v.rotated(-yaw3d)
 	return iso_basis().basis_xform(v)
 
 
 func to_world(v: Vector2) -> Vector2:
 	## Kierunek z ekranu (klawisze, drążek) na kierunek w świecie.
+	if view3d():
+		# z drona: względem kamery. Oczami: przód i tył to chód, lewo i prawo skręcają (robi to widok 3D).
+		return (Vector2(0, v.y) if cam3d == 2 else v).rotated(yaw3d)
 	if not iso():
 		return v
 	return v.rotated(-iso_angle())
@@ -2276,7 +2296,7 @@ func save_game() -> void:
 		"play_time": play_time, "px": player_pos.x, "py": player_pos.y, "flags": flags.keys(),
 		"water": water, "herbs": herbs, "stone": stone, "built": built, "relays": relays,
 		"message": message, "stock_still": stock["still"], "stock_garden": stock["garden"],
-		"known": known, "research_id": research_id, "research_t": research_t, "research_paused": research_paused.duplicate(), "fruit": fruit, "spirit": spirit, "pickle": pickle, "dirt": dirt, "wood": wood, "quartz": quartz, "tunelit": tunelit, "felled": felled.duplicate(), "sample": sample, "thorn": thorn, "ore": ore, "uranite": uranite, "levit": levit, "ruby": ruby, "milk": milk, "dug": dug, "arrival": arrival, "remote": remote, "iso_pref": iso_pref, "compass_globe": compass_globe, "iso_rot": iso_rot, "livestock": livestock, "oil": oil, "oil_t": oil_t, "bank": bank, "silk": silk, "maint": maint, "broken": broken, "tune": tune, "research_dec": research_dec, "next_disaster": next_disaster, "xp": xp, "region": region, "regions": regions, "blueprint": blueprint, "brothers": brothers, "founded": founded, "pet_xp": pet_xp, "pet_mode": pet_mode, "pet_rescue_day": pet_rescue_day, "shroom": shroom, "meat": meat, "hide": hide, "jerky": jerky, "smoked": smoked, "leather": leather, "toxin": toxin, "rack": rack, "combo": combo, "planet_seed": planet_seed, "research_done": research_done, "ruins": ruins, "explored": explored_b64,
+		"known": known, "research_id": research_id, "research_t": research_t, "research_paused": research_paused.duplicate(), "fruit": fruit, "spirit": spirit, "pickle": pickle, "dirt": dirt, "wood": wood, "quartz": quartz, "tunelit": tunelit, "felled": felled.duplicate(), "sample": sample, "thorn": thorn, "ore": ore, "uranite": uranite, "levit": levit, "ruby": ruby, "milk": milk, "dug": dug, "arrival": arrival, "remote": remote, "iso_pref": iso_pref, "cam3d": cam3d, "compass_globe": compass_globe, "iso_rot": iso_rot, "livestock": livestock, "oil": oil, "oil_t": oil_t, "bank": bank, "silk": silk, "maint": maint, "broken": broken, "tune": tune, "research_dec": research_dec, "next_disaster": next_disaster, "xp": xp, "region": region, "regions": regions, "blueprint": blueprint, "brothers": brothers, "founded": founded, "pet_xp": pet_xp, "pet_mode": pet_mode, "pet_rescue_day": pet_rescue_day, "shroom": shroom, "meat": meat, "hide": hide, "jerky": jerky, "smoked": smoked, "leather": leather, "toxin": toxin, "rack": rack, "combo": combo, "planet_seed": planet_seed, "research_done": research_done, "ruins": ruins, "explored": explored_b64,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f != null:
@@ -2373,6 +2393,7 @@ func load_game() -> bool:
 	levit = int(d.get("levit", 0))
 	ruby = int(d.get("ruby", 0))
 	iso_pref = bool(d.get("iso_pref", true))
+	cam3d = int(d.get("cam3d", 0))
 	compass_globe = bool(d.get("compass_globe", false))
 	remote = {}
 	var rm: Variant = d.get("remote", {})

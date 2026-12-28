@@ -90,6 +90,7 @@ var gather_t := 0.0
 var herd_day := -1
 var auto_day := -1
 var tree_day := -1
+var v3: Node3D                      # widok 3D (Optyka)
 var sand_map := PackedByteArray()   # gdzie pierwotnie był piasek (kwarc), także po rozkopaniu
 var harv: Array = []                 # drony zbieracze osady: {pos, it, cd}
 var chop_hits: Dictionary = {}   # numer kafla -> ile ciosów siekierą już dostało drzewo
@@ -286,6 +287,10 @@ func _ready() -> void:
 	cam.position = player.position
 	add_child(cam)
 	cam.make_current()
+	v3 = load("res://scripts/view3d.gd").new()
+	v3.world = self
+	add_child(v3)
+	v3.setup()
 	_make_darkness()
 	was_night = Game.is_night()
 	for it in items:
@@ -832,9 +837,38 @@ func _slices_tick(delta: float) -> void:
 
 func _view_tick() -> void:
 	if Input.is_action_just_pressed("view") and Game.knows("visor"):
-		Game.iso_pref = not Game.iso_pref
+		if Game.knows("eyes"):
+			# kolejno: oczy, dron, rzut izometryczny, widok z góry
+			if Game.cam3d == 2:
+				Game.cam3d = 1
+			elif Game.cam3d == 1:
+				Game.cam3d = 0
+				Game.iso_pref = true
+			elif Game.iso_pref:
+				Game.iso_pref = false
+			else:
+				Game.cam3d = 2
+			if Game.cam3d > 0:
+				tell("Widok: oczami androida. Góra i dół to chód, lewo i prawo to obrót." if Game.cam3d == 2 else "Widok: z drona za plecami. Klawisze , i . obracają kamerę.")
+			else:
+				tell("Widok: rzut izometryczny." if Game.iso_pref else "Widok: z góry.")
+		else:
+			Game.iso_pref = not Game.iso_pref
 		Sfx.play("ui_select")
-	if Game.iso():
+	# widok 3D: świat 2D znika z ekranu, ale gra toczy się w nim dalej
+	var in3d: bool = Game.view3d()
+	visible = not in3d
+	v3.set_active(in3d)
+	if in3d:
+		if Input.is_action_just_pressed("rot_l") or (Input.is_key_pressed(KEY_CTRL) and Input.is_action_just_pressed("mv_l")):
+			v3.turn(-1)
+		elif Input.is_action_just_pressed("rot_r") or (Input.is_key_pressed(KEY_CTRL) and Input.is_action_just_pressed("mv_r")):
+			v3.turn(1)
+		if Game.once("eyes_first"):
+			Game.say("Soczewki ustawiły ostrość. Widok przełączony na własne oczy.")
+			Game.say("Więc tak to wygląda. Cały czas tu stałem i nie widziałem, gdzie stoję.", "O-LIVE")
+	v3.tick(get_process_delta_time())
+	if Game.iso() and not in3d:
 		var turn := 0
 		if Input.is_action_just_pressed("rot_l") or (Input.is_key_pressed(KEY_CTRL) and Input.is_action_just_pressed("mv_l")):
 			turn = -1
@@ -1076,6 +1110,7 @@ func _shift_level(c: Vector2i, by: int) -> void:
 		Game.dug[str(i)] = nv
 	tiles[i] = T.DUST   # odsłonięta albo usypana ziemia
 	map_dirty = true
+	v3.mark(c)
 	for ch in get_children():
 		if ch is Chunk and absi(ch.cx + CHUNK / 2 - c.x) <= CHUNK / 2 + 1 and absi(ch.cy + CHUNK / 2 - c.y) <= CHUNK / 2 + 1:
 			ch.queue_redraw()
@@ -1891,6 +1926,7 @@ func _plant_sample() -> void:
 func _tile_changed(c: Vector2i) -> void:
 	## Kafel zmienił rodzaj (drzewo padło albo odrosło): przerysuj grunt, cienie i warstwy głębi wokół.
 	map_dirty = true
+	v3.mark(c)
 	for ch in get_children():
 		if ch is Chunk and absi(ch.cx + CHUNK / 2 - c.x) <= CHUNK / 2 + 3 and absi(ch.cy + CHUNK / 2 - c.y) <= CHUNK / 2 + 3:
 			_rebuild_chunk(ch)
@@ -5422,6 +5458,8 @@ func _update_darkness() -> void:
 	var vs := get_viewport_rect().size
 	var sp: Vector2 = screen_xf() * player.position + Vector2(0, -7 - height_at(player.position)) * get_viewport().get_canvas_transform().get_scale().y
 	mat.set_shader_parameter("darkness", Game.darkness())
+	if Game.view3d():
+		sp = vs * Vector2(0.5, 0.6)   # w 3D bohater jest zawsze pośrodku kadru
 	mat.set_shader_parameter("center", Vector2(sp.x / vs.x, sp.y / vs.y))
 	mat.set_shader_parameter("aspect", vs.x / vs.y)
 	var glow := 0.3 if (Game.bonded and not Game.wary) else 0.22

@@ -163,6 +163,28 @@ func _run() -> void:
 		await wait(0.8)
 		await shot("s11c_auto_top")
 		Game.iso_pref = true
+		# widok 3D: oczami androida i z drona
+		Game.known.append("eyes")
+		Game.msg_queue.clear()
+		main.ui.get_child(0).cur = {}
+		Game.cam3d = 2
+		Game.yaw3d = 0.6
+		sw.v3.yaw_to = 0.6
+		await wait(2.5)
+		await shot("s16_eyes")
+		sw.v3.yaw_to = 2.4
+		Game.yaw3d = 2.4
+		await wait(1.0)
+		await shot("s16b_eyes2")
+		Game.cam3d = 1
+		await wait(1.5)
+		await shot("s16c_drone")
+		sw.v3.yaw_to = -0.9
+		await wait(1.5)
+		await shot("s16d_drone2")
+		Game.cam3d = 0
+		Game.known.erase("eyes")
+		await wait(0.4)
 		Game.known.erase("harvestdrone")
 		Game.known.erase("warp")
 		sw.player.position = keep_sp
@@ -727,6 +749,27 @@ func _run() -> void:
 	Game.known.erase("visor2")   # dalsze próby liczą kadr i katastrofy po staremu
 	assert(Game.built == built9)
 	print("settlement test ok")
+	# widok 3D (Optyka): świat 2D znika, teren 3D się buduje, sterowanie idzie względem kamery
+	assert(Game.knows("eyes") and Game.cam3d == 0 and not Game.view3d())
+	var iso_keep: bool = Game.iso_pref
+	Game.cam3d = 2
+	Game.yaw3d = PI * 0.5
+	w.v3.yaw_to = PI * 0.5
+	await wait(0.6)
+	assert(Game.view3d() and Game.iso() and w.v3.active and not w.visible and w.v3.chunks.size() > 0)
+	# oczami: przód to kierunek patrzenia (tu wschód), a lewo i prawo nie przesuwają, tylko skręcają
+	assert(Game.to_world(Vector2(0, -1)).distance_to(Vector2(1, 0)) < 0.01 and Game.to_world(Vector2(1, 0)).length() < 0.01)
+	assert(absf(w.v3.h_at(w.player.position) - w.height_at(w.player.position) / 16.0) < 0.45)
+	Game.cam3d = 1
+	await wait(0.3)
+	# z drona: ruch względem kamery, także w bok
+	assert(Game.to_world(Vector2(1, 0)).distance_to(Vector2(0, 1)) < 0.01 and w.v3.hero.visible)
+	Game.cam3d = 0
+	Game.yaw3d = 0.0
+	Game.iso_pref = iso_keep
+	await wait(0.3)
+	assert(not Game.view3d() and w.visible and not w.v3.active)
+	print("view3d test ok")
 	# pajęczyny i grzyby odrastają tak jak ziele
 	for kind7 in ["web", "shroom"]:
 		var it7: Dictionary = {}
