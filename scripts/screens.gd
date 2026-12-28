@@ -143,7 +143,7 @@ func _draw() -> void:
 		else:
 			Icons.rich_c(self, font, c.x, c.y + 110, "@UD      @ENT #check", 8, 2.0, 0.6)
 			draw_string(font, Vector2(0, c.y + 142), "A / D albo strzałki: wybór.   ENTER: zatwierdź.   W grze: ESC to pauza, potem Q to wyjście do menu.", HORIZONTAL_ALIGNMENT_CENTER, size.x, 9, Color(1, 1, 1, 0.5))
-		draw_string(font, Vector2(0, size.y - 10), "0.37", HORIZONTAL_ALIGNMENT_RIGHT, size.x - 10, 7, Color(1, 1, 1, 0.3))
+		draw_string(font, Vector2(0, size.y - 10), "0.38", HORIZONTAL_ALIGNMENT_RIGHT, size.x - 10, 7, Color(1, 1, 1, 0.3))
 	else:
 		var e: Dictionary = Game.ENDINGS[ending_id]
 		var a := clampf(t * 0.6, 0.0, 1.0)
