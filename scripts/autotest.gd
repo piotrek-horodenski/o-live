@@ -612,7 +612,7 @@ func _run() -> void:
 		var n7: int = Game.res_get("silk" if kind7 == "web" else "shroom")
 		w.take_item(it7)
 		assert(it7["taken"] and w.herb_regrow.has(it7["idx"]) and Game.res_get("silk" if kind7 == "web" else "shroom") == n7 + 1)
-		assert(float(w.herb_regrow[it7["idx"]]) > Game.play_time + 200.0)
+		assert(float(w.herb_regrow[it7["idx"]]) > Game.play_time + 20.0)   # czas skracają odkrycia przyspieszające wzrost
 		w.herb_regrow[it7["idx"]] = 0.0
 		w.regrow_t = 0.0
 		w._regrow(0.1)
