@@ -286,8 +286,9 @@ func _ready() -> void:
 	_make_darkness()
 	was_night = Game.is_night()
 	for it in items:
-		if it["kind"] == "herb" and it["taken"]:
-			herb_regrow[it["idx"]] = Game.play_time + randf_range(40.0, 200.0)
+		# wszystko, co żyje i zostało zebrane przed zapisem, odrasta po wczytaniu
+		if it["taken"] and (it["kind"] == "herb" or it["kind"] == "fruit" or it["kind"] == "web" or it["kind"] == "shroom"):
+			herb_regrow[it["idx"]] = Game.play_time + randf_range(40.0, 200.0) * (2.0 if it["kind"] == "web" else 1.0)
 	if not Game.loaded:
 		Game.add_fragment("f_wake")
 		Game.say("Jednostko, odezwij się.")
@@ -2020,12 +2021,14 @@ func take_item(it: Dictionary) -> void:
 					Game.say("Owoce. Kwaśne, sądząc po tym, jak wykrzywiło ci twarz. Nie wiedziałom, że umiesz wykrzywiać twarz.")
 					Game.say("Nie jem. Ale ręka sama zerwała i sama podniosła do ust. Ciekawe, kto mnie tego uczył.", "O-LIVE")
 			"shroom":
+				herb_regrow[it["idx"]] = Game.play_time + randf_range(240.0, 400.0) * Game.regrow_k()   # grzybnia zostaje w ziemi
 				Game.shroom += 1
 				Game.gain("herb")
 				Sfx.play("pickup_herb")
 				if Game.once("first_shroom"):
 					Game.say("Grzyb, który świeci tylko nocą. Za dnia go nie widać. Sprawdzałam: za dnia go tam po prostu nie ma.")
 			"web":
+				herb_regrow[it["idx"]] = Game.play_time + randf_range(300.0, 480.0)   # pająki przędą nową sieć w tym samym miejscu
 				Game.gain("silk")
 				Game.silk += 1
 				Sfx.play("pickup_herb")
@@ -2077,7 +2080,7 @@ func _herb_effect(sp: String) -> void:
 
 
 func _regrow(delta: float) -> void:
-	## Zerwane ziele odrasta w tym samym miejscu po kilku minutach.
+	## Zerwane ziele, owoce, grzyby i pajęczyny wracają w tym samym miejscu po kilku minutach.
 	regrow_t -= delta
 	if regrow_t > 0.0:
 		return

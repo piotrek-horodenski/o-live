@@ -561,30 +561,63 @@ func _run() -> void:
 	assert(Game.oil == 2 and Game.herbs == 2)
 	Game.built.erase("mill")   # dalsze próby liczą konstrukcje osady bez młyna
 	# zmiana zdania w pracowni: trwające badanie idzie na półkę z postępem, powrót nic nie kosztuje
-	var sw_ids: Array = []
-	for nid5 in Game.RESEARCH_ORDER:
-		if sw_ids.size() < 2 and Game.node_state(nid5) == "open":
-			sw_ids.append(nid5)
-	if sw_ids.size() == 2 and Game.research_id == "":
-		for rk5 in Game.RES_NAMES:
-			Game.res_add(rk5, 30)
-		print("switch test: ", sw_ids)
-		w.lab_pick(sw_ids[0])
-		assert(Game.research_id == sw_ids[0])
-		Game.research_t = 33.0
-		var st5: int = Game.stone + Game.scrap + Game.crystals + Game.herbs + Game.silk + Game.water
-		w.lab_pick(sw_ids[1])
-		assert(Game.research_id == sw_ids[1] and is_equal_approx(float(Game.research_paused[sw_ids[0]]), 33.0))
-		var st6: int = Game.stone + Game.scrap + Game.crystals + Game.herbs + Game.silk + Game.water
-		w.lab_pick(sw_ids[0])
-		assert(Game.research_id == sw_ids[0] and is_equal_approx(Game.research_t, 33.0) and Game.research_paused.has(sw_ids[1]) and not Game.research_paused.has(sw_ids[0]))
-		assert(Game.stone + Game.scrap + Game.crystals + Game.herbs + Game.silk + Game.water == st6 and st6 <= st5)
-		# sprzątanie: oba badania znikają bez śladu
-		Game.research_id = ""
-		Game.research_paused = {}
-		for rk6 in Game.RES_NAMES:
-			Game.res_add(rk6, -Game.res_get(rk6))
-		Game.lab_open = false
+	# (dwa zbadane już odkrycia wracają na chwilę do stanu "do zbadania")
+	var sw_ids: Array = ["leaf", "resin"]
+	var keep_rid: String = Game.research_id
+	var keep_rt: float = Game.research_t
+	var keep_rdone: bool = Game.research_done
+	var keep_res := {}
+	for rk5 in Game.RES_NAMES:
+		keep_res[rk5] = Game.res_get(rk5)
+		Game.res_add(rk5, 30)
+	assert(Game.knows("leaf") and Game.knows("resin"))
+	Game.known.erase("leaf")
+	Game.known.erase("resin")
+	Game.research_id = ""
+	Game.research_done = false
+	assert(Game.node_state("leaf") == "open" and Game.node_state("resin") == "open")
+	w.lab_pick(sw_ids[0])
+	assert(Game.research_id == sw_ids[0])
+	Game.research_t = 33.0
+	var st5: int = Game.stone + Game.scrap + Game.crystals + Game.herbs + Game.silk + Game.water
+	w.lab_pick(sw_ids[1])
+	assert(Game.research_id == sw_ids[1] and is_equal_approx(float(Game.research_paused[sw_ids[0]]), 33.0))
+	var st6: int = Game.stone + Game.scrap + Game.crystals + Game.herbs + Game.silk + Game.water
+	assert(st6 < st5)   # nowe badanie kosztuje
+	w.lab_pick(sw_ids[0])
+	assert(Game.research_id == sw_ids[0] and is_equal_approx(Game.research_t, 33.0) and Game.research_paused.has(sw_ids[1]) and not Game.research_paused.has(sw_ids[0]))
+	assert(Game.stone + Game.scrap + Game.crystals + Game.herbs + Game.silk + Game.water == st6)   # powrót jest darmowy
+	# gotowego wyniku nie da się odłożyć
+	Game.research_done = true
+	w.lab_pick(sw_ids[1])
+	assert(Game.research_id == sw_ids[0])
+	print("switch test ok")
+	# sprzątanie
+	Game.research_paused = {}
+	Game.known.append("leaf")
+	Game.known.append("resin")
+	Game.research_id = keep_rid
+	Game.research_t = keep_rt
+	Game.research_done = keep_rdone
+	for rk6 in Game.RES_NAMES:
+		Game.res_add(rk6, int(keep_res[rk6]) - Game.res_get(rk6))
+	Game.lab_open = false
+	# pajęczyny i grzyby odrastają tak jak ziele
+	for kind7 in ["web", "shroom"]:
+		var it7: Dictionary = {}
+		for cand in w.items:
+			if it7.is_empty() and cand["kind"] == kind7 and not cand["taken"] and (cand["pos"] as Vector2).distance_to(w.player.position) > 80.0:
+				it7 = cand
+		assert(not it7.is_empty())
+		var n7: int = Game.res_get("silk" if kind7 == "web" else "shroom")
+		w.take_item(it7)
+		assert(it7["taken"] and w.herb_regrow.has(it7["idx"]) and Game.res_get("silk" if kind7 == "web" else "shroom") == n7 + 1)
+		assert(float(w.herb_regrow[it7["idx"]]) > Game.play_time + 200.0)
+		w.herb_regrow[it7["idx"]] = 0.0
+		w.regrow_t = 0.0
+		w._regrow(0.1)
+		assert(not it7["taken"] and not Game.taken.has(it7["idx"]))
+		Game.res_add("silk" if kind7 == "web" else "shroom", -1)
 	# drewno: siekiera ścina drzewo trzema ciosami, pniak odrasta po 3 dniach
 	var tree_c := Vector2i(-1, -1)
 	var stand_c := Vector2i(-1, -1)

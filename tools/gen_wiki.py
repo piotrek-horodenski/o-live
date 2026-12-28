@@ -51,6 +51,41 @@ d['sources'] = {
     "ruby": "Z kopania na głębokości co najmniej 3 warstw, po Mineralogii.",
     "jerky": "Z suszarni: mięso po wysuszeniu.", "smoked": "Z suszarni z kadzidłem: mięso wędzone.",
     "shroom": "Nocne grzyby; pod ziemią rosną cały czas.",
+    "silk": "Z pajęczyn (ruiny, błoto, zarośla), ze strzyżenia rogaczy w zagrodzie i z jedwabników.",
+    "meat": "Z upolowanych stworzeń.", "hide": "Z upolowanych stworzeń.", "toxin": "Z cierniaków i bagników.",
+    "spirit": "Z destylacji owoców (Alembik).", "pickle": "Z kiszenia przy ogrodzie (Kiszonki).", "leather": "Ze skóry, w suszarni.",
+}
+
+# Czy zasób wraca sam (opis pisany ręcznie, sprawdzony w kodzie gry).
+#   "tak": odrasta albo przybywa bez końca; "nie": zapas w okolicy jest skończony;
+#   "wytwarzany": powstaje z innych zasobów.
+d['renew'] = {
+    "herbs": ["tak", "Odrasta w tym samym miejscu po 2 do 4 minut. Ogród rodzi je sam."],
+    "fruit": ["tak", "Krzak owocuje ponownie po 2 do 3,5 minuty."],
+    "shroom": ["tak", "Grzyb wyrasta ponownie po 4 do 7 minut (widać go tylko nocą)."],
+    "silk": ["tak", "Pająki przędą nową pajęczynę w tym samym miejscu po 5 do 8 minut. Do tego wełna ze strzyżenia i jedwabniki."],
+    "wood": ["tak", "Drzewo odrasta z pniaka po 3 dniach, ze Szkółką leśną po 1 dniu."],
+    "water": ["tak", "Staw się nie wyczerpuje, destylator zbiera wodę sam."],
+    "milk": ["tak", "Raz dziennie od zwierząt w zagrodzie."],
+    "sample": ["tak", "Raz dziennie od każdego zwierzęcia i przy każdym źródle; z roślin przy zbiorze."],
+    "thorn": ["tak", "Żywopłot rodzi kolce na bieżąco."],
+    "meat": ["tak", "Stworzenia zasiedlają okolicę od nowa przy każdym wejściu do niej."],
+    "hide": ["tak", "Stworzenia zasiedlają okolicę od nowa przy każdym wejściu do niej."],
+    "toxin": ["tak", "Stworzenia zasiedlają okolicę od nowa przy każdym wejściu do niej."],
+    "scrap": ["nie", "To, co leży w okolicy, nie wraca. Więcej jest w innych okolicach i pod ziemią; bracia zbieracze donoszą po sztuce."],
+    "crystals": ["nie", "Leżące kryształy nie wracają. Stałe źródło to ślimaki w zagrodzie (okruchy raz dziennie) i ślimak kryształowy."],
+    "stone": ["nie", "Leżące kamienie nie wracają. Kopanie czasem odsłania nowe."],
+    "ore": ["nie", "Tylko z kopania; wykop się nie odnawia."],
+    "uranite": ["nie", "Tylko z kopania; wykop się nie odnawia."],
+    "levit": ["nie", "Tylko z kopania; wykop się nie odnawia."],
+    "ruby": ["nie", "Tylko z kopania; wykop się nie odnawia."],
+    "dirt": ["wytwarzany", "Tyle, ile wykopiesz; odłożona wraca do ziemi."],
+    "oil": ["wytwarzany", "Z ziela, w młynie oliwnym."],
+    "spirit": ["wytwarzany", "Z owoców, przez destylację."],
+    "pickle": ["wytwarzany", "Z kiszenia przy ogrodzie."],
+    "jerky": ["wytwarzany", "Z mięsa, w suszarni."],
+    "smoked": ["wytwarzany", "Z mięsa, w suszarni z kadzidłem."],
+    "leather": ["wytwarzany", "Ze skóry, w suszarni."],
 }
 
 HTML = r'''<!DOCTYPE html>
@@ -234,10 +269,12 @@ for (const k of resIds){
     const dl = el('dl');
     let srcTxt = D.sources[k] || '';
     row(dl,'Skąd', srcTxt);
+    const rn = D.renew[k];
+    if (rn){ const w = el('span'); const b = el('span','tag',rn[0]=='tak' ? 'odnawialny' : (rn[0]=='nie' ? 'nieodnawialny' : 'wytwarzany')); b.style.color = rn[0]=='tak' ? 'var(--good)' : (rn[0]=='nie' ? 'var(--bad)' : 'var(--warm)'); b.style.borderColor = 'currentColor'; b.style.marginRight = '8px'; w.append(b, document.createTextNode(rn[1])); row(dl,'Odnawialność', w); }
     if (drops[k]) row(dl,'Łup ze stworzeń', links(drops[k].map(c => ['creature', c, c+' ('+D.kinds[c].drops[k]+')'])));
     if (uses[k]) row(dl,'Idzie na', links(uses[k].map(([c,i,l]) => [c,i,l])));
     box.append(dl);
-  }, (D.icon_names[k]||'')+' '+(D.sources[k]||''));
+  }, (D.icon_names[k]||'')+' '+(D.sources[k]||'')+' '+(D.renew[k] ? (D.renew[k][0]=='tak' ? 'odnawialny ' : D.renew[k][0]=='nie' ? 'nieodnawialny ' : 'wytwarzany ')+D.renew[k][1] : ''));
 }
 /* konstrukcje */
 for (const id in D.structs){ const s = D.structs[id], m = D.maint[id];
