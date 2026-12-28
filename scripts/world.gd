@@ -2708,15 +2708,32 @@ func lab_pick(id: String) -> void:
 		deny("Oliwę wyciska się w młynie oliwnym. Jego znacznik stoi przy osadzie.")
 		return
 	var r: Dictionary = Game.RESEARCH[id]
-	if Game.research_id != "" or Game.knows(id) or not Game.can_pay(r["cost"]):
+	# Badanie odłożone wcześniej jest już opłacone i pamięta, ile mu zostało.
+	var resume: bool = Game.research_paused.has(id)
+	if Game.knows(id) or Game.research_id == id or (not resume and not Game.can_pay(r["cost"])):
 		return
-	Game.pay(r["cost"])
+	var shelved := ""
+	if Game.research_id != "":
+		if Game.research_done:
+			return   # gotowy wynik trzeba najpierw odebrać
+		# zmiana zdania: trwające badanie idzie na półkę razem z postępem
+		shelved = Game.research_id
+		Game.research_paused[shelved] = Game.research_t
+	if resume:
+		Game.research_t = float(Game.research_paused[id])
+		Game.research_paused.erase(id)
+	else:
+		Game.pay(r["cost"])
+		Game.research_t = float(r["time"]) * (0.75 / Game.ta("rewrite") if Game.knows("rewrite") else 1.0)
 	Game.research_id = id
 	Game.research_dec = 0
 	Game.research_done = false
-	Game.research_t = float(r["time"]) * (0.75 / Game.ta("rewrite") if Game.knows("rewrite") else 1.0)
 	Sfx.play("build")
-	if Game.once("research_first"):
+	if shelved != "":
+		Game.say("Odłożone: %s (postęp zostaje). Teraz: %s." % [Game.RESEARCH[shelved]["name"], r["name"]])
+	elif resume:
+		Game.say("Wracam do badania: %s." % r["name"])
+	elif Game.once("research_first"):
 		Game.say("Badanie rozpoczęte: %s. Ramię pracowni zrobi resztę samo. Nie musisz tu stać, wróć po wyniki." % r["name"])
 		Game.say("Maszyna, która pracuje, kiedy ja spaceruję. Zaczynam rozumieć, po co ludziom byliśmy my.", "O-LIVE")
 	else:
@@ -2792,11 +2809,13 @@ func _finish_research() -> void:
 		var pick := ""
 		var best_cost := 1 << 30
 		for nid in Game.RESEARCH_ORDER:
-			if Game.node_state(nid) != "open" or not Game.can_pay(Game.RESEARCH[nid]["cost"]):
+			var shelf: bool = Game.research_paused.has(nid)
+			if Game.node_state(nid) != "open" or not (shelf or Game.can_pay(Game.RESEARCH[nid]["cost"])):
 				continue
 			var total := 0
-			for ck in Game.RESEARCH[nid]["cost"]:
-				total += int(Game.RESEARCH[nid]["cost"][ck])
+			if not shelf:   # odłożone badanie jest już opłacone: ramię wraca do niego najpierw
+				for ck in Game.RESEARCH[nid]["cost"]:
+					total += int(Game.RESEARCH[nid]["cost"][ck])
 			if total < best_cost:
 				best_cost = total
 				pick = nid

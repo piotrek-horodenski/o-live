@@ -264,7 +264,7 @@ func _lab_input() -> void:
 			Sfx.play("ui_select")
 			return
 		var st := Game.node_state(tsel)
-		if st == "open" and Game.research_id == "" and Game.can_pay(Game.RESEARCH[tsel]["cost"]):
+		if st == "open" and (Game.research_id == "" or not Game.research_done) and (Game.research_paused.has(tsel) or Game.can_pay(Game.RESEARCH[tsel]["cost"])):
 			Sfx.play("ui_confirm")
 			w.lab_pick(tsel)
 		elif st == "known" and tsel == "oil":
@@ -1395,11 +1395,18 @@ func _draw_lab(vs: Vector2) -> void:
 		elif Game.research_id != "":
 			if Game.research_done:
 				words = "Najpierw odbierz gotowe badanie „%s”: zamknij to okno (ESC) i naciśnij E przy stole." % Game.RESEARCH[Game.research_id]["name"]
+				marks = Game.cost_icons(sr["cost"])
+			elif ss == "hint":
+				words = "Jeszcze niedostępne: najpierw poprzednie odkrycia na tej gałęzi."
+			elif Game.research_paused.has(tsel):
+				words = ("Odłożone, zostało %d s. Stuknij ponownie: wróć do tego badania. „%s” poczeka z postępem." if Game.touch_ui else "Odłożone, zostało %d s. ENTER: wróć do tego badania. „%s” poczeka z postępem.") % [int(ceil(float(Game.research_paused[tsel]))), Game.RESEARCH[Game.research_id]["name"]]
 			else:
-				words = "Pracownia bada jedno odkrycie naraz, wspólnie dla wszystkich okolic. Trwa „%s”, jeszcze %d s." % [Game.RESEARCH[Game.research_id]["name"], int(ceil(Game.research_t))]
-			marks = Game.cost_icons(sr["cost"])
+				words = ("Trwa „%s” (jeszcze %d s). Stuknij ponownie: zbadaj najpierw to, tamto poczeka z postępem. Koszt:" if Game.touch_ui else "Trwa „%s” (jeszcze %d s). ENTER: zbadaj najpierw to, tamto poczeka z postępem. Koszt:") % [Game.RESEARCH[Game.research_id]["name"], int(ceil(Game.research_t))]
+				marks = Game.cost_icons(sr["cost"])
 		elif ss == "hint":
 			words = "Jeszcze niedostępne: najpierw poprzednie odkrycia na tej gałęzi."
+		elif Game.research_paused.has(tsel):
+			words = ("Odłożone, zostało %d s. Stuknij ponownie: wróć do tego badania." if Game.touch_ui else "Odłożone, zostało %d s. ENTER: wróć do tego badania.") % int(ceil(float(Game.research_paused[tsel])))
 		elif Game.can_pay(sr["cost"]):
 			words = ("Stuknij ponownie: rozpocznij badanie (%d s). Koszt:" if Game.touch_ui else "ENTER: rozpocznij badanie (%d s). Koszt:") % int(sr["time"])
 			marks = Game.cost_icons(sr["cost"])

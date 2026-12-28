@@ -560,6 +560,31 @@ func _run() -> void:
 	w._use_struct("mill")
 	assert(Game.oil == 2 and Game.herbs == 2)
 	Game.built.erase("mill")   # dalsze próby liczą konstrukcje osady bez młyna
+	# zmiana zdania w pracowni: trwające badanie idzie na półkę z postępem, powrót nic nie kosztuje
+	var sw_ids: Array = []
+	for nid5 in Game.RESEARCH_ORDER:
+		if sw_ids.size() < 2 and Game.node_state(nid5) == "open":
+			sw_ids.append(nid5)
+	if sw_ids.size() == 2 and Game.research_id == "":
+		for rk5 in Game.RES_NAMES:
+			Game.res_add(rk5, 30)
+		print("switch test: ", sw_ids)
+		w.lab_pick(sw_ids[0])
+		assert(Game.research_id == sw_ids[0])
+		Game.research_t = 33.0
+		var st5: int = Game.stone + Game.scrap + Game.crystals + Game.herbs + Game.silk + Game.water
+		w.lab_pick(sw_ids[1])
+		assert(Game.research_id == sw_ids[1] and is_equal_approx(float(Game.research_paused[sw_ids[0]]), 33.0))
+		var st6: int = Game.stone + Game.scrap + Game.crystals + Game.herbs + Game.silk + Game.water
+		w.lab_pick(sw_ids[0])
+		assert(Game.research_id == sw_ids[0] and is_equal_approx(Game.research_t, 33.0) and Game.research_paused.has(sw_ids[1]) and not Game.research_paused.has(sw_ids[0]))
+		assert(Game.stone + Game.scrap + Game.crystals + Game.herbs + Game.silk + Game.water == st6 and st6 <= st5)
+		# sprzątanie: oba badania znikają bez śladu
+		Game.research_id = ""
+		Game.research_paused = {}
+		for rk6 in Game.RES_NAMES:
+			Game.res_add(rk6, -Game.res_get(rk6))
+		Game.lab_open = false
 	# drewno: siekiera ścina drzewo trzema ciosami, pniak odrasta po 3 dniach
 	var tree_c := Vector2i(-1, -1)
 	var stand_c := Vector2i(-1, -1)

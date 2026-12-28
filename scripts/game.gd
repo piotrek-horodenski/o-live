@@ -414,7 +414,7 @@ const RESEARCH := {
 	"autocraft": {"name": "Linia przetwórcza", "path": "TECHNIKA", "cost": {"scrap": 5, "crystals": 3, "stone": 3}, "time": 140.0, "req": "autocollect",
 		"info": "Osada sama przerabia nadwyżki. Na stałe, raz na dobę: z nadmiaru ziela tłoczy oliwę, a z nadmiaru owoców robi spirytus i kiszonki (jeśli znasz te odkrycia). Zawsze zostawia ci zapas."},
 	"autoqueue": {"name": "Kolejka badań", "path": "TECHNIKA", "cost": {"crystals": 5, "scrap": 3, "silk": 2}, "time": 150.0, "req": "autocraft",
-		"info": "Ramię pracowni samo wybiera następne zadanie. Na stałe: po odebraniu wyniku pracownia od razu zaczyna najtańsze dostępne badanie, na które cię stać. Wybór kierunków strojenia zostaje twój."},
+		"info": "Ramię pracowni samo wybiera następne zadanie. Na stałe: po odebraniu wyniku pracownia od razu zaczyna najtańsze dostępne badanie, na które cię stać. Wybór kierunków strojenia zostaje twój. Jeśli wybór ramienia ci nie pasuje, wskaż w pracowni inne odkrycie: tamto poczeka z postępem."},
 	"selfcheck": {"name": "Autodiagnostyka", "path": "TECHNIKA", "cost": {"crystals": 4, "silk": 2, "herbs": 3}, "time": 130.0, "req": "autoqueue",
 		"info": "Nie ufasz temu, co masz w pamięci, więc każdy zapis sprawdzasz doświadczeniem. Na stałe: wiedza o stworzeniach, roślinach i rzeczach przybywa dwa razy szybciej."},
 	"doubt": {"name": "Zwątpienie metodyczne", "path": "TECHNIKA", "cost": {"crystals": 5, "herbs": 4, "scrap": 2}, "time": 150.0, "req": "selfcheck",
@@ -1177,6 +1177,7 @@ var stock: Dictionary = {"still": 0.0, "garden": 0.0}
 var known: Array = []
 var research_id := ""
 var research_t := 0.0
+var research_paused: Dictionary = {}   # odłożone badania: odkrycie -> ile sekund zostało (koszt już zapłacony)
 var oil := 0
 var fruit := 0
 var pickle := 0
@@ -1312,6 +1313,7 @@ func reset() -> void:
 	stock = {"still": 0.0, "garden": 0.0}
 	known = []
 	research_id = ""
+	research_paused = {}
 	research_t = 0.0
 	oil = 0
 	fruit = 0
@@ -2229,7 +2231,7 @@ func save_game() -> void:
 		"play_time": play_time, "px": player_pos.x, "py": player_pos.y, "flags": flags.keys(),
 		"water": water, "herbs": herbs, "stone": stone, "built": built, "relays": relays,
 		"message": message, "stock_still": stock["still"], "stock_garden": stock["garden"],
-		"known": known, "research_id": research_id, "research_t": research_t, "fruit": fruit, "spirit": spirit, "pickle": pickle, "dirt": dirt, "wood": wood, "felled": felled.duplicate(), "sample": sample, "thorn": thorn, "ore": ore, "uranite": uranite, "levit": levit, "ruby": ruby, "milk": milk, "dug": dug, "arrival": arrival, "remote": remote, "iso_pref": iso_pref, "compass_globe": compass_globe, "iso_rot": iso_rot, "livestock": livestock, "oil": oil, "oil_t": oil_t, "bank": bank, "silk": silk, "maint": maint, "broken": broken, "tune": tune, "research_dec": research_dec, "next_disaster": next_disaster, "xp": xp, "region": region, "regions": regions, "blueprint": blueprint, "brothers": brothers, "founded": founded, "pet_xp": pet_xp, "pet_mode": pet_mode, "pet_rescue_day": pet_rescue_day, "shroom": shroom, "meat": meat, "hide": hide, "jerky": jerky, "smoked": smoked, "leather": leather, "toxin": toxin, "rack": rack, "combo": combo, "planet_seed": planet_seed, "research_done": research_done, "ruins": ruins, "explored": explored_b64,
+		"known": known, "research_id": research_id, "research_t": research_t, "research_paused": research_paused.duplicate(), "fruit": fruit, "spirit": spirit, "pickle": pickle, "dirt": dirt, "wood": wood, "felled": felled.duplicate(), "sample": sample, "thorn": thorn, "ore": ore, "uranite": uranite, "levit": levit, "ruby": ruby, "milk": milk, "dug": dug, "arrival": arrival, "remote": remote, "iso_pref": iso_pref, "compass_globe": compass_globe, "iso_rot": iso_rot, "livestock": livestock, "oil": oil, "oil_t": oil_t, "bank": bank, "silk": silk, "maint": maint, "broken": broken, "tune": tune, "research_dec": research_dec, "next_disaster": next_disaster, "xp": xp, "region": region, "regions": regions, "blueprint": blueprint, "brothers": brothers, "founded": founded, "pet_xp": pet_xp, "pet_mode": pet_mode, "pet_rescue_day": pet_rescue_day, "shroom": shroom, "meat": meat, "hide": hide, "jerky": jerky, "smoked": smoked, "leather": leather, "toxin": toxin, "rack": rack, "combo": combo, "planet_seed": planet_seed, "research_done": research_done, "ruins": ruins, "explored": explored_b64,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f != null:
@@ -2293,6 +2295,12 @@ func load_game() -> bool:
 	if not RESEARCH.has(research_id):
 		research_id = ""
 	research_t = float(d.get("research_t", 0.0))
+	research_paused = {}
+	var rp: Variant = d.get("research_paused", {})
+	if typeof(rp) == TYPE_DICTIONARY:
+		for k in rp:
+			if RESEARCH.has(str(k)) and not known.has(str(k)):
+				research_paused[str(k)] = float(rp[k])
 	oil = int(d.get("oil", 0))
 	fruit = int(d.get("fruit", 0))
 	pickle = int(d.get("pickle", 0))
