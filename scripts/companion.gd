@@ -224,7 +224,7 @@ func _draw() -> void:
 	if night > 0.05:
 		draw_circle(Vector2(0, -4), 16.0, Color(0.5, 1.0, 0.8, 0.10 * night))
 		draw_circle(Vector2(0, -4), 9.0, Color(0.5, 1.0, 0.8, 0.12 * night))
-	draw_rect(Rect2(-5, -1, 10, 2), Color(0, 0, 0, 0.25))
+	world.shade(self, Rect2(-5, -1, 10, 2), 0.25)
 	var bob := 0.0
 	if not moving:
 		bob = roundf(sin(anim * 3.0) * 0.6)

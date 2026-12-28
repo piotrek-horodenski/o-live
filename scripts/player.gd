@@ -161,7 +161,7 @@ func _draw() -> void:
 	if hop > 0.0:
 		# cień zostaje na ziemi, bohater jest nad nim
 		draw_set_transform(Vector2(0, -world.height_at(position)))
-		draw_rect(Rect2(-4, 0, 8, 2), Color(0, 0, 0, 0.3))
+		world.shade(self, Rect2(-4, 0, 8, 2), 0.3)
 	draw_set_transform(Vector2(0, -world.height_at(position) - hop))  # stoi na wysokości terenu
 	if flying or (djump and jump_t > JUMP_TIME * 0.6):
 		# płomień z dysz pod stopami
@@ -171,7 +171,7 @@ func _draw() -> void:
 		draw_rect(Rect2(-4, 13, 2, 2), Color("#fff6d0"))
 		draw_rect(Rect2(2, 13, 2, 2), Color("#fff6d0"))
 	# cień
-	draw_rect(Rect2(-5, -1, 10, 3), Color(0, 0, 0, 0.3))
+	world.shade(self, Rect2(-5, -1, 10, 3), 0.3)
 	for i in trail.size():
 		var tp: Vector2 = trail[i]
 		_sprite(tp - position, Color(0.4, 1.0, 0.95, 0.12 + 0.08 * i))

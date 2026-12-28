@@ -71,7 +71,7 @@ func _draw() -> void:
 	pal["w"] = suit.lightened(0.35)
 	pal["c"] = suit
 	pal["d"] = suit.darkened(0.45)
-	draw_rect(Rect2(-5, -1, 10, 3), Color(0, 0, 0, 0.3))
+	world.shade(self, Rect2(-5, -1, 10, 3), 0.3)
 	var at := Vector2(-5, -14)
 	var legs: Array = PlayerS.LEGS_A
 	if moving:

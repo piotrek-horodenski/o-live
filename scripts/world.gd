@@ -81,6 +81,7 @@ var rain_t := 0.0
 var rain_next := 150.0
 var shot: Dictionary = {}
 var pending_kills: Array = []
+var pending_quiet: Array = []   # zginęły nie z ręki bohatera (żywopłot)
 var bros: Array = []
 var gather_t := 0.0
 var herd_day := -1
@@ -98,6 +99,8 @@ var cap_node: Node2D = null
 var fin := Transform2D.IDENTITY      # rzut docelowy (po zakończeniu obrotu)
 var ent_up := Transform2D.IDENTITY   # odwrotność rzutu bieżącego: postacie stoją prosto także w trakcie obrotu
 var tall_slices: Dictionary = {}
+var chunk_nodes: Dictionary = {}   # kawałki mapy po współrzędnych
+var turning := false               # trwa animacja obrotu widoku
 var rebuild_queue: Array = []   # kawałki mapy czekające na przebudowę po zmianie widoku
 var turn_from := 0.0
 var turn_k := 1.0
@@ -164,6 +167,13 @@ class ItemsLayer extends Node2D:
 class Hopper extends Node2D:
 	## Skoczek: mały lądownik, którym bohater lata między okolicami.
 	func _draw() -> void:
+		if Game.world.view_iso:
+			# skoczek jako bryła stojąca w świecie: przy obrocie widoku pokazuje inne ściany
+			var L: Transform2D = Game.iso_basis()
+			draw_set_transform_matrix(Transform2D(L.x, L.y, Vector2.ZERO))
+			Game.world.obj3(self, Vector2.ZERO, "hopper", position)
+			draw_set_transform_matrix(Transform2D.IDENTITY)
+			return
 		draw_set_transform(Vector2(0, -Game.world.height_at(position)))
 		var t := Time.get_ticks_msec() * 0.001
 		draw_rect(Rect2(-16, -2, 32, 6), Color(0, 0, 0, 0.35))
@@ -228,6 +238,7 @@ func _ready() -> void:
 			ch.cx = cx
 			ch.cy = cy
 			add_child(ch)
+			chunk_nodes[Vector2i(cx / CHUNK, cy / CHUNK)] = ch
 	items_layer = ItemsLayer.new()
 	items_layer.world = self
 	add_child(items_layer)
@@ -658,12 +669,7 @@ func apply_view() -> void:
 	view_rot = Game.iso_rot
 	fin = Game.iso_final()
 	# z której strony patrzymy: w którą stronę świata rośnie "bliżej widza"
-	var fa := PI * 0.25 + Game.iso_rot * PI * 0.25
-	near_x = 1 if sin(fa) > 0.001 else -1
-	near_y = 1 if cos(fa) > 0.001 else -1
-	# w widoku na wprost jedną parę ścian widać z boku, czyli wcale
-	face_x = absf(sin(fa)) > 0.05
-	face_y = absf(cos(fa)) > 0.05
+	_set_view_dirs(PI * 0.25 + Game.iso_rot * PI * 0.25)
 	var ncx := int(ceil(float(W) / CHUNK))
 	var ncy := int(ceil(float(H) / CHUNK))
 	for ch2 in get_children():
@@ -695,6 +701,16 @@ func apply_view() -> void:
 	if cap_node != null and is_instance_valid(cap_node):
 		cap_node.queue_redraw()  # kapsuła ma inny rysunek w każdym widoku
 	_rebuild_slices()
+
+
+func _set_view_dirs(fa: float) -> void:
+	## Z której strony patrzymy przy kącie fa: po której stronie kafla są
+	## ściany zwrócone do widza i które z nich w ogóle widać.
+	near_x = 1 if sin(fa) > 0.001 else -1
+	near_y = 1 if cos(fa) > 0.001 else -1
+	# w widoku na wprost jedną parę ścian widać z boku, czyli wcale
+	face_x = absf(sin(fa)) > 0.05
+	face_y = absf(cos(fa)) > 0.05
 
 
 func _depth(p: Vector2) -> float:
@@ -820,6 +836,10 @@ func _view_tick() -> void:
 			turn_from = -turn * PI * 0.25   # zaczynamy od starego kąta i obracamy się płynnie
 			turn_k = 0.0
 			Game.iso_turn = turn_from
+			# nic nie przebudowujemy na starcie: obraz ma ruszyć z miejsca, w którym stał.
+			# W trakcie obrotu okolica bohatera przerysowuje się co klatkę pod bieżący kąt.
+			turning = true
+			view_rot = Game.iso_rot
 			Sfx.play("ui_select")
 			cam.position = player.position
 			look = Vector2.ZERO
@@ -830,16 +850,32 @@ func _view_tick() -> void:
 			Game.say("Przez cały ten czas patrzyłem na wszystko z góry. Jak ktoś, kto tu nie mieszka.", "O-LIVE")
 	if not view_iso:
 		Game.iso_turn = 0.0
+		turning = false
 		return
-	if Game.iso_turn != 0.0:
+	if turning:
 		# obrót trwa nieco ponad pół sekundy: rusza łagodnie i łagodnie hamuje
 		turn_k = minf(1.0, turn_k + minf(get_process_delta_time(), 0.034) / 0.6)
 		var e := turn_k * turn_k * (3.0 - 2.0 * turn_k)
 		Game.iso_turn = turn_from * (1.0 - e) if turn_k < 1.0 else 0.0
 		transform = Game.iso_basis()
 		ent_up = transform.affine_inverse()
+		# wysokości, ściany i wszystko, co stoi prosto, liczone pod bieżący kąt
+		up_basis = ent_up
+		_set_view_dirs(Game.iso_angle())
+		var pc := Vector2i(int(player.position.x / TS) / CHUNK, int(player.position.y / TS) / CHUNK)
+		for oy in range(-1, 2):
+			for ox in range(-1, 2):
+				var ck := pc + Vector2i(ox, oy)
+				if chunk_nodes.has(ck):
+					chunk_nodes[ck].queue_redraw()
+				for sl in tall_slices.get(ck, []):
+					sl.queue_redraw()
 		if cap_node != null and is_instance_valid(cap_node):
 			cap_node.queue_redraw()
+		if turn_k >= 1.0:
+			# koniec obrotu: dopiero teraz porządkujemy kolejność rysowania pod nowy widok
+			turning = false
+			apply_view()
 	# w rzucie izometrycznym postacie stoją prosto, a kolejność rysowania
 	# wynika z głębi: kto dalej od widza, ten rysuje się wcześniej
 	for n in ents.get_children():
@@ -1589,17 +1625,23 @@ func _hedge_tick() -> void:
 	## przedziera, zostaje pokłuty, zatruty i odrzucony na zewnątrz.
 	if not hedge_up():
 		return
+	var dead: Array = []
 	for c in creatures:
 		if c.tame or c.dmg <= 0.0 or c.stun > 0.0:
 			continue
 		if absf(c.position.distance_to(crash) - HEDGE_R) > 9.0:
 			continue
 		c.hit(1, crash)
+		var fresh: bool = c.dot_n <= 0
 		c.poison(2, 1)
+		if fresh:
+			c.dot_quiet = true   # zatruł żywopłot, nie bohater
 		c.stun = 0.9
 		c.fear_t = 4.0
 		if c.hp <= 0:
-			pending_kills.append(c)
+			dead.append(c)
+	for dc in dead:
+		_kill(dc, false)   # zabił żywopłot, nie bohater: nie liczy się do Oczyszczania
 
 
 func _draw_hedge(ci: CanvasItem) -> void:
@@ -1746,6 +1788,10 @@ func _process(delta: float) -> void:
 		if creatures.has(dead):
 			_kill(dead)
 	pending_kills.clear()
+	for dead2 in pending_quiet:
+		if creatures.has(dead2):
+			_kill(dead2, false)
+	pending_quiet.clear()
 	_combo_tick(delta)
 	companion.tick(delta)
 	# kamera wyprzedza bohatera w stronę, w którą idzie, a komunikaty
@@ -4096,6 +4142,11 @@ const OBJ3D := {
 		[-8, -6, 15, 12, 11, 6, "#1d3344"], [-6, -4, 11, 8, 17, 1, "#6fd0e0"], [9, -9, 5, 1, 4, 4, "#e06a3a"],
 		[-15, -2, 2, 2, 11, 22, "#d9e4ea"], [-16, -3, 4, 4, 33, 3, "#ffb04a"],
 	],
+	"hopper": [
+		[-13, -9, 2, 2, 0, 7, "#59616c"], [11, -9, 2, 2, 0, 7, "#59616c"], [-13, 7, 2, 2, 0, 7, "#59616c"], [11, 7, 2, 2, 0, 7, "#59616c"],
+		[-11, -7, 22, 14, 6, 8, "#b8c2cc"], [-8, -5, 16, 10, 14, 5, "#9aa4b0"], [3, -4, 7, 8, 14, 6, "#1d3344"],
+		[-13, -4, 3, 8, 7, 5, "#3a3550"], [-15, -2, 2, 4, 8, 3, "#ffb04a"], [-1, -1, 2, 2, 19, 9, "#d9e4ea"],
+	],
 	"still": [
 		[-8, -6, 12, 12, 0, 18, "#8a94a0"], [-7, -5, 10, 10, 18, 2, "#6fb4dc"], [4, -1, 8, 2, 12, 2, "#59616c"],
 		[10, -1, 2, 2, 5, 9, "#59616c"], [7, -4, 8, 8, 0, 5, "#b8c2cc"], [8, -3, 6, 6, 5, 1, "#2f6f9a"],
@@ -4143,6 +4194,24 @@ func obj3(ci: CanvasItem, origin: Vector2, id: String, at: Vector2) -> void:
 	var gh := height_at(at)
 	var parts: Array = []
 	var list: Array = OBJ3D[id]
+	if not Game.underground():
+		# cień całej bryły: obrys podstawy przeciągnięty w stronę przeciwną do słońca
+		var x0 := 1e9
+		var y0 := 1e9
+		var x1 := -1e9
+		var y1 := -1e9
+		var top_h := 0.0
+		for sb in list:
+			x0 = minf(x0, float(sb[0]))
+			y0 = minf(y0, float(sb[1]))
+			x1 = maxf(x1, float(sb[0]) + float(sb[2]))
+			y1 = maxf(y1, float(sb[1]) + float(sb[3]))
+			top_h = maxf(top_h, float(sb[4]) + float(sb[5]))
+		var sv: Vector2 = SUN * minf(top_h, 24.0) * 0.45
+		var gl2 := lift_of(gh)
+		ci.draw_colored_polygon(PackedVector2Array([
+			origin + Vector2(x0, y0) + gl2, origin + Vector2(x1, y0) + gl2, origin + Vector2(x1, y0) + sv + gl2,
+			origin + Vector2(x1, y1) + sv + gl2, origin + Vector2(x0, y1) + sv + gl2, origin + Vector2(x0, y1) + gl2]), Color(0.02, 0.03, 0.1, 0.24))
 	for i in list.size():
 		var b: Array = list[i]
 		var cen := Vector2(float(b[0]) + float(b[2]) * 0.5, float(b[1]) + float(b[3]) * 0.5)
@@ -4171,6 +4240,42 @@ func _box3(ci: CanvasItem, o: Vector2, r: Rect2, z0: float, h: float, col: Color
 	if face_x:
 		ci.draw_colored_polygon(PackedVector2Array([Vector2(ex, a.y) + l0, Vector2(ex, b.y) + l0, Vector2(ex, b.y) + l1, Vector2(ex, a.y) + l1]), cx)
 	ci.draw_colored_polygon(PackedVector2Array([a + l1, Vector2(b.x, a.y) + l1, b + l1, Vector2(a.x, b.y) + l1]), col)
+
+
+const SUN := Vector2(1.0, 0.6)   # w tę stronę świata padają cienie (słońce stoi na północnym zachodzie)
+
+
+func shade(ci: CanvasItem, r: Rect2, a: float) -> void:
+	## Cień pod postacią albo przedmiotem. Z góry to pasek pod stopami; w rzucie
+	## spłaszczona plama leżąca na ziemi, przesunięta od słońca.
+	if not view_iso:
+		ci.draw_rect(r, Color(0, 0, 0, a))
+		return
+	var off: Vector2 = Game.to_screen(SUN).normalized() * 2.5
+	var cen := Vector2(r.position.x + r.size.x * 0.5, r.position.y + r.size.y * 0.5) + off
+	var rx := maxf(3.0, r.size.x * 0.55)
+	var ry := rx * 0.45
+	var pts := PackedVector2Array()
+	for k in 12:
+		var ang := TAU * k / 12.0
+		pts.append(cen + Vector2(cos(ang) * rx, sin(ang) * ry))
+	ci.draw_colored_polygon(pts, Color(0, 0, 0, a * 0.8))
+
+
+func _shade_top(x: int, y: int) -> int:
+	## Wysokość tego, co może rzucać cień: grunt, skała albo mur, a drzewo liczy się jak cztery poziomy.
+	if x < 0 or y < 0 or x >= W or y >= H:
+		return 0
+	var tt: int = tiles[y * W + x]
+	return lvl(x, y) + (4 if tt == T.TREE else block_extra(tt, Vector2i(x, y)))
+
+
+func in_shadow(x: int, y: int) -> bool:
+	## Czy na ten kafel pada cień czegoś wyższego od strony słońca.
+	var here := lvl(x, y)
+	if _shade_top(x - 1, y) - here >= 2 or _shade_top(x - 1, y - 1) - here >= 2:
+		return true
+	return _shade_top(x - 2, y - 1) - here >= 4
 
 
 func _draw_top(x: int, y: int) -> int:
@@ -4371,8 +4476,12 @@ func draw_chunk(ci: CanvasItem, cx: int, cy: int) -> void:
 								ci.draw_rect(Rect2(px, py + off, deep, wide), nc)
 							3:
 								ci.draw_rect(Rect2(px + TS - deep, py + off, deep, wide), nc)
-			# cień rzucany przez skałę, mur albo drzewo powyżej
-			if up == T.ROCK or up == T.WALL or up == T.GATE:
+			if view_iso:
+				# cień od słońca: pada na kafle za wszystkim, co wyższe (skała, mur, drzewo, skarpa)
+				if not Game.underground() and in_shadow(x, y):
+					ci.draw_rect(Rect2(px, py, TS, TS), Color(0.02, 0.03, 0.1, 0.24))
+			elif up == T.ROCK or up == T.WALL or up == T.GATE:
+				# widok z góry: cień rzucany przez skałę albo mur powyżej
 				ci.draw_rect(Rect2(px, py, TS, 3.5), Color(0, 0, 0, 0.26))
 				ci.draw_rect(Rect2(px, py + 3.5, TS, 1.5), Color(0, 0, 0, 0.13))
 				ci.draw_rect(Rect2(px, py + 5.0, TS, 1.0), Color(0, 0, 0, 0.06))
@@ -4490,7 +4599,7 @@ func draw_items(ci: CanvasItem, only: Array = []) -> void:
 	for di in (Game.drones() if only.is_empty() else 0):
 		upright(ci, player.position)
 		var dp := drone_pos(di)
-		ci.draw_rect(Rect2(dp.x - 4, player.position.y + 1, 8, 2), Color(0, 0, 0, 0.18))
+		shade(ci, Rect2(dp.x - 4, player.position.y + 1, 8, 2), 0.18)
 		Icons.icon(ci, "drone", dp - Vector2(5, 5), 1.25)
 		if int(anim * 6.0 + di) % 2 == 0:
 			ci.draw_rect(Rect2(dp.x - 0.5, dp.y - 0.5, 1.5, 1.5), Color("#ff5a4a") if Game.knows("strikedrone") else Color("#7dffd0"))
@@ -4511,18 +4620,18 @@ func draw_items(ci: CanvasItem, only: Array = []) -> void:
 		var bob := roundf(sin(anim * 3.0 + idx) * 1.5)
 		match it["kind"]:
 			"scrap":
-				ci.draw_rect(Rect2(pos.x - 4, pos.y - 1, 8, 2), Color(0, 0, 0, 0.28))
+				shade(ci, Rect2(pos.x - 4, pos.y - 1, 8, 2), 0.28)
 				Icons.icon(ci, "scrap", pos + Vector2(-4, -8), 1.0)
 			"crystal":
 				var cc := pos + Vector2(0, -6 + bob)
 				ci.draw_circle(cc, 8.0, Color(0.4, 0.9, 1.0, 0.12))
 				ci.draw_circle(cc, 5.0, Color(0.4, 0.9, 1.0, 0.1))
-				ci.draw_rect(Rect2(pos.x - 3, pos.y - 1, 6, 2), Color(0, 0, 0, 0.25))
+				shade(ci, Rect2(pos.x - 3, pos.y - 1, 6, 2), 0.25)
 				Icons.icon(ci, "crystal", cc + Vector2(-5, -5), 1.25)
 			"part":
 				var c2 := pos + Vector2(0, -8 + bob)
 				ci.draw_circle(c2, 12.0 + sin(anim * 4.0) * 1.5, Color(1.0, 0.7, 0.25, 0.16))
-				ci.draw_rect(Rect2(pos.x - 5, pos.y - 1, 10, 2), Color(0, 0, 0, 0.28))
+				shade(ci, Rect2(pos.x - 5, pos.y - 1, 10, 2), 0.28)
 				Icons.icon(ci, "part", c2 + Vector2(-8, -8), 2.0)
 			"monolith":
 				if view_iso:
@@ -4533,7 +4642,7 @@ func draw_items(ci: CanvasItem, only: Array = []) -> void:
 						ci.draw_rect(Rect2(pos.x - 1, pos.y - 34 - height_at(pos) * 0.0, 3, 3), Color("#7dffd0"))
 					continue
 				var read: bool = Game.monoliths.has(it["data"])
-				ci.draw_rect(Rect2(pos.x - 7, pos.y - 1, 14, 4), Color(0, 0, 0, 0.3))
+				shade(ci, Rect2(pos.x - 7, pos.y - 1, 14, 4), 0.3)
 				ci.draw_colored_polygon(PackedVector2Array([pos + Vector2(-6, 2), pos + Vector2(-5, -24), pos + Vector2(1, -28), pos + Vector2(6, -22), pos + Vector2(6, 2)]), Color("#23222e"))
 				ci.draw_colored_polygon(PackedVector2Array([pos + Vector2(-6, 2), pos + Vector2(-5, -24), pos + Vector2(-2, -25), pos + Vector2(-3, 2)]), Color("#34334a"))
 				var g := Color("#7dffd0") if read else Color("#b08aff")
@@ -4543,7 +4652,7 @@ func draw_items(ci: CanvasItem, only: Array = []) -> void:
 			"herb":
 				var hsp: String = it["data"]
 				var hc := Color(Game.HERBS[hsp]["col"] as String)
-				ci.draw_rect(Rect2(pos.x - 3, pos.y - 1, 6, 1.5), Color(0, 0, 0, 0.22))
+				shade(ci, Rect2(pos.x - 3, pos.y - 1, 6, 1.5), 0.22)
 				# ta sama ikona ziela co w interfejsie, przemalowana na kolor gatunku
 				Icons.icon(ci, "herb", pos + Vector2(-5, -10), 1.25, 1.0, {"r": hc, "a": hc.lightened(0.35)})
 				if hsp == "pale":
@@ -4558,7 +4667,7 @@ func draw_items(ci: CanvasItem, only: Array = []) -> void:
 					ci.draw_rect(Rect2(bp.x, bp.y - 0.5, 0.5, 2.5), Color("#1b1b26"))
 			"fruit":
 				# krzak z kwaśnicami
-				ci.draw_rect(Rect2(pos.x - 7, pos.y - 1, 14, 3), Color(0, 0, 0, 0.3))
+				shade(ci, Rect2(pos.x - 7, pos.y - 1, 14, 3), 0.3)
 				ci.draw_rect(Rect2(pos.x - 6, pos.y - 9, 12, 9), Color("#2e7a4a"))
 				ci.draw_rect(Rect2(pos.x - 4, pos.y - 12, 8, 4), Color("#3c9a5c"))
 				ci.draw_rect(Rect2(pos.x - 7, pos.y - 6, 2, 4), Color("#256a3e"))
@@ -4572,7 +4681,7 @@ func draw_items(ci: CanvasItem, only: Array = []) -> void:
 					ci.draw_circle(pos + Vector2(0, -4), 9.0 + sin(anim * 2.0 + idx) * 1.5, Color(0.49, 1.0, 0.82, 0.14 * na))
 					Icons.icon(ci, "shroom", pos + Vector2(-4, -8), 1.0, na)
 			"wreck":
-				ci.draw_rect(Rect2(pos.x - 20, pos.y - 2, 40, 7), Color(0, 0, 0, 0.35))
+				shade(ci, Rect2(pos.x - 20, pos.y - 2, 40, 7), 0.35)
 				ci.draw_colored_polygon(PackedVector2Array([pos + Vector2(-18, 3), pos + Vector2(-10, -16), pos + Vector2(14, -20), pos + Vector2(20, -4), pos + Vector2(16, 3)]), Color("#6a7480"))
 				ci.draw_colored_polygon(PackedVector2Array([pos + Vector2(-18, 3), pos + Vector2(-15, -6), pos + Vector2(18, -3), pos + Vector2(16, 3)]), Color("#4a525c"))
 				ci.draw_colored_polygon(PackedVector2Array([pos + Vector2(-5, -14), pos + Vector2(7, -16), pos + Vector2(10, -8), pos + Vector2(-3, -6)]), Color("#16242e"))
@@ -4582,7 +4691,7 @@ func draw_items(ci: CanvasItem, only: Array = []) -> void:
 				if it["data"] == 3 and int(anim * 1.2) % 2 == 0:
 					ci.draw_rect(Rect2(pos.x + 2, pos.y - 12, 2, 2), Color("#49e0d0"))
 			"camp":
-				ci.draw_rect(Rect2(pos.x - 22, pos.y, 44, 6), Color(0, 0, 0, 0.3))
+				shade(ci, Rect2(pos.x - 22, pos.y, 44, 6), 0.3)
 				ci.draw_rect(Rect2(pos.x - 20, pos.y - 14, 26, 16), Color("#6a6478"))
 				ci.draw_colored_polygon(PackedVector2Array([pos + Vector2(-23, -14), pos + Vector2(-7, -25), pos + Vector2(9, -14)]), Color("#8a94a0"))
 				ci.draw_rect(Rect2(pos.x - 12, pos.y - 8, 9, 10), Color("#14141c"))
@@ -4605,7 +4714,7 @@ func draw_items(ci: CanvasItem, only: Array = []) -> void:
 				ci.draw_rect(Rect2(pos.x - 0.5, pos.y - 3, 1.0, 3), Color(0.9, 0.95, 1.0, 0.5))
 				Icons.icon(ci, "silk", pos + Vector2(-6, -15), 1.5, 0.85)
 			"stone":
-				ci.draw_rect(Rect2(pos.x - 4, pos.y - 1, 8, 2), Color(0, 0, 0, 0.26))
+				shade(ci, Rect2(pos.x - 4, pos.y - 1, 8, 2), 0.26)
 				Icons.icon(ci, "stone", pos + Vector2(-4, -8), 1.0)
 			"site":
 				_draw_site(ci, pos, it["data"])

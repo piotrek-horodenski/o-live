@@ -116,6 +116,7 @@ var stun := 0.0
 var netted := 0.0
 # skutki ruchów ze zbrojowni
 var wound := 0.0      # otwarta rana: trucizna i ogień działają podwójnie
+var dot_quiet := false   # trucizna nie od bohatera (żywopłot): śmierć nie liczy się do Oczyszczania
 var dot_n := 0        # pozostałe tyknięcia obrażeń w czasie
 var dot_t := 0.0
 var dot_dmg := 1
@@ -140,6 +141,7 @@ func setup(k: String, at: Vector2) -> void:
 
 
 func poison(ticks: int, per_tick: int) -> void:
+	dot_quiet = false   # domyślnie truje bohater; żywopłot zaznacza swoje sam
 	dot_n = maxi(dot_n, ticks)
 	dot_dmg = maxi(dot_dmg, per_tick)
 	dot_t = 0.8
@@ -164,7 +166,10 @@ func tick(delta: float) -> void:
 			flash = 0.12
 			provoked = true
 			if hp <= 0:
-				world.pending_kills.append(self)
+				if dot_quiet:
+					world.pending_quiet.append(self)
+				else:
+					world.pending_kills.append(self)
 				return
 	var p: Vector2 = world.player.position
 	var d := position.distance_to(p)
@@ -313,7 +318,7 @@ func _draw() -> void:
 			lift = absf(sin(anim * 11.0)) * 1.5 if aggro else 0.0
 		"cierniak":
 			lift = -sin(anim * 9.0) * 0.6 if aggro else 0.0
-	draw_rect(Rect2(-w * 0.5 + 1, -1, w - 2, 2), Color(0, 0, 0, 0.28))
+	world.shade(self, Rect2(-w * 0.5 + 1, -1, w - 2, 2), 0.28)
 	if kind == "bagnik" and not aggro and stun <= 0.0 and wound <= 0.0:
 		# udaje kłodę: widać tylko grzbiet
 		draw_rect(Rect2(-6, -3, 12, 3), Color("#3d4a2e"))

@@ -538,6 +538,7 @@ func _run() -> void:
 	Game.fruit = 4
 	Game.water = 3
 	var pk0: int = Game.pickle
+	Game.stock["garden"] = 0.0   # bez zbioru: krzyżówka dałaby przy nim owoce
 	w._use_struct("garden")
 	assert(Game.pickle >= pk0 + 2 and Game.fruit == 0)
 	var beast: Node2D = null
@@ -766,6 +767,8 @@ func _run() -> void:
 	if hog != null:
 		hog.position = w.crash + Vector2(w.HEDGE_R, 0)
 		hog.stun = 0.0
+		hog.hp = maxi(hog.hp, 4)
+		hog.dot_n = 0
 		var hp5: int = hog.hp
 		w._hedge_tick()
 		assert(hog.hp < hp5 and hog.stun > 0.0)
@@ -773,6 +776,9 @@ func _run() -> void:
 	w.hedge_day = Game.day - 1
 	w._automation(0.1)
 	assert(Game.thorn == th0 + 3)
+	if hog != null and is_instance_valid(hog):
+		hog.dot_n = 0   # trucizna z żywopłotu nie ma dobić zwierzęcia w dalszych próbach
+		hog.position = w.crash + Vector2(w.HEDGE_R + 60.0, 0)
 	# gałąź geotermalna: przy źródle raz dziennie próbka
 	assert(Game.knows("thermophile") and Game.knows("geoheat"))
 	var vent_it: Dictionary = {}
@@ -806,6 +812,10 @@ func _run() -> void:
 	calm_c.provoked = true
 	calm_c.flash = 0.0
 	calm_c.stun = 0.0
+	calm_c.kb = Vector2.ZERO   # wcześniejsza próba żywopłotu mogła go odrzucić i zatruć
+	calm_c.dot_n = 0
+	calm_c.fear_t = 0.0
+	calm_c.hp = maxi(calm_c.hp, 2)
 	Game.mist_t = 10.0
 	var cp0: Vector2 = calm_c.position
 	for k3 in 20:
@@ -1123,13 +1133,15 @@ func _run() -> void:
 	var w2: Node = main.world
 	assert(w2 != w and Game.region == 1 and not Game.founded and Game.built.is_empty() and Game.brothers.is_empty())
 	# badanie zaczęte w domu idzie dalej w okolicy bez pracowni
-	assert(Game.lab_anywhere() and not Game.works("lab"))
+	# (wcześniejsza próba katastrofy niszczy losową konstrukcję: jeśli padło na pracownię, tej próby nie ma)
+	var home_lab: bool = (Game.regions["0"].get("built", []) as Array).has("lab") and not (Game.regions["0"].get("broken", []) as Array).has("lab")
+	assert(Game.lab_anywhere() == home_lab and not Game.works("lab"))
 	var free_id := ""
 	for rid2 in Game.RESEARCH_ORDER:
 		if not Game.knows(rid2):
 			free_id = rid2
 			break
-	if free_id != "":
+	if free_id != "" and home_lab:
 		Game.research_id = free_id
 		Game.research_done = false
 		Game.research_t = 50.0
