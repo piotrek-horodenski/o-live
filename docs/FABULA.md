@@ -942,6 +942,7 @@ widok izometryczny, pod kątem, jak w Diablo.
 - Grafika postaci, przedmiotów i ikon ma podwojoną rozdzielczość.
 - Sterowanie idzie po ekranie: „w górę” to w górę ekranu, czyli po skosie świata.
 - Teren ma rzeźbę: cztery poziomy tarasów ze ścianami skarp; woda i bagna leżą najniżej, plac wokół kapsuły jest równy. Na razie to tylko wygląd, skarpy nie blokują drogi.
+- Na telefonie widok obraca gest: dwa palce w wolnym miejscu ekranu kręcą się wokół siebie jak przy wkręcaniu śruby. Co około 22 stopni skrętu widok przeskakuje o jeden krok.
 - Mapa (M) i minimapa nadal pokazują teren z góry.
 - Klawisz B przełącza między nowym a starym widokiem.
 - Ctrl ze strzałką w lewo albo w prawo (albo klawisze , i .) obraca widok wokół bohatera o 45 stopni: osiem ustawień, na przemian na ukos (romby) i na wprost (kafle w poziomie).

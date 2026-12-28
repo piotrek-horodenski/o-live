@@ -44,6 +44,12 @@ var point_t := 0.0
 var more_open := false
 var free_id := -1
 var free_pos := Vector2.ZERO
+# gest obrotu: dwa palce w wolnym miejscu kręcą się wokół siebie jak śruba
+var free_touches: Dictionary = {}   # numer palca -> pozycja
+var twist_last := 0.0
+var twist_acc := 0.0
+var twisted := false
+const TWIST_STEP := 0.38            # ile radianów skrętu palców daje jeden krok obrotu widoku (około 22 stopni)
 
 
 func _ready() -> void:
@@ -181,6 +187,16 @@ func _input(event: InputEvent) -> void:
 				return
 			# wolne miejsce: w grze działa jak najechanie kursorem; w menu wybór
 			# zapada dopiero przy puszczeniu palca, żeby dało się też przeciągać
+			free_touches[e.index] = e.position
+			if free_touches.size() == 2:
+				# drugi palec: zaczyna się gest obrotu, to już nie jest stuknięcie
+				var ks: Array = free_touches.keys()
+				twist_last = (free_touches[ks[1]] - free_touches[ks[0]]).angle()
+				twist_acc = 0.0
+				twisted = true
+				Game.tree_drag_ok = false
+				return
+			twisted = false
 			free_id = e.index
 			free_pos = e.position
 			Game.tap_moved = 0.0
@@ -197,13 +213,27 @@ func _input(event: InputEvent) -> void:
 			if e.index == stick_id:
 				stick_id = -1
 				Game.touch_vec = Vector2.ZERO
+			free_touches.erase(e.index)
 			if e.index == free_id:
 				free_id = -1
 				Game.tree_drag_ok = false
-				if Game.tap_moved < 10.0:
-					Game.tap = e.position   # krótkie stuknięcie, nie przeciągnięcie
+				if Game.tap_moved < 10.0 and not twisted:
+					Game.tap = e.position   # krótkie stuknięcie, nie przeciągnięcie ani gest
 	elif event is InputEventScreenDrag:
 		var d: InputEventScreenDrag = event
+		if free_touches.has(d.index):
+			free_touches[d.index] = d.position
+			if free_touches.size() == 2 and Game.iso() and not menu_mode():
+				# skręt dwóch palców: zgodnie z zegarem obraca widok w prawo, przeciwnie w lewo
+				var ks2: Array = free_touches.keys()
+				var v: Vector2 = free_touches[ks2[1]] - free_touches[ks2[0]]
+				if v.length() > 24.0:
+					var ang := v.angle()
+					twist_acc += wrapf(ang - twist_last, -PI, PI)
+					twist_last = ang
+					if absf(twist_acc) >= TWIST_STEP and Game.iso_turn == 0.0:
+						_pulse("rot_r" if twist_acc > 0.0 else "rot_l")
+						twist_acc = 0.0
 		if d.index == stick_id:
 			stick_pos = d.position
 			Game.touch_vec = ((stick_pos - pad_c()) / ARM).limit_length(1.0)
